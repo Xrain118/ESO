@@ -39,6 +39,7 @@ if(BUILD_TESTING)
   add_pregme_gtest(test_eso_golden test/test_eso_golden.cpp)
   target_include_directories(test_eso_golden PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/test/data)
   add_pregme_gtest(test_eso_boundaries test/test_eso_boundaries.cpp)
+  add_pregme_gtest(test_envelope test/test_envelope.cpp)
 endif()
 
 ament_package()
