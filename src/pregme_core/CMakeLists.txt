@@ -7,7 +7,9 @@ endif()
 
 find_package(ament_cmake REQUIRED)
 
-add_library(${PROJECT_NAME} src/safety_gate.cpp)
+add_library(${PROJECT_NAME}
+  src/eso.cpp
+  src/safety_gate.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>)
@@ -25,8 +27,18 @@ ament_export_targets(export_${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  ament_add_gtest(test_safety_gate test/test_safety_gate.cpp)
-  target_link_libraries(test_safety_gate ${PROJECT_NAME})
+
+  function(add_pregme_gtest target source)
+    ament_add_gtest(${target} ${source})
+    target_link_libraries(${target} ${PROJECT_NAME})
+    target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
+  endfunction()
+
+  add_pregme_gtest(test_safety_gate test/test_safety_gate.cpp)
+  add_pregme_gtest(test_variable_gain test/test_variable_gain.cpp)
+  add_pregme_gtest(test_eso_golden test/test_eso_golden.cpp)
+  target_include_directories(test_eso_golden PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/test/data)
+  add_pregme_gtest(test_eso_boundaries test/test_eso_boundaries.cpp)
 endif()
 
 ament_package()

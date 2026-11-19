@@ -206,3 +206,17 @@ T06 将 PR1–PR4 的连续公式串成一个确定性、离线、双精度合�
 `SYNTHETIC M2 FIXTURE — NOT PAPER EXPERIMENT` 和 fixture 水印；不得把这些
 曲线标注成论文实验、SITL、HIL 或实机结果。参考控制输出不做饱和、归一化或
 PX4 分配，因而力/力矩幅值不能直接作为上机指令。
+
+## M3 C++ 实现映射
+
+| 公式 | C++ 符号 | 黄金数据 | 验收容差 |
+|---|---|---|---|
+| (4) | `sech_from_negative_exp`、`variable_gain` | 由两路 ESO CSV 间接覆盖；另有零点、斜率、奇函数和大量区测试 | 基础性质 `1e-15`；小量斜率相对误差 `<1e-9` |
+| (3) | `variable_gain_eso_rk4_step`、`variable_gain_eso_estimate`、`VariableGainEso` | `position_eso_v1.csv`、`attitude_eso_v1.csv` | `1e-12 + 1e-12*abs(expected)` |
+| (7) | `VariableGainEso` 配置为位置 `alpha/epsilon` | `position_eso_v1.csv`，1201 样本 | 全样本逐轴比较，不降采样 |
+| (14) | 同一 `VariableGainEso` 配置为姿态 `alpha_omega/epsilon_omega` | `attitude_eso_v1.csv`，1201 样本 | 全样本逐轴比较，不降采样 |
+
+`EsoStatus` 的 0～7 与 M2 状态字符串保持固定映射。C++ 额外登记
+`InvalidConfiguration=8`：配置在构造时校验失败后，每次 `update()` 都返回该状态，
+`reset()` 只清理运行状态，不能使不可变的非法配置恢复。重复时间戳在载荷校验前
+返回缓存，因而不会消费重复消息携带的新载荷；其余时间或数值故障均锁存到显式复位。
