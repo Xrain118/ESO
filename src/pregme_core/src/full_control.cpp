@@ -1,0 +1,457 @@
+#include "pregme_core/full_control.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+#include <Eigen/Cholesky>
+#include <Eigen/Core>
+#include <Eigen/Geometry>
+#include <Eigen/LU>
+
+namespace pregme
+{
+namespace
+{
+
+using Vec = Eigen::Vector3d;
+using Mat = Eigen::Matrix3d;
+using Quat = Eigen::Quaterniond;
+
+constexpr double gravity = 9.80665;
+constexpr double two_pi = 6.283185307179586;
+
+Vec vec(const Vector3d & values)
+{
+  return Eigen::Map<const Vec>(values.data());
+}
+
+Vec vec(const std::array<float, 3> & values)
+{
+  return Eigen::Map<const Eigen::Vector3f>(values.data()).cast<double>();
+}
+
+Vector3d array(const Vec & values)
+{
+  return {values.x(), values.y(), values.z()};
+}
+
+Mat mat(const Matrix3dRowMajor & values)
+{
+  return Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(values.data());
+}
+
+Matrix3dRowMajor array(const Mat & values)
+{
+  Matrix3dRowMajor result{};
+  Eigen::Map<Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(result.data()) = values;
+  return result;
+}
+
+Mat skew(const Vec & v)
+{
+  Mat result;
+  result << 0.0, -v.z(), v.y(), v.z(), 0.0, -v.x(), -v.y(), v.x(), 0.0;
+  return result;
+}
+
+bool positive(double x)
+{
+  return std::isfinite(x) && x > 0.0;
+}
+
+bool positive(const Vector3d & values)
+{
+  return std::all_of(values.begin(), values.end(), [](double x) {return positive(x);});
+}
+
+bool valid_tracking(const TrackingConfig & config)
+{
+  return is_valid(config.envelope) && is_valid(config.eso) && positive(config.preset_c) &&
+         positive(config.lambda) && positive(config.gain);
+}
+
+bool desired_rotation(const Vec & force, double yaw, Mat & result)
+{
+  const Vec heading(std::cos(yaw), std::sin(yaw), 0.0);
+  if (!force.allFinite() || force.z() <= 1e-12 || force.norm() <= 1e-12) {
+    return false;
+  }
+  const Vec b3 = force.normalized();
+  const Vec cross = b3.cross(heading);
+  if (!cross.allFinite() || cross.norm() <= 1e-12) {
+    return false;
+  }
+  const Vec b2 = cross.normalized();
+  result.col(0) = b2.cross(b3);
+  result.col(1) = b2;
+  result.col(2) = b3;
+  return true;
+}
+
+struct AttitudeTerms {
+  Quat error;
+  Vec reference_rate_in_body;
+  Vec omega_error;
+  Mat q;
+  Vec qv_dot;
+};
+
+bool attitude_terms(
+  const Mat & rotation, const Mat & desired, const Vec & omega, const Vec & omega_d,
+  AttitudeTerms & terms)
+{
+  if (!rotation.allFinite() || !desired.allFinite() ||
+    !omega.allFinite() || !omega_d.allFinite())
+  {
+    return false;
+  }
+  const Mat error = desired.transpose() * rotation;
+  terms.error = Quat(error).normalized();
+  if (terms.error.w() < 0.0) {
+    terms.error.coeffs() *= -1.0;
+  }
+  if (!terms.error.coeffs().allFinite() || terms.error.w() <= 1e-8) {
+    return false;
+  }
+  terms.reference_rate_in_body = error.transpose() * omega_d;
+  terms.omega_error = omega - terms.reference_rate_in_body;
+  terms.q = terms.error.w() * Mat::Identity() + skew(terms.error.vec());
+  terms.qv_dot = 0.5 * terms.q * terms.omega_error;
+  return terms.qv_dot.allFinite();
+}
+
+bool preset_and_margin(
+  const TrackingConfig & config, const PresetTrajectoryParameters & preset, double elapsed,
+  const Vector3d & error, Vector3d & beta, Vector3d & beta_dot,
+  Vector3d & beta_ddot, Vector3d & margin)
+{
+  Vector3d bound{};
+  if (!envelope(config.envelope, elapsed, bound) ||
+    !preset_trajectory(preset, elapsed, beta) ||
+    !preset_trajectory_dot(preset, elapsed, beta_dot) ||
+    !preset_trajectory_ddot(preset, elapsed, beta_ddot))
+  {
+    return false;
+  }
+  for (std::size_t axis = 0; axis < 3; ++axis) {
+    margin[axis] = bound[axis] - std::abs(error[axis]);
+  }
+  return positive(margin);
+}
+
+struct Blend {
+  double position;
+  double velocity;
+  double acceleration;
+};
+
+Blend quintic(double elapsed, double duration)
+{
+  const double t = std::clamp(elapsed / duration, 0.0, 1.0);
+  const double t2 = t * t;
+  const double remaining = 1.0 - t;
+  return {
+    t * t2 * (10.0 + t * (-15.0 + 6.0 * t)),
+    30.0 * t2 * remaining * remaining / duration,
+    60.0 * t * remaining * (1.0 - 2.0 * t) / (duration * duration)};
+}
+
+PositionReference reference(
+  const FullControlConfig & config, const Vector3d & origin, double yaw_origin,
+  double elapsed, std::uint64_t timestamp)
+{
+  const auto takeoff = quintic(elapsed, config.takeoff_time_s);
+  const auto move = quintic(
+    elapsed - config.takeoff_time_s - config.hover_time_s, config.maneuver_time_s);
+  const Vec up(0.0, 0.0, -config.takeoff_height_m);
+  const Vec displacement = vec(config.translation_ned_m);
+  return {
+    array(Vec(vec(origin) + up * takeoff.position + displacement * move.position)),
+    array(Vec(up * takeoff.velocity + displacement * move.velocity)),
+    array(Vec(up * takeoff.acceleration + displacement * move.acceleration)),
+    std::remainder(yaw_origin + config.yaw_change_rad * move.position, two_pi),
+    config.yaw_change_rad * move.velocity,
+    timestamp};
+}
+
+}  // namespace
+
+bool is_valid(const FullControlConfig & config) noexcept
+{
+  return is_valid(ActuationCalibration{
+           config.mass_kg, config.inertia_frd_kg_m2, config.thrust_n_per_unit,
+           config.torque_nm_per_unit}) &&
+         valid_tracking(config.position) && valid_tracking(config.attitude) &&
+         positive(config.derivative_cutoff_hz) && positive(config.thrust_limit) &&
+         config.thrust_limit <= 1.0 &&
+         config.mass_kg * gravity < config.thrust_limit * config.thrust_n_per_unit &&
+         positive(config.torque_limit) && vec(config.torque_limit).maxCoeff() <= 1.0 &&
+         positive(config.thrust_rate_per_s) && positive(config.torque_rate_per_s) &&
+         positive(config.takeoff_height_m) && positive(config.takeoff_time_s) &&
+         std::isfinite(config.hover_time_s) && config.hover_time_s >= 0.0 &&
+         vec(config.translation_ned_m).allFinite() && std::isfinite(config.yaw_change_rad) &&
+         positive(config.maneuver_time_s);
+}
+
+ForceResult position_force(
+  double mass_kg, const TrackingConfig & config, const Vector3d & error,
+  const Vector3d & error_dot, const Vector3d & beta, const Vector3d & beta_dot,
+  const Vector3d & beta_ddot, const Vector3d & desired_acceleration,
+  const Vector3d & disturbance) noexcept
+{
+  const Vec z = vec(error) - vec(beta);
+  const Vec z_dot = vec(error_dot) - vec(beta_dot);
+  const Vec sliding = z_dot + vec(config.lambda).cwiseProduct(z);
+  const Vec force = mass_kg * (
+    gravity * Vec::UnitZ() + vec(disturbance) - vec(desired_acceleration) -
+    vec(beta_ddot) + vec(config.lambda).cwiseProduct(z_dot) +
+    vec(config.gain).cwiseProduct(sliding));
+  return {array(force), array(sliding)};
+}
+
+bool attitude_error(
+  const Matrix3dRowMajor & rotation, const Matrix3dRowMajor & desired,
+  const Vector3d & omega, const Vector3d & desired_omega, AttitudeError & output) noexcept
+{
+  AttitudeTerms terms{};
+  if (!attitude_terms(mat(rotation), mat(desired), vec(omega), vec(desired_omega), terms)) {
+    return false;
+  }
+  output = {array(Vec(terms.error.vec())), array(terms.qv_dot), array(terms.omega_error)};
+  return true;
+}
+
+bool attitude_torque(
+  const Matrix3dRowMajor & rotation, const Matrix3dRowMajor & desired,
+  const Matrix3dRowMajor & inertia, const TrackingConfig & config,
+  const Vector3d & omega, const Vector3d & desired_omega, const Vector3d & desired_omega_dot,
+  const Vector3d & beta, const Vector3d & beta_dot, const Vector3d & beta_ddot,
+  const Vector3d & disturbance, Vector3d & torque_nm) noexcept
+{
+  const Mat actual = mat(rotation);
+  const Mat reference = mat(desired);
+  const Mat inertia_matrix = mat(inertia);
+  const Vec body_rate = vec(omega);
+  AttitudeTerms terms{};
+  if (!attitude_terms(actual, reference, body_rate, vec(desired_omega), terms)) {
+    return false;
+  }
+  const Eigen::LLT<Mat> inertia_factor(inertia_matrix);
+  const Eigen::FullPivLU<Mat> q_factor(terms.q);
+  if (inertia_factor.info() != Eigen::Success || !q_factor.isInvertible()) {
+    return false;
+  }
+  const double q0_dot = -0.5 * terms.error.vec().dot(terms.omega_error);
+  const Mat q_dot = q0_dot * Mat::Identity() + skew(terms.qv_dot);
+  const Vec gyro = inertia_factor.solve(body_rate.cross(inertia_matrix * body_rate));
+  // d(E^T)/dt * omega_d = -omega x (E^T omega_d).
+  const Vec reference_rate_dot = -body_rate.cross(terms.reference_rate_in_body) +
+    actual.transpose() * reference * vec(desired_omega_dot);
+  const Vec f_q = 0.5 * (q_dot * terms.omega_error - terms.q * (gyro + reference_rate_dot));
+  const Vec z = terms.error.vec() - vec(beta);
+  const Vec z_dot = terms.qv_dot - vec(beta_dot);
+  const Vec sliding = z_dot + vec(config.lambda).cwiseProduct(z);
+  const Vec rhs = -f_q - 0.5 * terms.q * vec(disturbance) + vec(beta_ddot) -
+    vec(config.lambda).cwiseProduct(z_dot) - vec(config.gain).cwiseProduct(sliding);
+  const Vec torque = 2.0 * inertia_matrix * q_factor.solve(rhs);
+  if (!torque.allFinite()) {
+    return false;
+  }
+  torque_nm = array(torque);
+  return true;
+}
+
+ControlOutput normalized_command(
+  const FullControlConfig & config, double thrust_n, const Vector3d & torque_nm,
+  const ControlOutput & previous, double dt) noexcept
+{
+  ControlOutput output{};
+  if (!std::isfinite(thrust_n) || thrust_n < 0.0 || !vec(torque_nm).allFinite() ||
+    !positive(dt) || !is_valid(config) || !vec(previous.thrust_frd).allFinite() ||
+    !vec(previous.torque_frd).allFinite())
+  {
+    return output;
+  }
+  const double thrust = std::min(thrust_n / config.thrust_n_per_unit, config.thrust_limit);
+  Vec torque = vec(torque_nm).cwiseQuotient(vec(config.torque_nm_per_unit));
+  const Vec limit = vec(config.torque_limit);
+  torque = torque.cwiseMax(-limit).cwiseMin(limit);
+
+  // PX4 normalizes mixer coefficients to unit magnitude or less. Reserve enough
+  // collective headroom for all three axes together without computing motor outputs.
+  const double torque_sum = torque.lpNorm<1>();
+  const double headroom = std::min(thrust, 1.0 - thrust);
+  if (torque_sum > headroom) {
+    torque *= headroom / torque_sum;
+  }
+  const double thrust_change = -thrust - previous.thrust_frd[2];
+  const Vec torque_change = torque - vec(previous.torque_frd);
+  const double seconds_needed = std::max(
+    std::abs(thrust_change) / config.thrust_rate_per_s,
+    torque_change.cwiseAbs().cwiseQuotient(vec(config.torque_rate_per_s)).maxCoeff());
+  // A common interpolation fraction keeps the whole wrench inside the convex limit.
+  const double fraction = seconds_needed > dt ? dt / seconds_needed : 1.0;
+  output.thrust_frd[2] = static_cast<float>(previous.thrust_frd[2] + fraction * thrust_change);
+  for (std::size_t axis = 0; axis < 3; ++axis) {
+    output.torque_frd[axis] = static_cast<float>(
+      previous.torque_frd[axis] + fraction * torque_change[axis]);
+  }
+  output.valid = true;
+  return output;
+}
+
+FullController::FullController(const FullControlConfig & config) noexcept
+: config_(config),
+  calibration_{config.mass_kg, config.inertia_frd_kg_m2, config.thrust_n_per_unit,
+    config.torque_nm_per_unit},
+  position_eso_(config.position.eso), attitude_eso_(config.attitude.eso),
+  configured_(is_valid(config))
+{
+}
+
+void FullController::reset() noexcept
+{
+  position_eso_.reset();
+  attitude_eso_.reset();
+  start_us_ = 0;
+  last_us_ = 0;
+  desired_omega_ = {};
+  desired_omega_dot_ = {};
+  previous_ = {};
+  was_landed_ = true;
+}
+
+bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
+{
+  result.command = {};
+  result.failure_stage = "sample time or calibration";
+  const auto & state = sample.state;
+  const auto stamp = state.angular_velocity_timestamp_sample_us;
+  if (!configured_ || stamp <= last_us_) {
+    return false;
+  }
+  const bool first = start_us_ == 0;
+  const double dt = first ? config_.attitude.eso.minimum_period_s :
+    static_cast<double>(stamp - last_us_) * 1e-6;
+  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
+    return false;
+  }
+  result.failure_stage = "vehicle attitude";
+  const auto & wxyz = state.attitude_wxyz;
+  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
+  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
+    return false;
+  }
+  const Mat rotation = q.normalized().toRotationMatrix();
+  const Vec omega = vec(state.angular_velocity_frd);
+  if (first) {
+    start_us_ = stamp;
+    origin_ = array(vec(state.position_ned));
+    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
+  }
+  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
+  result.reference = reference(config_, origin_, yaw_origin_, elapsed, stamp);
+
+  // Contact forces violate the flight model. Start both observers at liftoff.
+  if (sample.landed || was_landed_) {
+    position_eso_.reset();
+    attitude_eso_.reset();
+  }
+  was_landed_ = sample.landed;
+  result.failure_stage = "observer known input";
+  const auto position_known = position_known_input(
+    calibration_, state.attitude_wxyz, previous_.thrust_frd);
+  const auto attitude_known = attitude_known_input(
+    calibration_, state.angular_velocity_frd, previous_.torque_frd);
+  if (!position_known || !attitude_known) {
+    return false;
+  }
+  result.failure_stage = "observer update";
+  const auto v_estimate = position_eso_.update(
+    array(vec(state.velocity_ned)), *position_known, state.local_position_timestamp_sample_us,
+    true);
+  const auto w_estimate = attitude_eso_.update(
+    array(omega), *attitude_known, stamp, true);
+  if (!v_estimate.valid || !w_estimate.valid) {
+    return false;
+  }
+
+  const Vec position_error = vec(state.position_ned) - vec(result.reference.position_ned_m);
+  const Vec velocity_error = vec(state.velocity_ned) - vec(result.reference.velocity_ned_m_s);
+  if (first) {
+    position_preset_ = {
+      array(position_error), array(velocity_error),
+      config_.position.envelope.l, config_.position.preset_c};
+  }
+  Vector3d beta{}, beta_dot{}, beta_ddot{};
+  result.failure_stage = "position envelope";
+  if (!preset_and_margin(
+      config_.position, position_preset_, elapsed, array(position_error),
+      beta, beta_dot, beta_ddot, result.position_margin))
+  {
+    return false;
+  }
+  result.force_ned_n = position_force(
+    config_.mass_kg, config_.position, array(position_error), array(velocity_error),
+    beta, beta_dot, beta_ddot, result.reference.acceleration_ned_m_s2,
+    v_estimate.estimate.disturbance_hat).force_ned_n;
+
+  result.failure_stage = "desired thrust direction";
+  Mat desired;
+  if (!desired_rotation(vec(result.force_ned_n), result.reference.yaw_ned_rad, desired)) {
+    return false;
+  }
+  Quat q_desired(desired);
+  if (!first) {
+    const Quat previous(
+      desired_quaternion_[0], desired_quaternion_[1], desired_quaternion_[2],
+      desired_quaternion_[3]);
+    if (q_desired.dot(previous) < 0.0) {
+      q_desired.coeffs() *= -1.0;
+    }
+    const Quat difference = previous.conjugate() * q_desired;
+    const Eigen::AngleAxisd log(difference);
+    const Vec previous_rate = difference.conjugate() * vec(desired_omega_);
+    const Vec previous_accel = difference.conjugate() * vec(desired_omega_dot_);
+    const Vec raw_rate = log.axis() * (log.angle() / dt);
+    const double alpha = -std::expm1(-two_pi * config_.derivative_cutoff_hz * dt);
+    const Vec rate = previous_rate + alpha * (raw_rate - previous_rate);
+    desired_omega_ = array(rate);
+    desired_omega_dot_ = array(Vec(
+      previous_accel + alpha * ((rate - previous_rate) / dt - previous_accel)));
+  }
+  desired_quaternion_ = {q_desired.w(), q_desired.x(), q_desired.y(), q_desired.z()};
+  const auto actual_array = array(rotation);
+  const auto desired_array = array(desired);
+  result.failure_stage = "attitude error kinematics";
+  AttitudeError error{};
+  if (!attitude_error(actual_array, desired_array, array(omega), desired_omega_, error)) {
+    return false;
+  }
+  if (first) {
+    attitude_preset_ = {
+      error.quaternion_vector, error.quaternion_vector_dot,
+      config_.attitude.envelope.l, config_.attitude.preset_c};
+  }
+  result.failure_stage = "attitude envelope or torque solve";
+  if (!preset_and_margin(
+      config_.attitude, attitude_preset_, elapsed, error.quaternion_vector, beta,
+      beta_dot, beta_ddot, result.attitude_margin) ||
+    !attitude_torque(
+      actual_array, desired_array, config_.inertia_frd_kg_m2, config_.attitude,
+      array(omega), desired_omega_, desired_omega_dot_, beta, beta_dot, beta_ddot,
+      w_estimate.estimate.disturbance_hat, result.torque_frd_nm))
+  {
+    return false;
+  }
+  result.failure_stage = "normalization";
+  result.command = normalized_command(
+    config_, vec(result.force_ned_n).norm(), result.torque_frd_nm, previous_, dt);
+  last_us_ = stamp;
+  if (result.command.valid) {
+    result.failure_stage = nullptr;
+  }
+  return result.command.valid;
+}
+
+}  // namespace pregme

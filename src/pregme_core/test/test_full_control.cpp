@@ -1,0 +1,253 @@
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <sstream>
+#include <string>
+
+#include <Eigen/Geometry>
+#include <gtest/gtest.h>
+
+#include "pregme_core/full_control.hpp"
+
+namespace
+{
+
+using pregme::Matrix3dRowMajor;
+using pregme::Vector3d;
+using Eigen::Matrix3d;
+
+constexpr Matrix3dRowMajor identity{1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0};
+
+template<std::size_t N>
+std::array<double, N> read_values(std::istream & line)
+{
+  std::array<double, N> values{};
+  for (double & value : values) {
+    std::string field;
+    std::getline(line, field, ',');
+    value = std::stod(field);
+  }
+  return values;
+}
+
+Matrix3dRowMajor flatten(const Matrix3d & rotation)
+{
+  Matrix3dRowMajor values;
+  Eigen::Map<Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(values.data()) = rotation;
+  return values;
+}
+
+Matrix3d rotation(const Eigen::Vector3d & axis, double angle)
+{
+  return Eigen::AngleAxisd(angle, axis.normalized()).toRotationMatrix();
+}
+
+pregme::FullControlConfig test_config()
+{
+  pregme::FullControlConfig cfg{};
+  cfg.mass_kg = 2.0;
+  cfg.inertia_frd_kg_m2 = identity;
+  cfg.position = {
+    {{3.0, 3.0, 3.0}, {0.05, 0.05, 0.05}, {1.0, 1.0, 1.0}},
+    {5.0, 5.0, 5.0}, {3.0, 3.0, 3.0}, {3.0, 3.0, 3.0},
+    {{0.1, 0.1, 0.1}, {0.5, 0.5, 0.5}, 0.5, 5.0, 0.001, 0.15}};
+  cfg.attitude = cfg.position;
+  cfg.thrust_n_per_unit = 30.0;
+  cfg.torque_nm_per_unit = {4.0, 3.0, 1.0};
+  cfg.thrust_limit = 0.9;
+  cfg.torque_limit = {0.2, 0.2, 0.1};
+  cfg.thrust_rate_per_s = 2.0;
+  cfg.torque_rate_per_s = {1.0, 1.0, 1.0};
+  return cfg;
+}
+
+TEST(FullControl, PositionV1)
+{
+  std::ifstream fixture(PREGME_CONTROL_FIXTURES "/position_control_v1.csv");
+  ASSERT_TRUE(fixture);
+  std::string row;
+  std::getline(fixture, row);
+  unsigned cases = 0;
+  while (std::getline(fixture, row)) {
+    std::istringstream fields(row);
+    std::string name;
+    std::getline(fields, name, ',');
+    SCOPED_TRACE(name);
+    const auto p = read_values<3>(fields);
+    const auto v = read_values<3>(fields);
+    const auto pd = read_values<3>(fields);
+    const auto vd = read_values<3>(fields);
+    const auto ad = read_values<3>(fields);
+    const auto beta = read_values<3>(fields);
+    const auto beta_dot = read_values<3>(fields);
+    const auto beta_ddot = read_values<3>(fields);
+    const auto disturbance = read_values<3>(fields);
+    read_values<9>(fields);
+    const auto expected_sliding = read_values<3>(fields);
+    const auto expected_force = read_values<3>(fields);
+    Vector3d error{}, error_dot{};
+    for (std::size_t i = 0; i < 3; ++i) {
+      error[i] = p[i] - pd[i];
+      error_dot[i] = v[i] - vd[i];
+    }
+    const auto result = pregme::position_force(
+      7.72, test_config().position, error, error_dot, beta, beta_dot, beta_ddot, ad, disturbance);
+    for (std::size_t i = 0; i < 3; ++i) {
+      EXPECT_NEAR(result.sliding[i], expected_sliding[i], 1e-12);
+      EXPECT_NEAR(result.force_ned_n[i], expected_force[i], 1e-11);
+    }
+    ++cases;
+  }
+  EXPECT_EQ(cases, 3U);
+}
+
+TEST(FullControl, AttitudeV2)
+{
+  std::ifstream fixture(PREGME_CONTROL_FIXTURES "/attitude_control_v2.csv");
+  ASSERT_TRUE(fixture);
+  pregme::TrackingConfig config{};
+  config.lambda = {14.0, 14.0, 10.0};
+  config.gain = {12.0, 12.0, 10.0};
+  std::string row;
+  std::getline(fixture, row);
+  unsigned cases = 0;
+  while (std::getline(fixture, row)) {
+    std::istringstream fields(row);
+    std::string name;
+    std::getline(fields, name, ',');
+    SCOPED_TRACE(name);
+    const auto r = read_values<9>(fields);
+    const auto rd = read_values<9>(fields);
+    const auto inertia = read_values<9>(fields);
+    const auto w = read_values<3>(fields);
+    const auto wd = read_values<3>(fields);
+    const auto wd_dot = read_values<3>(fields);
+    const auto beta = read_values<3>(fields);
+    const auto beta_dot = read_values<3>(fields);
+    const auto beta_ddot = read_values<3>(fields);
+    const auto disturbance = read_values<3>(fields);
+    const auto expected_q_dot = read_values<3>(fields);
+    const auto expected_torque = read_values<3>(fields);
+    pregme::AttitudeError error{};
+    Vector3d torque{};
+    ASSERT_TRUE(pregme::attitude_error(r, rd, w, wd, error));
+    ASSERT_TRUE(pregme::attitude_torque(
+      r, rd, inertia, config, w, wd, wd_dot, beta, beta_dot, beta_ddot, disturbance, torque));
+    for (std::size_t i = 0; i < 3; ++i) {
+      EXPECT_NEAR(error.quaternion_vector_dot[i], expected_q_dot[i], 1e-12);
+      EXPECT_NEAR(torque[i], expected_torque[i], 1e-11);
+    }
+    ++cases;
+  }
+  EXPECT_EQ(cases, 3U);
+}
+
+TEST(FullControl, RelativeQuaternionKinematicsWithMovingReference)
+{
+  const auto actual = rotation({1.0, 2.0, -1.0}, 0.4);
+  const auto desired = rotation({0.0, 0.0, 1.0}, 0.2);
+  const Eigen::Vector3d w(0.3, -0.2, 0.15);
+  const Eigen::Vector3d wd(0.04, -0.03, 0.08);
+  pregme::AttitudeError error{};
+  ASSERT_TRUE(pregme::attitude_error(
+    flatten(actual), flatten(desired), {w.x(), w.y(), w.z()}, {wd.x(), wd.y(), wd.z()}, error));
+  const auto qv = [&](double t) -> Eigen::Vector3d {
+      const Matrix3d r = actual * rotation(w, w.norm() * t);
+      const Matrix3d rd = desired * rotation(wd, wd.norm() * t);
+      return Eigen::Quaterniond(rd.transpose() * r).vec();
+    };
+  constexpr double dt = 1e-5;
+  const Eigen::Vector3d finite_difference = (qv(dt) - qv(-dt)) / (2 * dt);
+  for (std::size_t i = 0; i < 3; ++i) {
+    EXPECT_NEAR(error.quaternion_vector_dot[i], finite_difference[i], 1e-10);
+  }
+  EXPECT_FALSE(pregme::attitude_error(
+    flatten(rotation({1.0, 0.0, 0.0}, std::acos(-1.0))), identity, {}, {}, error));
+}
+
+TEST(FullControl, NormalizesSignsAndBoundsTheCompleteWrench)
+{
+  auto cfg = test_config();
+  const auto hover = pregme::normalized_command(cfg, 2 * 9.80665, {0.1, -0.06, 0.01}, {}, 1.0);
+  ASSERT_TRUE(hover.valid);
+  EXPECT_EQ(hover.thrust_frd[0], 0.0F);
+  EXPECT_EQ(hover.thrust_frd[1], 0.0F);
+  EXPECT_NEAR(hover.thrust_frd[2], -2 * 9.80665 / 30.0, 1e-7);
+  EXPECT_NEAR(hover.torque_frd[0], 0.025, 1e-8);
+  EXPECT_NEAR(hover.torque_frd[1], -0.02, 1e-8);
+  EXPECT_NEAR(hover.torque_frd[2], 0.01, 1e-8);
+  for (double thrust : {0.02, 0.5, 0.9}) {
+    const auto command = pregme::normalized_command(cfg, thrust * 30.0, {5, -5, 5}, {}, 1.0);
+    ASSERT_TRUE(command.valid);
+    const auto & t = command.torque_frd;
+    EXPECT_LE(std::abs(t[0]) + std::abs(t[1]) + std::abs(t[2]),
+      std::min(thrust, 1.0 - thrust) + 1e-7);
+  }
+  const auto ramp = pregme::normalized_command(cfg, 40, {5, 5, 5}, {}, 0.01);
+  EXPECT_NEAR(ramp.thrust_frd[2], -0.02, 1e-8);
+  cfg.torque_nm_per_unit[2] = 0.0;
+  EXPECT_FALSE(pregme::normalized_command(cfg, 10, {}, {}, 1.0).valid);
+}
+
+TEST(FullControl, EquivalentQuaternionSignsAcrossYawWrapGiveIdenticalCommands)
+{
+  auto config = test_config();
+  config.yaw_change_rad = 0.2;
+  pregme::FullControlSample sample{};
+  // Start near +pi and track an increasing yaw through the wrap.
+  sample.landed = true;
+  const double origin = 3.13;
+  config.takeoff_time_s = 0.05;
+  config.hover_time_s = 0.0;
+  config.maneuver_time_s = 0.5;
+  config.takeoff_height_m = 0.00001;
+  config.translation_ned_m = {};
+  pregme::FullController continuous(config), flipped(config);
+  for (unsigned i = 0; i < 65; ++i) {
+    double t = std::clamp((0.01 * i - 0.05) / 0.5, 0., 1.);
+    const double yaw = origin + 0.2 * t*t*t * (10.0 + t * (-15.0 + 6.0*t));
+    sample.state.attitude_wxyz = {static_cast<float>(std::cos(0.5*yaw)), 0, 0,
+      static_cast<float>(std::sin(0.5*yaw))};
+    sample.state.angular_velocity_timestamp_sample_us = 1000 + i * 10000;
+    sample.state.local_position_timestamp_sample_us = sample.state.angular_velocity_timestamp_sample_us;
+    pregme::FullControlResult a{}, b{};
+    ASSERT_TRUE(continuous.step(sample, a)) << i << " " << a.failure_stage;
+    if (i % 2) {
+      for (auto & value : sample.state.attitude_wxyz) {value = -value;}
+    }
+    ASSERT_TRUE(flipped.step(sample, b)) << i << " " << b.failure_stage;
+    EXPECT_EQ(a.command.thrust_frd, b.command.thrust_frd);
+    EXPECT_EQ(a.command.torque_frd, b.command.torque_frd);
+    continuous.commit(a.command);
+    flipped.commit(b.command);
+  }
+}
+
+TEST(FullControl, RejectsSingularRelativeAttitudeExpiredDerivativeAndEnvelopeBreach)
+{
+  pregme::AttitudeError error{};
+  EXPECT_FALSE(pregme::attitude_error(
+    flatten(rotation(Eigen::Vector3d::UnitX(), std::acos(-1.0))), identity, {}, {}, error));
+  pregme::FullControlSample sample{};
+  sample.landed = true;
+  sample.state.attitude_wxyz = {1, 0, 0, 0};
+  sample.state.angular_velocity_timestamp_sample_us = 10000;
+  sample.state.local_position_timestamp_sample_us = 10000;
+  pregme::FullController controller(test_config());
+  pregme::FullControlResult result{};
+  ASSERT_TRUE(controller.step(sample, result));
+  controller.commit(result.command);
+  sample.state.angular_velocity_timestamp_sample_us += 200000;
+  EXPECT_FALSE(controller.step(sample, result));
+  EXPECT_FALSE(result.command.valid);
+  EXPECT_STREQ(result.failure_stage, "sample time or calibration");
+  controller.reset();
+  ASSERT_TRUE(controller.step(sample, result));
+  sample.state.angular_velocity_timestamp_sample_us += 10000;
+  sample.state.local_position_timestamp_sample_us += 10000;
+  sample.state.position_ned[0] = 3.f;
+  EXPECT_FALSE(controller.step(sample, result));
+  EXPECT_FALSE(result.command.valid);
+  EXPECT_STREQ(result.failure_stage, "position envelope");
+}
+}  // namespace

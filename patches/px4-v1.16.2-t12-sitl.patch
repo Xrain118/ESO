@@ -1,0 +1,107 @@
+--- a/src/modules/control_allocator/ControlAllocator.hpp
++++ b/src/modules/control_allocator/ControlAllocator.hpp
+@@ -186,6 +186,9 @@
+ 	matrix::Vector<float, 4> _pregme_target{}, _pregme_delta{};
+ 	uint64_t _expired_session{};
+ 	float _pregme_blend{};
++	bool _pair_enabled{}, _pair_active{};
++	hrt_abstime _pair_torque_sample{}, _pair_thrust_sample{}, _pair_last{};
++	uORB::SubscriptionCallbackWorkItem _pair_thrust_wakeup{this, ORB_ID(vehicle_thrust_setpoint)};
+ 	bool _pregme_x500{}, _pregme_native{}, _pregme_failsafe{};
+ #endif
+ 
+--- a/src/modules/control_allocator/ControlAllocator.cpp
++++ b/src/modules/control_allocator/ControlAllocator.cpp
+@@ -167,7 +167,9 @@
+ ControlAllocator::parameters_updated()
+ {
+ #ifdef CONFIG_ARCH_BOARD_PX4_SITL
+-	int32_t autostart = 0, rotors = 0;
++	int32_t autostart = 0, rotors = 0, pair = 0;
++	param_get(param_find("CA_PGM_PAIR"), &pair);
++	_pair_enabled = pair == 1;
+ 	param_get(param_find("SYS_AUTOSTART"), &autostart);
+ 	param_get(param_find("CA_ROTOR_COUNT"), &rotors);
+ 	_pregme_x500 = autostart == 4001 && rotors == 4 && _param_ca_airframe.get() == 0 && _param_ca_method.get() == 2;
+@@ -378,6 +380,9 @@
+ ControlAllocator::Run()
+ {
+ 	if (should_exit()) {
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++		_pair_thrust_wakeup.unregisterCallback();
++#endif
+ 		_vehicle_torque_setpoint_sub.unregisterCallback();
+ 		exit_and_cleanup();
+ 		return;
+@@ -449,6 +454,20 @@
+ 		if (_vehicle_control_mode_sub.update(&vehicle_control_mode)) {
+ 			_publish_controls = vehicle_control_mode.flag_control_allocation_enabled;
+ #ifdef CONFIG_ARCH_BOARD_PX4_SITL
++			const bool pair = _pair_enabled && _pregme_x500 && _publish_controls &&
++					  vehicle_control_mode.flag_control_offboard_enabled &&
++					  !vehicle_control_mode.flag_control_position_enabled && !vehicle_control_mode.flag_control_velocity_enabled &&
++					  !vehicle_control_mode.flag_control_attitude_enabled && !vehicle_control_mode.flag_control_rates_enabled &&
++					  !vehicle_control_mode.flag_control_termination_enabled;
++			if (_pair_active != pair) {
++				_pair_active = pair;
++				_pair_last = _pair_torque_sample = _pair_thrust_sample = 0;
++				if (pair) {
++					_pair_thrust_wakeup.registerCallback();
++				} else {
++					_pair_thrust_wakeup.unregisterCallback();
++				}
++			}
+ 			_pregme_native = _publish_controls && vehicle_control_mode.flag_control_offboard_enabled &&
+ 					 vehicle_control_mode.flag_control_position_enabled && vehicle_control_mode.flag_control_velocity_enabled &&
+ 					 vehicle_control_mode.flag_control_attitude_enabled && vehicle_control_mode.flag_control_rates_enabled &&
+@@ -470,13 +489,33 @@
+ 		_torque_sp = matrix::Vector3f(vehicle_torque_setpoint.xyz);
+ 
+ 		do_update = true;
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++		_pair_torque_sample = vehicle_torque_setpoint.timestamp_sample;
++#endif
+ 		_timestamp_sample = vehicle_torque_setpoint.timestamp_sample;
+ 
+ 	}
+ 
+ 	if (_vehicle_thrust_setpoint_sub.update(&vehicle_thrust_setpoint)) {
+ 		_thrust_sp = matrix::Vector3f(vehicle_thrust_setpoint.xyz);
+-	}
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++		_pair_thrust_sample = vehicle_thrust_setpoint.timestamp_sample;
++#endif
++	}
++
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++	if (_pair_active) {
++		// Either DDS stream may arrive first. Only publish motors and allocator
++		// health for a newly completed pair; a missing half must time out upstream.
++		if (_pair_torque_sample != _pair_thrust_sample || _pair_torque_sample <= _pair_last ||
++		    _pair_torque_sample > now || now - _pair_torque_sample > 150_ms) {
++			perf_end(_loop_perf);
++			return;
++		}
++		_pair_last = _pair_torque_sample;
++		do_update = true;
++	}
++#endif
+ 
+ 	if (do_update) {
+ 		_last_run = now;
+--- a/src/modules/control_allocator/module.yaml
++++ b/src/modules/control_allocator/module.yaml
+@@ -7,6 +7,13 @@
+ parameters:
+     - group: Geometry
+       definitions:
++        CA_PGM_PAIR:
++            description:
++                short: Pair PreGME x500 SITL wrench samples
++                long: Require the same control-cycle timestamp_sample on thrust and torque in allocation-only Offboard.
++            type: boolean
++            default: 0
++
+         CA_AIRFRAME:
+             description:
+                 short: Airframe selection

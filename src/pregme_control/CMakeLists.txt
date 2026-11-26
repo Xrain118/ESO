@@ -17,14 +17,21 @@ target_include_directories(pregme_runtime_config PUBLIC
   $<INSTALL_INTERFACE:include>)
 target_compile_options(pregme_runtime_config PRIVATE -Wall -Wextra -Wpedantic)
 
+add_library(pregme_shadow src/shadow_observer.cpp)
+target_include_directories(pregme_shadow PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>)
+target_compile_options(pregme_shadow PRIVATE -Wall -Wextra -Wpedantic)
+ament_target_dependencies(pregme_shadow pregme_core)
+
 add_executable(pregme_control_node src/pregme_control_node.cpp)
 target_compile_options(pregme_control_node PRIVATE -Wall -Wextra -Wpedantic)
 ament_target_dependencies(pregme_control_node
   rclcpp px4_msgs eso_interfaces pregme_core)
-target_link_libraries(pregme_control_node pregme_runtime_config)
+target_link_libraries(pregme_control_node pregme_runtime_config pregme_shadow)
 
 install(DIRECTORY include/ DESTINATION include)
-install(TARGETS pregme_runtime_config pregme_control_node
+install(TARGETS pregme_runtime_config pregme_shadow pregme_control_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
   RUNTIME DESTINATION lib/${PROJECT_NAME})
@@ -35,7 +42,9 @@ if(BUILD_TESTING)
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   ament_add_gtest(test_runtime_config test/test_runtime_config.cpp)
   target_link_libraries(test_runtime_config pregme_runtime_config)
-  add_launch_test(test/test_node_safety.py TIMEOUT 30)
+  ament_add_gtest(test_shadow_observer test/test_shadow_observer.cpp)
+  target_link_libraries(test_shadow_observer pregme_shadow)
+  add_launch_test(test/test_node_safety.py TIMEOUT 45)
   add_test(
     NAME source_contract
     COMMAND ${CMAKE_COMMAND}

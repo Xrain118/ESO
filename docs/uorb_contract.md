@@ -35,4 +35,22 @@ ESO 仅允许拥有：
 
 ## 占位参数 SITL 许可
 
-占位参数默认禁止进入模式 2/3。SITL 例外同时要求显式许可、`use_sim_time=true`、仿真时钟新鲜单调，以及 PX4 时间与 ROS 仿真时间的初始偏移残差不超过 100 ms。该证明只允许 M8 SITL，不允许 HIL 或实机。
+占位参数默认禁止进入模式 2/3。SITL 例外同时要求显式许可、`use_sim_time=true`、仿真时钟新鲜单调，以及 PX4 时间与 ROS 仿真时间的初始偏移残差不超过 100 ms。该例外仅用于已许可的 SITL 配置。
+
+## 模式 1 影子观测
+
+位置 ESO 使用 NED 速度，对齐同一时刻或更早的姿态和 PX4 原生推力。姿态 ESO 使用 FRD 角速度，对齐同一时刻或更早的 PX4 原生力矩。两路分别按自己的 `timestamp_sample` 更新，并检查对齐窗和接收超时。原生轨迹参考保留作诊断。切换模式或收到 EKF 重置后重新初始化，单路输入缺失、超时或异常时独立作废该路估计。
+
+`PregmeStatus` 追加两路观测状态、创新、扰动估计、采样时间和 `dt`。位置扰动单位为 m/s²，姿态扰动单位为 rad/s²。状态值沿用 `pregme::EsoStatus`，采样时间为 0 表示该路估计当前无效。更新计数包含两路成功积分，故障计数按通道合并连续故障。状态间隔 `shadow_status_interval_ns` 以稳态时钟测量，用于发布抖动分析。模式 1 载入的参数集由 `fixture_watermark` 标识。
+
+M5 增加三个影子诊断字段。`position_eso_thrust_timestamp_sample`、`position_eso_attitude_timestamp_sample` 和 `attitude_eso_torque_timestamp_sample` 分别记录实际配对使用的源样本时间，单位为 μs。该路估计失效后相应字段清零。SITL 录包实测见 [M5／T10 验收](m5_t10_report.md)。
+
+## M6 增量与总指令
+
+x500 SITL 补丁订阅 `/fmu/in/pregme_correction`。请求的 `timestamp` 取最新分配反馈时间，`timestamp_sample` 取两路 ESO 采样时间的较小值，单位均为 PX4 μs。`session` 标识一次显式进入。PX4 用本地时钟检查请求新鲜度，超时的会话不能通过迟到包重新生效。
+
+`/fmu/out/pregme_allocation` 按原生力矩触发的分配周期记录 `native_*` 与 `final_*`、资格、接受状态和渐变系数。`final_*` 是进入标准分配的归一化总需求。模式 2 ESO 以该反馈的 `timestamp_sample` 作因果配对。实际分配效果和执行器限制仍通过 `control_allocator_status`、`actuator_motors` 校核。参数请求、ROS 已发送增量、PX4 已接受增量以及渐出中的残余补偿可由这三个状态来源区分。详情见 [M6／T11 验收](m6_t11_report.md)。
+
+## M7 完整控制指令对
+
+模式 3 的两条设定值共享 `timestamp` 和 `timestamp_sample`；后者为驱动本次完整控制更新的角速度样本时间。位置 ESO 保留自己的测量时刻。PX4 配对模式要求该时刻单调且在最近 150 ms 内。缺半拍不发布新的分配状态，状态超时撤销模式 3 输出并锁存。七场测试的输入、中间回报及电机消息见 [T12 录包验收](m7_t12_report.md)。

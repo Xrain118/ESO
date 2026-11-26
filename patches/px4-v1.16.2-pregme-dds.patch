@@ -1,0 +1,40 @@
+diff --git a/src/modules/uxrce_dds_client/dds_topics.yaml b/src/modules/uxrce_dds_client/dds_topics.yaml
+index 24c30d8850..b522d7da5f 100644
+--- a/src/modules/uxrce_dds_client/dds_topics.yaml
++++ b/src/modules/uxrce_dds_client/dds_topics.yaml
+@@ -5,6 +5,24 @@
+ #####
+ publications:
+ 
++  - topic: /fmu/out/actuator_motors
++    type: px4_msgs::msg::ActuatorMotors
++
++  - topic: /fmu/out/actuator_servos
++    type: px4_msgs::msg::ActuatorServos
++
++  - topic: /fmu/out/control_allocator_status
++    type: px4_msgs::msg::ControlAllocatorStatus
++
++  - topic: /fmu/out/vehicle_thrust_setpoint
++    type: px4_msgs::msg::VehicleThrustSetpoint
++
++  - topic: /fmu/out/vehicle_torque_setpoint
++    type: px4_msgs::msg::VehicleTorqueSetpoint
++
++  - topic: /fmu/out/vehicle_local_position_setpoint
++    type: px4_msgs::msg::VehicleLocalPositionSetpoint
++
+   - topic: /fmu/out/register_ext_component_reply
+     type: px4_msgs::msg::RegisterExtComponentReply
+ 
+@@ -41,8 +59,8 @@ publications:
+   - topic: /fmu/out/timesync_status
+     type: px4_msgs::msg::TimesyncStatus
+ 
+-  # - topic: /fmu/out/vehicle_angular_velocity
+-  #   type: px4_msgs::msg::VehicleAngularVelocity
++  - topic: /fmu/out/vehicle_angular_velocity
++    type: px4_msgs::msg::VehicleAngularVelocity
+ 
+   - topic: /fmu/out/vehicle_land_detected
+     type: px4_msgs::msg::VehicleLandDetected

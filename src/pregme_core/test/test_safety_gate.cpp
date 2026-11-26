@@ -85,8 +85,20 @@ TEST(SafetyGate, InvalidModeIsRejected)
   EXPECT_NE(decision.fault_flags & pregme::FaultInvalidMode, 0U);
 }
 
-// Shadow 模式需要参考轨迹和原生推力/力矩镜像；缺失时三项故障都要置位。
-TEST(SafetyGate, ShadowRequiresReferenceAndNativeControlObservations)
+TEST(SafetyGate, FullControlDoesNotWaitForNativeReferences)
+{
+  pregme::SafetyGate gate;
+  auto inputs = valid_inputs();
+  inputs.reference_valid = false;
+  inputs.native_thrust_valid = false;
+  inputs.native_torque_valid = false;
+  EXPECT_TRUE(gate.evaluate(3, true, true, inputs).publish_control);
+  inputs.reentry_required = true;
+  EXPECT_FALSE(gate.evaluate(3, true, true, inputs).publish_control);
+}
+
+// Shadow observes native wrench; a missing trajectory reference is diagnostic only.
+TEST(SafetyGate, ShadowRequiresNativeControlObservationsOnly)
 {
   pregme::SafetyGate gate;
   auto inputs = valid_inputs();
@@ -95,7 +107,7 @@ TEST(SafetyGate, ShadowRequiresReferenceAndNativeControlObservations)
   inputs.native_torque_valid = false;
   const auto decision = gate.evaluate(1, false, false, inputs);
   EXPECT_FALSE(decision.inputs_valid);
-  EXPECT_NE(decision.fault_flags & pregme::FaultReference, 0U);
+  EXPECT_EQ(decision.fault_flags & pregme::FaultReference, 0U);
   EXPECT_NE(decision.fault_flags & pregme::FaultNativeThrust, 0U);
   EXPECT_NE(decision.fault_flags & pregme::FaultNativeTorque, 0U);
   EXPECT_FALSE(decision.publish_control);

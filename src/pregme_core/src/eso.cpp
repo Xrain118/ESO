@@ -144,7 +144,8 @@ EsoUpdate VariableGainEso::fault(const EsoStatus status) noexcept
 }
 
 EsoUpdate VariableGainEso::update(
-  const Vector3d & y, const Vector3d & u, const std::uint64_t timestamp_us) noexcept
+  const Vector3d & y, const Vector3d & u, const std::uint64_t timestamp_us,
+  const bool input_for_elapsed_interval) noexcept
 {
   if (!configuration_valid_) {
     return EsoUpdate{EsoStatus::InvalidConfiguration, {}, false, false};
@@ -189,7 +190,7 @@ EsoUpdate VariableGainEso::update(
   Vector3d next_h{};
   EsoEstimate next_estimate{};
   if (!variable_gain_eso_rk4_step(
-      config_, cached_estimate_.h, held_y_, held_u_, dt, next_h) ||
+      config_, cached_estimate_.h, held_y_, input_for_elapsed_interval ? u : held_u_, dt, next_h) ||
     !variable_gain_eso_estimate(config_, next_h, y, next_estimate))
   {
     return fault(EsoStatus::NonfiniteInput);

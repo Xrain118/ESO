@@ -41,3 +41,23 @@
 - `m2_fixture.yaml` 允许占位，只能用于 M2/M3 和经双重证明的 M8 SITL。
 - `quadrotor_hw` 将来保存测量值；任何替换必须保留单位、坐标、来源、不确定度和替换日期。
 - 标准重力可作为永不变化的物理常量进入代码；质量、惯量、几何、性能和限幅不得用宏固化。
+
+## 影子 ESO 参数
+
+`config/shadow_x500.yaml` 使用 x500 仿真标定和带水印的 `fixture.*` 质量、惯量及周期。以下参数均为启动期参数。默认机载配置的影子算法保持关闭。
+
+| 参数 | 单位和范围 | 默认 |
+|---|---|---|
+| `shadow.enabled` | 布尔值，开启时必须提供合法的带水印参数集 | false |
+| `shadow.match_tolerance_ms` | ms，正整数，且不大于输入超时 | 60 |
+| `shadow.input_timeout_ms` | ms，最大 1000 | 150 |
+| `shadow.thrust_n_per_unit`、`shadow.torque_nm_per_unit` | N／归一化单位和三轴 N·m／归一化单位，均为正 | 0，未提供 |
+| `shadow.position.alpha`、`shadow.attitude.alpha` | 三轴，s⁻¹，均为正 | 全 0，未提供 |
+| `shadow.position.epsilon`、`shadow.attitude.epsilon` | 三轴，各轴介于 0 和 1 之间 | 全 0，未提供 |
+| `shadow.eso.w`、`shadow.eso.d` | 变增益参数，分别要求大于 0 和不小于 0 | 0 和 −1，未提供 |
+
+x500 影子配置哈希覆盖去掉哈希值和水印后的整个 ROS 参数表，按排序后的紧凑 JSON 计算 SHA-256。近悬停标定的实测误差见 [T10 校核](m5_t10_report.md)。
+
+## x500 SITL 有限补偿
+
+`bounded.enabled` 默认为 false。`bounded.gain` 为启动期无量纲系数，默认 0.35，启用时范围为 [0, 0.35]。模式 2 复用 T10 影子标定，并要求 `use_sim_time`、`allow_placeholder_in_sitl`、推进中的仿真时钟和 PX4 专用分配反馈同时有效。专用配置 `config/bounded_x500.yaml` 默认启动模式 0、关闭控制输出。PX4 本地的独立限幅表和故障时序见 [M6 验收](m6_t11_report.md)。

@@ -1,0 +1,44 @@
+pregme_control:
+  ros__parameters:
+    mode: 0
+    enable_control_output: false
+    use_sim_time: true
+    allow_placeholder_in_sitl: true
+    simulation_clock_timeout_ms: 800
+    bounded:
+      enabled: true
+      gain: 0.35
+    status_rate_hz: 50.0
+    state_timeout_ms: 800
+    allocator_timeout_ms: 350
+    fixture:
+      has_placeholder: true
+      id: bounded_x500_v1
+      parameter_set_sha256: 14da5bc17dcad74f4fc6b136e56be52d11d684759c82b1608a1f974a5d569729
+      watermark: FIXTURE:bounded_x500_v1:14da5bc17dca
+      body_mass_kg: 2.0643
+      arm_mass_kg: 0.0
+      wheelbase_m: 0.4921
+      inertia_xx_kg_m2: 0.0239
+      inertia_yy_kg_m2: 0.0238
+      inertia_zz_kg_m2: 0.0440
+      expected_position_period_s: 0.02
+      expected_attitude_period_s: 0.01
+      minimum_period_s: 0.001
+      maximum_period_s: 0.15
+      desired_attitude_derivative_cutoff_hz: 3.0
+    shadow:
+      enabled: true
+      match_tolerance_ms: 60
+      input_timeout_ms: 150
+      thrust_n_per_unit: 27.8
+      torque_nm_per_unit: [5.5, 5.5, 0.72]
+      eso:
+        w: 0.5
+        d: 5.0
+      position:
+        alpha: [0.1, 0.1, 0.1]
+        epsilon: [0.5, 0.5, 0.5]
+      attitude:
+        alpha: [1.0, 1.0, 1.0]
+        epsilon: [0.25, 0.25, 0.25]

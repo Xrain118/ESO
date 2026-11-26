@@ -1,0 +1,198 @@
+--- a/msg/CMakeLists.txt
++++ b/msg/CMakeLists.txt
+@@ -59,6 +59,8 @@
+ 	Cpuload.msg
+ 	DatamanRequest.msg
+ 	DatamanResponse.msg
++	PregmeCorrection.msg
++	PregmeAllocation.msg
+ 	DebugArray.msg
+ 	DebugKeyValue.msg
+ 	DebugValue.msg
+--- /dev/null
++++ b/msg/PregmeCorrection.msg
+@@ -0,0 +1,5 @@
++uint64 timestamp
++uint64 timestamp_sample
++uint64 session
++float32[3] torque_delta
++float32 thrust_z_delta
+--- /dev/null
++++ b/msg/PregmeAllocation.msg
+@@ -0,0 +1,10 @@
++uint64 timestamp
++uint64 timestamp_sample
++uint64 session
++float32[3] native_torque
++float32 native_thrust_z
++float32[3] final_torque
++float32 final_thrust_z
++float32 blend
++bool eligible
++bool accepting
+--- a/src/modules/uxrce_dds_client/dds_topics.yaml
++++ b/src/modules/uxrce_dds_client/dds_topics.yaml
+@@ -4,6 +4,11 @@
+ #
+ #####
+ publications:
++  - topic: /fmu/out/pregme_allocation
++    type: eso_interfaces::msg::PregmeAllocation
++
++  - topic: /fmu/out/rate_ctrl_status
++    type: px4_msgs::msg::RateCtrlStatus
+ 
+   - topic: /fmu/out/actuator_motors
+     type: px4_msgs::msg::ActuatorMotors
+@@ -100,6 +105,8 @@
+ 
+ # Create uORB::Publication
+ subscriptions:
++  - topic: /fmu/in/pregme_correction
++    type: eso_interfaces::msg::PregmeCorrection
+   - topic: /fmu/in/register_ext_component_request
+     type: px4_msgs::msg::RegisterExtComponentRequest
+ 
+--- a/src/modules/control_allocator/ControlAllocator.hpp
++++ b/src/modules/control_allocator/ControlAllocator.hpp
+@@ -68,6 +68,10 @@
+ #include <uORB/PublicationMulti.hpp>
+ #include <uORB/Subscription.hpp>
+ #include <uORB/SubscriptionCallback.hpp>
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++#include <uORB/topics/pregme_correction.h>
++#include <uORB/topics/pregme_allocation.h>
++#endif
+ #include <uORB/topics/actuator_motors.h>
+ #include <uORB/topics/actuator_servos.h>
+ #include <uORB/topics/actuator_servos_trim.h>
+@@ -174,6 +178,17 @@
+ 	uint8_t _control_allocation_selection_indexes[NUM_ACTUATORS * ActuatorEffectiveness::MAX_NUM_MATRICES] {};
+ 	int _num_actuators[(int)ActuatorType::COUNT] {};
+ 
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++	void apply_pregme(matrix::Vector<float, NUM_AXES> &control, hrt_abstime now, float dt);
++	uORB::Subscription _pregme_sub{ORB_ID(pregme_correction)};
++	uORB::Publication<pregme_allocation_s> _pregme_pub{ORB_ID(pregme_allocation)};
++	pregme_correction_s _correction{};
++	matrix::Vector<float, 4> _pregme_target{}, _pregme_delta{};
++	uint64_t _expired_session{};
++	float _pregme_blend{};
++	bool _pregme_x500{}, _pregme_native{}, _pregme_failsafe{};
++#endif
++
+ 	// Inputs
+ 	uORB::SubscriptionCallbackWorkItem _vehicle_torque_setpoint_sub{this, ORB_ID(vehicle_torque_setpoint)};  /**< vehicle torque setpoint subscription */
+ 	uORB::Subscription _vehicle_thrust_setpoint_sub{ORB_ID(vehicle_thrust_setpoint)};	 /**< vehicle thrust setpoint subscription */
+--- a/src/modules/control_allocator/ControlAllocator.cpp
++++ b/src/modules/control_allocator/ControlAllocator.cpp
+@@ -104,9 +104,74 @@
+ 	return true;
+ }
+ 
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++void ControlAllocator::apply_pregme(matrix::Vector<float, NUM_AXES> &control, hrt_abstime now, float dt)
++{
++	// The native setpoint remains the base on every allocation cycle.
++	constexpr float limits[] = {0.012f, 0.012f, 0.010f, 0.035f};
++	constexpr float rates[] = {0.024f, 0.024f, 0.020f, 0.070f};
++	const bool eligible = _armed && _pregme_native && !_pregme_failsafe && !_handled_motor_failure_bitmask;
++	pregme_correction_s incoming{};
++	if (_pregme_sub.update(&incoming) && incoming.timestamp > _correction.timestamp &&
++	    incoming.timestamp <= now && now - incoming.timestamp < 120_ms) {
++		_correction = incoming;
++	}
++
++	const bool finite = matrix::Vector3f(_correction.torque_delta).isAllFinite() && PX4_ISFINITE(_correction.thrust_z_delta);
++	const bool fresh = _correction.timestamp > 0 && _correction.timestamp <= now && now - _correction.timestamp < 120_ms &&
++			   _correction.timestamp_sample > 0 && _correction.timestamp_sample <= now && now - _correction.timestamp_sample < 150_ms;
++	const bool accept = eligible && fresh && finite && _correction.session != 0 && _correction.session != _expired_session;
++	if (!accept && _correction.session) {
++		_expired_session = _correction.session;
++	}
++	if (!eligible) {
++		_pregme_delta.setZero();
++		_pregme_blend = 0.f;
++	} else {
++		_pregme_blend = math::constrain(_pregme_blend + (accept ? dt : -dt), 0.f, 1.f);
++	}
++
++	pregme_allocation_s report{};
++	report.timestamp = now;
++	report.timestamp_sample = _timestamp_sample;
++	report.session = _correction.session;
++	report.eligible = eligible;
++	report.accepting = accept;
++	report.blend = _pregme_blend;
++	for (int i = 0; i < 4; ++i) {
++		const int axis = i == 3 ? 5 : i;
++		const float base = control(axis);
++		if (accept) {
++			const float request = i == 3 ? _correction.thrust_z_delta : _correction.torque_delta[i];
++			_pregme_target(i) = math::constrain(request, -limits[i], limits[i]);
++		}
++		const float target = _pregme_blend * _pregme_target(i);
++		_pregme_delta(i) += math::constrain(target - _pregme_delta(i), -rates[i] * dt, rates[i] * dt);
++		// Preserve native authority at the rails; never clip the baseline itself.
++		_pregme_delta(i) = math::constrain(_pregme_delta(i), math::min(0.f, -1.f - base),
++					math::max(0.f, (i == 3 ? 0.f : 1.f) - base));
++		control(axis) += _pregme_delta(i);
++		if (i == 3) {
++			report.native_thrust_z = base;
++			report.final_thrust_z = control(axis);
++		} else {
++			report.native_torque[i] = base;
++			report.final_torque[i] = control(axis);
++		}
++	}
++	_pregme_pub.publish(report);
++}
++#endif
++
+ void
+ ControlAllocator::parameters_updated()
+ {
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++	int32_t autostart = 0, rotors = 0;
++	param_get(param_find("SYS_AUTOSTART"), &autostart);
++	param_get(param_find("CA_ROTOR_COUNT"), &rotors);
++	_pregme_x500 = autostart == 4001 && rotors == 4 && _param_ca_airframe.get() == 0 && _param_ca_method.get() == 2;
++#endif
+ 	_has_slew_rate = false;
+ 
+ 	for (int i = 0; i < MAX_NUM_MOTORS; ++i) {
+@@ -348,6 +413,9 @@
+ 
+ 		if (_vehicle_status_sub.update(&vehicle_status)) {
+ 
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++			_pregme_failsafe = vehicle_status.failsafe;
++#endif
+ 			_armed = vehicle_status.arming_state == vehicle_status_s::ARMING_STATE_ARMED;
+ 
+ 			ActuatorEffectiveness::FlightPhase flight_phase{ActuatorEffectiveness::FlightPhase::HOVER_FLIGHT};
+@@ -380,6 +448,12 @@
+ 
+ 		if (_vehicle_control_mode_sub.update(&vehicle_control_mode)) {
+ 			_publish_controls = vehicle_control_mode.flag_control_allocation_enabled;
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++			_pregme_native = _publish_controls && vehicle_control_mode.flag_control_offboard_enabled &&
++					 vehicle_control_mode.flag_control_position_enabled && vehicle_control_mode.flag_control_velocity_enabled &&
++					 vehicle_control_mode.flag_control_attitude_enabled && vehicle_control_mode.flag_control_rates_enabled &&
++					 !vehicle_control_mode.flag_control_termination_enabled;
++#endif
+ 		}
+ 	}
+ 
+@@ -419,6 +493,11 @@
+ 		c[0](3) = _thrust_sp(0);
+ 		c[0](4) = _thrust_sp(1);
+ 		c[0](5) = _thrust_sp(2);
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++		if (_pregme_x500) {
++			apply_pregme(c[0], now, dt);
++		}
++#endif
+ 
+ 		if (_num_control_allocation > 1) {
+ 			if (_vehicle_torque_setpoint1_sub.copy(&vehicle_torque_setpoint)) {

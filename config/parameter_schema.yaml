@@ -150,3 +150,26 @@ topics:
     - reference                       # 位置参考设定点
     - native_thrust                   # PX4 原生推力设定点
     - native_torque                   # PX4 原生力矩设定点
+
+# Read-only observer profile. These parameters are startup-only.
+shadow:
+  mutable: false
+  enabled: {type: boolean, default: false}
+  match_tolerance_ms: {type: integer, unit: ms, exclusive_minimum: 0, default: 60}
+  input_timeout_ms: {type: integer, unit: ms, maximum: 1000, default: 150}
+  thrust_n_per_unit: {type: number, unit: N, exclusive_minimum: 0.0, default: 0.0}
+  torque_nm_per_unit: {type: number_array, length: 3, unit: N*m, exclusive_minimum: 0.0}
+  eso:
+    w: {type: number, exclusive_minimum: 0.0, default: 0.0}
+    d: {type: number, minimum: 0.0, default: -1.0}
+  position:
+    alpha: {type: number_array, length: 3, unit: s^-1, exclusive_minimum: 0.0}
+    epsilon: {type: number_array, length: 3, exclusive_minimum: 0.0, exclusive_maximum: 1.0}
+  attitude:
+    alpha: {type: number_array, length: 3, unit: s^-1, exclusive_minimum: 0.0}
+    epsilon: {type: number_array, length: 3, exclusive_minimum: 0.0, exclusive_maximum: 1.0}
+
+# Mode 2 companion settings; allocator limits are independently enforced in the SITL patch.
+bounded:
+  enabled: {type: boolean, default: false, mutable: false}
+  gain: {type: number, unit: dimensionless, minimum: 0.0, maximum: 0.35, default: 0.35, mutable: false}

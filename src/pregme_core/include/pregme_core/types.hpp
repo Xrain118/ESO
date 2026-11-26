@@ -56,6 +56,7 @@ enum Fault : std::uint32_t {
   FaultNotOffboard = 1U << 18,
   FaultFailsafe = 1U << 19,
   FaultReentryRequired = 1U << 20,
+  FaultControlComputation = 1U << 21,
 };
 
 // 复位/纪元切换原因位。节点在估计器计数器变化或 PX4 时间戳整体回退时
@@ -105,10 +106,5 @@ struct ControlOutput {
   std::array<float, 3> torque_frd{};
   bool valid{false};
 };
-
-// 算法就绪硬门：这里刻意返回常量 false，不近似论文公式。
-// 只有当公式追踪、黄金向量验证和测试全部落地后，才允许把它改为 true；
-// source_contract 测试会检查调用点存在，防止绕过这道门。
-constexpr bool algorithm_ready() noexcept {return false;}
 
 }  // namespace pregme

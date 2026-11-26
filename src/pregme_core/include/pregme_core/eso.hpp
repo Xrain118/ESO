@@ -61,8 +61,11 @@ class VariableGainEso
 public:
   explicit VariableGainEso(const EsoConfig & config) noexcept;
 
+  // By default u is held from this sample forward. A caller with actuator history
+  // can instead supply the input that was applied over the elapsed interval.
   [[nodiscard]] EsoUpdate update(
-    const Vector3d & y, const Vector3d & u, std::uint64_t timestamp_us) noexcept;
+    const Vector3d & y, const Vector3d & u, std::uint64_t timestamp_us,
+    bool input_for_elapsed_interval = false) noexcept;
   void reset() noexcept;
 
   [[nodiscard]] bool initialized() const noexcept {return initialized_;}

@@ -1,0 +1,125 @@
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+#include "pregme_core/envelope.hpp"
+#include "pregme_core/eso.hpp"
+#include "pregme_core/known_input.hpp"
+#include "pregme_core/preset_trajectory.hpp"
+#include "pregme_core/types.hpp"
+
+namespace pregme
+{
+
+struct TrackingConfig {
+  EnvelopeParameters envelope{};
+  Vector3d preset_c{};
+  Vector3d lambda{};
+  Vector3d gain{};
+  EsoConfig eso{};
+};
+
+struct FullControlConfig {
+  double mass_kg{};
+  Matrix3dRowMajor inertia_frd_kg_m2{};
+  TrackingConfig position{};
+  TrackingConfig attitude{};
+  double derivative_cutoff_hz{20.0};
+  double thrust_n_per_unit{};
+  Vector3d torque_nm_per_unit{};
+  double thrust_limit{};
+  Vector3d torque_limit{};
+  double thrust_rate_per_s{};
+  Vector3d torque_rate_per_s{};
+  double takeoff_height_m{1.0};
+  double takeoff_time_s{5.0};
+  double hover_time_s{4.0};
+  Vector3d translation_ned_m{0.35, 0.0, 0.0};
+  double yaw_change_rad{0.25};
+  double maneuver_time_s{5.0};
+};
+
+struct ForceResult {
+  Vector3d force_ned_n{};
+  Vector3d sliding{};
+};
+
+struct AttitudeError {
+  Vector3d quaternion_vector{};
+  Vector3d quaternion_vector_dot{};
+  Vector3d omega_error{};
+};
+
+struct FullControlSample {
+  InputState state{};
+  bool landed{};
+};
+
+struct FullControlResult {
+  const char * failure_stage{};
+  ControlOutput command{};
+  PositionReference reference{};
+  Vector3d force_ned_n{};
+  Vector3d torque_frd_nm{};
+  Vector3d position_margin{};
+  Vector3d attitude_margin{};
+};
+
+[[nodiscard]] bool is_valid(const FullControlConfig & config) noexcept;
+[[nodiscard]] inline bool algorithm_ready(const FullControlConfig & config) noexcept
+{
+  return is_valid(config);
+}
+
+[[nodiscard]] ForceResult position_force(
+  double mass_kg, const TrackingConfig & config, const Vector3d & error,
+  const Vector3d & error_dot, const Vector3d & beta, const Vector3d & beta_dot,
+  const Vector3d & beta_ddot, const Vector3d & desired_acceleration,
+  const Vector3d & disturbance) noexcept;
+
+// Rotations are row-major FRD-to-NED matrices. The reference rates are in desired FRD.
+[[nodiscard]] bool attitude_error(
+  const Matrix3dRowMajor & rotation, const Matrix3dRowMajor & desired,
+  const Vector3d & omega, const Vector3d & desired_omega, AttitudeError & output) noexcept;
+
+[[nodiscard]] bool attitude_torque(
+  const Matrix3dRowMajor & rotation, const Matrix3dRowMajor & desired,
+  const Matrix3dRowMajor & inertia, const TrackingConfig & config,
+  const Vector3d & omega, const Vector3d & desired_omega, const Vector3d & desired_omega_dot,
+  const Vector3d & beta, const Vector3d & beta_dot, const Vector3d & beta_ddot,
+  const Vector3d & disturbance, Vector3d & torque_nm) noexcept;
+
+[[nodiscard]] ControlOutput normalized_command(
+  const FullControlConfig & config, double thrust_n, const Vector3d & torque_nm,
+  const ControlOutput & previous, double dt) noexcept;
+
+class FullController
+{
+public:
+  explicit FullController(const FullControlConfig & config) noexcept;
+  void reset() noexcept;
+  [[nodiscard]] bool step(
+    const FullControlSample & sample, FullControlResult & result) noexcept;
+  void commit(const ControlOutput & command) noexcept {previous_ = command;}
+
+private:
+  FullControlConfig config_{};
+  ActuationCalibration calibration_{};
+  VariableGainEso position_eso_;
+  VariableGainEso attitude_eso_;
+  PresetTrajectoryParameters position_preset_{};
+  PresetTrajectoryParameters attitude_preset_{};
+  Vector3d origin_{};
+  double yaw_origin_{};
+  std::uint64_t start_us_{};
+  std::uint64_t last_us_{};
+  std::array<double, 4> desired_quaternion_{1.0, 0.0, 0.0, 0.0};
+  Vector3d desired_omega_{};
+  Vector3d desired_omega_dot_{};
+  ControlOutput previous_{};
+  bool was_landed_{true};
+  bool configured_{};
+};
+
+}  // namespace pregme

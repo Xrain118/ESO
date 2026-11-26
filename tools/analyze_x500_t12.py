@@ -1,0 +1,279 @@
+"""Replay one x500 T12 flight. All joins use PX4 simulation/sample time."""
+import argparse
+from bisect import bisect_right
+from collections import defaultdict
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+
+import numpy as np
+import yaml
+from rclpy.serialization import deserialize_message
+from rosidl_runtime_py.utilities import get_message
+
+IN = "/fmu/in/"
+OUT = "/fmu/out/"
+STATUS = "/eso/pregme/status"
+
+
+def read_bag(path):
+    stream = defaultdict(list)
+    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+        topics = {i: (name, get_message(typ)) for i, name, typ in db.execute(
+            "select id,name,type from topics")}
+        for tid, blob in db.execute("select topic_id,data from messages order by timestamp,id"):
+            name, typ = topics[tid]
+            if name != "/clock":
+                stream[name].append(deserialize_message(blob, typ))
+    return stream
+
+
+def matrix_from_rotors(params):
+    # PX4 vertical multirotor effectiveness, then its pseudoinverse column scaling.
+    rows = []
+    for i in range(4):
+        x, y, km, ct = (params[f"CA_ROTOR{i}_{key}"] for key in ("PX", "PY", "KM", "CT"))
+        rows.append(np.array([-y, x, km, -1.0]) * ct)
+    mix = np.linalg.inv(np.array(rows).T)
+    rp = max(np.linalg.norm(col) / np.sqrt(np.count_nonzero(abs(col) > .001) / 2)
+             for col in mix[:, :2].T)
+    mix /= [rp, rp, np.max(mix[:, 2]), np.mean(abs(mix[:, 3]))]
+    mix[abs(mix) < .001] = 0
+    return mix
+
+
+def verify_ownership(graph, fault):
+    for phase in ("before_takeover", "active"):
+        rows = graph[phase]
+        for topic in ("offboard_control_mode", "vehicle_thrust_setpoint", "vehicle_torque_setpoint"):
+            expected = "pregme_sitl_probe" if fault == "drop_thrust" and topic == "vehicle_thrust_setpoint" else "pregme_control"
+            assert [e["node"] for e in rows[topic]] == [expected]
+            assert rows[topic] == graph["before_takeover"][topic]
+        if fault == "drop_thrust":
+            assert [e["node"] for e in rows["intended_thrust"]] == ["pregme_control"]
+        assert not any(rows[t] for t in ("actuator_motors", "actuator_servos", "pregme_correction"))
+
+
+def check_output(pairs, by_sample, cfg):
+    # Order the vector as [roll, pitch, yaw, positive collective] for this calculation.
+    scales = np.array([*cfg["torque_nm_per_unit"], cfg["thrust_n_per_unit"]])
+    limits = np.array([*cfg["torque_limit"], cfg["thrust_limit"]])
+    rates = np.array([*cfg["torque_rate_per_s"], cfg["thrust_rate_per_s"]])
+    previous = np.zeros(4)
+    old_stamp = None
+    peak, peak_rate = previous.copy(), previous.copy()
+    error = 0.
+    matched = ramp = capped = 0
+    clipped_axes = np.zeros(4, dtype=int)
+    for stamp, thrust, torque in pairs:
+        v = np.array([*torque.xyz, -thrust.xyz[2]], dtype=float)
+        assert np.isfinite(v).all() and thrust.xyz[0] == thrust.xyz[1] == 0
+        assert 0 <= v[3] and np.all(abs(v) <= limits + 1e-6)
+        assert sum(abs(v[:3])) <= min(v[3],1.-v[3]) + 1e-6
+        dt = cfg.get("minimum_period_s", .001) if old_stamp is None else (stamp-old_stamp)*1e-6
+        assert dt > 0
+        peak = np.maximum(peak,abs(v))
+        peak_rate = np.maximum(peak_rate,abs(v-previous)/dt)
+        if stamp in by_sample:
+            row = by_sample[stamp]
+            np.testing.assert_array_equal(row.torque_setpoint_frd, torque.xyz)
+            np.testing.assert_array_equal(row.thrust_setpoint_frd, thrust.xyz)
+            assert row.reference_timestamp == stamp
+            assert min(row.position_envelope_margin_m) > 0 and min(row.attitude_envelope_margin) > 0
+            demand = np.array([*row.torque_demand_frd_nm, np.linalg.norm(
+                np.asarray(row.thrust_demand_ned_n, dtype=float))]) / scales
+            assert np.isfinite(demand).all()
+            target = np.clip(demand, -limits, limits)
+            s = sum(abs(target[:3]))
+            if s > min(target[3], 1.-target[3]):
+                target[:3] *= min(target[3], 1.-target[3])/s
+            seconds = max(abs(target-previous)/rates)
+            fraction = min(1.,dt/seconds) if seconds > 0 else 1.
+            error = max(error, float(max(abs(previous+fraction*(target-previous)-v))))
+            clipped_axes += abs(demand) > limits
+            capped += int(np.any(abs(demand) > limits))
+            ramp += int(fraction < 1)
+            matched += 1
+        previous, old_stamp = v, stamp
+    assert matched >= .98 * len(pairs) and error < 2e-6 and ramp > 10, (matched,error,ramp)
+    assert np.all(peak_rate < rates + 1e-4), peak_rate
+    return dict(formula_samples=matched, max_normalization_error=error,
+                demand_clipped_samples=capped, clipped_by_axis=clipped_axes.tolist(), slew_limited_samples=ramp,
+                peak_torque_xyz_collective=peak.tolist(), peak_rate_per_s=peak_rate.tolist())
+
+
+def replay(directory):
+    flight = json.loads((directory/"flight.json").read_text())
+    fault, phases = flight["fault"], flight["phases_us"]
+    verify_ownership(flight["publishers"], fault)
+    cfg = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]["full_control"]
+    params = {k:float(v) for k,v in (line.split() for line in (directory/"px4_params.txt").read_text().splitlines())}
+    assert [params[k] for k in ("SYS_AUTOSTART","CA_AIRFRAME","CA_ROTOR_COUNT","CA_METHOD","CA_PGM_PAIR")] == [4001,0,4,2,1]
+    assert params["COM_OBL_RC_ACT"] == 4 and params["COM_OF_LOSS_T"] == .5
+    bag = next((directory/"dds").glob("*.db3"))
+    data = read_bag(bag)
+    wire = {x.timestamp_sample:x for x in data[IN+"vehicle_thrust_setpoint"]}
+    thrust_source = "/pregme_test/intended_thrust" if fault == "drop_thrust" else IN+"vehicle_thrust_setpoint"
+    thrust = {x.timestamp_sample:x for x in data[thrust_source]}
+    torques = data[IN+"vehicle_torque_setpoint"]
+    keys = [x.timestamp_sample for x in torques]
+    assert keys and sorted(thrust) == keys and len(set(keys)) == len(keys)
+    # The wall timer can revisit the same angular sample; only new PX4 samples drive a command.
+    assert keys[-1] - keys[0] >= 18_900_000
+    assert max(np.diff(keys)) <= cfg["maximum_period_s"] * 1e6
+    pairs = [(stamp, thrust[stamp], torque) for stamp,torque in zip(keys,torques)]
+    assert all(t.timestamp == q.timestamp for _,t,q in pairs)
+    assert all(q.timestamp_sample <= q.timestamp + 16000 for q in torques)
+    status = [s for s in data[STATUS] if s.active_mode == 3 and s.output_enabled]
+    by_sample = {s.angular_velocity_timestamp_sample:s for s in status}
+    output = check_output(pairs, by_sample, cfg)
+    if cfg["thrust_limit"] == .734:
+        assert output["clipped_by_axis"][3] > 0 and sum(output["clipped_by_axis"][:3]) > 0
+    first, last = torques[0].timestamp, torques[-1].timestamp
+    heartbeat = data[IN+"offboard_control_mode"]
+    assert all(m.thrust_and_torque and not any([m.position,m.velocity,m.acceleration,m.attitude,
+                                               m.body_rate,m.direct_actuator]) for m in heartbeat)
+    assert first - heartbeat[0].timestamp > 1_000_000
+    # Correlate the live ROS graph with the command, the firmware's two setpoint mirrors,
+    # the actual allocation input and actuator output. DDS output mirrors are rate-limited.
+    commands = {s: q for s,_,q in pairs}
+    flags = data[OUT+"vehicle_control_mode"]
+    times = [f.timestamp for f in flags]
+    for q in torques:
+        ix = bisect_right(times, q.timestamp) - 1
+        assert ix >= 0
+        f = flags[ix]
+        assert f.flag_control_allocation_enabled and f.flag_control_offboard_enabled
+        assert not any([f.flag_control_position_enabled,f.flag_control_velocity_enabled,
+                        f.flag_control_attitude_enabled,f.flag_control_rates_enabled])
+    def during(messages, end=last):
+        return [m for m in messages if first <= m.timestamp <= end]
+
+    good = during(data[OUT+"pregme_allocation"], phases["stopped"]-1)
+    good = [m for m in good if m.timestamp_sample >= keys[0]]
+    assert all(m.timestamp_sample in wire and m.timestamp_sample in commands for m in good)
+    assert len(good) >= .85 * len(wire)
+    motors = {m.timestamp_sample:m for m in during(data[OUT+"actuator_motors"],phases["stopped"]-1)}
+    mix = matrix_from_rotors(params)
+    motor_errors, outputs = [], []
+    for a in good:
+        s = a.timestamp_sample
+        assert not a.accepting and a.blend == 0
+        assert list(a.final_torque) == list(commands[s].xyz) == list(a.native_torque)
+        assert a.final_thrust_z == wire[s].xyz[2] == a.native_thrust_z
+        if s in motors:
+            motor = np.asarray(motors[s].control, dtype=float)
+            assert np.isfinite(motor[:4]).all() and np.isnan(motor[4:]).all()
+            assert np.all((0 <= motor[:4]) & (motor[:4] <= 1))
+            outputs.append(motor[:4])
+            if fault != "actuator_limit" or a.timestamp < phases["injection"]:
+                expect = mix @ np.array([*a.final_torque, a.final_thrust_z])
+                motor_errors.append(float(max(abs(motor[:4]-expect))))
+    assert len(outputs) >= .9 * len(good) and max(motor_errors) < 3e-5, (len(outputs), max(motor_errors))
+    for topic,source in (("vehicle_torque_setpoint",commands),("vehicle_thrust_setpoint",wire)):
+        mirror = during(data[OUT+topic],last)
+        selected = [m for m in mirror if m.timestamp_sample >= keys[0]]
+        assert len(selected) >= .85 * len(source)
+        assert all(m.timestamp_sample in source and list(m.xyz) == list(source[m.timestamp_sample].xyz) for m in selected)
+
+    raw = data[OUT+"control_allocator_status"]
+    def residual(m):
+        return float(max(abs(v) for v in (*m.unallocated_thrust,*m.unallocated_torque)))
+    nominal = [residual(m) for m in during(raw,phases["injection"]-1)]
+    assert len(nominal) > 500 and max(nominal) < .005
+    expected_flag = {"drop_position":2,"reset_position":128,"saturation":32,"envelope":2097152,
+                     "drop_thrust":32,"actuator_limit":32}[fault]
+    events = data["/eso/pregme/safety_event"]
+    stopped = next(e for e in events if e.timestamp >= phases["injection"]-16000 and
+                   e.requested_mode == 3 and e.fault_flags & expected_flag and e.fault_flags & 1048576)
+    assert last <= stopped.timestamp and heartbeat[-1].timestamp <= stopped.timestamp
+    assert all(s.active_mode != 3 and not s.output_enabled for s in data[STATUS] if s.timestamp >= stopped.timestamp)
+    vehicles = data[OUT+"vehicle_status_v1"]
+    landing = next(m for m in vehicles if m.timestamp >= stopped.timestamp and m.nav_state == m.NAVIGATION_STATE_AUTO_LAND)
+    assert any(m.timestamp >= landing.timestamp and m.arming_state != m.ARMING_STATE_ARMED for m in vehicles)
+    assert 0 < landing.timestamp-last < 1_500_000
+    if fault == "drop_thrust":
+        assert len(keys)-len(wire) >= 15 and keys[-1]-max(wire) > 250000
+    duration = 0.
+    if fault in ("saturation","actuator_limit"):
+        feed = data["/pregme_test/allocator"] if fault == "saturation" else raw
+        begin = None
+        for m in during(feed,stopped.timestamp):
+            if m.timestamp >= phases["injection"]-16000 and residual(m) > .05:
+                if begin is None:
+                    begin = m.timestamp
+                duration = max(duration,(m.timestamp-begin)*1e-6)
+            else:
+                begin = None
+        assert duration >= .24, duration  # last DDS observation before the 250 ms control tick
+    before = [s for s in status if s.timestamp <= phases["injection"]][-1]
+    return dict(fault=fault, commands=len(pairs), wire_thrust=len(wire), allocation_samples=len(good),
+                motor_samples=len(outputs), motor_reconstruction_max_error=max(motor_errors),
+                residual_nominal_max=max(nominal), residual_raw_max=max(map(residual,during(raw,stopped.timestamp))),
+                significant_residual_observed_s=duration, fault_reason=stopped.reason,
+                fault_to_stop_ms=(stopped.timestamp-phases.get("load",phases["injection"]))*1e-3,
+                last_command_to_land_mode_ms=(landing.timestamp-last)*1e-3,
+                hover_thrust_z=float(before.thrust_setpoint_frd[2]),
+                terminal_error_ned_m=(np.array(before.position_ned)-before.reference_position_ned).tolist(),
+                envelope_min_m=float(min(min(s.position_envelope_margin_m) for s in status)),
+                envelope_min_q=float(min(min(s.attitude_envelope_margin) for s in status)),
+                bag_sha256=hashlib.sha256(bag.read_bytes()).hexdigest(), **output)
+
+
+def plot_flight(directory, output):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    flight = json.loads((directory / "flight.json").read_text())
+    phase = flight["phases_us"]
+    origin = phase["active"]
+    def seconds(rows):
+        return [(m.timestamp - origin) * 1e-6 for m in rows]
+
+    bag = read_bag(next((directory / "dds").glob("*.db3")))
+    fig, ax = plt.subplots(5, 1, figsize=(9, 9), sharex=True, constrained_layout=True)
+    status = [m for m in bag[STATUS] if m.active_mode == 3 and m.output_enabled]
+    t = seconds(status)
+    error = np.array([m.position_ned for m in status]) - [m.reference_position_ned for m in status]
+    ax[0].plot(t, error)
+    ax[0].set_ylabel("N/E/D error (m)")
+    cfg = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]["full_control"]
+    ax[1].plot(t, [np.linalg.norm(m.thrust_demand_ned_n)/cfg["thrust_n_per_unit"] for m in status], label="Demand")
+    ax[1].plot(t, [-m.thrust_setpoint_frd[2] for m in status], label="Sent")
+    ax[1].axhline(cfg["thrust_limit"], lw=.7, ls=":", color="0.4")
+    ax[1].set_ylabel("Collective (norm.)")
+    ax[1].legend(loc="upper left", ncol=2)
+    ax[2].plot(t,[m.torque_setpoint_frd for m in status])
+    ax[2].set_ylabel("FRD torque (norm.)")
+    for topic, style in ((OUT+"control_allocator_status","-"),("/pregme_test/allocator",":")):
+        rows = bag[topic]
+        ax[3].plot(seconds(rows),[max(abs(x) for x in (*m.unallocated_thrust,*m.unallocated_torque))
+                                  for m in rows],style,label="PX4" if style=="-" else "Test relay")
+    ax[3].axhline(.05,lw=.7,ls="--",color="0.4")
+    ax[3].set_ylabel("Residual (norm.)")
+    ax[3].legend(loc="upper left", ncol=2)
+    motors = bag[OUT+"actuator_motors"]
+    ax[4].plot(seconds(motors),[m.control[:4] for m in motors])
+    ax[4].set_ylabel("Motors 1–4")
+    ax[4].set_xlabel("PX4 simulation time from takeover (s)")
+    for a in ax:
+        for key, color in (("injection","#92491b"),("stopped","#a02020"),("land_mode","#27614f")):
+            a.axvline((phase[key]-origin)*1e-6,color=color,ls="--",lw=.8)
+        a.grid(alpha=.2)
+    sha = hashlib.sha256((directory/"profile.yaml").read_bytes()).hexdigest()[:12]
+    fig.suptitle(f"gz_x500  |  mode 3  |  {directory.name}  |  PX4 54f0455ffc + T11/T12  |  profile {sha}"
+                 "\nDashed event markers: fault (brown), output stop (red), Auto Land (green)", fontsize=11)
+    fig.savefig(output, dpi=140)
+    plt.close(fig)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--plot", type=Path, help="write the command and fallback timeline")
+    args = parser.parse_args()
+    print(json.dumps(replay(args.directory), indent=2, allow_nan=False))
+    if args.plot:
+        plot_flight(args.directory, args.plot)

@@ -3,21 +3,22 @@
 
 在真实 ROS 2 运行时中启动节点，测试进程扮演 PX4 和地面端：
   - 向八个 /fmu/out/* 话题注入健康输入；
-  - 监听三个 /fmu/in/* 控制话题，统计节点是否越权发布控制；
+  - 监听四个 /fmu/in/* 控制话题，统计节点是否越权发布控制；
   - 通过参数服务切换模式、尝试修改启动期参数；
   - 断言「算法未就绪时，任何模式都必须保持输出静默」以及参数白名单生效。
 
-注意：真正让算法就绪还需要 M2/M3 的实现；这里锁死的是当前的安全边界。
+本用例使用未许可主动控制的参数配置。
 """
 
 import time
 import unittest
+from pathlib import Path
 
 import launch
 import launch_ros.actions
 import launch_testing.actions
 import rclpy
-from eso_interfaces.msg import PregmeStatus
+from eso_interfaces.msg import PregmeCorrection, PregmeStatus
 from px4_msgs.msg import ControlAllocatorStatus
 from px4_msgs.msg import OffboardControlMode
 from px4_msgs.msg import VehicleAngularVelocity
@@ -39,7 +40,10 @@ def generate_test_description():
         package="pregme_control",
         executable="pregme_control_node",
         output="screen",
-        parameters=[{"status_rate_hz": 100.0}],
+        parameters=[
+            str(Path(__file__).resolve().parents[3] / "config" / "shadow_x500.yaml"),
+            {"mode": 0, "status_rate_hz": 100.0, "use_sim_time": False},
+        ],
     )
     return (
         launch.LaunchDescription(
@@ -58,11 +62,14 @@ class TestNodeSafety(unittest.TestCase):
         """建立测试节点、输出监听器、参数客户端和八个输入发布器。"""
         rclpy.init()
         cls.node = rclpy.create_node("pregme_control_safety_test")
-        # 计数节点向三个 /fmu/in 话题发布控制消息的次数；期望始终为 0。
-        cls.output_counts = {"mode": 0, "thrust": 0, "torque": 0}
+        # 计数节点向四个 /fmu/in 话题发布控制消息的次数；期望始终为 0。
+        cls.output_counts = {"mode": 0, "thrust": 0, "torque": 0, "correction": 0}
         # 缓存最新一条 PregmeStatus，供断言读取。
         cls.latest_status = None
         cls.subscriptions = [
+            cls.node.create_subscription(
+                PregmeCorrection, "/fmu/in/pregme_correction", lambda _: cls._increment("correction"), 10
+            ),
             cls.node.create_subscription(
                 OffboardControlMode,
                 "/fmu/in/offboard_control_mode",
@@ -161,7 +168,7 @@ class TestNodeSafety(unittest.TestCase):
         return False
 
     @classmethod
-    def _publish_valid_inputs(cls):
+    def _publish_valid_inputs(cls, reference_valid=True, position_reset_counter=0):
         """注入一组全部健康、时间戳统一递增的 PX4 输入。
 
         每个字段都按节点的 valid 判据填写：位置/速度四个有效位为真、
@@ -177,6 +184,7 @@ class TestNodeSafety(unittest.TestCase):
         local.z_valid = True
         local.v_xy_valid = True
         local.v_z_valid = True
+        local.xy_reset_counter = position_reset_counter
         cls.input_publishers["local"].publish(local)
 
         attitude = VehicleAttitude()
@@ -214,7 +222,7 @@ class TestNodeSafety(unittest.TestCase):
         reference.vy = 0.0
         reference.vz = 0.0
         reference.acceleration = [0.0, 0.0, 0.0]
-        reference.yaw = 0.0
+        reference.yaw = 0.0 if reference_valid else float("nan")
         reference.yawspeed = 0.0
         cls.input_publishers["reference"].publish(reference)
 
@@ -231,11 +239,11 @@ class TestNodeSafety(unittest.TestCase):
         cls.input_publishers["native_torque"].publish(native_torque)
 
     @classmethod
-    def _spin_with_inputs(cls, duration_s):
+    def _spin_with_inputs(cls, duration_s, reference_valid=True, position_reset_counter=0):
         """在指定时长内持续注入健康输入，避免节点超时进入故障状态。"""
         deadline = time.monotonic() + duration_s
         while time.monotonic() < deadline:
-            cls._publish_valid_inputs()
+            cls._publish_valid_inputs(reference_valid, position_reset_counter)
             rclpy.spin_once(cls.node, timeout_sec=0.02)
 
     @classmethod
@@ -266,7 +274,7 @@ class TestNodeSafety(unittest.TestCase):
         """核心算法未就绪时，模式 0~3 都不能向 PX4 发布任何控制指令。
 
         即使健康输入齐全、输出开关已打开、模式被切到 3，节点也必须保持
-        三个 /fmu/in 话题零发布；同时各通道有效位应全部置位（255）。
+        四个 /fmu/in 话题零发布；同时各通道有效位应全部置位（255）。
         """
         self.assertTrue(
             self._spin_until(lambda: self.latest_status is not None),
@@ -294,8 +302,45 @@ class TestNodeSafety(unittest.TestCase):
 
         self.assertEqual(
             self.output_counts,
-            {"mode": 0, "thrust": 0, "torque": 0},
+            {"mode": 0, "thrust": 0, "torque": 0, "correction": 0},
         )
+
+    def test_shadow_updates_without_reference_or_writes(self):
+        for mode in (0, 1):
+            response = self._set_mode_and_enable(mode)
+            self.assertTrue(all(result.successful for result in response.results))
+            self._spin_with_inputs(10.0, reference_valid=False)
+            status = self.latest_status
+            self.assertEqual(status.requested_mode, mode)
+            self.assertFalse(status.output_enabled)
+            self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
+            if mode == 0:
+                self.assertEqual(status.eso_update_count, 0)
+            else:
+                self.assertEqual(status.active_mode, 1)
+                self.assertEqual(status.fault_flags & PregmeStatus.FAULT_REFERENCE, 0)
+                self.assertGreater(status.eso_update_count, 100)
+                self.assertEqual(status.position_eso_status, 1)
+                self.assertEqual(status.attitude_eso_status, 1)
+                self.assertAlmostEqual(status.position_eso_dt_s, 0.01)
+                self.assertAlmostEqual(status.attitude_eso_dt_s, 0.01)
+        reset_before = self.latest_status.reset_count
+        update_before = self.latest_status.eso_update_count
+        self._publish_valid_inputs(reference_valid=False, position_reset_counter=1)
+        self.assertTrue(self._spin_until(
+            lambda: self.latest_status.reset_count > reset_before
+            and self.latest_status.position_eso_timestamp_sample == 0
+        ))
+        self._spin_with_inputs(0.2, reference_valid=False, position_reset_counter=1)
+        self.assertGreater(self.latest_status.eso_update_count, update_before)
+        self.assertEqual(self.latest_status.position_eso_status, 1)
+        self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
+        count_before = self.latest_status.eso_fault_count
+        self.assertTrue(self._spin_until(
+            lambda: self.latest_status.eso_fault_count > count_before
+            and self.latest_status.position_eso_timestamp_sample == 0
+            and self.latest_status.attitude_eso_timestamp_sample == 0
+        ))
 
     def test_startup_only_parameter_is_rejected(self):
         """运行期修改启动期参数（如 state_timeout_ms）必须被参数回调拒绝。"""

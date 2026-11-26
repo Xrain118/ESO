@@ -10,8 +10,7 @@
 //
 // 模式（见 pregme_core/types.hpp）：
 //   0=Native 纯 PX4 原生，只观测；1=Shadow 影子对比，不写控制；
-//   2=BoundedCompensation、3=FullControl 才会发布控制，当前核心算法未就绪，
-//   因此这两个模式在运行期必然被 SafetyGate 拦截。
+//   2=SITL 原生控制加有限补偿；3=完整 PreGME 推力和力矩。
 // =============================================================================
 
 #include <algorithm>
@@ -22,6 +21,7 @@
 #include <cstdint>
 #include <functional>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -30,8 +30,12 @@
 #include <rclcpp/qos.hpp>
 
 #include <eso_interfaces/msg/pregme_status.hpp>
+#include <eso_interfaces/msg/pregme_allocation.hpp>
+#include <eso_interfaces/msg/pregme_correction.hpp>
 #include <eso_interfaces/msg/safety_event.hpp>
 #include <pregme_control/runtime_config.hpp>
+#include <pregme_control/shadow_observer.hpp>
+#include <pregme_core/full_control.hpp>
 #include <pregme_core/safety_gate.hpp>
 #include <pregme_core/simulation_clock_guard.hpp>
 #include <pregme_core/timestamp_tracker.hpp>
@@ -40,6 +44,8 @@
 #include <px4_msgs/msg/offboard_control_mode.hpp>
 #include <px4_msgs/msg/vehicle_angular_velocity.hpp>
 #include <px4_msgs/msg/vehicle_attitude.hpp>
+#include <px4_msgs/msg/vehicle_control_mode.hpp>
+#include <px4_msgs/msg/vehicle_land_detected.hpp>
 #include <px4_msgs/msg/vehicle_local_position.hpp>
 #include <px4_msgs/msg/vehicle_local_position_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
@@ -69,6 +75,28 @@ public:
     requested_mode_.store(config_.mode);
     enable_control_output_.store(config_.enable_control_output);
     use_sim_time_ = get_parameter("use_sim_time").as_bool();
+    declare_shadow_parameters();
+    bounded_enabled_ = declare_parameter<bool>("bounded.enabled", false);
+    bounded_gain_ = declare_parameter<double>("bounded.gain", 0.35);
+    if (bounded_enabled_) {
+      if (!shadow_ || !use_sim_time_ || !config_.allow_placeholder_in_sitl ||
+        !std::isfinite(bounded_gain_) || bounded_gain_ < 0.0 || bounded_gain_ > 0.35)
+      {
+        throw std::invalid_argument("bounded compensation requires a SITL ESO profile and gain in [0, 0.35]");
+      }
+      correction_pub_ = create_publisher<eso_interfaces::msg::PregmeCorrection>(
+        "/fmu/in/pregme_correction", 1);
+      allocation_sub_ = create_subscription<eso_interfaces::msg::PregmeAllocation>(
+        "/fmu/out/pregme_allocation", rclcpp::SensorDataQoS(),
+        std::bind(&PregmeControlNode::on_applied, this, std::placeholders::_1));
+    }
+    const auto full_config = declare_full_control_parameters();
+    full_ready_ = pregme::algorithm_ready(full_config);
+    if (full_ready_) {
+      controller_.emplace(full_config);
+    } else if (full_config.mass_kg != 0.0 || config_.mode == 3) {
+      RCLCPP_ERROR(get_logger(), "Full control needs valid vehicle calibration and limits");
+    }
     // 预设 reason 字符串容量，避免周期性发布时反复分配内存。
     fault_reason_.reserve(384);
     status_message_.reason.reserve(384);
@@ -118,12 +146,30 @@ public:
       config_.native_torque_topic, sensor_qos,
       std::bind(&PregmeControlNode::on_native_torque, this, std::placeholders::_1));
 
+    control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
+      "/fmu/out/vehicle_control_mode", sensor_qos,
+      [this](const px4_msgs::msg::VehicleControlMode & message) {
+        control_mode_received_ns_ = steady_now_ns();
+        allocation_only_ = message.flag_control_offboard_enabled &&
+          message.flag_control_allocation_enabled && !message.flag_control_position_enabled &&
+          !message.flag_control_velocity_enabled && !message.flag_control_altitude_enabled &&
+          !message.flag_control_climb_rate_enabled && !message.flag_control_acceleration_enabled &&
+          !message.flag_control_attitude_enabled && !message.flag_control_rates_enabled &&
+          !message.flag_control_termination_enabled;
+      });
+    land_sub_ = create_subscription<px4_msgs::msg::VehicleLandDetected>(
+      "/fmu/out/vehicle_land_detected", sensor_qos,
+      [this](const px4_msgs::msg::VehicleLandDetected & message) {
+        land_received_ns_ = steady_now_ns();
+        landed_ = message.landed;
+      });
+
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
 
-    // ESO 只拥有以下三个飞行控制发布器。公式核心通过黄金向量前，双重门控禁止发布。
+    // PreGME writes only the Offboard mode and the two allocator setpoints.
     offboard_mode_pub_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
       "/fmu/in/offboard_control_mode", 10);
     thrust_pub_ = create_publisher<px4_msgs::msg::VehicleThrustSetpoint>(
@@ -138,10 +184,6 @@ public:
         std::chrono::duration<double>(1.0 / config_.status_rate_hz)),
       std::bind(&PregmeControlNode::tick, this));
 
-    // 明确告警：公式已冻结，但可执行核心尚未实现，模式 2/3 实际上不可用。
-    RCLCPP_WARN(
-      get_logger(),
-      "PreGME formulas are frozen but the executable core is unavailable; modes 2 and 3 remain disabled");
   }
 
 private:
@@ -234,6 +276,114 @@ private:
       "topics.native_torque", "/fmu/out/vehicle_torque_setpoint");
   }
 
+  pregme::Vector3d declare_vector_parameter(
+    const std::string & name, const pregme::Vector3d & defaults)
+  {
+    const auto values = declare_parameter<std::vector<double>>(
+      name, {defaults.begin(), defaults.end()});
+    if (values.size() != defaults.size()) {
+      throw std::invalid_argument(name + " must contain three doubles");
+    }
+    return {values[0], values[1], values[2]};
+  }
+
+  void declare_shadow_parameters()
+  {
+    const bool enabled = declare_parameter<bool>("shadow.enabled", false);
+    const auto match_ms = declare_parameter<std::int64_t>("shadow.match_tolerance_ms", 60);
+    const auto timeout_ms = declare_parameter<std::int64_t>("shadow.input_timeout_ms", 150);
+    const double w = declare_parameter<double>("shadow.eso.w", 0.0);
+    const double d = declare_parameter<double>("shadow.eso.d", -1.0);
+    const auto observer_config = [&](const std::string & name) {
+        return pregme::EsoConfig{
+          declare_vector_parameter("shadow." + name + ".alpha", {}),
+          declare_vector_parameter("shadow." + name + ".epsilon", {}),
+          w, d, config_.minimum_period_s, config_.maximum_period_s};
+      };
+
+    ShadowConfig shadow_config{};
+    shadow_config.position = observer_config("position");
+    shadow_config.attitude = observer_config("attitude");
+    shadow_config.calibration = {
+      config_.body_mass_kg + config_.arm_mass_kg,
+      {config_.inertia_xx_kg_m2, 0.0, 0.0, 0.0, config_.inertia_yy_kg_m2, 0.0,
+        0.0, 0.0, config_.inertia_zz_kg_m2},
+      declare_parameter<double>("shadow.thrust_n_per_unit", 0.0),
+      declare_vector_parameter("shadow.torque_nm_per_unit", {})};
+    if (!enabled) {
+      return;
+    }
+    if (match_ms <= 0 || timeout_ms < match_ms || timeout_ms > 1000) {
+      throw std::invalid_argument("shadow sample alignment and timeout are inconsistent");
+    }
+    shadow_config.match_tolerance_us = static_cast<std::uint64_t>(match_ms) * 1000;
+    shadow_config.input_timeout_ns = timeout_ms * 1000000LL;
+    if (!is_valid(shadow_config) || !config_.has_placeholder) {
+      throw std::invalid_argument("shadow ESO requires valid gains and a watermarked calibration");
+    }
+    calibration_ = shadow_config.calibration;
+    shadow_.emplace(shadow_config);
+  }
+
+  ShadowObserver * active_shadow() noexcept
+  {
+    const auto mode = requested_mode_.load();
+    return shadow_ && (mode == 1 || (mode == 2 && bounded_enabled_)) &&
+           !allocation_only_ ? &*shadow_ : nullptr;
+  }
+
+  pregme::FullControlConfig declare_full_control_parameters()
+  {
+    const auto scalar = [this](const std::string & name, double value) {
+        return declare_parameter<double>("full_control." + name, value);
+      };
+    const auto triple = [this](const std::string & name, pregme::Vector3d defaults) {
+        return declare_vector_parameter("full_control." + name, defaults);
+      };
+    const double min_period = scalar("minimum_period_s", 0.001);
+    const double max_period = scalar("maximum_period_s", 0.15);
+    const double w = scalar("eso.w", 0.5);
+    const double d = scalar("eso.d", 5.0);
+
+    pregme::FullControlConfig control{};
+    control.mass_kg = scalar("mass_kg", 0.0);
+    const auto inertia = triple("inertia_diagonal_kg_m2", {});
+    control.inertia_frd_kg_m2 = {
+      inertia[0], 0.0, 0.0, 0.0, inertia[1], 0.0, 0.0, 0.0, inertia[2]};
+    control.derivative_cutoff_hz = scalar("derivative_cutoff_hz", 20.0);
+    control.thrust_n_per_unit = scalar("thrust_n_per_unit", 0.0);
+    control.torque_nm_per_unit = triple("torque_nm_per_unit", {});
+    control.thrust_limit = scalar("thrust_limit", 0.0);
+    control.torque_limit = triple("torque_limit", {});
+    control.thrust_rate_per_s = scalar("thrust_rate_per_s", 0.0);
+    control.torque_rate_per_s = triple("torque_rate_per_s", {});
+    control.takeoff_height_m = scalar("takeoff_height_m", control.takeoff_height_m);
+    control.takeoff_time_s = scalar("takeoff_time_s", control.takeoff_time_s);
+    control.hover_time_s = scalar("hover_time_s", control.hover_time_s);
+    control.translation_ned_m = triple("translation_ned_m", control.translation_ned_m);
+    control.yaw_change_rad = scalar("yaw_change_rad", control.yaw_change_rad);
+    control.maneuver_time_s = scalar("maneuver_time_s", control.maneuver_time_s);
+    const auto tracking = [&](const std::string & channel, const pregme::TrackingConfig & defaults) {
+        return pregme::TrackingConfig{
+          {triple(channel + ".rho_0", defaults.envelope.rho_0),
+            triple(channel + ".rho_inf", defaults.envelope.rho_inf),
+            triple(channel + ".l", defaults.envelope.l)},
+          triple(channel + ".preset_c", {5.0, 5.0, 5.0}),
+          triple(channel + ".lambda", defaults.lambda),
+          triple(channel + ".gain", defaults.gain),
+          {triple(channel + ".eso.alpha", defaults.eso.alpha),
+            triple(channel + ".eso.epsilon", defaults.eso.epsilon),
+            w, d, min_period, max_period}};
+      };
+    control.position = tracking(
+      "position", {{{3.0, 3.0, 3.0}, {0.05, 0.05, 0.05}, {1.0, 1.0, 1.0}}, {},
+        {3.0, 3.0, 3.0}, {3.0, 3.0, 3.0}, {{0.1, 0.1, 0.1}, {0.5, 0.5, 0.5}}});
+    control.attitude = tracking(
+      "attitude", {{{0.4, 0.4, 0.4}, {0.06, 0.06, 0.06}, {1.0, 1.0, 1.0}}, {},
+        {14.0, 14.0, 10.0}, {12.0, 12.0, 10.0}, {{1.0, 1.0, 1.0}, {0.25, 0.25, 0.25}}});
+    return control;
+  }
+
   // 把 ROS 参数读取为扁平结构体。字段与 declare_parameters() 一一对应，
   // 这里不设默认值，因为默认值已在声明阶段确定。
   RuntimeConfig read_config() const
@@ -285,7 +435,8 @@ private:
            name == "state_timeout_ms" || name == "allocator_timeout_ms" ||
            name == "allow_placeholder_in_sitl" || name == "simulation_clock_timeout_ms" ||
            name == "simulation_time_tolerance_ms" || name == "use_sim_time" ||
-           name.rfind("topics.", 0) == 0 || name.rfind("fixture.", 0) == 0;
+           name.rfind("topics.", 0) == 0 || name.rfind("fixture.", 0) == 0 ||
+           name.rfind("bounded.", 0) == 0 || name.rfind("full_control.", 0) == 0 || name.rfind("shadow.", 0) == 0;
   }
 
   // ROS 参数热更新回调。采用「先全部校验、再一次性提交」的两阶段策略：
@@ -329,6 +480,15 @@ private:
     }
 
     // 全部校验通过后一次性提交到原子变量。
+    if (shadow_ && mode != requested_mode_.load()) {
+      shadow_->reset();
+      last_shadow_status_ns_ = 0;
+    }
+    if (mode != 2) {
+      bounded_session_ = 0;
+      correction_started_ns_ = 0;
+      clipping_since_ns_ = 0;
+    }
     requested_mode_.store(mode);
     enable_control_output_.store(enable);
     // 回到 Native/Shadow 视为退出主动控制：下一个 tick 清除 reentry 锁存，
@@ -354,6 +514,24 @@ private:
     if (result == pregme::TimestampResult::InvalidZero ||
       result == pregme::TimestampResult::Regression)
     {
+      const bool native_observation = source == EventSource::Reference ||
+        source == EventSource::NativeThrust || source == EventSource::NativeTorque;
+      const auto mode = requested_mode_.load();
+      if ((mode == 3 && native_observation) || (mode == 1 && source == EventSource::Reference)) {
+        return false;
+      }
+      if (auto * shadow = active_shadow()) {
+        const auto status = result == pregme::TimestampResult::Regression ?
+          pregme::EsoStatus::TimestampRegression : pregme::EsoStatus::InvalidZeroTimestamp;
+        switch (source) {
+          case EventSource::LocalPosition: shadow->invalidate_position(status); break;
+          case EventSource::AngularVelocity: shadow->invalidate_attitude(status); break;
+          case EventSource::Attitude: shadow->clear_orientation(status); break;
+          case EventSource::NativeThrust: shadow->clear_thrust(status); break;
+          case EventSource::NativeTorque: shadow->clear_torque(status); break;
+          default: break;
+        }
+      }
       pending_timestamp_event_ = true;
       pending_event_source_ = source;
       reentry_required_ = true;
@@ -363,12 +541,14 @@ private:
   }
 
   // 任一路通道锁存了时间戳故障即为真。用于组装 SafetyInputs.timestamp_monotonic。
-  bool any_timestamp_fault() const noexcept
+  bool any_timestamp_fault(bool include_native, bool include_reference) const noexcept
   {
     return local_timestamp_.fault_latched() || attitude_timestamp_.fault_latched() ||
            angular_velocity_timestamp_.fault_latched() || vehicle_status_timestamp_.fault_latched() ||
-           allocator_timestamp_.fault_latched() || reference_timestamp_.fault_latched() ||
-           native_thrust_timestamp_.fault_latched() || native_torque_timestamp_.fault_latched();
+           allocator_timestamp_.fault_latched() ||
+           (include_reference && reference_timestamp_.fault_latched()) ||
+           (include_native &&
+           (native_thrust_timestamp_.fault_latched() || native_torque_timestamp_.fault_latched()));
   }
 
   // PX4 时间戳整体回退意味着飞控重启、SITL 重开或时间基准切换，不是普通
@@ -389,6 +569,13 @@ private:
     native_thrust_timestamp_.reset();
     native_torque_timestamp_.reset();
     simulation_clock_guard_.reset();
+    if (shadow_) {shadow_->reset();}
+    applied_ = eso_interfaces::msg::PregmeAllocation{};
+    applied_ns_ = 0;
+    bounded_session_ = 0;
+    land_received_ns_ = 0;
+    control_mode_received_ns_ = 0;
+    offboard_since_ns_ = 0;
 
     local_valid_ = false;
     attitude_valid_ = false;
@@ -469,6 +656,16 @@ private:
       ++reset_count_;
       pending_event_source_ = EventSource::LocalPosition;
       reentry_required_ = true;
+      if (shadow_) {shadow_->reset();}
+      return;
+    }
+    if (auto * shadow = active_shadow()) {
+      if (local_valid_) {
+        shadow->position_sample(state_.velocity_ned, message->timestamp_sample, local_received_ns_);
+      } else {
+        shadow->invalidate_position(
+          local_finite_ ? pregme::EsoStatus::NeedsReset : pregme::EsoStatus::NonfiniteInput);
+      }
     }
   }
 
@@ -500,9 +697,18 @@ private:
       ++reset_count_;
       pending_event_source_ = EventSource::Attitude;
       reentry_required_ = true;
+      if (shadow_) {shadow_->reset();}
     }
     attitude_reset_counter_ = message->quat_reset_counter;
     attitude_reset_initialized_ = true;
+    if (auto * shadow = active_shadow()) {
+      if (attitude_valid_) {
+        shadow->record_attitude(
+          state_.attitude_wxyz, message->timestamp_sample, attitude_received_ns_);
+      } else {
+        shadow->clear_orientation(pregme::EsoStatus::NonfiniteInput);
+      }
+    }
   }
 
   // 机体角速度（FRD）。仅要求数值有限；valid 直接跟随有限性检查。
@@ -518,6 +724,14 @@ private:
     std::copy(message->xyz.begin(), message->xyz.end(), state_.angular_velocity_frd.begin());
     angular_velocity_finite_ = finite3(state_.angular_velocity_frd);
     angular_velocity_valid_ = angular_velocity_finite_;
+    if (auto * shadow = active_shadow()) {
+      if (angular_velocity_valid_) {
+        shadow->attitude_sample(
+          state_.angular_velocity_frd, message->timestamp_sample, angular_velocity_received_ns_);
+      } else {
+        shadow->invalidate_attitude(pregme::EsoStatus::NonfiniteInput);
+      }
+    }
   }
 
   // 飞行器状态（解锁/导航模式/失效保护），同时也是 PX4 时间基准的锚点：
@@ -542,7 +756,12 @@ private:
     vehicle_status_valid_ = true;
     // 主动模式的两项硬前提：已解锁且处于 Offboard；失效保护另行单列。
     armed_ = message->arming_state == px4_msgs::msg::VehicleStatus::ARMING_STATE_ARMED;
-    offboard_ = message->nav_state == px4_msgs::msg::VehicleStatus::NAVIGATION_STATE_OFFBOARD;
+    const bool offboard_now =
+      message->nav_state == px4_msgs::msg::VehicleStatus::NAVIGATION_STATE_OFFBOARD;
+    if (offboard_now != offboard_) {
+      offboard_since_ns_ = offboard_now ? received_ns : 0;
+    }
+    offboard_ = offboard_now;
     failsafe_ = message->failsafe;
     // 仿真时钟守卫：比较 ROS 时间与 PX4 时间戳的偏移是否稳定在容差内，
     // 用来确认 SITL 的 use_sim_time 与 PX4 时钟确实对齐。
@@ -569,9 +788,25 @@ private:
     std::copy(
       message->unallocated_torque.begin(), message->unallocated_torque.end(),
       unallocated_torque.begin());
+    unallocated_thrust_ = unallocated_thrust;
+    unallocated_torque_ = unallocated_torque;
     allocator_finite_ = finite3(unallocated_thrust) && finite3(unallocated_torque);
-    allocator_status_valid_ = allocator_finite_ && message->torque_setpoint_achieved &&
-      message->thrust_setpoint_achieved && message->handled_motor_failure_mask == 0U;
+    allocator_hardware_valid_ = allocator_finite_ && message->handled_motor_failure_mask == 0U;
+    allocator_status_valid_ = allocator_hardware_valid_ && message->torque_setpoint_achieved &&
+      message->thrust_setpoint_achieved;
+    constexpr float residual_limit = 0.05F;
+    const auto significant = [](const auto & values) {
+        return std::any_of(values.begin(), values.end(), [](float x) {
+            return std::abs(x) > residual_limit;
+          });
+      };
+    if ((control_active_ || bounded_session_ != 0) && (significant(unallocated_thrust) || significant(unallocated_torque))) {
+      if (allocation_bad_since_ns_ == 0) {
+        allocation_bad_since_ns_ = allocator_status_received_ns_;
+      }
+    } else {
+      allocation_bad_since_ns_ = 0;
+    }
   }
 
   // 位置参考设定点（PX4 原生位置控制器的输出）：位置/速度/加速度/yaw 及
@@ -610,6 +845,14 @@ private:
     std::copy(message->xyz.begin(), message->xyz.end(), state_.native_thrust_setpoint_frd.begin());
     native_thrust_finite_ = finite3(state_.native_thrust_setpoint_frd);
     native_thrust_valid_ = native_thrust_finite_;
+    if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
+      if (native_thrust_valid_) {
+        shadow->record_thrust(
+          state_.native_thrust_setpoint_frd, message->timestamp_sample, native_thrust_received_ns_);
+      } else {
+        shadow->clear_thrust(pregme::EsoStatus::NonfiniteInput);
+      }
+    }
   }
 
   // PX4 原生力矩设定点镜像（FRD），用途同 on_native_thrust。
@@ -625,6 +868,14 @@ private:
     std::copy(message->xyz.begin(), message->xyz.end(), state_.native_torque_setpoint_frd.begin());
     native_torque_finite_ = finite3(state_.native_torque_setpoint_frd);
     native_torque_valid_ = native_torque_finite_;
+    if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
+      if (native_torque_valid_) {
+        shadow->record_torque(
+          state_.native_torque_setpoint_frd, message->timestamp_sample, native_torque_received_ns_);
+      } else {
+        shadow->clear_torque(pregme::EsoStatus::NonfiniteInput);
+      }
+    }
   }
 
   // 把各通道 valid 布尔值打包成 PregmeStatus.validity_flags 位掩码，
@@ -682,6 +933,7 @@ private:
     if (faults & pregme::FaultNotOffboard) {add("not_offboard");}
     if (faults & pregme::FaultFailsafe) {add("failsafe");}
     if (faults & pregme::FaultReentryRequired) {add("reentry_required");}
+    if (faults & pregme::FaultControlComputation) {add("control_computation");}
   }
 
   // 周期主循环（默认 50 Hz），每拍执行：
@@ -700,8 +952,28 @@ private:
 
     // Shadow 及以上模式会消费参考/原生控制镜像，因此 values_finite 的检查
     // 范围随模式变化；Native 模式不检查这两路。
-    const bool shadow_or_active = requested_mode >= static_cast<std::int64_t>(pregme::Mode::Shadow);
+    const bool full_requested = requested_mode == static_cast<int>(pregme::Mode::FullControl);
+    const bool uses_native_inputs = requested_mode != 0 && !full_requested;
+    const bool shadow_requested = requested_mode == static_cast<int>(pregme::Mode::Shadow);
     const auto now_ns = steady_now_ns();
+    const bool bounded_requested = requested_mode == 2;
+    if (shadow_ && (shadow_requested || bounded_requested)) {
+      if (allocation_only_) {
+        shadow_->reset();
+      } else {
+        shadow_->expire(now_ns);
+      }
+    }
+    const bool output_requested = enable_control_output_.load();
+    if ((!full_requested || !output_requested) && prepared_since_ns_ != 0) {
+      if (full_requested && control_active_) {
+        reentry_required_ = true;
+      }
+      reset_full_control();
+    }
+    const auto fresh = [now_ns](std::int64_t received_ns, std::int64_t timeout_ns) {
+        return received_ns > 0 && now_ns - received_ns <= timeout_ns;
+      };
     // 仿真上下文 = use_sim_time && 显式放行占位参数 && 仿真时钟近期对齐。
     // 它是占位参数进入主动控制的最后一道环境条件。
     const bool simulation_context_valid = simulation_clock_guard_.valid(
@@ -716,6 +988,19 @@ private:
     inputs.angular_velocity_received_ns = angular_velocity_received_ns_;
     inputs.vehicle_status_received_ns = vehicle_status_received_ns_;
     inputs.allocator_status_received_ns = allocator_status_received_ns_;
+    // In lockstep the allocator runs on torque messages. Native torque stops on
+    // entering Offboard, so use its last healthy report until our first pair can
+    // wake the allocator. Require fresh reports again within the normal timeout.
+    const auto allocator_timeout_ns = config_.allocator_timeout_ms * 1000000LL;
+    const bool awaiting_first_pair = !control_active_ && offboard_since_ns_ >= prepared_since_ns_ &&
+      now_ns - offboard_since_ns_ <= 2000000000LL;
+    const bool awaiting_first_report = control_active_ && first_output_ns_ != 0 &&
+      now_ns - first_output_ns_ <= allocator_timeout_ns;
+    if (full_requested && prepared_since_ns_ != 0 && offboard_ &&
+      (awaiting_first_pair || awaiting_first_report))
+    {
+      inputs.allocator_status_received_ns = now_ns;
+    }
     inputs.reference_received_ns = reference_received_ns_;
     inputs.native_thrust_received_ns = native_thrust_received_ns_;
     inputs.native_torque_received_ns = native_torque_received_ns_;
@@ -723,48 +1008,48 @@ private:
     inputs.attitude_valid = attitude_valid_;
     inputs.angular_velocity_valid = angular_velocity_valid_;
     inputs.vehicle_status_valid = vehicle_status_valid_;
-    inputs.allocator_status_valid = allocator_status_valid_;
+    constexpr std::int64_t allocator_fault_duration_ns = 250000000LL;
+    const bool sustained_residual = allocation_bad_since_ns_ != 0 &&
+      now_ns - allocation_bad_since_ns_ >= allocator_fault_duration_ns;
+    inputs.allocator_status_valid = (full_requested || bounded_requested) ?
+      allocator_hardware_valid_ && !sustained_residual : allocator_status_valid_;
     inputs.reference_valid = reference_valid_;
     inputs.native_thrust_valid = native_thrust_valid_;
     inputs.native_torque_valid = native_torque_valid_;
-    inputs.timestamp_monotonic = !pending_timestamp_event_ && !any_timestamp_fault();
+    inputs.timestamp_monotonic = !pending_timestamp_event_ &&
+      !any_timestamp_fault(!full_requested, !full_requested && !shadow_requested);
     inputs.estimator_reset = pending_reset_reason_flags_ != pregme::ResetNone;
     inputs.values_finite = local_finite_ && attitude_finite_ && angular_velocity_finite_ &&
-      allocator_finite_ && (!shadow_or_active ||
-      (reference_finite_ && native_thrust_finite_ && native_torque_finite_));
+      allocator_finite_ && (!uses_native_inputs ||
+      ((shadow_requested || reference_finite_) && native_thrust_finite_ && native_torque_finite_));
     inputs.armed = armed_;
-    inputs.offboard = offboard_;
+    inputs.offboard = offboard_ && (!full_requested ||
+      (allocation_only_ &&
+      fresh(control_mode_received_ns_, config_.state_timeout_ms * 1000000LL) &&
+      fresh(land_received_ns_, 1500000000LL) &&
+      prepared_since_ns_ != 0 && now_ns - prepared_since_ns_ >= 1100000000LL));
     inputs.failsafe = failsafe_;
-    inputs.parameters_valid = true;
-    inputs.has_placeholder = config_.has_placeholder;
+    inputs.parameters_valid = !full_requested || full_ready_;
+    // The complete controller currently has a SITL-only calibration profile.
+    inputs.has_placeholder = config_.has_placeholder || full_requested;
     inputs.placeholder_allowed = config_.allow_placeholder_in_sitl;
     inputs.simulation_context_valid = simulation_context_valid;
+    if (bounded_requested && bounded_enabled_) {
+      inputs.offboard = inputs.offboard && applied_.eligible && fresh(applied_ns_, 150000000LL) &&
+        !landed_ && fresh(land_received_ns_, 1500000000LL);
+    }
     inputs.reentry_required = reentry_required_;
 
-    // 第一次评估。若请求的是主动模式且出现了「非重入类」故障（数据类故障、
-    // 未解锁/未 Offboard/失效保护等），需要把 reentry 锁存起来再评估一次，
-    // 使本拍的状态就反映 FaultReentryRequired，而不是等到下一拍。
-    auto decision = gate_.evaluate(
-      requested_mode, enable_control_output_.load(), pregme::algorithm_ready(), inputs);
-    // 这五个故障不触发 reentry：算法未实现、输出开关关闭、占位参数策略、
-    // 仿真上下文不符、以及 reentry 本身。否则会形成自我锁死的循环。
-    constexpr std::uint32_t non_reentry_faults =
-      pregme::FaultAlgorithmUnavailable | pregme::FaultOutputDisabled |
-      pregme::FaultPlaceholderParameters | pregme::FaultSimulationContext |
-      pregme::FaultReentryRequired;
-    if (requested_mode >= static_cast<std::int64_t>(pregme::Mode::BoundedCompensation) &&
-      (decision.fault_flags & ~non_reentry_faults) != pregme::FaultNone)
-    {
-      reentry_required_ = true;
-      inputs.reentry_required = true;
-      decision = gate_.evaluate(
-        requested_mode, enable_control_output_.load(), pregme::algorithm_ready(), inputs);
+    const bool algorithm_ready = (full_requested && full_ready_) || (bounded_requested && bounded_enabled_);
+    auto decision = gate_.evaluate(requested_mode, output_requested, algorithm_ready, inputs);
+    if (full_requested) {
+      run_full_control(decision, now_ns);
+    } else if (bounded_requested) {
+      run_bounded(decision, now_ns);
     }
 
-    // 状态每拍发布；事件只在「离散事件 / 故障位变化 / 活动模式变化」时发布，
-    // 避免高频刷屏。事件来源优先指向触发它的输入通道，否则归为 Gate。
     describe_faults(decision.fault_flags, fault_reason_);
-    publish_status(decision, simulation_context_valid);
+    publish_status(decision, simulation_context_valid, now_ns);
     const bool discrete_event = pending_timestamp_event_ ||
       pending_reset_reason_flags_ != pregme::ResetNone;
     if (discrete_event || decision.fault_flags != previous_fault_flags_ ||
@@ -780,18 +1065,155 @@ private:
     pending_timestamp_event_ = false;
     pending_reset_reason_flags_ = pregme::ResetNone;
 
-    // 当前控制输出为空且 valid=false（算法核心尚未实现），因此即使安全门
-    // 放行也不会真的写入 PX4；接入算法后这里才会产生有效指令。
-    const pregme::ControlOutput output{};
+  }
+
+  void on_applied(const eso_interfaces::msg::PregmeAllocation & message)
+  {
+    if (message.timestamp_sample <= applied_.timestamp_sample) {return;}
+    applied_ns_ = steady_now_ns();
+    applied_ = message;
+    if (!std::isfinite(message.final_thrust_z) || !finite3(message.final_torque)) {
+      applied_.eligible = false;
+      if (shadow_ && requested_mode_.load() == 2) {shadow_->reset();}
+      return;
+    }
+    if (requested_mode_.load() == 2 && shadow_) {
+      shadow_->record_thrust({0.f, 0.f, message.final_thrust_z}, message.timestamp_sample, applied_ns_);
+      shadow_->record_torque(message.final_torque, message.timestamp_sample, applied_ns_);
+    }
+  }
+
+  void run_bounded(pregme::SafetyDecision & decision, std::int64_t now_ns)
+  {
+    const auto reject = [&](std::uint32_t fault) {
+        if (bounded_session_ != 0) {reentry_required_ = true;}
+        decision.active_mode = pregme::Mode::Native;
+        decision.inputs_valid = false;
+        decision.publish_control = false;
+        decision.fault_flags |= fault;
+        if (reentry_required_) {decision.fault_flags |= pregme::FaultReentryRequired;}
+      };
+    if (!decision.publish_control || !shadow_ || !correction_pub_) {
+      if (bounded_enabled_ && enable_control_output_.load() && !decision.publish_control) {
+        reentry_required_ = true;
+      }
+      reject(pregme::FaultNone);
+      return;
+    }
+    const auto & position = shadow_->position();
+    const auto & attitude = shadow_->attitude();
+    const auto sample = std::min(position.timestamp_sample_us, attitude.timestamp_sample_us);
+    const bool missing_ack = bounded_session_ != 0 && applied_.session != bounded_session_ &&
+      now_ns - correction_started_ns_ > 150000000LL;
+    if (missing_ack || !position.update.integrated || !attitude.update.integrated || sample == 0 ||
+      (applied_.timestamp > sample && applied_.timestamp - sample > 120000) ||
+      (bounded_session_ != 0 && applied_.session == bounded_session_ && !applied_.accepting))
+    {
+      reject(pregme::FaultControlComputation);
+      return;
+    }
+    const auto raw = pregme::bounded_correction(calibration_, state_.attitude_wxyz,
+      position.update.estimate.disturbance_hat, attitude.update.estimate.disturbance_hat, bounded_gain_);
+    if (!raw) {
+      reject(pregme::FaultControlComputation);
+      return;
+    }
+    constexpr std::array<float, 4> limits{0.012f, 0.012f, 0.010f, 0.035f};
+    auto delta = *raw;
+    bool clipped = false;
+    for (std::size_t i = 0; i < delta.size(); ++i) {
+      delta[i] = std::clamp(delta[i], -limits[i], limits[i]);
+      clipped |= delta[i] != (*raw)[i];
+    }
+    if (!clipped) {clipping_since_ns_ = 0;}
+    if (clipped && clipping_since_ns_ == 0) {clipping_since_ns_ = now_ns;}
+    if (clipped && now_ns - clipping_since_ns_ >= 500000000LL) {
+      reject(pregme::FaultControlComputation);
+      return;
+    }
+    if (bounded_session_ == 0) {
+      bounded_session_ = applied_.timestamp;
+      correction_started_ns_ = now_ns;
+    }
+    if (applied_.session != bounded_session_ || !applied_.accepting) {
+      decision.active_mode = pregme::Mode::Native;
+    }
+    eso_interfaces::msg::PregmeCorrection correction{};
+    correction.timestamp = applied_.timestamp;
+    correction.timestamp_sample = sample;
+    correction.session = bounded_session_;
+    correction.torque_delta = {delta[0], delta[1], delta[2]};
+    correction.thrust_z_delta = delta[3];
+    correction_pub_->publish(correction);
+  }
+
+  void reset_full_control()
+  {
+    if (controller_) {
+      controller_->reset();
+    }
+    prepared_since_ns_ = 0;
+    last_controller_sample_us_ = 0;
+    allocation_bad_since_ns_ = 0;
+    first_output_ns_ = 0;
+    control_active_ = false;
+    last_output_ = {};
+    full_result_ = {};
+  }
+
+  void run_full_control(pregme::SafetyDecision & decision, std::int64_t now_ns)
+  {
+    constexpr std::uint32_t awaiting_px4 = pregme::FaultNotArmed | pregme::FaultNotOffboard;
+    if (!decision.publish_control) {
+      if (!control_active_ && (decision.fault_flags & ~awaiting_px4) == pregme::FaultNone) {
+        if (prepared_since_ns_ == 0) {
+          prepared_since_ns_ = now_ns;
+        }
+        publish_offboard();
+        return;
+      }
+      if (prepared_since_ns_ == 0) {
+        return;
+      }
+      reentry_required_ = true;
+      decision.fault_flags |= pregme::FaultReentryRequired;
+      reset_full_control();
+      return;
+    }
+
+    const auto sample_us = state_.angular_velocity_timestamp_sample_us;
+    if (sample_us == last_controller_sample_us_) {
+      return;
+    }
+    if (!controller_->step({state_, landed_}, full_result_)) {
+      RCLCPP_WARN(
+        get_logger(), "PreGME rejected a control sample (%s); stopping Offboard output",
+        full_result_.failure_stage);
+      reentry_required_ = true;
+      decision.active_mode = pregme::Mode::Native;
+      decision.inputs_valid = false;
+      decision.publish_control = false;
+      decision.fault_flags |= pregme::FaultControlComputation | pregme::FaultReentryRequired;
+      reset_full_control();
+      return;
+    }
+    const auto & output = full_result_.command;
     if (decision.publish_control && output.valid) {
       publish_control(output);
+      controller_->commit(output);
+      last_controller_sample_us_ = sample_us;
+      if (!control_active_) {
+        first_output_ns_ = now_ns;
+        control_active_ = true;
+      }
     }
   }
 
   // 填充并发布 PreGmeStatus。复用成员消息对象以避免每拍重新分配；
   // 所有字段每拍都会被覆盖，不存在跨拍残留。
   void publish_status(
-    const pregme::SafetyDecision & decision, const bool simulation_context_valid)
+    const pregme::SafetyDecision & decision, const bool simulation_context_valid,
+    const std::int64_t now_ns)
   {
     auto & message = status_message_;
     message.timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
@@ -806,7 +1228,7 @@ private:
     message.native_torque_timestamp_sample = state_.native_torque_timestamp_sample_us;
     message.requested_mode = static_cast<std::uint8_t>(decision.requested_mode);
     message.active_mode = static_cast<std::uint8_t>(decision.active_mode);
-    message.algorithm_ready = pregme::algorithm_ready();
+    message.algorithm_ready = decision.requested_mode == pregme::Mode::BoundedCompensation ? bounded_enabled_ : full_ready_;
     message.input_valid = decision.inputs_valid;
     message.output_enabled = decision.publish_control;
     message.has_placeholder = config_.has_placeholder;
@@ -829,6 +1251,59 @@ private:
     message.native_torque_setpoint_frd = state_.native_torque_setpoint_frd;
     message.thrust_setpoint_frd = last_output_.thrust_frd;
     message.torque_setpoint_frd = last_output_.torque_frd;
+    if (bounded_enabled_ && decision.requested_mode != pregme::Mode::FullControl) {
+      message.torque_setpoint_frd = applied_.final_torque;
+      message.thrust_setpoint_frd = {0.f, 0.f, applied_.final_thrust_z};
+    }
+    message.offboard_preparing = prepared_since_ns_ != 0 && !control_active_;
+    message.unallocated_thrust_frd = unallocated_thrust_;
+    message.unallocated_torque_frd = unallocated_torque_;
+    if (control_active_) {
+      const auto & reference = full_result_.reference;
+      message.reference_timestamp = reference.timestamp_us;
+      message.reference_yaw_ned = static_cast<float>(reference.yaw_ned_rad);
+      message.reference_yawspeed_ned = static_cast<float>(reference.yawspeed_ned_rad_s);
+    }
+    for (std::size_t axis = 0; axis < 3; ++axis) {
+      if (control_active_) {
+        message.reference_position_ned[axis] = full_result_.reference.position_ned_m[axis];
+        message.reference_velocity_ned[axis] = full_result_.reference.velocity_ned_m_s[axis];
+        message.reference_acceleration_ned[axis] = full_result_.reference.acceleration_ned_m_s2[axis];
+      }
+      message.position_envelope_margin_m[axis] = full_result_.position_margin[axis];
+      message.attitude_envelope_margin[axis] = full_result_.attitude_margin[axis];
+      message.thrust_demand_ned_n[axis] = full_result_.force_ned_n[axis];
+      message.torque_demand_frd_nm[axis] = full_result_.torque_frd_nm[axis];
+    }
+    const auto * shadow = active_shadow();
+    const auto position = shadow ? shadow->position() : ShadowEstimate{};
+    const auto attitude = shadow ? shadow->attitude() : ShadowEstimate{};
+    const auto floats = [](const pregme::Vector3d & values) {
+        return std::array<float, 3>{
+          static_cast<float>(values[0]), static_cast<float>(values[1]),
+          static_cast<float>(values[2])};
+      };
+    message.position_eso_h_v_ned_m_s = floats(position.update.estimate.h);
+    message.position_eso_innovation_ned_m_s = floats(position.update.estimate.innovation);
+    message.position_eso_disturbance_hat_ned_m_s2 = floats(position.update.estimate.disturbance_hat);
+    message.position_eso_status = static_cast<std::uint8_t>(position.update.status);
+    message.position_eso_timestamp_sample = position.timestamp_sample_us;
+    message.position_eso_dt_s = position.dt_s;
+    message.position_eso_thrust_timestamp_sample = position.actuation_sample_us;
+    message.position_eso_attitude_timestamp_sample = position.orientation_sample_us;
+    message.attitude_eso_h_omega_frd_rad_s = floats(attitude.update.estimate.h);
+    message.attitude_eso_innovation_frd_rad_s = floats(attitude.update.estimate.innovation);
+    message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(
+      attitude.update.estimate.disturbance_hat);
+    message.attitude_eso_status = static_cast<std::uint8_t>(attitude.update.status);
+    message.attitude_eso_timestamp_sample = attitude.timestamp_sample_us;
+    message.attitude_eso_dt_s = attitude.dt_s;
+    message.attitude_eso_torque_timestamp_sample = attitude.actuation_sample_us;
+    message.eso_update_count = shadow ? shadow->update_count() : 0;
+    message.eso_fault_count = shadow ? shadow->fault_count() : 0;
+    message.shadow_status_interval_ns = shadow && last_shadow_status_ns_ != 0 ?
+      static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
+    last_shadow_status_ns_ = shadow ? now_ns : 0;
     status_pub_->publish(message);
   }
 
@@ -874,29 +1349,44 @@ private:
   // OffboardControlMode，再发推力与力矩设定点，三者时间戳同源。
   // timestamp_sample 分别标注所依据的状态采样时刻（推力用位置通道、
   // 力矩用姿态通道），方便下游评估延迟。
+  void publish_offboard()
+  {
+    px4_msgs::msg::OffboardControlMode offboard{};
+    offboard.timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
+    offboard.thrust_and_torque = true;
+    offboard_mode_pub_->publish(offboard);
+  }
+
   void publish_control(const pregme::ControlOutput & output)
   {
     const auto timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
-    px4_msgs::msg::OffboardControlMode offboard{};
-    offboard.timestamp = timestamp;
-    offboard.thrust_and_torque = true;
-    offboard_mode_pub_->publish(offboard);
-
+    publish_offboard();
     px4_msgs::msg::VehicleThrustSetpoint thrust{};
     thrust.timestamp = timestamp;
-    thrust.timestamp_sample = state_.local_position_timestamp_sample_us;
+    // Both halves describe this controller update. The position measurement's
+    // own sample timestamp remains available in PregmeStatus.
+    thrust.timestamp_sample = state_.angular_velocity_timestamp_sample_us;
     thrust.xyz = output.thrust_frd;
     thrust_pub_->publish(thrust);
 
     px4_msgs::msg::VehicleTorqueSetpoint torque{};
     torque.timestamp = timestamp;
-    torque.timestamp_sample = state_.attitude_timestamp_sample_us;
+    torque.timestamp_sample = state_.angular_velocity_timestamp_sample_us;
     torque.xyz = output.torque_frd;
     torque_pub_->publish(torque);
     last_output_ = output;
   }
 
   // ---- 运行期核心对象 ----
+  bool bounded_enabled_{};
+  double bounded_gain_{};
+  std::uint64_t bounded_session_{};
+  std::int64_t applied_ns_{}, correction_started_ns_{}, clipping_since_ns_{};
+  pregme::ActuationCalibration calibration_{};
+  eso_interfaces::msg::PregmeAllocation applied_{};
+  rclcpp::Publisher<eso_interfaces::msg::PregmeCorrection>::SharedPtr correction_pub_;
+  rclcpp::Subscription<eso_interfaces::msg::PregmeAllocation>::SharedPtr allocation_sub_;
+
   RuntimeConfig config_{};                 // 启动期校验后的完整配置
   pregme::SafetyGate gate_{};              // 无状态安全门
   pregme::InputState state_{};             // 最近一帧各通道数据快照
@@ -984,7 +1474,28 @@ private:
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr offboard_mode_pub_;
   rclcpp::Publisher<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr thrust_pub_;
   rclcpp::Publisher<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr torque_pub_;
+  rclcpp::Subscription<px4_msgs::msg::VehicleControlMode>::SharedPtr control_mode_sub_;
+  rclcpp::Subscription<px4_msgs::msg::VehicleLandDetected>::SharedPtr land_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
+
+  std::optional<ShadowObserver> shadow_;
+  std::int64_t last_shadow_status_ns_{};
+  std::optional<pregme::FullController> controller_;
+  pregme::FullControlResult full_result_{};
+  std::uint64_t last_controller_sample_us_{0};
+  std::int64_t prepared_since_ns_{0};
+  std::int64_t first_output_ns_{0};
+  std::int64_t offboard_since_ns_{0};
+  std::int64_t allocation_bad_since_ns_{0};
+  std::int64_t control_mode_received_ns_{0};
+  std::int64_t land_received_ns_{0};
+  std::array<float, 3> unallocated_thrust_{};
+  std::array<float, 3> unallocated_torque_{};
+  bool full_ready_{false};
+  bool control_active_{false};
+  bool allocation_only_{false};
+  bool landed_{true};
+  bool allocator_hardware_valid_{false};
 };
 
 }  // namespace pregme_control

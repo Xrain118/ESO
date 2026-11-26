@@ -40,7 +40,7 @@ if(GUARDED_OUTPUT EQUAL -1)
 endif()
 
 # 算法就绪硬门：节点必须调用 algorithm_ready()，不能绕过它直接放行控制。
-string(FIND "${SOURCE_TEXT}" "pregme::algorithm_ready()" ALGORITHM_GATE)
+string(FIND "${SOURCE_TEXT}" "pregme::algorithm_ready(" ALGORITHM_GATE)
 if(ALGORITHM_GATE EQUAL -1)
   message(FATAL_ERROR "Algorithm readiness hard gate is missing")
 endif()

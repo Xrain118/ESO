@@ -1,0 +1,317 @@
+{
+  "actuator_limit": {
+    "fault": "actuator_limit",
+    "commands": 1033,
+    "wire_thrust": 1033,
+    "allocation_samples": 924,
+    "motor_samples": 924,
+    "motor_reconstruction_max_error": 1.1872764893450238e-07,
+    "residual_nominal_max": 1.4423858374357224e-07,
+    "residual_raw_max": 0.1563173532485962,
+    "significant_residual_observed_s": 0.248,
+    "fault_reason": "allocator_status,reentry_required",
+    "fault_to_stop_ms": 328.0,
+    "last_command_to_land_mode_ms": 568.0,
+    "hover_thrust_z": -0.7299402952194214,
+    "terminal_error_ned_m": [
+      0.008037090301513672,
+      -0.00966334342956543,
+      0.004339337348937988
+    ],
+    "envelope_min_m": 0.13230973482131958,
+    "envelope_min_q": 0.09812548011541367,
+    "bag_sha256": "89d18d1f65d83c6c94823320c5cedd38a345f13b8c456b54e7eb03c57d295e5c",
+    "formula_samples": 1033,
+    "max_normalization_error": 6.062450896848759e-08,
+    "demand_clipped_samples": 7,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      7
+    ],
+    "slew_limited_samples": 23,
+    "peak_torque_xyz_collective": [
+      0.00206613983027637,
+      0.001762782339937985,
+      0.005622892174869776,
+      0.8899999856948853
+    ],
+    "peak_rate_per_s": [
+      0.04389940659166314,
+      0.05129246892465744,
+      0.07972329622134566,
+      1.600000262260437
+    ]
+  },
+  "drop_position": {
+    "fault": "drop_position",
+    "commands": 1979,
+    "wire_thrust": 1979,
+    "allocation_samples": 1885,
+    "motor_samples": 1885,
+    "motor_reconstruction_max_error": 1.1882779804572863e-07,
+    "residual_nominal_max": 1.57597241923213e-07,
+    "residual_raw_max": 1.57597241923213e-07,
+    "significant_residual_observed_s": 0.0,
+    "fault_reason": "local_position,reentry_required",
+    "fault_to_stop_ms": 792.0,
+    "last_command_to_land_mode_ms": 524.0,
+    "hover_thrust_z": -0.7279810309410095,
+    "terminal_error_ned_m": [
+      -0.0182306170463562,
+      0.01946309581398964,
+      -0.006119966506958008
+    ],
+    "envelope_min_m": 0.2015552818775177,
+    "envelope_min_q": 0.09698910266160965,
+    "bag_sha256": "e4659aad77381cf170cec85ff7017c397a1e26e481d945920f6576a8d1397a03",
+    "formula_samples": 1979,
+    "max_normalization_error": 6.182639367136034e-08,
+    "demand_clipped_samples": 0,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slew_limited_samples": 46,
+    "peak_torque_xyz_collective": [
+      0.0019208432640880346,
+      0.001293680164963007,
+      0.006345934700220823,
+      0.7397525310516357
+    ],
+    "peak_rate_per_s": [
+      0.05836130973572532,
+      0.029375141214889783,
+      0.17164589371532202,
+      1.6000022490819295
+    ]
+  },
+  "drop_thrust": {
+    "fault": "drop_thrust",
+    "commands": 1931,
+    "wire_thrust": 1895,
+    "allocation_samples": 1894,
+    "motor_samples": 1894,
+    "motor_reconstruction_max_error": 1.1846273118010231e-07,
+    "residual_nominal_max": 1.4516990631818771e-07,
+    "residual_raw_max": 1.4516990631818771e-07,
+    "significant_residual_observed_s": 0.0,
+    "fault_reason": "allocator_status,reentry_required",
+    "fault_to_stop_ms": 360.0,
+    "last_command_to_land_mode_ms": 516.0,
+    "hover_thrust_z": -0.7291316986083984,
+    "terminal_error_ned_m": [
+      0.0019168853759765625,
+      -0.006667736917734146,
+      0.00799858570098877
+    ],
+    "envelope_min_m": 0.19843162596225739,
+    "envelope_min_q": 0.0942997932434082,
+    "bag_sha256": "2acc86673e6272af6f225c7e810a2fc175802e3e4cd02fb296ef76483d8f4f59",
+    "formula_samples": 1931,
+    "max_normalization_error": 6.29722248790543e-08,
+    "demand_clipped_samples": 0,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slew_limited_samples": 46,
+    "peak_torque_xyz_collective": [
+      0.002086970955133438,
+      0.008601630106568336,
+      0.005767426919192076,
+      0.7384475469589233
+    ],
+    "peak_rate_per_s": [
+      0.10600744644762017,
+      0.25544386880937964,
+      0.16333995154127479,
+      1.6000022490819295
+    ]
+  },
+  "envelope": {
+    "fault": "envelope",
+    "commands": 1901,
+    "wire_thrust": 1901,
+    "allocation_samples": 1840,
+    "motor_samples": 1840,
+    "motor_reconstruction_max_error": 1.1856859172265644e-07,
+    "residual_nominal_max": 1.5599653124809265e-07,
+    "residual_raw_max": 1.5599653124809265e-07,
+    "significant_residual_observed_s": 0.0,
+    "fault_reason": "reentry_required,control_computation",
+    "fault_to_stop_ms": 8.0,
+    "last_command_to_land_mode_ms": 548.0,
+    "hover_thrust_z": -0.7269877791404724,
+    "terminal_error_ned_m": [
+      -0.0012214183807373047,
+      -0.0014853160828351974,
+      0.004109859466552734
+    ],
+    "envelope_min_m": 0.19667354226112366,
+    "envelope_min_q": 0.09916695952415466,
+    "bag_sha256": "dba188079ae9f98f94840e667e5c48b160e719cc7be278ee4eb09a4d2e15425e",
+    "formula_samples": 1901,
+    "max_normalization_error": 6.256769946588747e-08,
+    "demand_clipped_samples": 0,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slew_limited_samples": 46,
+    "peak_torque_xyz_collective": [
+      0.001721173175610602,
+      0.0014874808257445693,
+      0.005773275624960661,
+      0.7392557263374329
+    ],
+    "peak_rate_per_s": [
+      0.02868002290294195,
+      0.11521483975229785,
+      0.14772990289202426,
+      1.6000022490819295
+    ]
+  },
+  "limited": {
+    "fault": "drop_position",
+    "commands": 1978,
+    "wire_thrust": 1978,
+    "allocation_samples": 1926,
+    "motor_samples": 1926,
+    "motor_reconstruction_max_error": 1.1831622004354614e-07,
+    "residual_nominal_max": 1.5186560631264e-07,
+    "residual_raw_max": 1.5186560631264e-07,
+    "significant_residual_observed_s": 0.0,
+    "fault_reason": "local_position,reentry_required",
+    "fault_to_stop_ms": 800.0,
+    "last_command_to_land_mode_ms": 516.0,
+    "hover_thrust_z": -0.7287396192550659,
+    "terminal_error_ned_m": [
+      0.0052204132080078125,
+      -0.01141577959060669,
+      0.005734682083129883
+    ],
+    "envelope_min_m": 0.18929798901081085,
+    "envelope_min_q": 0.0785631388425827,
+    "bag_sha256": "59ed05125d0b78582aa8afcf298572c277842a5217ecfc8a9fd857503640b20f",
+    "formula_samples": 1978,
+    "max_normalization_error": 6.386538831115729e-08,
+    "demand_clipped_samples": 924,
+    "clipped_by_axis": [
+      20,
+      0,
+      592,
+      323
+    ],
+    "slew_limited_samples": 46,
+    "peak_torque_xyz_collective": [
+      0.0020000000949949026,
+      0.0013874178985133767,
+      0.003000000026077032,
+      0.734000027179718
+    ],
+    "peak_rate_per_s": [
+      0.04087814401524762,
+      0.044503786436204486,
+      0.1636611414141953,
+      1.6000022490819295
+    ]
+  },
+  "reset_position": {
+    "fault": "reset_position",
+    "commands": 1901,
+    "wire_thrust": 1901,
+    "allocation_samples": 1788,
+    "motor_samples": 1788,
+    "motor_reconstruction_max_error": 1.1836603031056825e-07,
+    "residual_nominal_max": 1.509015419287607e-07,
+    "residual_raw_max": 1.509015419287607e-07,
+    "significant_residual_observed_s": 0.0,
+    "fault_reason": "estimator_reset,reentry_required",
+    "fault_to_stop_ms": 8.0,
+    "last_command_to_land_mode_ms": 544.0,
+    "hover_thrust_z": -0.729272186756134,
+    "terminal_error_ned_m": [
+      0.021161556243896484,
+      -0.015249133110046387,
+      -0.004267394542694092
+    ],
+    "envelope_min_m": 0.18949483335018158,
+    "envelope_min_q": 0.09817104786634445,
+    "bag_sha256": "24b89c87211b7645ac44a0d289d4f33690fa747ad52e4cb7bff80368afe5d934",
+    "formula_samples": 1901,
+    "max_normalization_error": 6.23563969348595e-08,
+    "demand_clipped_samples": 0,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slew_limited_samples": 47,
+    "peak_torque_xyz_collective": [
+      0.002092529321089387,
+      0.001432091579772532,
+      0.0057440162636339664,
+      0.7447299957275391
+    ],
+    "peak_rate_per_s": [
+      0.03560640834621154,
+      0.13407021833700128,
+      0.16840237731230445,
+      1.6000022490819295
+    ]
+  },
+  "saturation": {
+    "fault": "saturation",
+    "commands": 1926,
+    "wire_thrust": 1926,
+    "allocation_samples": 1825,
+    "motor_samples": 1825,
+    "motor_reconstruction_max_error": 1.1893021278908122e-07,
+    "residual_nominal_max": 1.4865690900478512e-07,
+    "residual_raw_max": 1.4865690900478512e-07,
+    "significant_residual_observed_s": 0.252,
+    "fault_reason": "allocator_status,reentry_required",
+    "fault_to_stop_ms": 260.0,
+    "last_command_to_land_mode_ms": 516.0,
+    "hover_thrust_z": -0.7284393906593323,
+    "terminal_error_ned_m": [
+      0.003293633460998535,
+      -0.007496349513530731,
+      0.004019379615783691
+    ],
+    "envelope_min_m": 0.20102712512016296,
+    "envelope_min_q": 0.09909029304981232,
+    "bag_sha256": "3ec650c3cee9f73cc587ecb8348747f0e36eafc9d3a8b3ee478d3944a0974e5e",
+    "formula_samples": 1926,
+    "max_normalization_error": 6.313179445882611e-08,
+    "demand_clipped_samples": 0,
+    "clipped_by_axis": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "slew_limited_samples": 46,
+    "peak_torque_xyz_collective": [
+      0.0027868514880537987,
+      0.0014469813322648406,
+      0.005755269899964333,
+      0.7391926646232605
+    ],
+    "peak_rate_per_s": [
+      0.040311249298004746,
+      0.06083580713796739,
+      0.15119783347472548,
+      1.6000022490819295
+    ]
+  }
+}

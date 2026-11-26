@@ -167,12 +167,48 @@ def main():
         "FaultNotOffboard": "FAULT_NOT_OFFBOARD",
         "FaultFailsafe": "FAULT_FAILSAFE",
         "FaultReentryRequired": "FAULT_REENTRY_REQUIRED",
+        "FaultControlComputation": "FAULT_CONTROL_COMPUTATION",
     }
     require(set(core_faults) == set(name_map), "unexpected core fault enum set")
     for core_name, msg_name in name_map.items():
         require(msg_faults.get(msg_name) == core_faults[core_name], f"fault bit drift: {core_name}")
 
-    print("M1 config contract: ok")
+    shadow = load_yaml(root / "config/shadow_x500.yaml")["pregme_control"]["ros__parameters"]
+    x500 = load_yaml(root / "config/sitl_x500.yaml")["pregme_control"]["ros__parameters"]
+    fixture = shadow["fixture"]
+    digest = fixture.pop("parameter_set_sha256")
+    watermark = fixture.pop("watermark")
+    expected = hashlib.sha256(
+        json.dumps(shadow, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    require(digest == expected, "shadow profile hash drifted")
+    require(watermark == f"FIXTURE:{fixture['id']}:{expected[:12]}", "shadow watermark drifted")
+    require(shadow["mode"] == 1 and shadow["enable_control_output"] is False,
+            "shadow profile must start read-only")
+    require(fixture["has_placeholder"] and shadow["shadow"]["enabled"], "shadow fixture missing")
+    require(fixture["body_mass_kg"] + fixture["arm_mass_kg"] == x500["full_control"]["mass_kg"],
+            "shadow x500 mass calibration drifted")
+    require([fixture[f"inertia_{axis}_kg_m2"] for axis in ("xx", "yy", "zz")]
+            == x500["full_control"]["inertia_diagonal_kg_m2"], "shadow x500 inertia drifted")
+    for name in ("thrust_n_per_unit", "torque_nm_per_unit"):
+        require(shadow["shadow"][name] == x500["full_control"][name], f"shadow x500 {name} drifted")
+    node_source = (root / "src/pregme_control/src/pregme_control_node.cpp").read_text(encoding="utf-8")
+    for name in ("enabled", "match_tolerance_ms", "input_timeout_ms", "thrust_n_per_unit",
+                 "torque_nm_per_unit"):
+        require(f'"shadow.{name}"' in node_source, f"undeclared shadow parameter {name}")
+
+    bounded = load_yaml(root / "config/bounded_x500.yaml")["pregme_control"]["ros__parameters"]
+    f = bounded["fixture"]
+    digest = f.pop("parameter_set_sha256")
+    watermark = f.pop("watermark")
+    expected = hashlib.sha256(json.dumps(bounded, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    require(digest == expected and watermark == f"FIXTURE:{f['id']}:{expected[:12]}", "bounded profile hash")
+    require(bounded["bounded"]["enabled"] and bounded["allow_placeholder_in_sitl"] and bounded["use_sim_time"],
+            "bounded mode requires the explicit SITL gates")
+    require(bounded["mode"] == 0 and not bounded["enable_control_output"], "bounded profile must boot native")
+    require(bounded["shadow"] == shadow["shadow"], "T11 must reuse the T10 observer calibration")
+
+    print("PreGME config contract: ok")
 
 
 if __name__ == "__main__":

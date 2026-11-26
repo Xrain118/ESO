@@ -8,7 +8,7 @@
 // 规则：
 //   1. 故障位只累加（按位或），不做清除；任一故障都会阻止主动控制。
 //   2. 基础状态通道在所有模式下都检查；参考轨迹和原生推力/力矩镜像只在
-//      Shadow 及更高模式检查，因为 Native 模式不使用它们。
+//      Shadow 与有限补偿模式检查。完整控制使用内置参考和自身的输出。
 //   3. 主动模式（2=BoundedCompensation / 3=FullControl）额外要求解锁、
 //      Offboard、无失效保护、参数合法、无重入、占位参数策略允许，以及
 //      核心算法就绪和输出开关已打开。全部满足才置 publish_control。
@@ -49,7 +49,8 @@ SafetyDecision SafetyGate::evaluate(
   decision.requested_mode = static_cast<Mode>(requested_mode);
   // shadow_or_active：是否至少进入影子观测模式（1/2/3）。
   // active_requested：是否请求真正接管控制（2/3）。
-  const bool shadow_or_active = decision.requested_mode != Mode::Native;
+  const bool uses_native_inputs = decision.requested_mode == Mode::Shadow ||
+    decision.requested_mode == Mode::BoundedCompensation;
   const bool active_requested = decision.requested_mode == Mode::BoundedCompensation ||
     decision.requested_mode == Mode::FullControl;
 
@@ -87,23 +88,23 @@ SafetyDecision SafetyGate::evaluate(
   }
 
   // ---------------------------------------------------------------------------
-  // 第二层：仅 Shadow 及以上模式需要的通道。
+  // 第二层：仅 Shadow 和有限补偿模式需要的原生观察通道。
   // Native 模式只观测并透传 PX4 原生控制，不读取参考设定点，也不消费
   // 原生推力/力矩镜像，因此不把它们算作故障。
   // ---------------------------------------------------------------------------
-  if (shadow_or_active &&
+  if (decision.requested_mode == Mode::BoundedCompensation &&
     (!inputs.reference_valid ||
     !fresh(inputs.now_ns, inputs.reference_received_ns, config_.reference_timeout_ns)))
   {
     decision.fault_flags |= FaultReference;
   }
-  if (shadow_or_active &&
+  if (uses_native_inputs &&
     (!inputs.native_thrust_valid ||
     !fresh(inputs.now_ns, inputs.native_thrust_received_ns, config_.native_control_timeout_ns)))
   {
     decision.fault_flags |= FaultNativeThrust;
   }
-  if (shadow_or_active &&
+  if (uses_native_inputs &&
     (!inputs.native_torque_valid ||
     !fresh(inputs.now_ns, inputs.native_torque_received_ns, config_.native_control_timeout_ns)))
   {
