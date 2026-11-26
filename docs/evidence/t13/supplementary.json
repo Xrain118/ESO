@@ -1,0 +1,413 @@
+{
+  "fixture-pilot": {
+    "seed": 1304,
+    "mode": 3,
+    "fault": "collective_authority",
+    "checks": {
+      "x500_allocator": true,
+      "fixture_hash": true,
+      "disturbance_alignment": true,
+      "reference": true,
+      "position_coverage": true,
+      "attitude_coverage": true,
+      "tracking": true,
+      "ownership": true,
+      "mode_continuity": true,
+      "normalized_output": true,
+      "paired_commands": true,
+      "frd_pair": true,
+      "limit_and_slew": true,
+      "envelope": true,
+      "four_motors": true,
+      "nominal_residual": true,
+      "land_disarm": true,
+      "heartbeat_layer": true,
+      "planned_exit": true,
+      "full_trace": true,
+      "finite_eso": true,
+      "finite_full_trace": true,
+      "remained_upright": true,
+      "upright_landing": true,
+      "physical_initial_state": true,
+      "external_force_response": false,
+      "external_torque_response": false,
+      "motor_limits_applied": true,
+      "requested_axis_shortfall": false,
+      "motor_reconstruction": true,
+      "actuator_limits_all_phases": true
+    },
+    "bag_sha256": "e7fab9800b90db4f62c17cdecfeabb2bba9c514657d71258004f575555488946",
+    "samples": 1100,
+    "rejection_stages": [],
+    "motor_reconstruction_samples": 968,
+    "motor_reconstruction_max_error": 1.1812815248202213e-07,
+    "offboard_loss_s": 0.5,
+    "t0": 15852000,
+    "origin": [
+      0.015493026934564114,
+      0.003130586352199316,
+      0.058631062507629395,
+      1.6730563640594482
+    ],
+    "initial": [
+      -0.022634871304035187,
+      0.017056642100214958,
+      0.05406838655471802,
+      1.6758139334906337
+    ],
+    "hashes": {
+      "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+      "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+      "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+      "profile": "f7dc1aa32ae10ea7c2f9c2183457bfc0a47283915a9576d06a6b97e04001957c"
+    },
+    "firmware": "de9b36e7f2f4aac2665dc3d2a5f429a38cd5a45d375e04ef6b04d1d7451a66c3",
+    "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+    "load_jitter_ms": 0.0,
+    "reference_max_error": 9.129423195197717e-08,
+    "rms_m": 0.022609370148509073,
+    "peak_m": 0.03540206314409117,
+    "force_step_ratio": [
+      -0.13815823452916542,
+      0.0943374167071292,
+      -0.04358133316566005,
+      0.0008884826488472575,
+      -0.0043697751290164375
+    ],
+    "torque_step_ratio": [
+      -0.07684996568233815,
+      0.057926344993384046
+    ],
+    "truth_initial": [
+      1.226437701395966e-11,
+      -1.8469276455435057e-11,
+      0.0130001837387681,
+      0.0,
+      0.0,
+      0.0,
+      0.7071099877357483,
+      8.245655269689678e-10,
+      -1.6647359879495838e-10,
+      0.7071099877357483
+    ],
+    "truth_rms_m": 0.06998191886676841,
+    "upright_tilt_rad": 1.4515123139114408e-05,
+    "source_ulg_sha256": "9f8ac92c3f880e7abf12c6e48013233924df7dc2d8cb284e7f8465dd5780a21f",
+    "induced_residual_max": [
+      0.0004842691123485565,
+      0.0003488596994429827,
+      0.0010574605548754334,
+      0.0,
+      0.0,
+      0.00012004375457763672
+    ],
+    "motor_shortfall_max": [
+      0.001038799072660663,
+      0.0008457596188740301,
+      0.0011906961647550037,
+      0.0011652469834995904
+    ],
+    "settling_s": 0.0,
+    "fault_motor_rail_samples": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "steady_m": 0.016869535850605227,
+    "rms_yaw_rad": 0.002736272508004571,
+    "rms_axes_m": [
+      0.018217113442192928,
+      0.010753055027115897,
+      0.007980739560365584
+    ],
+    "wrench_max_abs": [
+      0.008186754770576954,
+      0.004796032793819904,
+      0.006245987024158239,
+      0.7390981316566467
+    ],
+    "delta_max_abs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wrench_tv": [
+      0.22531451238319278,
+      0.13141404138877988,
+      0.34924893191137585,
+      0.0694417953491211
+    ],
+    "rail_fraction": 0.0,
+    "residual_peak": 1.3737007975578308e-07,
+    "fault_residual_peak": [
+      0.0004842691123485565,
+      0.0003488596994429827,
+      0.0010574605548754334,
+      0.0,
+      0.0,
+      0.00014322996139526367
+    ],
+    "residual_over_limit_s": 0.0,
+    "stop_ms": null,
+    "reason": null,
+    "land_ms": 3580.0,
+    "cpu_percent": 11.877851074611714,
+    "rss_mib": 26.18359375,
+    "status_max_gap_ms": 12.0,
+    "demand_clipped_samples": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "limited_output_samples": 47,
+    "position_min_margin_m": [
+      0.188249409198761,
+      0.19485995173454285,
+      0.20382635295391083
+    ],
+    "attitude_min_margin": [
+      0.09864009916782379,
+      0.09925708919763565,
+      0.09721241146326065
+    ],
+    "peak_fault_tilt_deg": 0.31651782989501953,
+    "first_overturn_s": null,
+    "land_entry_tilt_deg": 0.16844046372436172,
+    "fault_wrench_max_abs_including_handover": [
+      0.007206724490970373,
+      0.004716989118605852,
+      0.001296296832151711,
+      0.7389494776725769
+    ],
+    "native_wrench_over_one_samples_in_fault": 0,
+    "ticks_over_control_timeout": 0,
+    "cpu_peak_percent": 19.24337704733373,
+    "wind_window_eso_increment_m_s2": [
+      -0.0016872901844449243,
+      -3.4480628113733045e-05,
+      0.024363671619715824
+    ],
+    "wind_window_increment_minus_applied_m_s2": [
+      0.08385184396943048,
+      -0.14259970421790608,
+      -0.07067981077347908
+    ],
+    "phase_rms_m": {
+      "takeoff": 0.03619877219097582,
+      "hover": 0.02922218936505456,
+      "maneuver": 0.02676315005201017,
+      "recovery": 0.01744196294799804
+    }
+  },
+  "short-loss": {
+    "seed": 1303,
+    "mode": 3,
+    "fault": "motor_slew",
+    "checks": {
+      "x500_allocator": true,
+      "fixture_hash": true,
+      "disturbance_alignment": true,
+      "reference": true,
+      "position_coverage": true,
+      "attitude_coverage": true,
+      "tracking": true,
+      "ownership": true,
+      "mode_continuity": true,
+      "normalized_output": true,
+      "paired_commands": true,
+      "frd_pair": true,
+      "limit_and_slew": true,
+      "envelope": true,
+      "four_motors": true,
+      "nominal_residual": true,
+      "land_disarm": true,
+      "heartbeat_layer": true,
+      "fault_class": true,
+      "fault_event_recorded": true,
+      "latched": true,
+      "paired_stop": true,
+      "full_trace": true,
+      "finite_eso": true,
+      "finite_full_trace": true,
+      "remained_upright": true,
+      "upright_landing": true,
+      "physical_initial_state": true,
+      "external_force_response": true,
+      "external_torque_response": false,
+      "motor_limits_applied": true,
+      "single_motor_shortfall": true,
+      "motor_reconstruction": true,
+      "actuator_limits_all_phases": true
+    },
+    "bag_sha256": "4fd07bd62d4262f76524442656ac3970c5987e8c855b4caaabec3e46b07fe69f",
+    "samples": 1100,
+    "rejection_stages": [
+      "attitude envelope or torque solve"
+    ],
+    "motor_reconstruction_samples": 1058,
+    "motor_reconstruction_max_error": 1.1762913887380932e-07,
+    "offboard_loss_s": 0.1,
+    "t0": 15832000,
+    "origin": [
+      -0.029095901176333427,
+      0.030402524396777153,
+      -0.017157211899757385,
+      1.6767553091049194
+    ],
+    "initial": [
+      -0.0021539186127483845,
+      0.011276702396571636,
+      -0.031996116042137146,
+      1.6769359815569185
+    ],
+    "hashes": {
+      "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+      "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+      "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+      "profile": "f7dc1aa32ae10ea7c2f9c2183457bfc0a47283915a9576d06a6b97e04001957c"
+    },
+    "firmware": "de9b36e7f2f4aac2665dc3d2a5f429a38cd5a45d375e04ef6b04d1d7451a66c3",
+    "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+    "load_jitter_ms": 0.0,
+    "reference_max_error": 1.0508754355598171e-07,
+    "rms_m": 0.035261732910158154,
+    "peak_m": 0.07149380993647493,
+    "force_step_ratio": [
+      1.2614833326030206,
+      1.1073857427472835,
+      1.689138319891134,
+      0.6969537028919894,
+      0.9228023605413622
+    ],
+    "torque_step_ratio": [
+      1.3460398911135139,
+      0.019213604183100818
+    ],
+    "truth_initial": [
+      1.226437701395966e-11,
+      -1.8469276455435057e-11,
+      0.0130001837387681,
+      0.0,
+      0.0,
+      0.0,
+      0.7071099877357483,
+      8.245655269689678e-10,
+      -1.6647359879495838e-10,
+      0.7071099877357483
+    ],
+    "truth_rms_m": 0.13102962496219955,
+    "upright_tilt_rad": 7.269567798167906e-07,
+    "source_ulg_sha256": "e650e49a1b0a8ec190439a59248c692e164358bc3497419c484b2f8946a29fff",
+    "induced_residual_max": [
+      0.13396160304546356,
+      0.07915912568569183,
+      0.05863942205905914,
+      0.0,
+      0.0,
+      0.05597400665283203
+    ],
+    "motor_shortfall_max": [
+      0.2238959088906568,
+      1.1111826224777244e-07,
+      1.0463335269050855e-07,
+      1.526620856673322e-07
+    ],
+    "settling_s": 0.0,
+    "fault_motor_rail_samples": [
+      0,
+      18,
+      2,
+      9
+    ],
+    "steady_m": 0.01847740762990684,
+    "rms_yaw_rad": 0.005697818615399239,
+    "rms_axes_m": [
+      0.020592325921649925,
+      0.024963868268639763,
+      0.014005399031440529
+    ],
+    "wrench_max_abs": [
+      0.02034103497862816,
+      0.0077834418043494225,
+      0.01720787025988102,
+      0.7458874583244324
+    ],
+    "delta_max_abs": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "wrench_tv": [
+      0.21850196227023844,
+      0.155043886101339,
+      0.502814909359131,
+      0.08442050218582153
+    ],
+    "rail_fraction": 0.0,
+    "residual_peak": 1.4295801520347595e-07,
+    "fault_residual_peak": [
+      1.390275001525879,
+      1.2525871992111206,
+      0.1992272585630417,
+      0.0,
+      0.0,
+      0.5764873027801514
+    ],
+    "residual_over_limit_s": 0.176,
+    "stop_ms": 268.0,
+    "reason": "reentry_required,control_computation",
+    "land_ms": 404.0,
+    "cpu_percent": 12.895795243489909,
+    "rss_mib": 26.52734375,
+    "status_max_gap_ms": 12.0,
+    "demand_clipped_samples": [
+      10,
+      8,
+      7,
+      1
+    ],
+    "limited_output_samples": 56,
+    "position_min_margin_m": [
+      0.09789098054170609,
+      0.17593668401241302,
+      0.184548020362854
+    ],
+    "attitude_min_margin": [
+      0.0002293894358444959,
+      0.027435505762696266,
+      0.09379585832357407
+    ],
+    "peak_fault_tilt_deg": 60.35724639892578,
+    "first_overturn_s": null,
+    "land_entry_tilt_deg": 40.968607770120315,
+    "fault_wrench_max_abs_including_handover": [
+      1.187385082244873,
+      1.2965706586837769,
+      0.1336251050233841,
+      1.0
+    ],
+    "native_wrench_over_one_samples_in_fault": 11,
+    "ticks_over_control_timeout": 0,
+    "cpu_peak_percent": 15.43479229151562,
+    "wind_window_eso_increment_m_s2": [
+      -0.018332195003549732,
+      0.022808636776429615,
+      0.03857692551366001
+    ],
+    "wind_window_increment_minus_applied_m_s2": [
+      0.06720693915032566,
+      -0.11975658681336274,
+      -0.0564665568795349
+    ],
+    "phase_rms_m": {
+      "takeoff": 0.0369554176064396,
+      "hover": 0.02440058594726475,
+      "maneuver": 0.04238537630801768,
+      "recovery": 0.01521207137959844
+    }
+  }
+}

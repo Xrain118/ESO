@@ -64,6 +64,10 @@ struct FullControlResult {
   Vector3d torque_frd_nm{};
   Vector3d position_margin{};
   Vector3d attitude_margin{};
+  Vector3d position_sliding{};
+  Vector3d attitude_sliding{};
+  Vector3d position_disturbance{};
+  Vector3d attitude_disturbance{};
 };
 
 [[nodiscard]] bool is_valid(const FullControlConfig & config) noexcept;

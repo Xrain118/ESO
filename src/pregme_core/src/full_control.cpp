@@ -391,10 +391,14 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
   {
     return false;
   }
-  result.force_ned_n = position_force(
+  const auto force = position_force(
     config_.mass_kg, config_.position, array(position_error), array(velocity_error),
     beta, beta_dot, beta_ddot, result.reference.acceleration_ned_m_s2,
-    v_estimate.estimate.disturbance_hat).force_ned_n;
+    v_estimate.estimate.disturbance_hat);
+  result.force_ned_n = force.force_ned_n;
+  result.position_sliding = force.sliding;
+  result.position_disturbance = v_estimate.estimate.disturbance_hat;
+  result.attitude_disturbance = w_estimate.estimate.disturbance_hat;
 
   result.failure_stage = "desired thrust direction";
   Mat desired;
@@ -443,6 +447,10 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
       w_estimate.estimate.disturbance_hat, result.torque_frd_nm))
   {
     return false;
+  }
+  for (std::size_t i = 0; i < 3; ++i) {
+    result.attitude_sliding[i] = error.quaternion_vector_dot[i] - beta_dot[i] +
+      config_.attitude.lambda[i] * (error.quaternion_vector[i] - beta[i]);
   }
   result.failure_stage = "normalization";
   result.command = normalized_command(

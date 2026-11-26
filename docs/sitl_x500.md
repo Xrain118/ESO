@@ -43,3 +43,34 @@ T12 正式验收使用同拍配对固件和 `PX4_PARAM_CA_PGM_PAIR=1`。补丁�
 | 持续分配残差 | 0.0153，0.0222，0.0045 | 194 |
 
 PX4 ULog 中三个解锁 Offboard 区间都保持分配标志开启，四个原生控制环标志关闭。SITL 配置使用适合 x500 的跟踪增益和 3 Hz 期望姿态导数滤波参数。C++ 公式测试仍使用论文增益核对黄金数据。
+
+## 四模式配对验收
+
+M8／T13 的录包、统计和曲线见[四模式验收报告](m8_t13_report.md)。在 WSL 或 Linux 使用 Gazebo Harmonic、ROS 2 Humble、Micro XRCE-DDS Agent、ROS 时钟桥、该固件对应的 px4_msgs、pymavlink 和 pyulog。先按 [T12 固件说明](m7_t12_report.md) 准备含 DDS、T11 和 T12 三个补丁的 `px4_sitl_default` 构建，保留生成的 `rootfs/gz_env.sh` 和模型目录。
+
+```bash
+source /opt/ros/humble/setup.bash
+source ~/px4_ros2_ws/install/setup.bash
+colcon build --packages-up-to eso_bringup
+source install/setup.bash
+export PX4_BUILD=/absolute/path/to/PX4/build/px4_sitl_default
+python3 tools/record_x500_t13.py "$PX4_BUILD" log/x500-t13
+python3 tools/package_x500_t13.py log/x500-t13 docs/evidence/t13
+PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_t13.py log/x500-t13 docs
+```
+
+采集器顺序独占本机 PX4 实例 0、DDS UDP 8899、MAVLink UDP 18570 和 ROS 域 79。每场新建参数、模型和日志目录，已有目录会阻止覆盖。每组先运行模式 3，另外三个模式从同组的 `3/flight.json` 读取参考原点。可用 `--seeds` 单独采集一个完整种子组。采集失败时，探针及固件日志保存在该场目录。打包步骤从完整 ULog 导出带原始采样时间的位姿、速度真值、旋翼几何和电机限速参数变更。原始 ULog 保存在本机采集目录。
+
+直接复核已提交证据时，在仓库根目录加载相同 ROS 消息环境并运行以下命令。
+
+```bash
+mkdir -p log/t13-replay
+for archive in docs/evidence/t13/x500-*.tar.gz; do
+  tar -xzf "$archive" -C log/t13-replay
+done
+PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_t13.py log/t13-replay docs
+```
+
+回放强制要求五个种子各有四种模式，缺场或任一检查失败会返回非零退出码。每包使用 PX4 采样时间对齐。工作区新增的 `/eso/pregme/full_trace` 记录模式 3 已提交控制样本的两路 ESO 估计和滑模量，使用独立消息类型以保留历史录包的反序列化兼容性。
+
+正式矩阵将 Offboard 丢失时间固定为 0.5 s。为复核单电机故障的时延诊断，可用独立输出目录运行 `--seeds 1303 --modes 3 --offboard-loss-s 0.1`，打包时指定 `--seeds 1303 --modes 3 --label short-loss`。将这些证据与正式矩阵解包到同一个回放目录，报告会单列诊断结果。

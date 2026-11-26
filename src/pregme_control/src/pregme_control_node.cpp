@@ -29,6 +29,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp/qos.hpp>
 
+#include <eso_interfaces/msg/full_control_trace.hpp>
 #include <eso_interfaces/msg/pregme_status.hpp>
 #include <eso_interfaces/msg/pregme_allocation.hpp>
 #include <eso_interfaces/msg/pregme_correction.hpp>
@@ -165,6 +166,7 @@ public:
       });
 
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
+    trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
@@ -1201,6 +1203,15 @@ private:
     if (decision.publish_control && output.valid) {
       publish_control(output);
       controller_->commit(output);
+      if (trace_pub_->get_subscription_count() > 0) {
+        eso_interfaces::msg::FullControlTrace trace;
+        trace.timestamp_sample = sample_us;
+        trace.position_sliding_ned_m_s = full_result_.position_sliding;
+        trace.attitude_sliding_per_s = full_result_.attitude_sliding;
+        trace.position_disturbance_ned_m_s2 = full_result_.position_disturbance;
+        trace.attitude_disturbance_frd_rad_s2 = full_result_.attitude_disturbance;
+        trace_pub_->publish(trace);
+      }
       last_controller_sample_us_ = sample_us;
       if (!control_active_) {
         first_output_ns_ = now_ns;
@@ -1469,6 +1480,7 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPositionSetpoint>::SharedPtr reference_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr native_thrust_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr native_torque_sub_;
+  rclcpp::Publisher<eso_interfaces::msg::FullControlTrace>::SharedPtr trace_pub_;
   rclcpp::Publisher<eso_interfaces::msg::PregmeStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<eso_interfaces::msg::SafetyEvent>::SharedPtr event_pub_;
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr offboard_mode_pub_;
