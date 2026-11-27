@@ -471,3 +471,57 @@ TEST(FullControlTiming, EffectiveInputChangesOnlyAtItsRecordedTime)
 }
 
 }  // namespace
+
+TEST(HoverHandover, WarmObserversSeedSlewAndHoldReference)
+{
+  auto cfg = test_config();
+  pregme::FullController controller(cfg);
+  pregme::FullControlResult observed{}, result{};
+  pregme::ControlOutput native{{0.f, 0.f, -.6f}, {.01f, -.01f, .001f}, true};
+  pregme::PositionReference ref{};
+  ref.position_ned_m = {1., 2., -1.};
+  ref.yaw_ned_rad = .3;
+  EXPECT_FALSE(controller.initialize_hover(ref, native, 990000, 1000000));
+  pregme::InputState state{};
+  state.position_ned = {1.f, 2.f, -1.f};
+  state.attitude_wxyz = {1.f,0.f,0.f,0.f};
+  for (std::uint64_t t = 1000000; t <= 1100000; t += 10000) {
+    state.local_position_timestamp_sample_us = t;
+    state.attitude_timestamp_sample_us = t;
+    state.angular_velocity_timestamp_sample_us = t;
+    controller.record_applied(native, t);
+    ASSERT_TRUE(controller.observe(state, observed));
+  }
+  const auto innovation = observed.position_pairing.estimate.estimate.innovation;
+  EXPECT_FALSE(controller.initialize_hover(ref, native, 1000000, 1110000));
+  auto bad = ref; bad.velocity_ned_m_s[0] = .1;
+  EXPECT_FALSE(controller.initialize_hover(bad, native, 1100000, 1110000));
+  auto saturated = native;
+  saturated.thrust_frd[2] = -.89f;
+  saturated.torque_frd = {.1f, .1f, .05f};
+  EXPECT_FALSE(controller.initialize_hover(ref, saturated, 1100000, 1110000));
+  EXPECT_FALSE(controller.initialize_hover(ref, native, 1110000, 1110000));
+  ASSERT_TRUE(controller.initialize_hover(ref, native, 1100000, 1110000));
+  ASSERT_TRUE(controller.step({state, false, 1110000}, result));
+  EXPECT_EQ(result.position_pairing.estimate.estimate.innovation, innovation);
+  EXPECT_FALSE(result.position_pairing.estimate.integrated);
+  EXPECT_EQ(result.reference.position_ned_m, ref.position_ned_m);
+  EXPECT_DOUBLE_EQ(result.reference.yaw_ned_rad, .3);
+  EXPECT_LE(std::abs(result.command.thrust_frd[2]-native.thrust_frd[2]), cfg.thrust_rate_per_s*.01+1e-7);
+  for (unsigned i=0;i<3;++i) {
+    EXPECT_LE(std::abs(result.command.torque_frd[i]-native.torque_frd[i]), cfg.torque_rate_per_s[i]*.01+1e-7);
+  }
+  controller.commit(result.command);
+  for (std::uint64_t t=1110000;t<=1300000;t+=10000) {
+    state.local_position_timestamp_sample_us = t;
+    state.attitude_timestamp_sample_us = t;
+    state.angular_velocity_timestamp_sample_us = t;
+    controller.record_applied(result.command, t);
+    ASSERT_TRUE(controller.step({state,false,t+1000},result));
+    EXPECT_EQ(result.reference.position_ned_m,ref.position_ned_m);
+    EXPECT_EQ(result.reference.velocity_ned_m_s, Vector3d{});
+    controller.commit(result.command);
+  }
+  controller.reset();
+  EXPECT_FALSE(controller.initialize_hover(ref,native,1300000,1301000));
+}

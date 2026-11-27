@@ -62,6 +62,14 @@ x500 SITL 补丁订阅 `/fmu/in/pregme_correction`。请求的 `timestamp` 取�
 
 `*_input_first/last` 是该次积分区间实际使用的首／末分配器输入生效时间，来自 `PregmeAllocation.timestamp`，不是它的请求采样时间 `timestamp_sample`。每个积分区间在分配器输入、姿态或角速度历史变化处切分，逐段使用当时有效值；RK4 保留前一次测量，逐段推进后再计算当前创新。命令发送仅更新输出变化率限制器，不会回填过去的 ESO 积分输入。这里的“生效”指分配器采用的推力／力矩，不代表转子实测转速。
 
-`*_valid`、`*_integrated` 和 `*_dt_s` 标明有效性、是否进行了新积分以及该测量的积分时长。已落地期间重置 ESO，首次离地重新初始化，避免地面接触力作为飞行扰动积累；该行为不放开空中首次接管。仅地面首次缺少分配历史时允许零输入初始化，尚未积分；正常飞行必须使用分配器回报。
+`*_valid`、`*_integrated` 和 `*_dt_s` 标明有效性、是否进行了新积分以及该测量的积分时长。已落地期间重置 ESO，首次离地重新初始化，避免地面接触力作为飞行扰动积累；默认配置仍不放开空中首次接管，显式启用的独立悬停路径见下一节。仅地面首次缺少分配历史时允许零输入初始化，尚未积分；正常飞行必须使用分配器回报。
 
 时间窗默认 60 ms，历史缺口超过窗口即报 `observer_input_timing`。因此新版单边指令断流或位置断流可能先触发该保护，而不是等待旧的 350／800 ms 接收超时。旧证据按原合同回放，新证据必须同时验证停发锁存、无混拍分配、全窗正立与落地。
+
+## 阶段 4 悬停交接诊断（SITL 显式启用）
+
+`/eso/pregme/hover_handover` 使用新增 `eso_interfaces/HoverHandover`，不改变旧消息的布局。每次节点检查发布快照；`timestamp_sample` 重复表示同一角速度样本，不代表 ESO 再积分。`phase`：0 预热、1 准入就绪、2 已发心跳等待 allocation-only、3 已接管、4 请求被拒、5 退出锁存。`denial_flags` 按位表示禁用 1、非原生悬停所有权 2、输入过期 4、原生指令／分配不配对 8、非悬停参考 16、ESO 未收敛 32、运动超界 64、连续窗口未满 128。
+
+`position_sample`／`attitude_sample` 和有效位、创新向量对应预热 ESO；`converged_since` 是连续准入窗口的起点。`native_sample`、`native_publication`、`allocation_timestamp` 和 `native_command` 对应最后一对完整的原生指令及实际分配反馈；向量顺序是 FRD 力矩 xyz、正总推力。交接成功后这些字段保留实际限速器种子，`reference_position`／`reference_yaw` 保留冻结悬停参考。三个交接事件时间分别记录准入、首次研究心跳和首对输出。实际首拍限速验收以记录的推力／力矩发布时间为准，而不以诊断消息到达次序代替。
+
+详细阈值、适用范围和复验步骤见 [stage4_hover_handover_report.md](stage4_hover_handover_report.md)。默认配置不启用该路径。

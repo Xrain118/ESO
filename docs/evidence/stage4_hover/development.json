@@ -1,0 +1,12 @@
+{
+  "runs": {
+    "hover_dev01": "150 ms ownership timeout shorter than the 500 ms PX4 publication period; admission never ready",
+    "hover_dev02": "30 s convergence wait too short for the frozen position ESO; no takeover",
+    "hover_dev03": "60 ms mode-confirmation deadline; native outputs remained fresh but PX4 had not updated ownership",
+    "hover_dev04": "250 ms mode-confirmation deadline still shorter than the 500 ms Commander update period",
+    "hover_dev05": "Flight and corrected replay pass; pre-final version; initial analyzer incorrectly equated latest separate DDS halves with the latest coherent pair"
+  },
+  "replay_analyzer_sha256": "2d1eddc6e74c33e2a25ea058b9b8859f5336a3299203b12d5c2275bc8a85b969",
+  "note": "Final qualification is separate. Early manifests hash untracked sources but their source.patch covers tracked files only; the runner now snapshots untracked sources too.",
+  "pre_review": "Physical flight passed, strict replay rejected the seed: the final complete native pair arrived after immediate mode-confirmation processing. Fixed with sample-indexed fixed histories and a 12 ms DDS receive window."
+}

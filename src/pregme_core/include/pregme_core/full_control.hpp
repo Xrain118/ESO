@@ -58,6 +58,7 @@ struct AttitudeError {
 struct FullControlSample {
   InputState state{};
   bool landed{};
+  std::uint64_t publication_us{};
 };
 
 enum ControlLimit : std::uint8_t {
@@ -138,6 +139,12 @@ class FullController
 public:
   explicit FullController(const FullControlConfig & config) noexcept;
   void reset() noexcept;
+  // Passive observer warmup never produces a candidate or changes the output limiter.
+  [[nodiscard]] bool observe(const InputState & state, FullControlResult & result) noexcept;
+  void reset_observers() noexcept;
+  [[nodiscard]] bool initialize_hover(
+    const PositionReference & reference, const ControlOutput & native,
+    std::uint64_t native_publication_us, std::uint64_t now_us) noexcept;
   [[nodiscard]] bool step(
     const FullControlSample & sample, FullControlResult & result) noexcept;
   void commit(const ControlOutput & command) noexcept {previous_ = command;}
@@ -155,6 +162,7 @@ private:
     std::array<float, 3> position{}, velocity{};
   };
   bool update_observers(const InputState & state, FullControlResult & result) noexcept;
+  bool align_state(InputState & state) noexcept;
   SampleHistory<PositionObservation> position_history_;
   SampleHistory<std::array<float, 4>> orientation_history_;
   SampleHistory<ControlOutput> input_history_;
@@ -175,6 +183,9 @@ private:
   Vector3d desired_omega_dot_{};
   ClippingMonitor clipping_{};
   ControlOutput previous_{};
+  PositionReference hover_reference_{};
+  std::uint64_t native_publication_us_{};
+  bool hover_session_{};
   bool was_landed_{true};
   bool configured_{};
 };

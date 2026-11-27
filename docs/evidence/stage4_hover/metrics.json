@@ -1,0 +1,504 @@
+{
+  "date": "2026-11-27",
+  "baseline_commit": "d4f553b",
+  "scope": "x500 SITL native position Offboard hover; opt-in",
+  "tests": {
+    "colcon": 74,
+    "python": 132
+  },
+  "thresholds": {
+    "innovation_each_axis": 0.05,
+    "convergence_us": 1000000,
+    "high_rate_max_age_us": 60000,
+    "ownership_max_age_us": 800000,
+    "mode_confirmation_timeout_us": 750000,
+    "native_dds_drain_us": 12000,
+    "first_wrench_tolerance": 2e-06,
+    "motor_step_tolerance": 0.002,
+    "position_error_m": 0.15,
+    "tilt_rad": 0.2
+  },
+  "flights": {
+    "hover": {
+      "replay": {
+        "case": "hover",
+        "converged_us": 1000000,
+        "first_delta": [
+          0.000204635362024419,
+          0.0006417171098291874,
+          0.00044205572339706123,
+          0.00029355287551879883
+        ],
+        "first_bound": [
+          0.048002,
+          0.048002,
+          0.016002,
+          0.025602
+        ],
+        "actual_native_delta": [
+          0.000204635362024419,
+          0.0006417171098291874,
+          0.00044205572339706123,
+          0.00029355287551879883
+        ],
+        "actual_native_bound": [
+          0.048002,
+          0.048002,
+          0.016002,
+          0.025601999999999996
+        ],
+        "handover_interval_s": 0.016,
+        "motor_step": [
+          0.0006516575813293457,
+          0.0003947615623474121,
+          0.0003312826156616211,
+          0.0010998249053955078
+        ],
+        "motor_bound": [
+          0.09709775296909481,
+          0.09855229842364027,
+          0.09709775296909481,
+          0.09855229842364027
+        ],
+        "max_tracking_error_m": 0.03665679661471372,
+        "max_tilt_rad": 0.005074373446404934,
+        "output_pairs": 800,
+        "recovery": {
+          "peak_tilt_deg": 1.9306994527793435,
+          "landing_tilt_rad": 2.292164793756852e-06,
+          "landing_height_error_m": 8.167698979377747e-07,
+          "landing_speed_m_s": 0.0,
+          "remained_upright": true,
+          "upright_landing": true
+        },
+        "passed": true
+      },
+      "files_sha256": {
+        "agent.log": "152675aa2f519762289d335077958a158b4ce1a4734bb67a98c3da8301cd1d40",
+        "gcs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gazebo.log": "3b12ddf5af37b951147d9063c79a05bea03d07e546e0c51b4a7c61746315e1fe",
+        "source.patch": "09db4ed1303bfeace82c8e009cf54a5d024fe3fe7888f2cb74ea1b433c05efbd",
+        "bridge.log": "babea33393a1dadb3927699b42de3bedbb0c3ca20bc60864ab02cab6a9705161",
+        "firmware.log": "acd61a96434df20392ea44f45c02ebb1d2d15f5831e7c17488b99823b8d6fb35",
+        "case.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build_manifest.json": "99385dac8e610b6584903ecf828b82691586590d670ad45e09bfb8a6643e92c7",
+        "hover/probe.log": "2d18a5694e37420abd0360f72712fdcd4e6f3cd293aea4a1f103207c39b50d74",
+        "hover/px4_params.txt": "af6095e27103ee07cfd08d97c657e8a49c7f7da91a56afa3bee608fd9ad97688",
+        "hover/recorder.log": "3dd7349d6d7f8d2c2e42fb83da39055fb860b9f6e6828def7c1d906f19f2a4fc",
+        "hover/node.log": "1fe9fba748a6b328ffaf9cb6b61835c3dae77c8371c3d9f5e3dbe02f101aef57",
+        "hover/px4.ulg": "8c0f4e4f3529fc873732fa41572d7f24332ad116ad512870c3dcb339471ee410",
+        "hover/ulog_params.json": "a93e964fadc1e036855d1f4d42ded853d7a32fc94d7aa38b432273a5a8705555",
+        "hover/log_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "hover/replay.json": "e64c6388c472596faf017e93f6f36431f3faf84da26143dc87a6545d8de6f28c",
+        "hover/profile.yaml": "feca467b56faca447327efe5d75a31867e6f04f61eda536b62c41bedb41702fe",
+        "hover/flight.json": "f1feb5c576747c9f0b36f66d7bad866a8c1ed41e66b888fa3146c287b0a6a894",
+        "hover/truth.npz": "e45a5fffcf6b3b9c9f441595119843599a68c5d3d9be0bbf99cc2bf34aaca335",
+        "hover/dds/dds_0.db3": "cc09215cc1e496cce18b1a4580076535e9d3e8e898c2a309810b4635339ed040",
+        "hover/dds/metadata.yaml": "2fe48caba68c27f35dd44327c1912714e25760dc7c90b0ba0499afd2c11ca6e7"
+      }
+    },
+    "yaw": {
+      "replay": {
+        "case": "yaw",
+        "converged_us": 1000000,
+        "first_delta": [
+          7.321461453102529e-06,
+          3.012160595972091e-05,
+          0.00014173760428093374,
+          0.0042615532875061035
+        ],
+        "first_bound": [
+          0.060002,
+          0.060002,
+          0.020002,
+          0.032002
+        ],
+        "actual_native_delta": [
+          7.321461453102529e-06,
+          3.012160595972091e-05,
+          0.00014173760428093374,
+          0.0042615532875061035
+        ],
+        "actual_native_bound": [
+          0.060002,
+          0.060002,
+          0.020002,
+          0.032002
+        ],
+        "handover_interval_s": 0.02,
+        "motor_step": [
+          0.004408538341522217,
+          0.004385173320770264,
+          0.0041571855545043945,
+          0.004095315933227539
+        ],
+        "motor_bound": [
+          0.12087219121136852,
+          0.12269037302955033,
+          0.12087219121136851,
+          0.12269037302955031
+        ],
+        "max_tracking_error_m": 0.06481543862875262,
+        "max_tilt_rad": 0.005213423166424036,
+        "output_pairs": 800,
+        "recovery": {
+          "peak_tilt_deg": 2.00542621824637,
+          "landing_tilt_rad": 2.9185361209920245e-06,
+          "landing_height_error_m": 4.423782229423523e-07,
+          "landing_speed_m_s": 0.0,
+          "remained_upright": true,
+          "upright_landing": true
+        },
+        "passed": true
+      },
+      "files_sha256": {
+        "agent.log": "d52ea2351c833de3234ac085c07527731a3ef94b08597306f4e2043a16d78013",
+        "gcs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gazebo.log": "3b12ddf5af37b951147d9063c79a05bea03d07e546e0c51b4a7c61746315e1fe",
+        "source.patch": "09db4ed1303bfeace82c8e009cf54a5d024fe3fe7888f2cb74ea1b433c05efbd",
+        "bridge.log": "0c7fb9de3f399757fbd9629623735706d1f5ff21de86f5ac32d715204c8bbc9a",
+        "firmware.log": "19796678e360494f0158e48177f2287b658c5c5d8e5bba03b97f79f55f85bcee",
+        "case.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build_manifest.json": "99385dac8e610b6584903ecf828b82691586590d670ad45e09bfb8a6643e92c7",
+        "yaw/probe.log": "0e9f29b6c87ff4d8393507842f222bad489a2bf8c2b8a8336074d4e04443ac29",
+        "yaw/px4_params.txt": "af6095e27103ee07cfd08d97c657e8a49c7f7da91a56afa3bee608fd9ad97688",
+        "yaw/recorder.log": "b4db96a95726056e8f269f94dd37941072ec83a153ef57df89880c7eecfe4878",
+        "yaw/node.log": "6dab76d88155f0f85fc74fdecdf339bf01aa8f375de32494990a147c04d1a9ef",
+        "yaw/px4.ulg": "3aa5203f0fd8c52ffbedcd443c4c4b62aec27228f3b4f0345fd1fb9e70a8beda",
+        "yaw/ulog_params.json": "0cfb397783dfd8ec76881d41e64721c6c0537f6f5cb1e896d3efb792a58b6505",
+        "yaw/log_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "yaw/replay.json": "4b5e57bf660e237a555f7ce94f4488edb6812b51a4e58cc333f3dd0c3825ef9c",
+        "yaw/profile.yaml": "feca467b56faca447327efe5d75a31867e6f04f61eda536b62c41bedb41702fe",
+        "yaw/flight.json": "5b1a76a4a842963f095f05b36a526ca9b3e5e716d24681b08995222294ebbcff",
+        "yaw/truth.npz": "574a85f328e0a76117e4bd6f8efb2867a5a542ef657a97265884036dd385410b",
+        "yaw/dds/dds_0.db3": "7bee7b91e848a71e75f918151207840054fe6d09c425a48dd4882dba5a21f708",
+        "yaw/dds/metadata.yaml": "92882ccef54eebb752fc0d886d95f899190cd2578c5b2d9db25cde4f88f12b1f"
+      }
+    },
+    "reject": {
+      "replay": {
+        "case": "reject",
+        "rejections": [
+          {
+            "fault": "drop_native_thrust",
+            "denial": 8,
+            "output_delta": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fault": "drop_native_torque",
+            "denial": 8,
+            "output_delta": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fault": "drop_allocator",
+            "denial": 36,
+            "output_delta": [
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "fault": "innovation",
+            "denial": 32,
+            "output_delta": [
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "recovery": {
+          "peak_tilt_deg": 1.9945110499145067,
+          "landing_tilt_rad": 5.590795738602256e-06,
+          "landing_height_error_m": 1.2740492820739746e-06,
+          "landing_speed_m_s": 0.0,
+          "remained_upright": true,
+          "upright_landing": true
+        },
+        "passed": true
+      },
+      "files_sha256": {
+        "agent.log": "a5d5588912d1b901f58ef4cbedd318959a14536987a727bb00553b27812d2da0",
+        "gcs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gazebo.log": "3b12ddf5af37b951147d9063c79a05bea03d07e546e0c51b4a7c61746315e1fe",
+        "source.patch": "09db4ed1303bfeace82c8e009cf54a5d024fe3fe7888f2cb74ea1b433c05efbd",
+        "bridge.log": "e2b6a3bc1ccc1087ca196f4d75601f91694ffe4614d2421aa8a765c7aa51b4c5",
+        "firmware.log": "b0070105aa96272572721f365cb1676614dd3f6eecc3e79856c4a8a47e4b3d40",
+        "case.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build_manifest.json": "99385dac8e610b6584903ecf828b82691586590d670ad45e09bfb8a6643e92c7",
+        "reject/probe.log": "6ccf083b0d44940038ea79e05d82c39276112e1585c0fa1cf97e1275ebe19a59",
+        "reject/px4_params.txt": "af6095e27103ee07cfd08d97c657e8a49c7f7da91a56afa3bee608fd9ad97688",
+        "reject/recorder.log": "e83840c348600bea2e9ca71f27881538ffbd298723ad9335b9da7bbb38ded9c0",
+        "reject/node.log": "8c195fee5c0707ab04c5067aee6b18bb1671f1f52df3f18fd3c1a4923e233ad6",
+        "reject/px4.ulg": "3b593d238528e2e4f8fa4a0c9c376bd953cb023dbb626d93d199bbbe5bef0d02",
+        "reject/ulog_params.json": "24c7ab5a68e6f4ddfb487a6a492305f5f454a6404a65c040dbd97fdacd779867",
+        "reject/log_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "reject/replay.json": "0640b6d3a4023d6950d3ecd925d594e999620d3ca0bb5d91f36ee3b314ccdf31",
+        "reject/profile.yaml": "feca467b56faca447327efe5d75a31867e6f04f61eda536b62c41bedb41702fe",
+        "reject/flight.json": "732047573af324f812609e459c9bd1414576dde193b50ff035605a4cbfe1870c",
+        "reject/truth.npz": "b491a50394b2b60e752b407c5b73b302fb57fd3c9d641e0d506e96b593a7fa84",
+        "reject/dds/dds_0.db3": "9d27653f3618f30de2a4b90965adb99aaa79b2633cf1cd037aac5f9d770231d9",
+        "reject/dds/metadata.yaml": "ba975bde7cc7b7691548e13bdab79fa1f4bee867e3b93fd07455e68ae56a29df"
+      }
+    },
+    "timeout": {
+      "replay": {
+        "case": "timeout",
+        "converged_us": 1000000,
+        "recovery": {
+          "peak_tilt_deg": 1.920216979842569,
+          "landing_tilt_rad": 1.8638583047566834e-05,
+          "landing_height_error_m": 2.08243727684021e-06,
+          "landing_speed_m_s": 2.25988100521128e-06,
+          "remained_upright": true,
+          "upright_landing": true
+        },
+        "passed": true
+      },
+      "files_sha256": {
+        "agent.log": "a94595defe4d012321ea9aede39ce2aea7f4732db79f42be456a771558434514",
+        "gcs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gazebo.log": "3b12ddf5af37b951147d9063c79a05bea03d07e546e0c51b4a7c61746315e1fe",
+        "source.patch": "09db4ed1303bfeace82c8e009cf54a5d024fe3fe7888f2cb74ea1b433c05efbd",
+        "bridge.log": "2a3a0553661c5f57b285e9425efca09c88ee18b96f6c8027c4f0cba47d800ab2",
+        "firmware.log": "54937b4ba73ce2719ce67657a4219f40f7a6c47cac5a178be7b35239deef88a2",
+        "case.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build_manifest.json": "99385dac8e610b6584903ecf828b82691586590d670ad45e09bfb8a6643e92c7",
+        "timeout/probe.log": "c50a7212b46b930d053212cfb051642cb8ad3d70ce590ed1ca67975ba564bdeb",
+        "timeout/px4_params.txt": "af6095e27103ee07cfd08d97c657e8a49c7f7da91a56afa3bee608fd9ad97688",
+        "timeout/recorder.log": "6768289ceab6420c7928925ee84f3fd6f215e290553ff58eea57341de4ed5df6",
+        "timeout/node.log": "414ffd0a52b2044ca7cae4f506a54293653376d49194721015d9fa6974cad0eb",
+        "timeout/px4.ulg": "7d52471cac895f28fffa4c91c511030ddf84a2cac00903605d2e197d5c292f5b",
+        "timeout/ulog_params.json": "24add5ef32007ce337de63521872f084cf8ce2dd4cc6ae1eaa7ba75354b154e5",
+        "timeout/log_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "timeout/replay.json": "7a5ca3c76e3af365e3477f7adf5793e6823b5096badcfe868d6627b361814292",
+        "timeout/profile.yaml": "feca467b56faca447327efe5d75a31867e6f04f61eda536b62c41bedb41702fe",
+        "timeout/flight.json": "08c622c15e9f3392e44c29c369c074af715cb8c59524592881e73414860c1100",
+        "timeout/truth.npz": "6b6705af883e22919d5f19745ac868a5a2d1fde233d27a2d883b4134ebba845d",
+        "timeout/dds/dds_0.db3": "919ee72f57ae9012e0a6c4e475ea46036c52486d7bb3d28a67531c5a83c362ae",
+        "timeout/dds/metadata.yaml": "ba3f82f5de9536548c0f67be0c135503be0b75430c55655240e2b693ab0238dd"
+      }
+    },
+    "ground": {
+      "replay": {
+        "fault": "drop_thrust",
+        "commands": 1907,
+        "wire_thrust": 1900,
+        "allocation_samples": 1900,
+        "motor_samples": 1900,
+        "motor_reconstruction_max_error": 1.1828585855244711e-07,
+        "residual_nominal_max": 1.4007673598825932e-07,
+        "residual_raw_max": 1.4007673598825932e-07,
+        "significant_residual_observed_s": 0.0,
+        "fault_reason": "reentry_required,control_computation,observer_input_timing",
+        "fault_to_stop_ms": 72.0,
+        "last_command_to_land_mode_ms": 32.0,
+        "terminal_error_ned_m": [
+          0.006861776113510132,
+          -0.008998670615255833,
+          0.013088583946228027
+        ],
+        "envelope_min_m": 0.19278673827648163,
+        "envelope_min_q": 0.09643545746803284,
+        "bag_sha256": "eddab5350ad491fb224610e9edff20a6fabe1d42b27725bb7d1dc67b2f44e863",
+        "formula_samples": 1907,
+        "max_normalization_error": 2.9768294718124366e-08,
+        "demand_clipped_samples": 0,
+        "clipped_by_axis": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "slew_limited_samples": 45,
+        "peak_torque_xyz_collective": [
+          0.0024555535055696964,
+          0.0037083770148456097,
+          0.006246889475733042,
+          0.7374472618103027
+        ],
+        "peak_rate_per_s": [
+          0.13905066589359194,
+          0.053477024872942515,
+          0.2444251222186722,
+          1.6000022490819295
+        ],
+        "pairing_samples": 1907,
+        "future_pairings": 0,
+        "expired_valid_pairings": 0,
+        "duplicate_integrations": 0,
+        "max_input_age_us": 56000,
+        "position_integrations": 1898,
+        "attitude_integrations": 1898,
+        "limit_samples": 1907,
+        "longest_clip_us": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "rejected_samples": [],
+        "sustained_mask": 0,
+        "hover_thrust_z": -0.727706789970398,
+        "recovery": {
+          "peak_tilt_deg": 0.30067437103519656,
+          "landing_tilt_rad": 4.5491270787936093e-07,
+          "landing_height_error_m": 2.551823854446411e-07,
+          "landing_speed_m_s": 0.0,
+          "remained_upright": true,
+          "upright_landing": true,
+          "first_native_us": 29916000,
+          "lock_us": 29896000,
+          "last_command_us": 29884000,
+          "last_heartbeat_us": 29884000,
+          "disarmed_us": 35052000,
+          "last_research_allocation_us": 29824000,
+          "auto_land_us": 29916000
+        }
+      },
+      "files_sha256": {
+        "agent.log": "b5aabcada292e842c7ebfd62750a09cc185c5b83d838be5bba163b927d78039b",
+        "gcs.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gazebo.log": "3b12ddf5af37b951147d9063c79a05bea03d07e546e0c51b4a7c61746315e1fe",
+        "source.patch": "09db4ed1303bfeace82c8e009cf54a5d024fe3fe7888f2cb74ea1b433c05efbd",
+        "bridge.log": "e248f3a436e0dd1eec406802420792b2878a9ed07b5975008de9d53dccca0e61",
+        "firmware.log": "c4a6d8807c7580cd70a891b99ac276fbc59cb099aba697a9e64cf34ec042d10c",
+        "case.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build_manifest.json": "99385dac8e610b6584903ecf828b82691586590d670ad45e09bfb8a6643e92c7",
+        "drop_thrust/probe.log": "d4ff585b6d84480b505684b6700a93a406c944b24ac563ed7806db98d26552d1",
+        "drop_thrust/px4_params.txt": "af6095e27103ee07cfd08d97c657e8a49c7f7da91a56afa3bee608fd9ad97688",
+        "drop_thrust/recorder.log": "438690a8451cfc0971abf23f0e81c558a8a051d1535be60bb96d406b0bea28bf",
+        "drop_thrust/node.log": "957cbfe6e1c171b6ab7d2770a75956b1db3715de3033bbcee7bf0b9787e6af5b",
+        "drop_thrust/px4.ulg": "ccef4481f3a0054e2c26777c92a7a6a04c5bc7e96abcc222fadd7c5c52a33131",
+        "drop_thrust/ulog_params.json": "0580405acb46297d329a20e2b89a8a88d3536dbdd81c75eb00fca19c280c6e9f",
+        "drop_thrust/log_start": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "drop_thrust/replay.json": "13c561d766e0513cb62f16a3a434a97fbe581219f14bd4e56d19e6aed4714525",
+        "drop_thrust/profile.yaml": "e073ed8e664e794444d555421cb5b52299d9e3a6545cf0d3e3d699ef0d3ca535",
+        "drop_thrust/flight.json": "576354a7d5b2d9220c511952209e46237917516552e95396963c589b81e2e5b3",
+        "drop_thrust/truth.npz": "52c64a313d74c3e2d71d6b681fe875120ef827e91e070b87159f41f5c082a313",
+        "drop_thrust/dds/dds_0.db3": "eddab5350ad491fb224610e9edff20a6fabe1d42b27725bb7d1dc67b2f44e863",
+        "drop_thrust/dds/metadata.yaml": "13d7010249e2c28d3fdca583840e06d78d34cada8fbbc90feec60d31d0cd74d3"
+      }
+    }
+  },
+  "archives": {
+    "hover.tar.gz": "d9c6f6ed84cd59e4d521707ce316861da31146923fcf651a929307fc494a6d1c",
+    "yaw.tar.gz": "149e2502abaf5507c1519743b1c22bf0e071483a94bc2f4ea9ab897400650787",
+    "reject.tar.gz": "1ab03433b29ae40840e900781a6a85573de1c7f79b7bdcb2f9d1a1cff0710028",
+    "timeout.tar.gz": "4e2899f495da543717169dc0501334705347e2ff38f5196efef45ac905246964",
+    "ground.tar.gz": "9201bda48eb2e6d09c608adbd3beb1e4e000f503d1a3ca900619c74de0e45a0a",
+    "development.tar.gz": "ce5ee78f64fc69d055746fbf33729f7a25efc899c969dd81ac40c49cd97a8438",
+    "pre_review.tar.gz": "cc1d6f6e9464268570b85772f09a270f900003f415b08c9852de0a725b884a8a",
+    "development.json": "2616acba1cb6d7dcf46e0a709ac811ff6617bf28f44429348b0c78e2270334ef"
+  },
+  "node_binary_sha256": "7964a0b91a1c9cdd805cd09314f09e960d04a67116d16b60bef9815194f5991d",
+  "firmware_binary_sha256": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+  "source_sha256": {
+    "config/bounded_x500.yaml": "7da047e256848ff6a5b446992b50fd95825535aeb49692fa7f7042e16239d31d",
+    "config/m2_fixture.yaml": "d776911e54a1f35c2c61e876298bfb9ce9de9735159efd05a93998e7de1769fe",
+    "config/m2_fixture_metadata.yaml": "dec020a457f563dc143b07e4e8e82d3e0c68ff73a8541dce42ef4ebe8308d80a",
+    "config/onboard_default.yaml": "a413f964f386198456f918a3116a3b58276a00186f336d441c16527a1959ee40",
+    "config/paper_default.yaml": "6f7559bad4f0f3e28a81b2cbfa0d552bc51c8b024d6b509a1bb0bd7780b2bf8b",
+    "config/parameter_schema.yaml": "6001c5ee0a4e381800725e621e65f8ca575c803ab84ad223b1ee1767cedcc7ef",
+    "config/shadow_x500.yaml": "95a3e8a6446f086343196bd460f5bb73c78d32d4ba2ff7465ebedc4f5f94f1e4",
+    "config/sitl_x500.yaml": "e073ed8e664e794444d555421cb5b52299d9e3a6545cf0d3e3d699ef0d3ca535",
+    "config/sitl_x500_hover.yaml": "3e54c5ecb2bca9cb9a6eed80c79345ac6122266c90cbfda0ccf729351659767e",
+    "src/eso_bringup/CMakeLists.txt": "3929fb06821599548cf3bea03cef41e6204be0f5b7ff85bd84c678ad34b26880",
+    "src/eso_bringup/launch/onboard.launch.py": "26e4e234b3ef88d714cf5b03ad4b84018e5a14005f8eed07818b059eecb67299",
+    "src/eso_interfaces/CMakeLists.txt": "b7cbfd35719fcf82f2d2d18edf0a69bb53af23d9ee081756f7b0cd0e826cde54",
+    "src/eso_interfaces/msg/FullControlLimits.msg": "45643e171104ec445a56b70eed6a2f4e0d637ab6122f6a95ef7f6c7b84ccc9c4",
+    "src/eso_interfaces/msg/FullControlPairing.msg": "0b8eddf659cbb5c47603e563e771e4f83839e19d05b2b7ff40c149a6b30d12a3",
+    "src/eso_interfaces/msg/FullControlTrace.msg": "44cac3bf996ef776a8eb208227fc14c85c032077f35e36fe3a0cf28ac0b250f8",
+    "src/eso_interfaces/msg/HoverHandover.msg": "13b29c603c6707703e93e3b4670cf41cadc24b8a35d8f23dcc5f9df89f4d476b",
+    "src/eso_interfaces/msg/PregmeAllocation.msg": "1f5b99010aee655e9333a07bd86f3247f189f170b54dd632e96ee535f65e55be",
+    "src/eso_interfaces/msg/PregmeCorrection.msg": "e3a010f7a36405ae5da3ad9b45817b8b2f91f44d32064c131738d0437405f7e3",
+    "src/eso_interfaces/msg/PregmeStatus.msg": "7bcd5c62b25b3938e67f9e811fb7f080a2507e5974afdf9e8d372115ff16871b",
+    "src/eso_interfaces/msg/SafetyEvent.msg": "e0d36d9c49c75ece8f7bf4742ed52e52e675984e134d8ed629dce5aeb6a2498b",
+    "src/pregme_control/CMakeLists.txt": "ca9899fa2f7dbe77f8eda9614342f9dddab3d1d62e5f5cd4883244eebe9545c3",
+    "src/pregme_control/include/pregme_control/runtime_config.hpp": "07be54e8dfdf4e436a49385a9b2870d9ae14695973fba8380dcde2583061b273",
+    "src/pregme_control/include/pregme_control/shadow_observer.hpp": "7278cdc96099b022b09811b5cf89a6f0569b98c471154dc8bb10707422090ef7",
+    "src/pregme_control/src/pregme_control_node.cpp": "31eb2c6c0938fce4d0b7b07eac945532b1ec9fcfa8d1e586fe862ed2d02236d0",
+    "src/pregme_control/src/runtime_config.cpp": "f2f91be1e0118c22ab82432e233831c5ee88612a9d1f2c125f96f5297ff7a6b2",
+    "src/pregme_control/src/shadow_observer.cpp": "0345c600e88dafcc2fc65957147e5c2f906e413c40e5494bd3d21ddb0e4bfc6c",
+    "src/pregme_control/test/check_full_startup.py": "13777a7cfb0da7af333bf73557e383c22b29dcf2ff4b5cf2912272b9bd214a83",
+    "src/pregme_control/test/config_contract.py": "55824828a0bd9fa452c8cd727afe7f6e8b3a7df376f5e70e758eb4a5ee90594f",
+    "src/pregme_control/test/test_node_safety.py": "9c5505a79853f3ea992a1f3d8c78cf7934f887dd2071d5c992f17e0fb72aa708",
+    "src/pregme_control/test/test_runtime_config.cpp": "e01588d0e59792e8486a3155b22bc79a6222849da2c0cae57d41d07f802adc67",
+    "src/pregme_control/test/test_shadow_observer.cpp": "f31cb9ef3fffd880eeb9b018e7764a171a315bd80b0a982f513db6a74fd76c99",
+    "src/pregme_core/CMakeLists.txt": "72ef9b94b2aec7b6778ebaf26252f615d554aaa028ec8d51d4c812915baefdfa",
+    "src/pregme_core/include/pregme_core/algorithm_contract.hpp": "a484fa76677b909217f0739b77af69de0e4d2add5672900e58ef02544f316181",
+    "src/pregme_core/include/pregme_core/envelope.hpp": "6e0aa476a72bb42062693901d570af569704b233c1b27cae5f01fe87d71cd7be",
+    "src/pregme_core/include/pregme_core/eso.hpp": "5a3d851a92a1f65f924006571cc77f3fa3ceb90d7ecb6f74fd48d6e801a711b1",
+    "src/pregme_core/include/pregme_core/full_control.hpp": "9b7f56e3f8db77df70cffeeda1b04448bd24f0e6decaa99a16ec53b34ce6b19d",
+    "src/pregme_core/include/pregme_core/hover_admission.hpp": "33a3f18de5fe7add1d5e9ebc47b1893c45d20b4ff32236868dd21418f16f30a1",
+    "src/pregme_core/include/pregme_core/known_input.hpp": "8f05e8cbea20ff39d8f9c3ce0be5d5f7480b88d20649a189152a183f437fdacd",
+    "src/pregme_core/include/pregme_core/preset_trajectory.hpp": "53f024a9f9c58d60a74ebcd85f571f271542f5a7ddadc19f7d59a28f8c99f88c",
+    "src/pregme_core/include/pregme_core/safety_gate.hpp": "8edf18f9d402202fa940a7b8c795a543fdc2144f6ecaa344b4989d5233d8e539",
+    "src/pregme_core/include/pregme_core/sample_history.hpp": "203a74364b0cdcdc6797e10c3ae1580cc1cfa444674ea6d7f4be347a6c074d1e",
+    "src/pregme_core/include/pregme_core/simulation_clock_guard.hpp": "8c78dbd904eea8814d93cc2747cc8fdb2523ceb99ee13c1d3a3c3d72391c62e8",
+    "src/pregme_core/include/pregme_core/timestamp_tracker.hpp": "ae59812b66643fef581fbe9dcb6ff5d999b91d6473aff8c9a7cb824258e1b133",
+    "src/pregme_core/include/pregme_core/types.hpp": "d773281fc84888e462c02c968807db0209969903dfdb84bb4dfe5a150d13c6cc",
+    "src/pregme_core/include/pregme_core/variable_gain.hpp": "7585d37f41ea5d7ddb5023f07393a5bd2afb9fcec1e9c579753666bdebc65742",
+    "src/pregme_core/src/eso.cpp": "eb9d99cfcb67994a27864817a79e9af6bb62fc42347bbfda2c97930c6f4eba4d",
+    "src/pregme_core/src/full_control.cpp": "1ad07b226a90039f88dd8ec7824ee727a3ec6d9dd8ac52cc5c02e6fc6988b1ba",
+    "src/pregme_core/src/known_input.cpp": "7b7c8c1cfabbc554d8cf48b3ceedda059c633781adb93341789a7fc48ba03583",
+    "src/pregme_core/src/safety_gate.cpp": "ac2f44f829c587afab1479321f88f16aa1aceb022ae44f674a9cc62c4696236f",
+    "src/pregme_core/test/data/attitude_eso_golden.hpp": "fdea53f40a28ddaabe3fd876f452494fde90235c254f0f1e6723bd2d26a6c395",
+    "src/pregme_core/test/data/position_eso_golden.hpp": "f8f7c8fef6e162ec3fa7a2235ecfe6358768740cc821119a83b234a96a8ab100",
+    "src/pregme_core/test/test_envelope.cpp": "04f8fcbff80775efc76c5a52cb11909894f777c228f8dbf8a674b8ff55c5311a",
+    "src/pregme_core/test/test_eso_boundaries.cpp": "0b7422384402bead76ccb0f58430faf02d2021e0148a860b2f1c18a3dde4fca3",
+    "src/pregme_core/test/test_eso_golden.cpp": "6f570559e36d9158bc3c12cfd63311f7f9104dc4394c3c10a65e9b92747f4f67",
+    "src/pregme_core/test/test_full_control.cpp": "3f7e37be3d478a63d0ae2ccde8b2d9a6ace5e3d05ca2123ae6a17c9cb4afd056",
+    "src/pregme_core/test/test_hover_admission.cpp": "aa274cb75f1d43109958f77328e0620ad04bda15cdc640b0c1cba686aebaa9f6",
+    "src/pregme_core/test/test_safety_gate.cpp": "b443f2f158d9348c3c38b6b795608230fcd63a7bbd2b658abdbc62db8f03e546",
+    "src/pregme_core/test/test_variable_gain.cpp": "84d7db2954c935ae75ec212504122bde7ace858eb4648d8076b66308165b9133",
+    "tools/__init__.py": "9d44b4a7da050809f3e58d640edc1fc6986c04ff092c66eb52d36429f2f29fd3",
+    "tools/analyze_x500_hover.py": "2d1eddc6e74c33e2a25ea058b9b8859f5336a3299203b12d5c2275bc8a85b969",
+    "tools/analyze_x500_pairing.py": "55c20df5b85c7450d5036db36dde1a970020ccca9787cfea0e959782b015a061",
+    "tools/analyze_x500_t10.py": "d6493118264e9fc0d05f22b8309ee5ecce7d33948617fa82ab0a87cb97d88a2a",
+    "tools/analyze_x500_t11.py": "29d15881dfbe7fd80bcdf248e7072919fcb814c542153aee55778fb0ef25415b",
+    "tools/analyze_x500_t12.py": "edb6e41bfba3c5a81493d593bfb731ed72e7bcc935f74b122e4ee45187423921",
+    "tools/analyze_x500_t13.py": "9082eb0bc3c90cf3fa5061525b7048c2e3e13cf33176564cbe29c6073ab99e4b",
+    "tools/check_x500_recovery.py": "a9ba059df8184ae0c4181c658addb4493b9faef581ea18eb6b88dece301affe1",
+    "tools/package_x500_stage4.py": "64af4dac284debec44762787f11490efb9379881f50af0135fb22205109c8fa0",
+    "tools/package_x500_t13.py": "e0c9972030930d21c9d019c5f90f30822f0b3f2a493efbeef6c715f220d8fc19",
+    "tools/pregme_reference/__init__.py": "be4fa0b61f48eddb4dff1198745f34b3af82f31ae5df53dc4f6f7bc4e78d30e0",
+    "tools/pregme_reference/attitude.py": "263d51ab8e38cd9ae2c65f52d8af12b770f806328d5fe832fda08af79592725e",
+    "tools/pregme_reference/control.py": "3e0cd9b47bd1b21384f36679382bb05764ce522b57aa11597fd486635acc6f19",
+    "tools/pregme_reference/envelope.py": "f3bb5196757f893cfeab1cde7481397b8cba042fd4ce517fe38351cdf4fa2def",
+    "tools/pregme_reference/equations.py": "95cbc195eb7e6a045e6a3ab09a01dccca2183c5ed478f6d85cdbf245a8659991",
+    "tools/pregme_reference/eso.py": "82241e444beb2c23956c226ac8d526918284220ba5bf782deb9fc68f2eec217c",
+    "tools/pregme_reference/generate_attitude_control_v2.py": "de14cb1d25c1400717257e853f4f0d32b6a841aa53aa7d15da1c7c1b7f576b6d",
+    "tools/pregme_reference/generate_attitude_golden_vectors.py": "6849c8b59f3e22564b0c986c41fcc2fc29084c5b6673c3c15545ac4e7c6ce740",
+    "tools/pregme_reference/generate_closed_loop_vectors.py": "2fc271b58b51740bcb82074b7edb4576fe0e41be1d2f826dd2d5fcc1875acdbf",
+    "tools/pregme_reference/generate_control_golden_vectors.py": "286a98dda85435938ef68b0a91cb798ec1c930922db1601ea3697d5ad1933e39",
+    "tools/pregme_reference/generate_cpp_fixtures.py": "d28ee9a63855aa2e914264323ec32caa8145cd7ce4ff68738184de4c1aa33f29",
+    "tools/pregme_reference/generate_golden_vectors.py": "df0fcb47adf44873a8c0b0d083f903afdb7ad900f7a36d6bf92d8d4c6940d21c",
+    "tools/pregme_reference/plot_reproduction.py": "4e9f0b9a87c15869e2d8e50f8d093367d7c24382631aa8d152275e87b6a67aba",
+    "tools/pregme_reference/requirements.txt": "f3e4a2774f683a64a9721aef628621b5938586d93de69a54907be222f11b2b11",
+    "tools/record_x500_hover.sh": "a3a2745ca812a6c95939f32b63c366f7ec333d3df5b20290d3185091ba33fbc1",
+    "tools/record_x500_t10.py": "ed2b23a67945793bb6f3e49cac4f0727db7fcab9a69742ce5b4dce34942cfb49",
+    "tools/record_x500_t11.sh": "6a7b52dc5ffed49536c7539fabb4a0927a2979fc72adc2266e74ea610aa2ff14",
+    "tools/record_x500_t12.sh": "2655805e1d36fdd4a82d77eae8b991815d95faa9a2042d0344202e1fc863dd66",
+    "tools/record_x500_t13.py": "15802fd04fb4abbd6aa2d0b0810f07a9d1f4967da1f1472b3928dd1de866b74e",
+    "tools/run_x500_t12.py": "f8ee3ad0944571390e5b7fb78e712eebe8750dbfd8ed11150ae84fe74c26d1ea",
+    "tools/verify_bounded_x500.py": "555577a4d36fdbcff8563c6057c53ef1e798a7d72e17e0ba0524f0a67547eec9",
+    "tools/verify_shadow_x500.py": "4dd07998d4443ee6557c359b8fcbf2b11f18843d111959a5521715bd21280ec6",
+    "tools/verify_sitl_x500.py": "da0cf18bf1c28a7316f49d822e78cae999322c0fb6729a2f4a9e15d0e9783a69",
+    "tools/verify_x500_hover.py": "fb1a7ac01e67d02f0f88bd1bb64a3598ebb091c974393f12c69b9b23d8674fa5",
+    "tools/verify_x500_t13.py": "2a00137f8d4b3a9384e496cb87b8f15b418db09ed5e13c2cf0125fb3e789a630",
+    "tools/x500_recovery.py": "0b96d05a02f9d96e2a2091e5f8cae0c68a3cf166c1ef2e4b17af4097834390b0",
+    "tools/x500_t13_report.py": "1a9a0a4bb96bd606d736d24037317f5627724b4e4cfba218477eb72f3e9c3d03",
+    "tools/x500_t13_scenario.py": "f4323cc690e571a05fe7962d7b4bc84ac140a4b2a5e6eb52f136e96f333902a2"
+  }
+}

@@ -370,6 +370,9 @@ void FullController::reset() noexcept
   previous_ = {};
   clipping_ = {};
   was_landed_ = true;
+  hover_reference_ = {};
+  native_publication_us_ = 0;
+  hover_session_ = false;
 }
 
 bool FullController::update_observers(const InputState & state, FullControlResult & result) noexcept
@@ -427,6 +430,71 @@ bool FullController::update_observers(const InputState & state, FullControlResul
   return position_ok && attitude_ok;
 }
 
+void FullController::reset_observers() noexcept
+{
+  position_eso_.reset();
+  attitude_eso_.reset();
+  position_pairing_ = {};
+  attitude_pairing_ = {};
+}
+
+bool FullController::align_state(InputState & state) noexcept
+{
+  const auto stamp = state.angular_velocity_timestamp_sample_us;
+  record_position(state.position_ned, state.velocity_ned, state.local_position_timestamp_sample_us);
+  const auto * position = position_history_.aligned(stamp, config_.input_match_tolerance_us);
+  if (!position) {
+    return false;
+  }
+  state.position_ned = position->value.position;
+  state.velocity_ned = position->value.velocity;
+  state.local_position_timestamp_sample_us = position->sample;
+  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+  const auto * orientation = orientation_history_.aligned(stamp, config_.input_match_tolerance_us);
+  if (!orientation) {
+    return false;
+  }
+  state.attitude_wxyz = orientation->value;
+  state.attitude_timestamp_sample_us = orientation->sample;
+  return true;
+}
+
+bool FullController::observe(const InputState & source, FullControlResult & result) noexcept
+{
+  result = {};
+  auto state = source;
+  if (!configured_ || !align_state(state)) {return false;}
+  omega_history_.record(state.angular_velocity_frd, state.angular_velocity_timestamp_sample_us);
+  return update_observers(state, result);
+}
+
+bool FullController::initialize_hover(const PositionReference & ref, const ControlOutput & native,
+  std::uint64_t native_publication_us, std::uint64_t now_us) noexcept
+{
+  const auto fresh = [&](std::uint64_t t) {
+      return t && t <= now_us && now_us - t <= config_.input_match_tolerance_us;
+    };
+  if (!configured_ || start_us_ || !native.valid ||
+    !vec(native.thrust_frd).allFinite() || !vec(native.torque_frd).allFinite() ||
+    std::abs(native.thrust_frd[0]) > 1e-6 || std::abs(native.thrust_frd[1]) > 1e-6 ||
+    native.thrust_frd[2] >= 0 || -native.thrust_frd[2] > config_.thrust_limit ||
+    (vec(native.torque_frd).cwiseAbs().array() > vec(config_.torque_limit).array()).any() ||
+    vec(native.torque_frd).lpNorm<1>() >
+      std::min(-double(native.thrust_frd[2]), 1.0 + native.thrust_frd[2]) + 1e-6 ||
+    !vec(ref.position_ned_m).allFinite() || !std::isfinite(ref.yaw_ned_rad) ||
+    !vec(ref.velocity_ned_m_s).isZero() || !vec(ref.acceleration_ned_m_s2).isZero() ||
+    ref.yawspeed_ned_rad_s != 0 ||
+    !position_pairing_.estimate.valid || !attitude_pairing_.estimate.valid ||
+    !fresh(position_pairing_.measurement_us) || !fresh(attitude_pairing_.measurement_us) ||
+    !fresh(native_publication_us) || now_us <= native_publication_us) {return false;}
+  hover_reference_ = ref;
+  previous_ = native;
+  native_publication_us_ = native_publication_us;
+  hover_session_ = true;
+  was_landed_ = false;
+  return true;
+}
+
 bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
 {
   result.position_pairing = {};
@@ -441,30 +509,19 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
     return false;
   }
   const bool first = start_us_ == 0;
-  const double dt = first ? config_.attitude.eso.minimum_period_s :
+  const double dt = first ? (hover_session_ ?
+    (sample.publication_us > native_publication_us_ ?
+    (sample.publication_us - native_publication_us_) * 1e-6 : 0.0) :
+    config_.attitude.eso.minimum_period_s) :
     static_cast<double>(stamp - last_us_) * 1e-6;
   if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
     return false;
   }
-  record_position(state.position_ned, state.velocity_ned, state.local_position_timestamp_sample_us);
-  const auto * position = position_history_.aligned(stamp, config_.input_match_tolerance_us);
-  if (!position) {
+  if (!align_state(state)) {
     result.failure_stage = "observer input timing";
     result.failure_fault |= FaultObserverTiming;
     return false;
   }
-  state.position_ned = position->value.position;
-  state.velocity_ned = position->value.velocity;
-  state.local_position_timestamp_sample_us = position->sample;
-  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
-  const auto * orientation = orientation_history_.aligned(stamp, config_.input_match_tolerance_us);
-  if (!orientation) {
-    result.failure_stage = "observer input timing";
-    result.failure_fault |= FaultObserverTiming;
-    return false;
-  }
-  state.attitude_wxyz = orientation->value;
-  state.attitude_timestamp_sample_us = orientation->sample;
   result.failure_stage = "vehicle attitude";
   const auto & wxyz = state.attitude_wxyz;
   Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
@@ -479,7 +536,9 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
     yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
   }
   const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
-  result.reference = reference(config_, origin_, yaw_origin_, elapsed, stamp);
+  result.reference = hover_session_ ? hover_reference_ :
+    reference(config_, origin_, yaw_origin_, elapsed, stamp);
+  result.reference.timestamp_us = stamp;
 
   // Contact forces violate the flight model. Start both observers at liftoff.
   if (sample.landed || was_landed_) {

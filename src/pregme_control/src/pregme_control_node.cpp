@@ -39,6 +39,8 @@
 #include <pregme_control/runtime_config.hpp>
 #include <pregme_control/shadow_observer.hpp>
 #include <pregme_core/full_control.hpp>
+#include <pregme_core/hover_admission.hpp>
+#include <eso_interfaces/msg/hover_handover.hpp>
 #include <pregme_core/safety_gate.hpp>
 #include <pregme_core/simulation_clock_guard.hpp>
 #include <pregme_core/timestamp_tracker.hpp>
@@ -98,6 +100,11 @@ public:
     } else if (full_config.mass_kg != 0.0 || config_.mode == 3) {
       RCLCPP_ERROR(get_logger(), "Full control needs valid vehicle calibration and limits");
     }
+    hover_config_.enabled = declare_parameter<bool>("hover_handover.enabled", false);
+    if (hover_config_.enabled && (!full_ready_ || !use_sim_time_ || !config_.allow_placeholder_in_sitl)) {
+      throw std::invalid_argument("hover handover requires the calibrated SITL full controller");
+    }
+    hover_admission_ = pregme::HoverAdmission(hover_config_);
     if (bounded_enabled_ || full_ready_) {
       allocation_sub_ = create_subscription<eso_interfaces::msg::PregmeAllocation>(
         "/fmu/out/pregme_allocation", rclcpp::SensorDataQoS(),
@@ -155,7 +162,13 @@ public:
     control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
       "/fmu/out/vehicle_control_mode", sensor_qos,
       [this](const px4_msgs::msg::VehicleControlMode & message) {
+        if (message.timestamp <= control_mode_stamp_us_) {return;}
+        control_mode_stamp_us_ = message.timestamp;
         control_mode_received_ns_ = steady_now_ns();
+        native_control_ = message.flag_control_offboard_enabled &&
+          message.flag_control_position_enabled && message.flag_control_velocity_enabled &&
+          message.flag_control_attitude_enabled && message.flag_control_rates_enabled &&
+          message.flag_control_allocation_enabled && !message.flag_control_termination_enabled;
         allocation_only_ = message.flag_control_offboard_enabled &&
           message.flag_control_allocation_enabled && !message.flag_control_position_enabled &&
           !message.flag_control_velocity_enabled && !message.flag_control_altitude_enabled &&
@@ -175,6 +188,7 @@ public:
       });
 
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
+    hover_pub_ = create_publisher<eso_interfaces::msg::HoverHandover>("/eso/pregme/hover_handover", 10);
     pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
     limits_pub_ = create_publisher<eso_interfaces::msg::FullControlLimits>("/eso/pregme/full_limits", 10);
     trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
@@ -593,6 +607,13 @@ private:
     land_received_ns_ = 0;
     land_stamp_us_ = 0;
     control_mode_received_ns_ = 0;
+    control_mode_stamp_us_ = 0;
+    native_control_ = false;
+    native_pair_ = {};
+    native_pair_sample_us_ = native_pair_publication_us_ = native_pair_allocation_us_ = 0;
+    native_pair_received_ns_ = 0;
+    native_thrust_publication_us_ = native_torque_publication_us_ = 0;
+    native_thrust_history_.clear(); native_torque_history_.clear(); native_allocation_history_.clear();
     offboard_since_ns_ = 0;
 
     local_valid_ = false;
@@ -756,7 +777,7 @@ private:
         shadow->invalidate_attitude(pregme::EsoStatus::NonfiniteInput);
       }
     }
-    if (controller_ && requested_mode_.load() == 3) {
+    if (controller_ && (requested_mode_.load() == 3 || hover_config_.enabled)) {
       tick();
     }
   }
@@ -874,6 +895,10 @@ private:
     std::copy(message->xyz.begin(), message->xyz.end(), state_.native_thrust_setpoint_frd.begin());
     native_thrust_finite_ = finite3(state_.native_thrust_setpoint_frd);
     native_thrust_valid_ = native_thrust_finite_;
+    native_thrust_publication_us_ = message->timestamp;
+    native_thrust_history_.record({state_.native_thrust_setpoint_frd, message->timestamp},
+      message->timestamp_sample, native_thrust_received_ns_);
+    refresh_native_pair(message->timestamp_sample);
     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
       if (native_thrust_valid_) {
         shadow->record_thrust(
@@ -897,6 +922,10 @@ private:
     std::copy(message->xyz.begin(), message->xyz.end(), state_.native_torque_setpoint_frd.begin());
     native_torque_finite_ = finite3(state_.native_torque_setpoint_frd);
     native_torque_valid_ = native_torque_finite_;
+    native_torque_publication_us_ = message->timestamp;
+    native_torque_history_.record({state_.native_torque_setpoint_frd, message->timestamp},
+      message->timestamp_sample, native_torque_received_ns_);
+    refresh_native_pair(message->timestamp_sample);
     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
       if (native_torque_valid_) {
         shadow->record_torque(
@@ -1009,6 +1038,7 @@ private:
     const auto fresh = [now_ns](std::int64_t received_ns, std::int64_t timeout_ns) {
         return received_ns > 0 && now_ns - received_ns <= timeout_ns;
       };
+    update_hover(now_ns);
     // 仿真上下文 = use_sim_time && 显式放行占位参数 && 仿真时钟近期对齐。
     // 它是占位参数进入主动控制的最后一道环境条件。
     const bool simulation_context_valid = simulation_clock_guard_.valid(
@@ -1064,7 +1094,7 @@ private:
       (allocation_only_ &&
       fresh(control_mode_received_ns_, config_.state_timeout_ms * 1000000LL) &&
       fresh(land_received_ns_, 1500000000LL) &&
-      prepared_since_ns_ != 0 && now_ns - prepared_since_ns_ >= 1100000000LL));
+      prepared_since_ns_ != 0 && (hover_transition_ || now_ns - prepared_since_ns_ >= 1100000000LL)));
     inputs.failsafe = failsafe_;
     inputs.parameters_valid = !full_requested || full_ready_;
     // The complete controller currently has a SITL-only calibration profile.
@@ -1085,7 +1115,7 @@ private:
       }
       const auto clock_us = get_clock()->now().nanoseconds() / 1000;
       const auto land_age_us = clock_us - static_cast<std::int64_t>(land_stamp_us_);
-      if (!control_active_ && (!landed_ || !fresh(land_received_ns_, 1500000000LL) ||
+      if (!control_active_ && !hover_transition_ && !(hover_config_.enabled && !landed_ && hover_denial_ == 0) && (!landed_ || !fresh(land_received_ns_, 1500000000LL) ||
         land_stamp_us_ == 0 || land_age_us < -50000 || land_age_us > 1500000))
       {
         decision.fault_flags |= pregme::FaultGroundAdmission;
@@ -1093,7 +1123,7 @@ private:
         decision.publish_control = false;
         decision.inputs_valid = false;
       }
-      const bool handing_over = control_active_ && armed_ && offboard_;
+      const bool handing_over = (control_active_ || hover_transition_) && armed_ && offboard_;
       run_full_control(decision, now_ns);
       if (handing_over && !control_active_ && reentry_required_) {
         px4_msgs::msg::VehicleCommand command{};
@@ -1110,6 +1140,7 @@ private:
       run_bounded(decision, now_ns);
     }
 
+    publish_hover();
     describe_faults(decision.fault_flags, fault_reason_);
     if (!full_ready_ || last_status_ns_ == 0 || now_ns - last_status_ns_ >= 1e9 / config_.status_rate_hz ||
       decision.fault_flags != previous_fault_flags_ || decision.active_mode != previous_active_mode_)
@@ -1152,6 +1183,8 @@ private:
       command.valid = true;
       controller_->record_applied(command, message.timestamp);
     }
+    native_allocation_history_.record(message, message.timestamp_sample, applied_ns_);
+    refresh_native_pair(message.timestamp_sample);
     if (requested_mode_.load() == 2 && shadow_) {
       shadow_->record_thrust({0.f, 0.f, message.final_thrust_z}, message.timestamp_sample, applied_ns_);
       shadow_->record_torque(message.final_torque, message.timestamp_sample, applied_ns_);
@@ -1227,6 +1260,10 @@ private:
     if (controller_) {
       controller_->reset();
     }
+    hover_transition_ = false;
+    hover_admission_.reset();
+    hover_denial_ = pregme::HoverSettling;
+    hover_last_observed_us_ = 0;
     prepared_since_ns_ = 0;
     last_controller_sample_us_ = 0;
     allocation_bad_since_ns_ = 0;
@@ -1279,8 +1316,195 @@ private:
     pairing_pub_->publish(msg);
   }
 
+  template<typename T>
+  static double norm3(const T & v) {
+    return std::sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+  }
+  template<typename T>
+  static double maxabs3(const T & v) {
+    return std::max({std::abs(v[0]), std::abs(v[1]), std::abs(v[2])});
+  }
+
+  void refresh_native_pair(std::uint64_t sample)
+  {
+    if (!hover_config_.enabled || (!native_control_ && !hover_transition_) || control_active_ ||
+      sample <= native_pair_sample_us_) {return;}
+    const auto * t = native_thrust_history_.aligned(sample, 0);
+    const auto * q = native_torque_history_.aligned(sample, 0);
+    const auto * a = native_allocation_history_.aligned(sample, 0);
+    if (!t || !q || !a || t->value.publication != q->value.publication ||
+      !finite3(t->value.xyz) || !finite3(q->value.xyz) ||
+      !std::isfinite(a->value.final_thrust_z) || !finite3(a->value.final_torque) ||
+      std::abs(t->value.xyz[2] - a->value.final_thrust_z) > 2e-6 ||
+      std::abs(t->value.xyz[0]) > 1e-6 || std::abs(t->value.xyz[1]) > 1e-6) {return;}
+    for (unsigned i = 0; i < 3; ++i) {
+      if (std::abs(q->value.xyz[i] - a->value.final_torque[i]) > 2e-6) {return;}
+    }
+    native_pair_ = {t->value.xyz, q->value.xyz, true};
+    native_pair_sample_us_ = sample;
+    native_pair_publication_us_ = q->value.publication;
+    native_pair_allocation_us_ = a->value.timestamp;
+    native_pair_received_ns_ = std::min({t->receipt, q->receipt, a->receipt});
+  }
+
+  bool native_pair_fresh(std::uint64_t now, std::int64_t receipt) const
+  {
+    const auto recent = [&](std::uint64_t t) {
+        return t && t <= now && now-t <= hover_config_.max_age_us;
+      };
+    return native_pair_.valid && native_thrust_valid_ && native_torque_valid_ &&
+      std::isfinite(applied_.final_thrust_z) && finite3(applied_.final_torque) &&
+      !native_thrust_timestamp_.fault_latched() && !native_torque_timestamp_.fault_latched() &&
+      recent(native_pair_sample_us_) &&
+      recent(native_pair_publication_us_) && recent(native_pair_allocation_us_) &&
+      native_pair_received_ns_ > 0 && receipt - native_pair_received_ns_ <=
+      static_cast<std::int64_t>(hover_config_.max_age_us * 1000);
+  }
+
+  void update_hover(std::int64_t now_ns)
+  {
+    if (!hover_config_.enabled || !controller_ || control_active_ || (hover_transition_ && allocation_only_)) {return;}
+    const auto now = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
+    const auto recent = [&](std::uint64_t t, std::int64_t receipt, std::uint64_t age) {
+        return t && t <= now && now-t <= age && receipt > 0 &&
+          now_ns-receipt <= static_cast<std::int64_t>(age*1000);
+      };
+    pregme::HoverAdmissionInputs in{};
+    in.sample_us = state_.angular_velocity_timestamp_sample_us;
+    in.native_control = native_control_ && armed_ && offboard_ && !landed_ && !failsafe_ &&
+      recent(control_mode_stamp_us_, control_mode_received_ns_, 800000) &&
+      recent(land_stamp_us_, land_received_ns_, 1500000);
+    in.fresh = recent(state_.local_position_timestamp_sample_us, local_received_ns_, hover_config_.max_age_us) &&
+      recent(state_.attitude_timestamp_sample_us, attitude_received_ns_, hover_config_.max_age_us) &&
+      recent(in.sample_us, angular_velocity_received_ns_, hover_config_.max_age_us) &&
+      recent(state_.reference_timestamp_us, reference_received_ns_, hover_config_.max_age_us) &&
+      recent(state_.allocator_timestamp_us, allocator_status_received_ns_, hover_config_.max_age_us);
+    in.paired = native_pair_fresh(now, now_ns) && allocator_hardware_valid_ &&
+      maxabs3(unallocated_thrust_) <= .05 && maxabs3(unallocated_torque_) <= .05;
+    std::array<double, 3> error{};
+    for (unsigned i=0; i<3; ++i) {error[i] = state_.position_ned[i] - state_.reference_position_ned[i];}
+    in.reference_error = norm3(error);
+    const auto & q = state_.attitude_wxyz;
+    const double yaw = std::atan2(2*(q[0]*q[3]+q[1]*q[2]), 1-2*(q[2]*q[2]+q[3]*q[3]));
+    in.reference_valid = reference_valid_ && !reference_timestamp_.fault_latched() && norm3(state_.reference_velocity_ned) <= .05 &&
+      norm3(state_.reference_acceleration_ned) <= .1 && std::abs(state_.reference_yawspeed_ned) <= .05 &&
+      std::abs(std::remainder(yaw-state_.reference_yaw_ned, 6.283185307179586)) <= .15;
+    in.speed = norm3(state_.velocity_ned);
+    in.rate = norm3(state_.angular_velocity_frd);
+    in.tilt = std::acos(std::clamp(1.0-2.0*(q[1]*q[1]+q[2]*q[2]), -1.0, 1.0));
+    if (in.native_control && in.fresh && local_valid_ && attitude_valid_ && angular_velocity_valid_ &&
+      !pending_timestamp_event_ && pending_reset_reason_flags_ == pregme::ResetNone) {
+      if (in.sample_us != hover_last_observed_us_) {
+        hover_last_observed_us_ = in.sample_us;
+        if (!controller_->observe(state_, hover_observation_)) {controller_->reset_observers();}
+      }
+    } else {
+      controller_->reset_observers();
+      hover_observation_ = {};
+    }
+    in.observers_valid = hover_observation_.position_pairing.estimate.valid &&
+      hover_observation_.attitude_pairing.estimate.valid;
+    in.position_innovation = maxabs3(hover_observation_.position_pairing.estimate.estimate.innovation);
+    in.attitude_innovation = maxabs3(hover_observation_.attitude_pairing.estimate.estimate.innovation);
+    hover_denial_ = hover_admission_.update(in);
+  }
+
+  void publish_hover()
+  {
+    if (!hover_config_.enabled) {return;}
+    eso_interfaces::msg::HoverHandover m{};
+    m.timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds()/1000);
+    m.timestamp_sample = state_.angular_velocity_timestamp_sample_us;
+    m.phase = reentry_required_ ? 5 : control_active_ ? 3 : hover_transition_ ? 2 :
+      hover_denial_ == 0 ? 1 : requested_mode_.load() == 3 ? 4 : 0;
+    m.denial_flags = hover_denial_;
+    m.converged_since = hover_admission_.since_us();
+    const auto & p = hover_observation_.position_pairing;
+    const auto & a = hover_observation_.attitude_pairing;
+    m.position_sample = p.measurement_us; m.attitude_sample = a.measurement_us;
+    m.position_valid = p.estimate.valid; m.attitude_valid = a.estimate.valid;
+    m.position_innovation = p.estimate.estimate.innovation;
+    m.attitude_innovation = a.estimate.estimate.innovation;
+    m.native_sample = native_pair_sample_us_;
+    m.native_publication = native_pair_publication_us_;
+    m.allocation_timestamp = native_pair_allocation_us_;
+    m.native_command = {native_pair_.torque_frd[0],native_pair_.torque_frd[1],
+      native_pair_.torque_frd[2],-native_pair_.thrust_frd[2]};
+    m.reference_position = hover_reference_.position_ned_m;
+    m.reference_yaw = hover_reference_.yaw_ned_rad;
+    m.admission_timestamp = hover_admitted_us_;
+    m.first_heartbeat = hover_first_heartbeat_us_; m.first_output = hover_first_output_us_;
+    hover_pub_->publish(m);
+  }
+
   void run_full_control(pregme::SafetyDecision & decision, std::int64_t now_ns)
   {
+    if (hover_config_.enabled && !landed_ && !control_active_) {
+      const auto clock_us = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
+      if (!hover_transition_) {
+        // No heartbeat or wrench leaves this node before both the ordinary gate
+        // and the independent hover gate have admitted the request.
+        const auto other_faults = decision.fault_flags & ~pregme::FaultNotOffboard;
+        if (!enable_control_output_.load() || other_faults || hover_denial_) {return;}
+        hover_reference_ = {};
+        for (unsigned i = 0; i < 3; ++i) {
+          hover_reference_.position_ned_m[i] = state_.reference_position_ned[i];
+        }
+        hover_reference_.yaw_ned_rad = state_.reference_yaw_ned;
+        // Validate the seed's amplitude/headroom and warmed observer ages before
+        // the first heartbeat; refresh the seed again after ownership confirms.
+        if (!controller_->initialize_hover(hover_reference_, native_pair_, native_pair_publication_us_, clock_us)) {
+          hover_denial_ |= pregme::HoverNativePair;
+          return;
+        }
+        hover_admitted_us_ = clock_us;
+        hover_first_output_us_ = 0;
+        hover_first_heartbeat_us_ = clock_us;
+        hover_last_heartbeat_us_ = clock_us;
+        hover_transition_ = true;
+        prepared_since_ns_ = now_ns;
+        publish_offboard();
+        return;
+      }
+      // Once the heartbeat changes ownership, stale feedback is a fault, not a
+      // reason to send an uninitialized wrench. The caller requests native land.
+      if (clock_us < hover_admitted_us_ ||
+        clock_us - hover_admitted_us_ > 750000 ||
+        (native_control_ && hover_denial_ != 0) ||
+        !native_pair_fresh(clock_us, now_ns) ||
+        (decision.fault_flags & ~pregme::FaultNotOffboard)) {
+        reentry_required_ = true;
+        decision.publish_control = false;
+        decision.active_mode = pregme::Mode::Native;
+        decision.inputs_valid = false;
+        decision.fault_flags |= pregme::FaultGroundAdmission | pregme::FaultReentryRequired;
+        reset_full_control();
+        return;
+      }
+      if (!allocation_only_ || !decision.publish_control) {
+        if (clock_us - hover_last_heartbeat_us_ >= 50000) {
+          publish_offboard();
+          hover_last_heartbeat_us_ = clock_us;
+        }
+        return;
+      }
+      // Drain one control period of in-flight native DDS halves after the mode
+      // acknowledgement. No wrench is sent during this bounded receive window.
+      if (clock_us < control_mode_stamp_us_ + 12000) {
+        decision.publish_control = false;
+        decision.active_mode = pregme::Mode::Native;
+        return;
+      }
+      if (!controller_->initialize_hover(hover_reference_, native_pair_, native_pair_publication_us_, clock_us)) {
+        reentry_required_ = true;
+        decision.publish_control = false;
+        decision.active_mode = pregme::Mode::Native;
+        decision.inputs_valid = false;
+        decision.fault_flags |= pregme::FaultControlComputation | pregme::FaultReentryRequired;
+        reset_full_control();
+        return;
+      }
+    }
     constexpr std::uint32_t awaiting_px4 = pregme::FaultNotArmed | pregme::FaultNotOffboard;
     if (!decision.publish_control) {
       if (!control_active_ && (decision.fault_flags & ~awaiting_px4) == pregme::FaultNone) {
@@ -1303,7 +1527,7 @@ private:
     if (sample_us == last_controller_sample_us_) {
       return;
     }
-    const bool computed = controller_->step({state_, landed_}, full_result_);
+    const bool computed = controller_->step({state_, landed_, static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000)}, full_result_);
     publish_pairing(sample_us, computed && decision.publish_control && full_result_.command.valid);
     if (!computed) {
       RCLCPP_WARN(
@@ -1337,6 +1561,7 @@ private:
       last_controller_sample_us_ = sample_us;
       if (!control_active_) {
         first_output_ns_ = now_ns;
+        if (hover_transition_) {hover_first_output_us_ = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);}
         control_active_ = true;
       }
     }
@@ -1615,6 +1840,26 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleControlMode>::SharedPtr control_mode_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleLandDetected>::SharedPtr land_sub_;
   rclcpp::TimerBase::SharedPtr timer_;
+
+  struct NativeHalf {
+    std::array<float, 3> xyz{};
+    std::uint64_t publication{};
+  };
+  pregme::SampleHistory<NativeHalf, 16> native_thrust_history_, native_torque_history_;
+  pregme::SampleHistory<eso_interfaces::msg::PregmeAllocation, 16> native_allocation_history_;
+  pregme::HoverAdmissionConfig hover_config_{};
+  pregme::HoverAdmission hover_admission_{};
+  pregme::FullControlResult hover_observation_{};
+  pregme::PositionReference hover_reference_{};
+  pregme::ControlOutput native_pair_{};
+  std::uint32_t hover_denial_{pregme::HoverDisabled};
+  std::uint64_t native_thrust_publication_us_{}, native_torque_publication_us_{};
+  std::uint64_t native_pair_sample_us_{}, native_pair_publication_us_{}, native_pair_allocation_us_{};
+  std::int64_t native_pair_received_ns_{};
+  std::uint64_t control_mode_stamp_us_{}, hover_last_observed_us_{};
+  std::uint64_t hover_admitted_us_{}, hover_first_heartbeat_us_{}, hover_first_output_us_{}, hover_last_heartbeat_us_{};
+  bool native_control_{}, hover_transition_{};
+  rclcpp::Publisher<eso_interfaces::msg::HoverHandover>::SharedPtr hover_pub_;
 
   std::optional<ShadowObserver> shadow_;
   std::int64_t last_shadow_status_ns_{};

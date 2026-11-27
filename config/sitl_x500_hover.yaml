@@ -1,0 +1,7 @@
+# Apply after sitl_x500.yaml. Only the calibrated x500 SITL native position
+# Offboard hover is qualified. Admission thresholds are frozen in
+# pregme_core/hover_admission.hpp and the node; this flag is startup-only.
+pregme_control:
+  ros__parameters:
+    hover_handover:
+      enabled: true

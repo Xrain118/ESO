@@ -24,6 +24,7 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("case")
     parser.add_argument("output", type=Path)
+    parser.add_argument("--record-script", default="record_x500_t12.sh")
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[1]
     build = args.build.resolve()
@@ -41,7 +42,17 @@ def main():
                 "node_binary_sha256": digest(node), "firmware_binary_sha256": digest(build / "bin/px4"),
                 "source_sha256": {str(p.relative_to(repo)): digest(p) for p in sorted(source_files)}}
     (base / "build_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (base / "source.patch").write_bytes(subprocess.check_output(["git", "diff", "--", "src", "config", "tools"], cwd=repo))
+    patch = subprocess.check_output(["git", "diff", "HEAD", "--", "src", "config", "tools"], cwd=repo)
+    untracked = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard",
+                                        "-z", "--", "src", "config", "tools"], cwd=repo)
+    for name in untracked.split(b"\0"):
+        if name:
+            diff = subprocess.run(["git", "diff", "--no-index", "--", "/dev/null", os.fsdecode(name)],
+                                  cwd=repo, stdout=subprocess.PIPE, check=False)
+            if diff.returncode not in (0, 1):
+                raise RuntimeError(f"Cannot snapshot untracked source: {name!r}")
+            patch += diff.stdout
+    (base / "source.patch").write_bytes(patch)
     env = os.environ.copy()
     env.update(ROS_DOMAIN_ID="79", PX4_UXRCE_DDS_PORT="8899", HEADLESS="1",
                GZ_PARTITION="pregme_t12_" + str(os.getpid()), PX4_SIM_MODEL="gz_x500",
@@ -76,7 +87,7 @@ def main():
             time.sleep(1)
         else:
             raise RuntimeError(f"PX4 not ready; see {base}")
-        proc = launch("case", ["bash", repo / "tools/record_x500_t12.sh", build, args.case, base / args.case])
+        proc = launch("case", ["bash", repo / "tools" / args.record_script, build, args.case, base / args.case])
         result = proc.wait(timeout=180)
         print(f"{base.name}: exit {result}", flush=True)
         return result

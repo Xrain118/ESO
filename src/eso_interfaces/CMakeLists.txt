@@ -9,6 +9,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/FullControlTrace.msg"
   "msg/FullControlLimits.msg"
   "msg/FullControlPairing.msg"
+  "msg/HoverHandover.msg"
   "msg/SafetyEvent.msg"
   "msg/PregmeCorrection.msg"
   "msg/PregmeAllocation.msg"
