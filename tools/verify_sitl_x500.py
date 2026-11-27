@@ -30,7 +30,7 @@ from rosgraph_msgs.msg import Clock
 
 
 class Probe(Node):
-    def __init__(self, relay_thrust=False):
+    def __init__(self, relay_thrust=False, relay_torque=False):
         super().__init__("pregme_sitl_probe")
         self.status = self.vehicle = self.mode = self.motors = self.ack = None
         self.clock_us = 0
@@ -40,6 +40,10 @@ class Probe(Node):
         if relay_thrust:
             self.thrust_relay = self.create_publisher(VehicleThrustSetpoint, "/fmu/in/vehicle_thrust_setpoint", 1)
             self.observe(VehicleThrustSetpoint, "/pregme_test/intended_thrust", self.relay_thrust)
+        self.torque_relay = None
+        if relay_torque:
+            self.torque_relay = self.create_publisher(VehicleTorqueSetpoint, "/fmu/in/vehicle_torque_setpoint", 1)
+            self.observe(VehicleTorqueSetpoint, "/pregme_test/intended_torque", self.relay_torque)
         self.injection = "none"
         self.evidence = {"phases_us": {}, "publishers": {}}
         self.counts = dict(heartbeat=0, thrust=0, torque=0)
@@ -94,6 +98,10 @@ class Probe(Node):
         if (self.stop_event is None and message.requested_mode == 3 and
                 message.fault_flags & PregmeStatus.FAULT_REENTRY_REQUIRED):
             self.stop_event = message
+
+    def relay_torque(self, message):
+        if self.injection != "drop_torque":
+            self.torque_relay.publish(message)
 
     def relay_thrust(self, message):
         if self.injection != "drop_thrust":
@@ -189,12 +197,16 @@ class Probe(Node):
             rows[topic] = [{"node": e.node_name, "gid": bytes(e.endpoint_gid).hex()} for e in endpoints]
         self.evidence["publishers"][label] = rows
         for topic in topics[:3]:
-            owner = "pregme_sitl_probe" if self.thrust_relay and topic == "vehicle_thrust_setpoint" else "pregme_control"
+            owner = "pregme_sitl_probe" if ((self.thrust_relay and topic == "vehicle_thrust_setpoint") or (self.torque_relay and topic == "vehicle_torque_setpoint")) else "pregme_control"
             assert [e["node"] for e in rows[topic]] == [owner], rows
         if self.thrust_relay:
             intended = self.get_publishers_info_by_topic("/pregme_test/intended_thrust")
             assert [e.node_name for e in intended] == ["pregme_control"]
             rows["intended_thrust"] = [{"node": e.node_name, "gid": bytes(e.endpoint_gid).hex()} for e in intended]
+        if self.torque_relay:
+            intended = self.get_publishers_info_by_topic("/pregme_test/intended_torque")
+            assert [e.node_name for e in intended] == ["pregme_control"]
+            rows["intended_torque"] = [{"node": e.node_name, "gid": bytes(e.endpoint_gid).hex()} for e in intended]
         assert all(not rows[t] for t in topics[3:]), rows
 
     def wait_for_recorder(self):
@@ -209,6 +221,9 @@ class Probe(Node):
                     "vehicle_torque_setpoint", "vehicle_thrust_setpoint")]
         if self.thrust_relay:
             topics.append("/pregme_test/intended_thrust")
+        if self.torque_relay:
+            topics.append("/pregme_test/intended_torque")
+        topics.append("/eso/pregme/full_pairing")
         pending = set(topics)
 
         def connected():
@@ -392,7 +407,7 @@ class Probe(Node):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fault", choices=("drop_position", "reset_position", "saturation", "envelope", "drop_thrust", "actuator_limit", "held_thrust_authority", "sustained_clipping"))
+    parser.add_argument("fault", choices=("drop_position", "reset_position", "saturation", "envelope", "drop_thrust", "drop_torque", "actuator_limit", "held_thrust_authority", "sustained_clipping"))
     parser.add_argument("--evidence", type=Path, help="audit external writers and save flight phases")
     parser.add_argument("--wait-for-recorder", action="store_true", help="wait for T12 rosbag subscriptions before flight")
     parser.add_argument("--param-cli", type=Path, help="isolated SITL px4-param for actuator_limit")
@@ -402,7 +417,7 @@ def main():
     if args.fault in ("actuator_limit", "held_thrust_authority") and not args.param_cli:
         parser.error("actuator_limit requires --param-cli")
     rclpy.init()
-    probe = Probe(relay_thrust=args.fault == "drop_thrust")
+    probe = Probe(relay_thrust=args.fault == "drop_thrust", relay_torque=args.fault == "drop_torque")
     if args.admission_test:
         probe.configure_admission_test(args.handover)
     try:

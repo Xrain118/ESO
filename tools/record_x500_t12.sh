@@ -5,7 +5,7 @@ set -eo pipefail
 build=${1:?patched px4_sitl_default build directory}
 case_name=${2:?fault case}
 out=${3:?new evidence directory}
-case "$case_name" in drop_position|reset_position|saturation|envelope|drop_thrust|actuator_limit|held_thrust_authority|limited) ;; *) exit 2;; esac
+case "$case_name" in drop_position|reset_position|saturation|envelope|drop_thrust|drop_torque|actuator_limit|held_thrust_authority|limited) ;; *) exit 2;; esac
 cd "$(dirname "$0")/.."
 source /opt/ros/humble/setup.bash
 source "${PX4_MSGS_SETUP:-$HOME/px4_ros2_ws/install/setup.bash}"
@@ -32,6 +32,10 @@ for motor in 0 1 2 3; do
   done
 done
 cp config/sitl_x500.yaml "$out/profile.yaml"
+if [[ -n ${T12_STATUS_RATE_HZ:-} ]]; then
+  status_rate=$(printf '%.6f' "$T12_STATUS_RATE_HZ")
+  sed -i "s/status_rate_hz: 100.0/status_rate_hz: $status_rate/" "$out/profile.yaml"
+fi
 probe_fault=$case_name
 if [[ $case_name == limited ]]; then
   probe_fault=sustained_clipping
@@ -63,10 +67,13 @@ fi
 if [[ $case_name == drop_thrust ]]; then
   extra+=(-r /fmu/in/vehicle_thrust_setpoint:=/pregme_test/intended_thrust)
 fi
+if [[ $case_name == drop_torque ]]; then
+  extra+=(-r /fmu/in/vehicle_torque_setpoint:=/pregme_test/intended_torque)
+fi
 install/pregme_control/lib/pregme_control/pregme_control_node --ros-args "${extra[@]}" --params-file "$out/profile.yaml" \
   >"$out/node.log" 2>&1 &
 node=$!
-topics=(/pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
+topics=(/eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
 for topic in vehicle_thrust_setpoint vehicle_torque_setpoint offboard_control_mode vehicle_command; do
   topics+=("/fmu/in/$topic")
 done
@@ -75,6 +82,7 @@ for topic in pregme_allocation actuator_motors control_allocator_status vehicle_
   topics+=("/fmu/out/$topic")
 done
 if [[ $case_name == drop_thrust ]]; then topics+=(/pregme_test/intended_thrust); fi
+if [[ $case_name == drop_torque ]]; then topics+=(/pregme_test/intended_torque); fi
 ros2 bag record -o "$out/dds" "${topics[@]}" >"$out/recorder.log" 2>&1 &
 bag=$!
 finish() {

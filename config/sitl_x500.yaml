@@ -14,6 +14,7 @@ pregme_control:
       inertia_diagonal_kg_m2: [0.0239, 0.0238, 0.0440]
       thrust_n_per_unit: 27.8
       torque_nm_per_unit: [5.5, 5.5, 0.72]
+      input_match_tolerance_us: 60000
       clip_duration_ms: 500  # Each amplitude or joint headroom limit, on fresh control samples.
       thrust_limit: 0.89
       torque_limit: [0.06, 0.06, 0.035]

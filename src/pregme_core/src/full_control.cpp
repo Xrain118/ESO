@@ -182,6 +182,7 @@ bool is_valid(const FullControlConfig & config) noexcept
            config.mass_kg, config.inertia_frd_kg_m2, config.thrust_n_per_unit,
            config.torque_nm_per_unit}) &&
          valid_tracking(config.position) && valid_tracking(config.attitude) &&
+         config.input_match_tolerance_us > 0 && config.input_match_tolerance_us <= 150000 &&
          config.clip_duration_ms > 0 &&
          static_cast<std::uint64_t>(config.clip_duration_ms) <= UINT64_MAX / 1000 &&
          positive(config.derivative_cutoff_hz) && positive(config.thrust_limit) &&
@@ -356,6 +357,12 @@ void FullController::reset() noexcept
 {
   position_eso_.reset();
   attitude_eso_.reset();
+  position_pairing_ = {};
+  attitude_pairing_ = {};
+  position_history_.clear();
+  orientation_history_.clear();
+  input_history_.clear();
+  omega_history_.clear();
   start_us_ = 0;
   last_us_ = 0;
   desired_omega_ = {};
@@ -365,13 +372,70 @@ void FullController::reset() noexcept
   was_landed_ = true;
 }
 
+bool FullController::update_observers(const InputState & state, FullControlResult & result) noexcept
+{
+  const auto tolerance = config_.input_match_tolerance_us;
+  const auto update = [&](bool position, std::uint64_t stamp, const std::array<float, 3> & y,
+      VariableGainEso & eso, ObserverPairing & pairing) {
+      if (stamp == 0 || stamp > state.angular_velocity_timestamp_sample_us ||
+        state.angular_velocity_timestamp_sample_us - stamp > tolerance) {return false;}
+      if (stamp == pairing.measurement_us) {
+        pairing.estimate.integrated = false;
+        pairing.estimate.status = EsoStatus::Duplicate;
+        pairing.dt_s = 0.0;
+        return pairing.estimate.valid;
+      }
+      if (stamp < pairing.measurement_us) {return false;}
+      const auto * rotation = orientation_history_.aligned(stamp, tolerance);
+      const auto * latest_input = input_history_.aligned(stamp, tolerance);
+      if (!latest_input || (position && !rotation)) {return false;}
+      const auto previous_stamp = pairing.measurement_us;
+      auto cursor = previous_stamp ? previous_stamp : stamp;
+      std::array<EsoInputSegment, 193> segments{};
+      std::size_t count = 0;
+      std::uint64_t first_input = 0, last_input = 0;
+      do {
+        const auto * input = input_history_.aligned(cursor, tolerance);
+        const auto * q = position ? orientation_history_.aligned(cursor, tolerance) : nullptr;
+        const auto * omega = position ? nullptr : omega_history_.aligned(cursor, tolerance);
+        if (!input || (position ? !q : !omega)) {return false;}
+        auto end = input_history_.next_after(cursor, stamp);
+        end = position ? orientation_history_.next_after(cursor, end) : omega_history_.next_after(cursor, end);
+        if (end - input->sample > tolerance ||
+          end - (position ? q->sample : omega->sample) > tolerance || count == segments.size()) {return false;}
+        const auto known = position ? position_known_input(calibration_, q->value, input->value.thrust_frd) :
+          attitude_known_input(calibration_, omega->value, input->value.torque_frd);
+        if (!known) {return false;}
+        segments[count++] = {end, *known};
+        if (!first_input) {first_input = input->sample;}
+        last_input = input->sample;
+        cursor = end;
+      } while (cursor < stamp);
+      const auto estimate = eso.update_interval(array(vec(y)), stamp, segments.data(), count);
+      pairing = {estimate, stamp, position ? rotation->sample : 0, first_input, last_input,
+        estimate.integrated ? (stamp - previous_stamp) * 1e-6 : 0.0};
+      return estimate.valid;
+    };
+  const bool position_ok = update(true, state.local_position_timestamp_sample_us,
+    state.velocity_ned, position_eso_, position_pairing_);
+  const bool attitude_ok = update(false, state.angular_velocity_timestamp_sample_us,
+    state.angular_velocity_frd, attitude_eso_, attitude_pairing_);
+  position_pairing_.estimate.valid = position_ok;
+  attitude_pairing_.estimate.valid = attitude_ok;
+  result.position_pairing = position_pairing_;
+  result.attitude_pairing = attitude_pairing_;
+  return position_ok && attitude_ok;
+}
+
 bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
 {
+  result.position_pairing = {};
+  result.attitude_pairing = {};
   result.command = {};
   result.limits = {};
   result.failure_fault = FaultControlComputation;
   result.failure_stage = "sample time or calibration";
-  const auto & state = sample.state;
+  auto state = sample.state;
   const auto stamp = state.angular_velocity_timestamp_sample_us;
   if (!configured_ || stamp <= last_us_) {
     return false;
@@ -382,6 +446,25 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
   if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
     return false;
   }
+  record_position(state.position_ned, state.velocity_ned, state.local_position_timestamp_sample_us);
+  const auto * position = position_history_.aligned(stamp, config_.input_match_tolerance_us);
+  if (!position) {
+    result.failure_stage = "observer input timing";
+    result.failure_fault |= FaultObserverTiming;
+    return false;
+  }
+  state.position_ned = position->value.position;
+  state.velocity_ned = position->value.velocity;
+  state.local_position_timestamp_sample_us = position->sample;
+  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+  const auto * orientation = orientation_history_.aligned(stamp, config_.input_match_tolerance_us);
+  if (!orientation) {
+    result.failure_stage = "observer input timing";
+    result.failure_fault |= FaultObserverTiming;
+    return false;
+  }
+  state.attitude_wxyz = orientation->value;
+  state.attitude_timestamp_sample_us = orientation->sample;
   result.failure_stage = "vehicle attitude";
   const auto & wxyz = state.attitude_wxyz;
   Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
@@ -402,25 +485,23 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
   if (sample.landed || was_landed_) {
     position_eso_.reset();
     attitude_eso_.reset();
+    position_pairing_ = {};
+    attitude_pairing_ = {};
   }
   was_landed_ = sample.landed;
-  result.failure_stage = "observer known input";
-  const auto position_known = position_known_input(
-    calibration_, state.attitude_wxyz, previous_.thrust_frd);
-  const auto attitude_known = attitude_known_input(
-    calibration_, state.angular_velocity_frd, previous_.torque_frd);
-  if (!position_known || !attitude_known) {
+  result.failure_stage = "observer input timing";
+  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+  omega_history_.record(state.angular_velocity_frd, stamp);
+  // Ground-only bootstrap: no flight-model integration before the first allocation.
+  if (first && sample.landed && !input_history_.aligned(stamp, config_.input_match_tolerance_us)) {
+    input_history_.record(ControlOutput{}, std::min(stamp, state.local_position_timestamp_sample_us));
+  }
+  if (!update_observers(state, result)) {
+    result.failure_fault |= FaultObserverTiming;
     return false;
   }
-  result.failure_stage = "observer update";
-  const auto v_estimate = position_eso_.update(
-    array(vec(state.velocity_ned)), *position_known, state.local_position_timestamp_sample_us,
-    true);
-  const auto w_estimate = attitude_eso_.update(
-    array(omega), *attitude_known, stamp, true);
-  if (!v_estimate.valid || !w_estimate.valid) {
-    return false;
-  }
+  const auto & v_estimate = result.position_pairing.estimate;
+  const auto & w_estimate = result.attitude_pairing.estimate;
 
   const Vec position_error = vec(state.position_ned) - vec(result.reference.position_ned_m);
   const Vec velocity_error = vec(state.velocity_ned) - vec(result.reference.velocity_ned_m_s);

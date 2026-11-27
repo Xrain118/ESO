@@ -45,6 +45,10 @@ if(BUILD_TESTING)
   ament_add_gtest(test_shadow_observer test/test_shadow_observer.cpp)
   target_link_libraries(test_shadow_observer pregme_shadow)
   add_launch_test(test/test_node_safety.py TIMEOUT 45)
+  add_test(NAME full_control_startup
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/check_full_startup.py
+      $<TARGET_FILE:pregme_control_node> ${CMAKE_CURRENT_SOURCE_DIR}/../../config/sitl_x500.yaml)
+  set_tests_properties(full_control_startup PROPERTIES TIMEOUT 10)
   add_test(
     NAME source_contract
     COMMAND ${CMAKE_COMMAND}

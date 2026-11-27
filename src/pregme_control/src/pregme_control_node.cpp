@@ -31,6 +31,7 @@
 
 #include <eso_interfaces/msg/full_control_trace.hpp>
 #include <eso_interfaces/msg/full_control_limits.hpp>
+#include <eso_interfaces/msg/full_control_pairing.hpp>
 #include <eso_interfaces/msg/pregme_status.hpp>
 #include <eso_interfaces/msg/pregme_allocation.hpp>
 #include <eso_interfaces/msg/pregme_correction.hpp>
@@ -89,9 +90,6 @@ public:
       }
       correction_pub_ = create_publisher<eso_interfaces::msg::PregmeCorrection>(
         "/fmu/in/pregme_correction", 1);
-      allocation_sub_ = create_subscription<eso_interfaces::msg::PregmeAllocation>(
-        "/fmu/out/pregme_allocation", rclcpp::SensorDataQoS(),
-        std::bind(&PregmeControlNode::on_applied, this, std::placeholders::_1));
     }
     const auto full_config = declare_full_control_parameters();
     full_ready_ = pregme::algorithm_ready(full_config);
@@ -99,6 +97,11 @@ public:
       controller_.emplace(full_config);
     } else if (full_config.mass_kg != 0.0 || config_.mode == 3) {
       RCLCPP_ERROR(get_logger(), "Full control needs valid vehicle calibration and limits");
+    }
+    if (bounded_enabled_ || full_ready_) {
+      allocation_sub_ = create_subscription<eso_interfaces::msg::PregmeAllocation>(
+        "/fmu/out/pregme_allocation", rclcpp::SensorDataQoS(),
+        std::bind(&PregmeControlNode::on_applied, this, std::placeholders::_1));
     }
     // 预设 reason 字符串容量，避免周期性发布时反复分配内存。
     fault_reason_.reserve(384);
@@ -172,6 +175,7 @@ public:
       });
 
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
+    pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
     limits_pub_ = create_publisher<eso_interfaces::msg::FullControlLimits>("/eso/pregme/full_limits", 10);
     trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
@@ -186,11 +190,11 @@ public:
     torque_pub_ = create_publisher<px4_msgs::msg::VehicleTorqueSetpoint>(
       "/fmu/in/vehicle_torque_setpoint", 10);
 
-    // 主循环：周期由 status_rate_hz 决定（默认 50 Hz），同时驱动安全评估、
-    // 状态发布和事件检测。
+    // The timer is a safety watchdog. Full-control samples are consumed in the gyro callback.
+    // status_rate_hz only throttles diagnostics, independently of simulator speed.
     timer_ = create_wall_timer(
       std::chrono::duration_cast<std::chrono::nanoseconds>(
-        std::chrono::duration<double>(1.0 / config_.status_rate_hz)),
+        std::chrono::duration<double>(1.0 / (full_ready_ ? 100.0 : config_.status_rate_hz))),
       std::bind(&PregmeControlNode::tick, this));
 
   }
@@ -362,6 +366,8 @@ private:
     control.derivative_cutoff_hz = scalar("derivative_cutoff_hz", 20.0);
     control.thrust_n_per_unit = scalar("thrust_n_per_unit", 0.0);
     control.torque_nm_per_unit = triple("torque_nm_per_unit", {});
+    control.input_match_tolerance_us = static_cast<std::uint64_t>(declare_parameter<std::int64_t>(
+      "full_control.input_match_tolerance_us", 60000));
     control.clip_duration_ms = declare_parameter<std::int64_t>(
       "full_control.clip_duration_ms", control.clip_duration_ms);
     control.thrust_limit = scalar("thrust_limit", 0.0);
@@ -671,6 +677,9 @@ private:
       if (shadow_) {shadow_->reset();}
       return;
     }
+    if (controller_ && local_valid_) {
+      controller_->record_position(state_.position_ned, state_.velocity_ned, message->timestamp_sample);
+    }
     if (auto * shadow = active_shadow()) {
       if (local_valid_) {
         shadow->position_sample(state_.velocity_ned, message->timestamp_sample, local_received_ns_);
@@ -713,6 +722,9 @@ private:
     }
     attitude_reset_counter_ = message->quat_reset_counter;
     attitude_reset_initialized_ = true;
+    if (controller_ && attitude_valid_) {
+      controller_->record_attitude(state_.attitude_wxyz, message->timestamp_sample);
+    }
     if (auto * shadow = active_shadow()) {
       if (attitude_valid_) {
         shadow->record_attitude(
@@ -743,6 +755,9 @@ private:
       } else {
         shadow->invalidate_attitude(pregme::EsoStatus::NonfiniteInput);
       }
+    }
+    if (controller_ && requested_mode_.load() == 3) {
+      tick();
     }
   }
 
@@ -949,6 +964,7 @@ private:
     if (faults & pregme::FaultReentryRequired) {add("reentry_required");}
     if (faults & pregme::FaultControlComputation) {add("control_computation");}
     if (faults & pregme::FaultSustainedControlClipping) {add("sustained_control_clipping");}
+    if (faults & pregme::FaultObserverTiming) {add("observer_input_timing");}
     if (faults & pregme::FaultGroundAdmission) {add("ground_admission");}
     if (faults & pregme::FaultAttitudeEnvelope) {add("attitude_envelope");}
     if (faults & pregme::FaultTorqueSolve) {add("torque_solve");}
@@ -1095,7 +1111,12 @@ private:
     }
 
     describe_faults(decision.fault_flags, fault_reason_);
-    publish_status(decision, simulation_context_valid, now_ns);
+    if (!full_ready_ || last_status_ns_ == 0 || now_ns - last_status_ns_ >= 1e9 / config_.status_rate_hz ||
+      decision.fault_flags != previous_fault_flags_ || decision.active_mode != previous_active_mode_)
+    {
+      publish_status(decision, simulation_context_valid, now_ns);
+      last_status_ns_ = now_ns;
+    }
     const bool discrete_event = pending_timestamp_event_ ||
       pending_reset_reason_flags_ != pregme::ResetNone;
     if (discrete_event || decision.fault_flags != previous_fault_flags_ ||
@@ -1115,13 +1136,21 @@ private:
 
   void on_applied(const eso_interfaces::msg::PregmeAllocation & message)
   {
-    if (message.timestamp_sample <= applied_.timestamp_sample) {return;}
+    if (message.timestamp <= applied_.timestamp) {return;}
+    if (requested_mode_.load() == 2 && message.timestamp_sample <= applied_.timestamp_sample) {return;}
     applied_ns_ = steady_now_ns();
     applied_ = message;
     if (!std::isfinite(message.final_thrust_z) || !finite3(message.final_torque)) {
       applied_.eligible = false;
       if (shadow_ && requested_mode_.load() == 2) {shadow_->reset();}
       return;
+    }
+    if (controller_) {
+      pregme::ControlOutput command{};
+      command.thrust_frd = {0.f, 0.f, message.final_thrust_z};
+      command.torque_frd = message.final_torque;
+      command.valid = true;
+      controller_->record_applied(command, message.timestamp);
     }
     if (requested_mode_.load() == 2 && shadow_) {
       shadow_->record_thrust({0.f, 0.f, message.final_thrust_z}, message.timestamp_sample, applied_ns_);
@@ -1227,6 +1256,29 @@ private:
     limits_pub_->publish(msg);
   }
 
+  void publish_pairing(std::uint64_t stamp, bool sent)
+  {
+    eso_interfaces::msg::FullControlPairing msg{};
+    const auto & p = full_result_.position_pairing;
+    const auto & a = full_result_.attitude_pairing;
+    msg.timestamp_sample = stamp;
+    msg.position_sample = p.measurement_us;
+    msg.position_orientation_sample = p.orientation_us;
+    msg.position_input_first = p.input_first_us;
+    msg.position_input_last = p.input_last_us;
+    msg.attitude_sample = a.measurement_us;
+    msg.attitude_input_first = a.input_first_us;
+    msg.attitude_input_last = a.input_last_us;
+    msg.position_dt_s = p.dt_s;
+    msg.attitude_dt_s = a.dt_s;
+    msg.position_valid = p.estimate.valid;
+    msg.attitude_valid = a.estimate.valid;
+    msg.position_integrated = p.estimate.integrated;
+    msg.attitude_integrated = a.estimate.integrated;
+    msg.sent = sent;
+    pairing_pub_->publish(msg);
+  }
+
   void run_full_control(pregme::SafetyDecision & decision, std::int64_t now_ns)
   {
     constexpr std::uint32_t awaiting_px4 = pregme::FaultNotArmed | pregme::FaultNotOffboard;
@@ -1251,7 +1303,9 @@ private:
     if (sample_us == last_controller_sample_us_) {
       return;
     }
-    if (!controller_->step({state_, landed_}, full_result_)) {
+    const bool computed = controller_->step({state_, landed_}, full_result_);
+    publish_pairing(sample_us, computed && decision.publish_control && full_result_.command.valid);
+    if (!computed) {
       RCLCPP_WARN(
         get_logger(), "PreGME rejected a control sample (%s); stopping Offboard output",
         full_result_.failure_stage);
@@ -1549,6 +1603,8 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr native_thrust_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr native_torque_sub_;
   rclcpp::Publisher<eso_interfaces::msg::FullControlLimits>::SharedPtr limits_pub_;
+  rclcpp::Publisher<eso_interfaces::msg::FullControlPairing>::SharedPtr pairing_pub_;
+  std::int64_t last_status_ns_{};
   rclcpp::Publisher<eso_interfaces::msg::FullControlTrace>::SharedPtr trace_pub_;
   rclcpp::Publisher<eso_interfaces::msg::PregmeStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<eso_interfaces::msg::SafetyEvent>::SharedPtr event_pub_;

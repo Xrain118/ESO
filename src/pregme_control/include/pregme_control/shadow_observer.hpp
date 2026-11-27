@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "pregme_core/eso.hpp"
+#include "pregme_core/sample_history.hpp"
 #include "pregme_core/known_input.hpp"
 
 namespace pregme_control
@@ -57,46 +58,7 @@ public:
 
 private:
   template<typename Value>
-  struct History {
-    struct Entry {
-      Value value{};
-      std::uint64_t sample{};
-      std::int64_t receipt{};
-    };
-    std::array<Entry, 64> entries{};
-    std::size_t next{};
-    std::size_t count{};
-
-    void record(const Value & value, std::uint64_t stamp, std::int64_t received) noexcept
-    {
-      entries[next] = {value, stamp, received};
-      next = (next + 1) % entries.size();
-      if (count < entries.size()) {
-        ++count;
-      }
-    }
-
-    const Entry * aligned(
-      std::uint64_t stamp, std::int64_t now, std::uint64_t tolerance,
-      std::int64_t timeout) const noexcept
-    {
-      for (std::size_t i = 1; i <= count; ++i) {
-        const auto & entry = entries[(next + entries.size() - i) % entries.size()];
-        if (entry.sample <= stamp) {
-          return stamp - entry.sample <= tolerance && now - entry.receipt <= timeout ?
-                 &entry : nullptr;
-        }
-      }
-      return nullptr;
-    }
-
-    std::int64_t latest_receipt() const noexcept
-    {
-      return count == 0 ? 0 : entries[(next + entries.size() - 1) % entries.size()].receipt;
-    }
-
-    void clear() noexcept {count = 0;}
-  };
+  using History = pregme::SampleHistory<Value>;
 
   struct Channel {
     pregme::VariableGainEso observer;

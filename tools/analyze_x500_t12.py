@@ -50,15 +50,15 @@ def verify_ownership(graph, fault):
     for phase in ("before_takeover", "active"):
         rows = graph[phase]
         for topic in ("offboard_control_mode", "vehicle_thrust_setpoint", "vehicle_torque_setpoint"):
-            expected = "pregme_sitl_probe" if fault == "drop_thrust" and topic == "vehicle_thrust_setpoint" else "pregme_control"
+            expected = "pregme_sitl_probe" if ((fault == "drop_thrust" and topic == "vehicle_thrust_setpoint") or (fault == "drop_torque" and topic == "vehicle_torque_setpoint")) else "pregme_control"
             assert [e["node"] for e in rows[topic]] == [expected]
             assert rows[topic] == graph["before_takeover"][topic]
-        if fault == "drop_thrust":
-            assert [e["node"] for e in rows["intended_thrust"]] == ["pregme_control"]
+        if fault in ("drop_thrust", "drop_torque"):
+            assert [e["node"] for e in rows["intended_" + fault.removeprefix("drop_")]] == ["pregme_control"]
         assert not any(rows[t] for t in ("actuator_motors", "actuator_servos", "pregme_correction"))
 
 
-def check_output(pairs, by_sample, cfg):
+def check_output(pairs, by_sample, cfg, demand_rows=None):
     # Order the vector as [roll, pitch, yaw, positive collective] for this calculation.
     scales = np.array([*cfg["torque_nm_per_unit"], cfg["thrust_n_per_unit"]])
     limits = np.array([*cfg["torque_limit"], cfg["thrust_limit"]])
@@ -84,8 +84,14 @@ def check_output(pairs, by_sample, cfg):
             np.testing.assert_array_equal(row.thrust_setpoint_frd, thrust.xyz)
             assert row.reference_timestamp == stamp
             assert min(row.position_envelope_margin_m) > 0 and min(row.attitude_envelope_margin) > 0
-            demand = np.array([*row.torque_demand_frd_nm, np.linalg.norm(
-                np.asarray(row.thrust_demand_ned_n, dtype=float))]) / scales
+        if demand_rows is not None or stamp in by_sample:
+            if demand_rows is not None:
+                row = demand_rows[stamp]
+                demand = np.array([*row.torque_frd_nm, np.linalg.norm(row.force_ned_n)]) / scales
+            else:
+                row = by_sample[stamp]
+                demand = np.array([*row.torque_demand_frd_nm, np.linalg.norm(
+                    np.asarray(row.thrust_demand_ned_n, dtype=float))]) / scales
             assert np.isfinite(demand).all()
             target = np.clip(demand, -limits, limits)
             s = sum(abs(target[:3]))
@@ -176,7 +182,8 @@ def replay(directory, require_recovery=False):
     thrust_source = "/pregme_test/intended_thrust" if fault == "drop_thrust" else IN+"vehicle_thrust_setpoint"
     thrust = {x.timestamp_sample:x for x in data[thrust_source]}
     assert len(thrust) == len(data[thrust_source])
-    torques = data[IN+"vehicle_torque_setpoint"]
+    wire_torque = {x.timestamp_sample:x for x in data[IN+"vehicle_torque_setpoint"]}
+    torques = data["/pregme_test/intended_torque" if fault == "drop_torque" else IN+"vehicle_torque_setpoint"]
     keys = [x.timestamp_sample for x in torques]
     assert keys and sorted(thrust) == keys and len(set(keys)) == len(keys)
     # The wall timer can revisit the same angular sample; only new PX4 samples drive a command.
@@ -189,7 +196,16 @@ def replay(directory, require_recovery=False):
     assert all(q.timestamp_sample <= q.timestamp + 16000 for q in torques)
     status = [s for s in data[STATUS] if s.active_mode == 3 and s.output_enabled]
     by_sample = {s.angular_velocity_timestamp_sample:s for s in status}
-    output = check_output(pairs, by_sample, cfg)
+    timing_contract = "input_match_tolerance_us" in cfg or bool(data["/eso/pregme/full_pairing"])
+    if timing_contract:
+        # Per-control demand telemetry is independent of the status publication rate.
+        by_limits = {m.timestamp_sample:m for m in data["/eso/pregme/full_limits"] if m.sent}
+        output = check_output(pairs, by_sample, cfg, by_limits)
+        from analyze_x500_pairing import check_pairing
+        output.update(check_pairing(data, keys, cfg.get("input_match_tolerance_us", 60000),
+                                    minimum_integrations=0 if tight else 100))
+    else:
+        output = check_output(pairs, by_sample, cfg)
     if "clip_duration_ms" in cfg:
         output.update(check_limit_diagnostics(data["/eso/pregme/full_limits"], pairs, cfg, tight))
     if cfg["thrust_limit"] == .734 and not tight:
@@ -217,7 +233,7 @@ def replay(directory, require_recovery=False):
     good = during(data[OUT+"pregme_allocation"], phases["stopped"]-1)
     good = [m for m in good if m.timestamp_sample >= keys[0]]
     assert all(m.timestamp_sample in wire and m.timestamp_sample in commands for m in good)
-    assert len(good) >= .85 * len(wire)
+    assert len(good) >= .85 * min(len(wire), len(wire_torque))
     motors = {m.timestamp_sample:m for m in during(data[OUT+"actuator_motors"],phases["stopped"]-1)}
     mix = matrix_from_rotors(params)
     motor_errors, outputs = [], []
@@ -235,7 +251,7 @@ def replay(directory, require_recovery=False):
                 expect = mix @ np.array([*a.final_torque, a.final_thrust_z])
                 motor_errors.append(float(max(abs(motor[:4]-expect))))
     assert len(outputs) >= .9 * len(good) and max(motor_errors) < 3e-5, (len(outputs), max(motor_errors))
-    for topic,source in (("vehicle_torque_setpoint",commands),("vehicle_thrust_setpoint",wire)):
+    for topic,source in (("vehicle_torque_setpoint",wire_torque),("vehicle_thrust_setpoint",wire)):
         mirror = during(data[OUT+topic],last)
         selected = [m for m in mirror if m.timestamp_sample >= keys[0]]
         assert len(selected) >= .85 * len(source)
@@ -248,7 +264,9 @@ def replay(directory, require_recovery=False):
     nominal = [residual(m) for m in during(raw,healthy_until)]
     assert len(nominal) > (1 if tight else 500) and max(nominal) < .005
     expected_flag = {"drop_position":2,"reset_position":128,"saturation":32,"envelope":2097152,
-                     "drop_thrust":32,"actuator_limit":32,"held_thrust_authority":32,"sustained_clipping":PregmeStatus.FAULT_SUSTAINED_CONTROL_CLIPPING}[fault]
+                     "drop_thrust":32,"drop_torque":32,"actuator_limit":32,"held_thrust_authority":32,"sustained_clipping":PregmeStatus.FAULT_SUSTAINED_CONTROL_CLIPPING}[fault]
+    if timing_contract and fault in ("drop_thrust", "drop_torque", "drop_position"):
+        expected_flag = PregmeStatus.FAULT_OBSERVER_TIMING
     events = data["/eso/pregme/safety_event"]
     stopped = next(e for e in events if e.timestamp >= phases.get("injection", first)-16000 and
                    e.requested_mode == 3 and e.fault_flags & expected_flag and e.fault_flags & 1048576)
@@ -270,8 +288,13 @@ def replay(directory, require_recovery=False):
     landing = next(m for m in vehicles if m.timestamp >= stopped.timestamp and m.nav_state == m.NAVIGATION_STATE_AUTO_LAND)
     assert any(m.timestamp >= landing.timestamp and m.arming_state != m.ARMING_STATE_ARMED for m in vehicles)
     assert 0 < landing.timestamp-last < 1_500_000
-    if fault == "drop_thrust":
-        assert len(keys)-len(wire) >= 15 and keys[-1]-max(wire) > 250000
+    if fault in ("drop_thrust", "drop_torque"):
+        broken = wire if fault == "drop_thrust" else wire_torque
+        if timing_contract:
+            assert len(keys) > len(broken) and keys[-1] > max(broken)
+            assert not any(m.timestamp_sample > max(broken) for m in good)
+        else:
+            assert len(keys)-len(broken) >= 15 and keys[-1]-max(broken) > 250000
     duration = 0.
     if fault in ("saturation","actuator_limit","held_thrust_authority"):
         feed = data["/pregme_test/allocator"] if fault == "saturation" else raw

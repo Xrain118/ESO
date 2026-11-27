@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 
 #include "pregme_core/algorithm_contract.hpp"
 
@@ -46,6 +47,11 @@ struct EsoUpdate {
   bool integrated{false};
 };
 
+struct EsoInputSegment {
+  std::uint64_t end_us{};
+  Vector3d input{};
+};
+
 // 论文式 (3)(4) 的两个无状态内核。失败时不修改输出参数。
 [[nodiscard]] bool variable_gain_eso_rk4_step(
   const EsoConfig & config, const Vector3d & h, const Vector3d & held_y,
@@ -67,6 +73,11 @@ public:
     const Vector3d & y, const Vector3d & u, std::uint64_t timestamp_us,
     bool input_for_elapsed_interval = false) noexcept;
   void reset() noexcept;
+  // Piecewise effective input over (previous measurement, timestamp_us].
+  // All segments are validated before advancing any observer state.
+  [[nodiscard]] EsoUpdate update_interval(
+    const Vector3d & y, std::uint64_t timestamp_us,
+    const EsoInputSegment * segments, std::size_t count) noexcept;
 
   [[nodiscard]] bool initialized() const noexcept {return initialized_;}
   [[nodiscard]] bool needs_reset() const noexcept {return needs_reset_;}

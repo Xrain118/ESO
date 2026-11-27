@@ -176,4 +176,5 @@ bounded:
 
 # Mode 3 startup calibration. One timer per amplitude bound and one for joint headroom.
 full_control:
+  input_match_tolerance_us: {type: integer, unit: us, exclusive_minimum: 0, maximum: 150000, default: 60000, mutable: false}
   clip_duration_ms: {type: integer, unit: ms, exclusive_minimum: 0, maximum: 18446744073709551, default: 500, mutable: false}

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "pregme_core/sample_history.hpp"
+
 #include <array>
 #include <cstdint>
 
@@ -29,6 +31,7 @@ struct FullControlConfig {
   double thrust_n_per_unit{};
   Vector3d torque_nm_per_unit{};
   std::int64_t clip_duration_ms{500};
+  std::uint64_t input_match_tolerance_us{60000};
   double thrust_limit{};
   Vector3d torque_limit{};
   double thrust_rate_per_s{};
@@ -79,7 +82,14 @@ private:
   std::uint8_t sustained_{};
 };
 
+struct ObserverPairing {
+  EsoUpdate estimate{};
+  std::uint64_t measurement_us{}, orientation_us{}, input_first_us{}, input_last_us{};
+  double dt_s{};
+};
+
 struct FullControlResult {
+  ObserverPairing position_pairing{}, attitude_pairing{};
   std::uint32_t failure_fault{};
   ControlLimits limits{};
   const char * failure_stage{};
@@ -131,8 +141,25 @@ public:
   [[nodiscard]] bool step(
     const FullControlSample & sample, FullControlResult & result) noexcept;
   void commit(const ControlOutput & command) noexcept {previous_ = command;}
+  void record_attitude(const std::array<float, 4> & q, std::uint64_t stamp) noexcept
+  {orientation_history_.record(q, stamp);}
+  void record_position(const std::array<float, 3> & position,
+    const std::array<float, 3> & velocity, std::uint64_t stamp) noexcept
+  {position_history_.record({position, velocity}, stamp);}
+  void record_applied(const ControlOutput & command, std::uint64_t effective_us) noexcept
+  {input_history_.record(command, effective_us);}
+
 
 private:
+  struct PositionObservation {
+    std::array<float, 3> position{}, velocity{};
+  };
+  bool update_observers(const InputState & state, FullControlResult & result) noexcept;
+  SampleHistory<PositionObservation> position_history_;
+  SampleHistory<std::array<float, 4>> orientation_history_;
+  SampleHistory<ControlOutput> input_history_;
+  SampleHistory<std::array<float, 3>> omega_history_;
+  ObserverPairing position_pairing_{}, attitude_pairing_{};
   FullControlConfig config_{};
   ActuationCalibration calibration_{};
   VariableGainEso position_eso_;

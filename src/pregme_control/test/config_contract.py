@@ -172,6 +172,7 @@ def main():
         "FaultAttitudeEnvelope": "FAULT_ATTITUDE_ENVELOPE",
         "FaultTorqueSolve": "FAULT_TORQUE_SOLVE",
         "FaultGroundAdmission": "FAULT_GROUND_ADMISSION",
+        "FaultObserverTiming": "FAULT_OBSERVER_TIMING",
         "FaultSustainedAllocationResidual": "FAULT_SUSTAINED_ALLOCATION_RESIDUAL",
     }
     require(set(core_faults) == set(name_map), "unexpected core fault enum set")

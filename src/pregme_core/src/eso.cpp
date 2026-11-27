@@ -203,4 +203,42 @@ EsoUpdate VariableGainEso::update(
   return EsoUpdate{EsoStatus::Integrated, cached_estimate_, true, true};
 }
 
+EsoUpdate VariableGainEso::update_interval(
+  const Vector3d & y, const std::uint64_t timestamp_us,
+  const EsoInputSegment * segments, const std::size_t count) noexcept
+{
+  if (initialized_ && timestamp_us <= last_timestamp_us_) {
+    return update(y, {}, timestamp_us);
+  }
+  if ((!segments || count == 0) && (!initialized_ || timestamp_us > last_timestamp_us_)) {
+    return fault(EsoStatus::NonfiniteInput);
+  }
+  if (!initialized_) {
+    return update(y, segments[0].input, timestamp_us);
+  }
+  const double dt = (timestamp_us - last_timestamp_us_) * 1e-6;
+  if (dt < config_.minimum_period_s || dt > config_.maximum_period_s) {
+    return fault(EsoStatus::DtOutOfRange);
+  }
+  if (!finite_vector(y) || !segments || count == 0) {return fault(EsoStatus::NonfiniteInput);}
+  auto cursor = last_timestamp_us_;
+  auto h = cached_estimate_.h;
+  for (std::size_t i = 0; i < count; ++i) {
+    const auto & s = segments[i];
+    if (s.end_us <= cursor || s.end_us > timestamp_us || !finite_vector(s.input) ||
+      !variable_gain_eso_rk4_step(config_, h, held_y_, s.input, (s.end_us - cursor) * 1e-6, h))
+    {
+      return fault(EsoStatus::NonfiniteInput);
+    }
+    cursor = s.end_us;
+  }
+  if (cursor != timestamp_us || !variable_gain_eso_estimate(config_, h, y, cached_estimate_)) {
+    return fault(EsoStatus::NonfiniteInput);
+  }
+  held_y_ = y;
+  held_u_ = segments[count - 1].input;
+  last_timestamp_us_ = timestamp_us;
+  return EsoUpdate{EsoStatus::Integrated, cached_estimate_, true, true};
+}
+
 }  // namespace pregme
