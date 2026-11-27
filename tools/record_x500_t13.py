@@ -45,6 +45,8 @@ TOPICS += [
         "vehicle_attitude",
         "vehicle_angular_velocity",
         "vehicle_status_v1",
+        "vehicle_command_ack",
+        "vehicle_land_detected",
         "vehicle_control_mode",
     )
 ]
@@ -60,7 +62,7 @@ def stop(child, sig):
             child.wait()
 
 
-def run(build, directory, seed, mode, origin, offboard_loss_s):
+def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=()):
     directory.mkdir(parents=True)
     env = os.environ.copy()
     env.update(
@@ -95,6 +97,7 @@ def run(build, directory, seed, mode, origin, offboard_loss_s):
         seed=seed,
         mode=mode,
         offboard_loss_s=offboard_loss_s,
+        probe_options=list(probe_options),
         pose_enu=[0] * 6,
         hashes=hashes,
         firmware_sha256=digest(firmware),
@@ -152,6 +155,7 @@ def run(build, directory, seed, mode, origin, offboard_loss_s):
                 origin,
                 str(node.pid),
                 build / "bin/px4-param",
+                *probe_options,
             ],
         )
         if probe.wait(timeout=180) != 0:
@@ -199,7 +203,11 @@ def main():
         default=0.5,
         help="PX4 loss timeout; 0.1 is a separate timing diagnosis",
     )
+    parser.add_argument("--reverse-release", action="store_true", help="diagnostic: reverse the motor restoration order")
+    parser.add_argument("--airborne-request", action="store_true", help="diagnostic: request mode 3 during native hover")
     args = parser.parse_args()
+    if args.airborne_request and args.modes != [0]:
+        parser.error("airborne-request requires an isolated mode 0 flight")
     probe = subprocess.run(
         [args.build.resolve() / "bin/px4-param", "show", "-q", "SYS_AUTOSTART"],
         capture_output=True,
@@ -218,6 +226,8 @@ def main():
                 mode,
                 block / "3/flight.json",
                 args.offboard_loss_s,
+                [flag for flag, active in (("--reverse-release", args.reverse_release),
+                                           ("--airborne-request", args.airborne_request)) if active],
             )
 
 

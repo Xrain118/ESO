@@ -17,8 +17,8 @@ TOPICS = {
 }
 
 
-def extract(directory):
-    logs = list((directory / "px4/log").rglob("*.ulg"))
+def extract(directory, source=None):
+    logs = [source] if source is not None else list((directory / "px4/log").rglob("*.ulg"))
     if len(logs) != 1:
         raise ValueError(f"Expected one PX4 log under {directory}, found {logs}")
     source = logs[0]

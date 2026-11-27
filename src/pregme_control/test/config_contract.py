@@ -168,6 +168,11 @@ def main():
         "FaultFailsafe": "FAULT_FAILSAFE",
         "FaultReentryRequired": "FAULT_REENTRY_REQUIRED",
         "FaultControlComputation": "FAULT_CONTROL_COMPUTATION",
+        "FaultSustainedControlClipping": "FAULT_SUSTAINED_CONTROL_CLIPPING",
+        "FaultAttitudeEnvelope": "FAULT_ATTITUDE_ENVELOPE",
+        "FaultTorqueSolve": "FAULT_TORQUE_SOLVE",
+        "FaultGroundAdmission": "FAULT_GROUND_ADMISSION",
+        "FaultSustainedAllocationResidual": "FAULT_SUSTAINED_ALLOCATION_RESIDUAL",
     }
     require(set(core_faults) == set(name_map), "unexpected core fault enum set")
     for core_name, msg_name in name_map.items():
@@ -175,6 +180,9 @@ def main():
 
     shadow = load_yaml(root / "config/shadow_x500.yaml")["pregme_control"]["ros__parameters"]
     x500 = load_yaml(root / "config/sitl_x500.yaml")["pregme_control"]["ros__parameters"]
+    duration = load_yaml(root / "config/parameter_schema.yaml")["full_control"]["clip_duration_ms"]
+    require(x500["full_control"]["clip_duration_ms"] == duration["default"] == 500 and
+            duration["mutable"] is False, "mode 3 clipping duration drifted")
     fixture = shadow["fixture"]
     digest = fixture.pop("parameter_set_sha256")
     watermark = fixture.pop("watermark")

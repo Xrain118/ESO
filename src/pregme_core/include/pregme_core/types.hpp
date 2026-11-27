@@ -57,6 +57,11 @@ enum Fault : std::uint32_t {
   FaultFailsafe = 1U << 19,
   FaultReentryRequired = 1U << 20,
   FaultControlComputation = 1U << 21,
+  FaultSustainedControlClipping = 1U << 22,
+  FaultAttitudeEnvelope = 1U << 23,
+  FaultTorqueSolve = 1U << 24,
+  FaultGroundAdmission = 1U << 26,
+  FaultSustainedAllocationResidual = 1U << 25,
 };
 
 // 复位/纪元切换原因位。节点在估计器计数器变化或 PX4 时间戳整体回退时

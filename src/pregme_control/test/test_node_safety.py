@@ -348,16 +348,16 @@ class TestNodeSafety(unittest.TestCase):
         request = SetParameters.Request()
         request.parameters = [
             Parameter(
-                name="state_timeout_ms",
+                name=name,
                 value=ParameterValue(
                     type=ParameterType.PARAMETER_INTEGER,
                     integer_value=300,
                 ),
-            )
+            ) for name in ("state_timeout_ms", "full_control.clip_duration_ms")
         ]
         future = self.parameter_client.call_async(request)
         rclpy.spin_until_future_complete(self.node, future, timeout_sec=3.0)
         response = future.result()
         self.assertIsNotNone(response)
-        self.assertEqual(len(response.results), 1)
-        self.assertFalse(response.results[0].successful)
+        self.assertEqual(len(response.results), 2)
+        self.assertTrue(all(not result.successful for result in response.results))

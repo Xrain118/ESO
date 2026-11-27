@@ -28,6 +28,7 @@ struct FullControlConfig {
   double derivative_cutoff_hz{20.0};
   double thrust_n_per_unit{};
   Vector3d torque_nm_per_unit{};
+  std::int64_t clip_duration_ms{500};
   double thrust_limit{};
   Vector3d torque_limit{};
   double thrust_rate_per_s{};
@@ -56,7 +57,31 @@ struct FullControlSample {
   bool landed{};
 };
 
+enum ControlLimit : std::uint8_t {
+  LimitRoll = 1U, LimitPitch = 2U, LimitYaw = 4U, LimitCollective = 8U,
+  LimitHeadroom = 16U, LimitSlew = 32U
+};
+
+struct ControlLimits {
+  // FRD torque xyz, then positive collective.
+  std::array<double, 4> raw{};
+  std::uint8_t flags{};
+  std::uint8_t sustained{};
+};
+
+class ClippingMonitor
+{
+public:
+  std::uint8_t update(std::uint64_t sample_us, std::uint8_t flags, std::uint64_t duration_us) noexcept;
+private:
+  std::array<std::uint64_t, 5> since_us_{};
+  std::uint64_t last_us_{};
+  std::uint8_t sustained_{};
+};
+
 struct FullControlResult {
+  std::uint32_t failure_fault{};
+  ControlLimits limits{};
   const char * failure_stage{};
   ControlOutput command{};
   PositionReference reference{};
@@ -96,7 +121,7 @@ struct FullControlResult {
 
 [[nodiscard]] ControlOutput normalized_command(
   const FullControlConfig & config, double thrust_n, const Vector3d & torque_nm,
-  const ControlOutput & previous, double dt) noexcept;
+  const ControlOutput & previous, double dt, ControlLimits * limits = nullptr) noexcept;
 
 class FullController
 {
@@ -121,6 +146,7 @@ private:
   std::array<double, 4> desired_quaternion_{1.0, 0.0, 0.0, 0.0};
   Vector3d desired_omega_{};
   Vector3d desired_omega_dot_{};
+  ClippingMonitor clipping_{};
   ControlOutput previous_{};
   bool was_landed_{true};
   bool configured_{};

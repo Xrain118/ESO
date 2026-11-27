@@ -8,7 +8,7 @@ import subprocess
 import time
 
 import rclpy
-from eso_interfaces.msg import PregmeStatus
+from eso_interfaces.msg import PregmeStatus, SafetyEvent
 from px4_msgs.msg import (
     ActuatorMotors,
     ControlAllocatorStatus,
@@ -16,6 +16,7 @@ from px4_msgs.msg import (
     VehicleCommand,
     VehicleCommandAck,
     VehicleControlMode,
+    VehicleLandDetected,
     VehicleLocalPosition,
     VehicleStatus,
     VehicleThrustSetpoint,
@@ -35,6 +36,7 @@ class Probe(Node):
         self.clock_us = 0
         self.thrust_relay = None
         self.cleanup_load = None
+        self.restore_at_us = None
         if relay_thrust:
             self.thrust_relay = self.create_publisher(VehicleThrustSetpoint, "/fmu/in/vehicle_thrust_setpoint", 1)
             self.observe(VehicleThrustSetpoint, "/pregme_test/intended_thrust", self.relay_thrust)
@@ -42,12 +44,14 @@ class Probe(Node):
         self.evidence = {"phases_us": {}, "publishers": {}}
         self.counts = dict(heartbeat=0, thrust=0, torque=0)
         self.physical_samples = []
+        self.stop_event = None
         self.position_relay = self.create_publisher(
             VehicleLocalPosition, "/pregme_test/position", qos_profile_sensor_data
         )
         self.allocator_relay = self.create_publisher(
             ControlAllocatorStatus, "/pregme_test/allocator", qos_profile_sensor_data
         )
+        self.create_subscription(SafetyEvent, "/eso/pregme/safety_event", self.save_stop_event, 10)
         self.observe(PregmeStatus, "/eso/pregme/status", self.save_status)
         self.observe(VehicleStatus, "/fmu/out/vehicle_status_v1", self.save("vehicle"))
         self.observe(VehicleCommandAck, "/fmu/out/vehicle_command_ack", self.save("ack"))
@@ -77,17 +81,25 @@ class Probe(Node):
 
     def save_clock(self, message):
         self.clock_us = 1000000 * message.clock.sec + message.clock.nanosec // 1000
+        if self.restore_at_us is not None and self.clock_us >= self.restore_at_us:
+            self.restore_at_us = None
+            self.cleanup_load()
 
     def save_status(self, message):
         self.status = message
         if message.active_mode == 3:
             self.physical_samples.append(message)
 
+    def save_stop_event(self, message):
+        if (self.stop_event is None and message.requested_mode == 3 and
+                message.fault_flags & PregmeStatus.FAULT_REENTRY_REQUIRED):
+            self.stop_event = message
+
     def relay_thrust(self, message):
         if self.injection != "drop_thrust":
             self.thrust_relay.publish(message)
 
-    def apply_motor_limit(self, cli):
+    def apply_motor_limit(self, cli, held=False):
         from gz.msgs10.entity_pb2 import Entity
         from gz.msgs10.entity_wrench_pb2 import EntityWrench
         from gz.transport13 import Node as GzNode
@@ -100,7 +112,8 @@ class Probe(Node):
         clear = gz.advertise("/world/default/wrench/clear", Entity)
         entity = Entity(type=Entity.MODEL, name="x500_0")
         def restore():
-            clear.publish(entity)
+            self.mark("restore")
+            assert clear.publish(entity)
             for n,v in originals.items():
                 param("set",n,v)
             self.cleanup_load = None
@@ -108,12 +121,14 @@ class Probe(Node):
         for n in originals:
             param("set",n,"30")
         start = self.clock_us
-        self.wait(lambda: self.clock_us-start >= 1_300_000, 4, "motor slew configuration")
+        self.wait(lambda: self.clock_us-start >= (2_000_000 if held else 1_300_000), 4, "motor slew configuration")
         assert self.status.output_enabled
         msg = EntityWrench(entity=entity)
         msg.wrench.force.z = -4.0
         self.mark("load")
         assert load.publish(msg)
+        if held:
+            self.restore_at_us = self.clock_us + 1_350_000
 
     def relay_position(self, message):
         if self.injection == "drop_position":
@@ -182,7 +197,70 @@ class Probe(Node):
             rows["intended_thrust"] = [{"node": e.node_name, "gid": bytes(e.endpoint_gid).hex()} for e in intended]
         assert all(not rows[t] for t in topics[3:]), rows
 
-    def run(self, fault, audit=False, param_cli=None):
+    def wait_for_recorder(self):
+        # DDS discovery can lag node startup. Require the recorder to see the PX4
+        # streams, then wait for a new native mode report before requesting Offboard.
+        topics = ["/eso/pregme/full_limits", "/eso/pregme/status", "/eso/pregme/safety_event"]
+        topics += ["/fmu/in/" + name for name in
+                   ("offboard_control_mode", "vehicle_torque_setpoint", "vehicle_thrust_setpoint")]
+        topics += ["/fmu/out/" + name for name in
+                   ("vehicle_control_mode", "vehicle_status_v1", "vehicle_local_position",
+                    "pregme_allocation", "actuator_motors", "control_allocator_status",
+                    "vehicle_torque_setpoint", "vehicle_thrust_setpoint")]
+        if self.thrust_relay:
+            topics.append("/pregme_test/intended_thrust")
+        pending = set(topics)
+
+        def connected():
+            for topic in tuple(pending):
+                if any(e.node_name == "rosbag2_recorder" for e in self.get_subscriptions_info_by_topic(topic)):
+                    pending.remove(topic)
+            return not pending
+
+        self.wait(connected, 20, "rosbag2 recorder subscriptions")
+        start = self.clock_us
+        self.wait(lambda: self.mode and self.mode.timestamp > start, 3, "native mode recording preroll")
+
+    def configure_admission_test(self, handover):
+        self.land_input = None
+        self.land_feed = "missing"
+        self.test_land_pub = self.create_publisher(VehicleLandDetected, "/pregme_test/land", 10)
+        self.observe(VehicleLandDetected, "/fmu/out/vehicle_land_detected", self.relay_land)
+        if handover != "normal":
+            self.observe(VehicleCommand, "/pregme_test/land_request", self.capture_land_request)
+            self.test_handover = handover
+            self.land_requests = []
+            self.test_ack_pub = self.create_publisher(VehicleCommandAck, "/fmu/out/vehicle_command_ack", 10)
+
+    def relay_land(self, msg):
+        self.land_input = msg
+        if self.land_feed == "live":
+            self.test_land_pub.publish(msg)
+
+    def capture_land_request(self, msg):
+        assert msg.command == VehicleCommand.VEHICLE_CMD_NAV_LAND
+        self.land_requests.append(msg)
+        if self.test_handover == "reject":
+            self.test_ack_pub.publish(VehicleCommandAck(timestamp=self.clock_us, command=msg.command,
+                result=VehicleCommandAck.VEHICLE_CMD_RESULT_DENIED, target_system=msg.source_system,
+                target_component=msg.source_component))
+
+    def test_ground_admission(self):
+        self.set_control(3, True)
+        for label in ("missing", "stale", "airborne"):
+            if label != "missing":
+                self.test_land_pub.publish(VehicleLandDetected(
+                    timestamp=self.clock_us - (3_000_000 if label == "stale" else 0), landed=label == "stale"))
+            start = self.clock_us
+            self.wait(lambda: self.clock_us - start >= 250000, 3, label)
+            assert self.status.fault_flags & PregmeStatus.FAULT_GROUND_ADMISSION
+            assert not self.status.offboard_preparing and not any(self.counts.values()), self.counts
+            self.mark("denied_" + label)
+        self.set_control(0, False)
+        self.land_feed = "live"
+        self.wait(lambda: self.land_input is not None and self.land_input.landed, 4, "live ground report")
+
+    def run(self, fault, audit=False, param_cli=None, wait_for_recorder=False):
         self.wait(
             lambda: self.params.service_is_ready() and self.status and self.vehicle
             and self.clock_us > 0 and self.status.simulation_context_valid
@@ -190,6 +268,10 @@ class Probe(Node):
             30, "PX4 and PreGME ready",
         )
         assert self.vehicle.arming_state != VehicleStatus.ARMING_STATE_ARMED
+        if wait_for_recorder:
+            self.wait_for_recorder()
+        if hasattr(self, "land_feed"):
+            self.test_ground_admission()
         if audit:
             self.audit_publishers("before_takeover")
         self.mark("request")
@@ -208,8 +290,15 @@ class Probe(Node):
         self.command(VehicleCommand.VEHICLE_CMD_COMPONENT_ARM_DISARM, 1.0)
         self.wait(lambda: self.status.active_mode == 3, 8, "active PreGME output")
         self.mark("active")
+        if fault == "sustained_clipping":
+            if audit:
+                self.audit_publishers("active")
+            # The tight profile is present from the first command. Both input relays stay live.
+            self.wait_for_fallback(fault)
+            return
         start_us = self.clock_us
-        while self.clock_us - start_us < 19_000_000:
+        tracking_us = 21_000_000 if fault == "held_thrust_authority" else 19_000_000
+        while self.clock_us - start_us < tracking_us:
             previous_tick = self.clock_us
             self.wait(lambda: self.clock_us > previous_tick, 3, "SITL clock advance")
             assert self.status.active_mode == 3, self.status.reason
@@ -249,10 +338,24 @@ class Probe(Node):
             self.audit_publishers("active")
         self.mark("injection")
         self.injection = fault
-        if fault == "actuator_limit":
-            self.apply_motor_limit(param_cli)
+        if fault in ("actuator_limit", "held_thrust_authority"):
+            self.apply_motor_limit(param_cli, fault == "held_thrust_authority")
+        self.wait_for_fallback(fault)
+
+    def wait_for_fallback(self, fault):
         self.wait(lambda: not self.status.output_enabled, 5, f"stop on {fault}")
         self.mark("stopped")
+        self.wait(lambda: self.stop_event is not None, 2, "latched safety event")
+        flags = self.stop_event.fault_flags
+        self.evidence["stop_event"] = {"timestamp": self.stop_event.timestamp, "flags": flags,
+                                       "reason": self.stop_event.reason}
+        if fault == "sustained_clipping":
+            assert flags == (PregmeStatus.FAULT_REENTRY_REQUIRED | PregmeStatus.FAULT_SUSTAINED_CONTROL_CLIPPING)
+        if fault in ("actuator_limit", "held_thrust_authority"):
+            assert flags & PregmeStatus.FAULT_SUSTAINED_ALLOCATION_RESIDUAL
+            assert not flags & PregmeStatus.FAULT_SUSTAINED_CONTROL_CLIPPING
+        if fault == "held_thrust_authority":
+            self.wait(lambda: self.restore_at_us is None, 5, "fixed fault release")
         if self.cleanup_load:
             self.cleanup_load()
         self.wait(
@@ -260,6 +363,14 @@ class Probe(Node):
             10, "PX4 Offboard loss landing",
         )
         self.mark("land_mode")
+        if hasattr(self, "test_handover"):
+            assert len(self.land_requests) == 1
+            if self.test_handover == "late":
+                land_report = self.vehicle.timestamp
+                self.wait(lambda: self.clock_us >= land_report + 100000, 2, "deliver after native landing starts")
+                self.command_pub.publish(self.land_requests[0])
+                self.mark("delayed_land_forwarded")
+            self.evidence["handover_injection"] = self.test_handover
         frozen = self.counts.copy()
         self.injection = "none"
         loss_us = self.clock_us
@@ -281,17 +392,24 @@ class Probe(Node):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("fault", choices=("drop_position", "reset_position", "saturation", "envelope", "drop_thrust", "actuator_limit"))
+    parser.add_argument("fault", choices=("drop_position", "reset_position", "saturation", "envelope", "drop_thrust", "actuator_limit", "held_thrust_authority", "sustained_clipping"))
     parser.add_argument("--evidence", type=Path, help="audit external writers and save flight phases")
+    parser.add_argument("--wait-for-recorder", action="store_true", help="wait for T12 rosbag subscriptions before flight")
     parser.add_argument("--param-cli", type=Path, help="isolated SITL px4-param for actuator_limit")
+    parser.add_argument("--admission-test", action="store_true")
+    parser.add_argument("--handover", choices=("normal", "drop", "reject", "late"), default="normal")
     args = parser.parse_args()
-    if args.fault == "actuator_limit" and not args.param_cli:
+    if args.fault in ("actuator_limit", "held_thrust_authority") and not args.param_cli:
         parser.error("actuator_limit requires --param-cli")
     rclpy.init()
     probe = Probe(relay_thrust=args.fault == "drop_thrust")
+    if args.admission_test:
+        probe.configure_admission_test(args.handover)
     try:
-        probe.run(args.fault, audit=args.evidence is not None, param_cli=args.param_cli)
+        probe.run(args.fault, audit=args.evidence is not None, param_cli=args.param_cli,
+                  wait_for_recorder=args.wait_for_recorder)
         if args.evidence:
+            probe.evidence["recovery_contract"] = 1
             probe.evidence["fault"] = args.fault
             args.evidence.write_text(json.dumps(probe.evidence, indent=2) + "\n")
     finally:

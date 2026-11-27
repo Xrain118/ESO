@@ -1,0 +1,409 @@
+{
+  "baseline_commit": "6199e6b64ca30085c98c722fc7202a4e44fbdabb",
+  "gz_seed": 1202,
+  "px4_checkout": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "px4_binary_sha256": "de9b36e7f2f4aac2665dc3d2a5f429a38cd5a45d375e04ef6b04d1d7451a66c3",
+  "node_binary_sha256": "f461528b213583c0c24a252e59087c1a9af22eb1f9e60853a6694a28136d1432",
+  "stock_world_sha256": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+  "archive_sha256": "084c536e78bcb4046610dae07c1fd3b122b960f45c9dea6a38dc3dc4386aea84",
+  "limit_duration_ms": 500,
+  "limit_axis_order": [
+    "roll",
+    "pitch",
+    "yaw",
+    "positive_collective",
+    "joint_headroom"
+  ],
+  "calibration": {
+    "T12/actuator_limit": {
+      "command_pairs": 1033,
+      "paired": 1033,
+      "max_abs_command_error": 6.062450896848759e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        120000,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T12/drop_position": {
+      "command_pairs": 1979,
+      "paired": 1979,
+      "max_abs_command_error": 6.182639367136034e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T12/drop_thrust": {
+      "command_pairs": 1931,
+      "paired": 1931,
+      "max_abs_command_error": 6.29722248790543e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T12/envelope": {
+      "command_pairs": 1901,
+      "paired": 1901,
+      "max_abs_command_error": 6.256769946588747e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T12/limited": {
+      "command_pairs": 1978,
+      "paired": 1978,
+      "max_abs_command_error": 6.386538831115729e-08,
+      "max_contiguous_us": [
+        132000,
+        0,
+        3340000,
+        3220000,
+        0
+      ],
+      "first_500ms": [
+        471916000,
+        "thrust",
+        471416000
+      ]
+    },
+    "T12/reset_position": {
+      "command_pairs": 1901,
+      "paired": 1901,
+      "max_abs_command_error": 6.23563969348595e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T12/saturation": {
+      "command_pairs": 1926,
+      "paired": 1926,
+      "max_abs_command_error": 6.313179445882611e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T13/1301/3": {
+      "command_pairs": 2289,
+      "paired": 2289,
+      "max_abs_command_error": 6.331429014405643e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T13/1302/3": {
+      "command_pairs": 2379,
+      "paired": 2379,
+      "max_abs_command_error": 6.368464833261811e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T13/1303/3": {
+      "command_pairs": 2331,
+      "paired": 2331,
+      "max_abs_command_error": 6.312467182301162e-08,
+      "max_contiguous_us": [
+        120000,
+        100000,
+        80000,
+        0,
+        100000
+      ],
+      "first_500ms": null
+    },
+    "T13/1304/3": {
+      "command_pairs": 2333,
+      "paired": 2333,
+      "max_abs_command_error": 6.307378475067793e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        0,
+        140000,
+        0
+      ],
+      "first_500ms": null
+    },
+    "T13/1305/3": {
+      "command_pairs": 2348,
+      "paired": 2348,
+      "max_abs_command_error": 6.291329812668778e-08,
+      "max_contiguous_us": [
+        0,
+        0,
+        428000,
+        0,
+        0
+      ],
+      "first_500ms": null
+    }
+  },
+  "historical_1303_mode3": {
+    "matched_command_pairs": 2331,
+    "last_valid_sample_us": 39140000,
+    "last_valid_attitude_margins": [
+      0.005818128688560298,
+      0.025560192802869156,
+      0.09707975832470474
+    ],
+    "rejected_sample_us": 39144000,
+    "rejected_attitude_margins": [
+      -0.005176990375679355,
+      0.018121143048798416,
+      0.09671534845805671
+    ],
+    "failure_stage": "attitude envelope"
+  },
+  "flights": {
+    "limited": {
+      "fault": "sustained_clipping",
+      "commands": 31,
+      "wire_thrust": 31,
+      "allocation_samples": 30,
+      "motor_samples": 30,
+      "motor_reconstruction_max_error": 1.0952852735890417e-07,
+      "residual_nominal_max": 6.961636245250702e-08,
+      "residual_raw_max": 6.961636245250702e-08,
+      "significant_residual_observed_s": 0.0,
+      "fault_reason": "reentry_required,sustained_control_clipping",
+      "fault_to_stop_ms": 500.0,
+      "last_command_to_land_mode_ms": 568.0,
+      "terminal_error_ned_m": [
+        0.011278152465820312,
+        0.013581246137619019,
+        -0.008861025795340538
+      ],
+      "envelope_min_m": 2.4643542766571045,
+      "envelope_min_q": 0.32596489787101746,
+      "bag_sha256": "f9f46fb67c87668348155d4647919d2113a2832a83821031df769f5d7a04bf4d",
+      "formula_samples": 31,
+      "max_normalization_error": 3.701512385489991e-08,
+      "demand_clipped_samples": 31,
+      "clipped_by_axis": [
+        29,
+        0,
+        0,
+        8
+      ],
+      "slew_limited_samples": 27,
+      "peak_torque_xyz_collective": [
+        0.0020000000949949026,
+        0.0014562918804585934,
+        0.0005871435278095305,
+        0.7319871783256531
+      ],
+      "peak_rate_per_s": [
+        0.004485230116794507,
+        0.013845559442415833,
+        0.03490765047899913,
+        1.6000022490819295
+      ],
+      "limit_samples": 32,
+      "longest_clip_us": [
+        500000,
+        0,
+        0,
+        140000,
+        0
+      ],
+      "rejected_samples": [
+        11228000
+      ],
+      "sustained_mask": 1,
+      "trigger_position_age_us": 0,
+      "clip_start_sample_us": 10728000,
+      "stop_status_us": 11228000,
+      "last_sent_thrust_z": -0.7319871783256531,
+      "stop_event": {
+        "timestamp": 11228000,
+        "flags": 5242880,
+        "reason": "reentry_required,sustained_control_clipping"
+      },
+      "flight_phases_us": {
+        "request": 9364000,
+        "active": 10700000,
+        "stopped": 11228000,
+        "land_mode": 11776000,
+        "disarmed": 15892000
+      },
+      "ulog_sha256": "fc15dd2012605d3f41d3724443a95a3729a96509b5196f8438d9166e54356ce9"
+    },
+    "drop_position": {
+      "fault": "drop_position",
+      "commands": 1980,
+      "wire_thrust": 1980,
+      "allocation_samples": 1914,
+      "motor_samples": 1914,
+      "motor_reconstruction_max_error": 1.1827084134274912e-07,
+      "residual_nominal_max": 1.4668330550193787e-07,
+      "residual_raw_max": 1.4668330550193787e-07,
+      "significant_residual_observed_s": 0.0,
+      "fault_reason": "local_position,reentry_required",
+      "fault_to_stop_ms": 800.0,
+      "last_command_to_land_mode_ms": 512.0,
+      "terminal_error_ned_m": [
+        -0.0183069109916687,
+        0.00863160751760006,
+        0.0015474557876586914
+      ],
+      "envelope_min_m": 0.20270821452140808,
+      "envelope_min_q": 0.09832622855901718,
+      "bag_sha256": "5352c80ca1a581cd3d49af09293decba5a9769164c4b8c78b5622ae4941ff131",
+      "formula_samples": 1980,
+      "max_normalization_error": 6.173143785037638e-08,
+      "demand_clipped_samples": 0,
+      "clipped_by_axis": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "slew_limited_samples": 47,
+      "peak_torque_xyz_collective": [
+        0.002216562395915389,
+        0.001331175328232348,
+        0.005610621999949217,
+        0.7467129826545715
+      ],
+      "peak_rate_per_s": [
+        0.13108110579196364,
+        0.034794958992279135,
+        0.13044819934293628,
+        1.6000022490819295
+      ],
+      "limit_samples": 1980,
+      "longest_clip_us": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "rejected_samples": [],
+      "sustained_mask": 0,
+      "hover_thrust_z": -0.729093611240387,
+      "stop_event": {
+        "timestamp": 30248000,
+        "flags": 1048578,
+        "reason": "local_position,reentry_required"
+      },
+      "flight_phases_us": {
+        "request": 9100000,
+        "active": 10448000,
+        "injection": 29448000,
+        "stopped": 30248000,
+        "land_mode": 30748000,
+        "disarmed": 35884000
+      },
+      "ulog_sha256": "6dea28cbec2a32760404e48e9e9c5ed79ba75800f65de402e4a5b114dcdd9819"
+    },
+    "actuator_limit": {
+      "fault": "actuator_limit",
+      "commands": 2064,
+      "wire_thrust": 2064,
+      "allocation_samples": 1948,
+      "motor_samples": 1948,
+      "motor_reconstruction_max_error": 1.1854324488691503e-07,
+      "residual_nominal_max": 1.4586839824914932e-07,
+      "residual_raw_max": 0.1562163233757019,
+      "significant_residual_observed_s": 0.252,
+      "fault_reason": "allocator_status,reentry_required,sustained_allocation_residual",
+      "fault_to_stop_ms": 340.0,
+      "last_command_to_land_mode_ms": 520.0,
+      "terminal_error_ned_m": [
+        0.016130834817886353,
+        -0.01999799720942974,
+        0.022449970245361328
+      ],
+      "envelope_min_m": 0.10950484871864319,
+      "envelope_min_q": 0.09824153035879135,
+      "bag_sha256": "02c215f45b00446dcb5643009e924ac90f63133a1ee3044a52bf63feb40df75d",
+      "formula_samples": 2064,
+      "max_normalization_error": 6.22598292920884e-08,
+      "demand_clipped_samples": 16,
+      "clipped_by_axis": [
+        0,
+        0,
+        0,
+        16
+      ],
+      "slew_limited_samples": 50,
+      "peak_torque_xyz_collective": [
+        0.002112308284267783,
+        0.0013277324615046382,
+        0.006167308427393436,
+        0.8899999856948853
+      ],
+      "peak_rate_per_s": [
+        0.13777312778984196,
+        0.05345261843103799,
+        0.17425851547159255,
+        1.6000022490819295
+      ],
+      "limit_samples": 2064,
+      "longest_clip_us": [
+        0,
+        0,
+        0,
+        152000,
+        0
+      ],
+      "rejected_samples": [],
+      "sustained_mask": 0,
+      "hover_thrust_z": -0.729011595249176,
+      "stop_event": {
+        "timestamp": 30956000,
+        "flags": 34603040,
+        "reason": "allocator_status,reentry_required,sustained_allocation_residual"
+      },
+      "flight_phases_us": {
+        "request": 8968000,
+        "active": 10316000,
+        "injection": 29316000,
+        "load": 30616000,
+        "stopped": 30956000,
+        "land_mode": 31468000,
+        "disarmed": 35488000
+      },
+      "ulog_sha256": "65a2e5c6b626bf8e2abf99f478c1e7da3625c99cadb6cbfbc08bc54649fc32d8"
+    }
+  }
+}

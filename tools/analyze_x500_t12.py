@@ -7,8 +7,11 @@ import json
 from pathlib import Path
 import sqlite3
 
+from x500_recovery import native_sample, recovery
+
 import numpy as np
 import yaml
+from eso_interfaces.msg import PregmeStatus
 from rclpy.serialization import deserialize_message
 from rosidl_runtime_py.utilities import get_message
 
@@ -103,7 +106,63 @@ def check_output(pairs, by_sample, cfg):
                 peak_torque_xyz_collective=peak.tolist(), peak_rate_per_s=peak_rate.tolist())
 
 
-def replay(directory):
+def check_limit_diagnostics(rows, pairs, cfg, expect_stop):
+    """Independently reconstruct every limiter, using only recorded physical demands and sent history."""
+    stamps = [r.timestamp_sample for r in rows]
+    assert rows and stamps == sorted(set(stamps))
+    sent = {stamp: [*torque.xyz, -thrust.xyz[2]] for stamp, thrust, torque in pairs}
+    assert [r.timestamp_sample for r in rows if r.sent] == list(sent)
+    scale = np.array([*cfg["torque_nm_per_unit"], cfg["thrust_n_per_unit"]])
+    limit = np.array([*cfg["torque_limit"], cfg["thrust_limit"]])
+    rates = np.array([*cfg["torque_rate_per_s"], cfg["thrust_rate_per_s"]])
+    threshold = cfg["clip_duration_ms"] * 1000
+    since = [None] * 5
+    previous = np.zeros(4)
+    last_stamp = None
+    rejected = []
+    longest = [0] * 5
+    for row in rows:
+        stamp = row.timestamp_sample
+        raw = np.array([*row.torque_frd_nm, np.linalg.norm(row.force_ned_n)]) / scale
+        np.testing.assert_allclose(row.raw, raw, atol=1e-12, rtol=1e-12)
+        target = np.clip(raw, -limit, limit)
+        headroom = min(target[3], 1-target[3])
+        total = sum(abs(target[:3]))
+        flags = sum(1 << i for i in range(4) if abs(raw[i]) > limit[i])
+        if total > headroom:
+            flags |= row.HEADROOM
+            target[:3] *= headroom / total
+        dt = cfg.get("minimum_period_s", .001) if last_stamp is None else (stamp-last_stamp)*1e-6
+        needed = max(abs(target-previous) / rates)
+        if needed > dt:
+            flags |= row.SLEW
+            target = previous + dt/needed * (target-previous)
+        assert flags == row.flags
+        np.testing.assert_allclose(row.candidate, target, atol=1e-7, rtol=0)
+        sustained = 0
+        for i in range(5):
+            if flags & (1 << i):
+                if since[i] is None:
+                    since[i] = stamp
+                age = stamp - since[i]
+                longest[i] = max(longest[i], age)
+                if age >= threshold:
+                    sustained |= 1 << i
+            else:
+                since[i] = None
+        assert row.sustained == sustained and row.sent == (sustained == 0)
+        if row.sent:
+            np.testing.assert_array_equal(row.candidate, sent[stamp])
+            previous = np.array(sent[stamp])
+        else:
+            rejected.append(stamp)
+        last_stamp = stamp
+    assert rejected == ([rows[-1].timestamp_sample] if expect_stop else [])
+    return dict(limit_samples=len(rows), longest_clip_us=longest, rejected_samples=rejected,
+                sustained_mask=rows[-1].sustained)
+
+
+def replay(directory, require_recovery=False):
     flight = json.loads((directory/"flight.json").read_text())
     fault, phases = flight["fault"], flight["phases_us"]
     verify_ownership(flight["publishers"], fault)
@@ -116,11 +175,14 @@ def replay(directory):
     wire = {x.timestamp_sample:x for x in data[IN+"vehicle_thrust_setpoint"]}
     thrust_source = "/pregme_test/intended_thrust" if fault == "drop_thrust" else IN+"vehicle_thrust_setpoint"
     thrust = {x.timestamp_sample:x for x in data[thrust_source]}
+    assert len(thrust) == len(data[thrust_source])
     torques = data[IN+"vehicle_torque_setpoint"]
     keys = [x.timestamp_sample for x in torques]
     assert keys and sorted(thrust) == keys and len(set(keys)) == len(keys)
     # The wall timer can revisit the same angular sample; only new PX4 samples drive a command.
-    assert keys[-1] - keys[0] >= 18_900_000
+    tight = fault == "sustained_clipping"
+    if not tight:
+        assert keys[-1] - keys[0] >= 18_900_000
     assert max(np.diff(keys)) <= cfg["maximum_period_s"] * 1e6
     pairs = [(stamp, thrust[stamp], torque) for stamp,torque in zip(keys,torques)]
     assert all(t.timestamp == q.timestamp for _,t,q in pairs)
@@ -128,7 +190,9 @@ def replay(directory):
     status = [s for s in data[STATUS] if s.active_mode == 3 and s.output_enabled]
     by_sample = {s.angular_velocity_timestamp_sample:s for s in status}
     output = check_output(pairs, by_sample, cfg)
-    if cfg["thrust_limit"] == .734:
+    if "clip_duration_ms" in cfg:
+        output.update(check_limit_diagnostics(data["/eso/pregme/full_limits"], pairs, cfg, tight))
+    if cfg["thrust_limit"] == .734 and not tight:
         assert output["clipped_by_axis"][3] > 0 and sum(output["clipped_by_axis"][:3]) > 0
     first, last = torques[0].timestamp, torques[-1].timestamp
     heartbeat = data[IN+"offboard_control_mode"]
@@ -167,7 +231,7 @@ def replay(directory):
             assert np.isfinite(motor[:4]).all() and np.isnan(motor[4:]).all()
             assert np.all((0 <= motor[:4]) & (motor[:4] <= 1))
             outputs.append(motor[:4])
-            if fault != "actuator_limit" or a.timestamp < phases["injection"]:
+            if fault not in ("actuator_limit", "held_thrust_authority") or a.timestamp < phases["injection"]:
                 expect = mix @ np.array([*a.final_torque, a.final_thrust_z])
                 motor_errors.append(float(max(abs(motor[:4]-expect))))
     assert len(outputs) >= .9 * len(good) and max(motor_errors) < 3e-5, (len(outputs), max(motor_errors))
@@ -180,13 +244,26 @@ def replay(directory):
     raw = data[OUT+"control_allocator_status"]
     def residual(m):
         return float(max(abs(v) for v in (*m.unallocated_thrust,*m.unallocated_torque)))
-    nominal = [residual(m) for m in during(raw,phases["injection"]-1)]
-    assert len(nominal) > 500 and max(nominal) < .005
+    healthy_until = phases["stopped"] if tight else phases["injection"] - 1
+    nominal = [residual(m) for m in during(raw,healthy_until)]
+    assert len(nominal) > (1 if tight else 500) and max(nominal) < .005
     expected_flag = {"drop_position":2,"reset_position":128,"saturation":32,"envelope":2097152,
-                     "drop_thrust":32,"actuator_limit":32}[fault]
+                     "drop_thrust":32,"actuator_limit":32,"held_thrust_authority":32,"sustained_clipping":PregmeStatus.FAULT_SUSTAINED_CONTROL_CLIPPING}[fault]
     events = data["/eso/pregme/safety_event"]
-    stopped = next(e for e in events if e.timestamp >= phases["injection"]-16000 and
+    stopped = next(e for e in events if e.timestamp >= phases.get("injection", first)-16000 and
                    e.requested_mode == 3 and e.fault_flags & expected_flag and e.fault_flags & 1048576)
+    if "clip_duration_ms" in cfg:
+        boundary = next(s for s in data[STATUS] if s.timestamp == stopped.timestamp and
+                        s.fault_flags == stopped.fault_flags)
+        if tight:
+            assert boundary.angular_velocity_timestamp_sample == output["rejected_samples"][0]
+            assert boundary.fault_flags == boundary.FAULT_SUSTAINED_CONTROL_CLIPPING | boundary.FAULT_REENTRY_REQUIRED
+            age = boundary.angular_velocity_timestamp_sample - boundary.local_position_timestamp_sample
+            assert abs(age) <= 50_000 and boundary.validity_flags & 0x1f == 0x1f
+            output["trigger_position_age_us"] = age
+        if fault in ("actuator_limit", "held_thrust_authority"):
+            assert boundary.fault_flags & boundary.FAULT_SUSTAINED_ALLOCATION_RESIDUAL
+            assert not boundary.fault_flags & boundary.FAULT_SUSTAINED_CONTROL_CLIPPING
     assert last <= stopped.timestamp and heartbeat[-1].timestamp <= stopped.timestamp
     assert all(s.active_mode != 3 and not s.output_enabled for s in data[STATUS] if s.timestamp >= stopped.timestamp)
     vehicles = data[OUT+"vehicle_status_v1"]
@@ -196,7 +273,7 @@ def replay(directory):
     if fault == "drop_thrust":
         assert len(keys)-len(wire) >= 15 and keys[-1]-max(wire) > 250000
     duration = 0.
-    if fault in ("saturation","actuator_limit"):
+    if fault in ("saturation","actuator_limit","held_thrust_authority"):
         feed = data["/pregme_test/allocator"] if fault == "saturation" else raw
         begin = None
         for m in during(feed,stopped.timestamp):
@@ -207,14 +284,72 @@ def replay(directory):
             else:
                 begin = None
         assert duration >= .24, duration  # last DDS observation before the 250 ms control tick
-    before = [s for s in status if s.timestamp <= phases["injection"]][-1]
+    before = [s for s in status if s.timestamp <= phases.get("injection", healthy_until)][-1]
+    fault_start = (output["rejected_samples"][0] - max(output["longest_clip_us"]) if tight
+                   else phases.get("load", phases["injection"]))
+    if tight:
+        output["clip_start_sample_us"] = fault_start
+        output["stop_status_us"] = stopped.timestamp
+        output["last_sent_thrust_z"] = float(before.thrust_setpoint_frd[2])
+    else:
+        output["hover_thrust_z"] = float(before.thrust_setpoint_frd[2])
+    if require_recovery or flight.get("recovery_contract") or fault == "held_thrust_authority":
+        from x500_t13_scenario import digest
+        metadata = json.loads((directory / "ulog_params.json").read_text())
+        if metadata["source_ulg_sha256"] != digest(directory / "px4.ulg"):
+            raise ValueError("ULog digest mismatch")
+        if fault == "held_thrust_authority":
+            delay = phases["restore"] - phases["load"]
+            if not (1_350_000 <= delay <= 1_380_000 and phases["stopped"] < phases["restore"]):
+                raise ValueError("Missing fixed-duration post-latch fault")
+            for i in range(4):
+                changes = [(t, v) for t, name, v in metadata["changes"] if name == f"CA_R{i}_SLEW"]
+                prior_limits = [v for t, v in changes if t <= phases["load"]]
+                if not prior_limits or prior_limits[-1] != 30 or not any(
+                        v == 0 and phases["restore"] <= t < phases["disarmed"] for t, v in changes):
+                    raise ValueError(f"Missing motor {i} limit and release evidence")
+        disarm = next(m.timestamp for m in vehicles if m.timestamp >= landing.timestamp
+                      and m.arming_state != m.ARMING_STATE_ARMED)
+        with np.load(directory / "truth.npz") as truth:
+            result = recovery(truth, phases["active"], fault_start, disarm)
+        result["first_native_us"] = native_sample(data, stopped.timestamp)
+        result["lock_us"] = stopped.timestamp
+        result["last_command_us"] = last
+        result["last_heartbeat_us"] = heartbeat[-1].timestamp
+        result["disarmed_us"] = disarm
+        result["last_research_allocation_us"] = good[-1].timestamp
+        result["auto_land_us"] = landing.timestamp
+        if "denied_airborne" in phases:
+            for label in ("missing", "stale", "airborne"):
+                end = phases["denied_" + label]
+                samples = [s for s in data[STATUS] if end - 220000 <= s.timestamp < end]
+                if not samples or samples[-1].timestamp - samples[0].timestamp < 180000 or any(s.offboard_preparing or s.output_enabled or
+                        not s.fault_flags & s.FAULT_GROUND_ADMISSION for s in samples):
+                    raise ValueError(f"Missing ground admission rejection for {label}")
+            if min(first, heartbeat[0].timestamp) < phases["denied_airborne"]:
+                raise ValueError("Premature research heartbeat or setpoint")
+        injection = flight.get("handover_injection")
+        if injection:
+            intended = data["/pregme_test/land_request"]
+            delivered = [m for m in data[IN + "vehicle_command"] if m.command == m.VEHICLE_CMD_NAV_LAND]
+            if len(intended) != 1 or len(delivered) != int(injection == "late"):
+                raise ValueError("Unexpected handover request count")
+            if injection == "late" and phases["delayed_land_forwarded"] < landing.timestamp:
+                raise ValueError("Late delivery preceded native landing")
+            if injection == "reject" and not any(m.command == intended[0].command and
+                    m.target_component == intended[0].source_component and
+                    m.result == m.VEHICLE_CMD_RESULT_DENIED for m in data[OUT + "vehicle_command_ack"]):
+                raise ValueError("Injected rejection missing from DDS")
+
+        if result["first_native_us"] >= disarm or not all(result[k] for k in ("remained_upright", "upright_landing")):
+            raise ValueError(f"Post-fault acceptance failed: {result}")
+        output["recovery"] = result
     return dict(fault=fault, commands=len(pairs), wire_thrust=len(wire), allocation_samples=len(good),
                 motor_samples=len(outputs), motor_reconstruction_max_error=max(motor_errors),
                 residual_nominal_max=max(nominal), residual_raw_max=max(map(residual,during(raw,stopped.timestamp))),
                 significant_residual_observed_s=duration, fault_reason=stopped.reason,
-                fault_to_stop_ms=(stopped.timestamp-phases.get("load",phases["injection"]))*1e-3,
+                fault_to_stop_ms=(stopped.timestamp-fault_start)*1e-3,
                 last_command_to_land_mode_ms=(landing.timestamp-last)*1e-3,
-                hover_thrust_z=float(before.thrust_setpoint_frd[2]),
                 terminal_error_ned_m=(np.array(before.position_ned)-before.reference_position_ned).tolist(),
                 envelope_min_m=float(min(min(s.position_envelope_margin_m) for s in status)),
                 envelope_min_q=float(min(min(s.attitude_envelope_margin) for s in status)),
@@ -260,6 +395,8 @@ def plot_flight(directory, output):
     ax[4].set_xlabel("PX4 simulation time from takeover (s)")
     for a in ax:
         for key, color in (("injection","#92491b"),("stopped","#a02020"),("land_mode","#27614f")):
+            if key not in phase:
+                continue
             a.axvline((phase[key]-origin)*1e-6,color=color,ls="--",lw=.8)
         a.grid(alpha=.2)
     sha = hashlib.sha256((directory/"profile.yaml").read_bytes()).hexdigest()[:12]
@@ -273,7 +410,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--plot", type=Path, help="write the command and fallback timeline")
+    parser.add_argument("--require-recovery", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(replay(args.directory), indent=2, allow_nan=False))
+    metrics = replay(args.directory, args.require_recovery)
+    if "recovery" not in metrics:
+        import sys
+        print("Historical T12 contract only: no post-fault acceptance evidence", file=sys.stderr)
+    print(json.dumps(metrics, indent=2, allow_nan=False))
     if args.plot:
         plot_flight(args.directory, args.plot)

@@ -30,6 +30,7 @@
 #include <rclcpp/qos.hpp>
 
 #include <eso_interfaces/msg/full_control_trace.hpp>
+#include <eso_interfaces/msg/full_control_limits.hpp>
 #include <eso_interfaces/msg/pregme_status.hpp>
 #include <eso_interfaces/msg/pregme_allocation.hpp>
 #include <eso_interfaces/msg/pregme_correction.hpp>
@@ -47,6 +48,7 @@
 #include <px4_msgs/msg/vehicle_attitude.hpp>
 #include <px4_msgs/msg/vehicle_control_mode.hpp>
 #include <px4_msgs/msg/vehicle_land_detected.hpp>
+#include <px4_msgs/msg/vehicle_command.hpp>
 #include <px4_msgs/msg/vehicle_local_position.hpp>
 #include <px4_msgs/msg/vehicle_local_position_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
@@ -161,17 +163,22 @@ public:
     land_sub_ = create_subscription<px4_msgs::msg::VehicleLandDetected>(
       "/fmu/out/vehicle_land_detected", sensor_qos,
       [this](const px4_msgs::msg::VehicleLandDetected & message) {
+        if (message.timestamp <= land_stamp_us_) {
+          return;
+        }
         land_received_ns_ = steady_now_ns();
-        landed_ = message.landed;
+        land_stamp_us_ = message.timestamp;
+        landed_ = message.landed && !message.freefall;
       });
 
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
+    limits_pub_ = create_publisher<eso_interfaces::msg::FullControlLimits>("/eso/pregme/full_limits", 10);
     trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
 
-    // PreGME writes only the Offboard mode and the two allocator setpoints.
+    land_request_pub_ = create_publisher<px4_msgs::msg::VehicleCommand>("/fmu/in/vehicle_command", 10);
     offboard_mode_pub_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
       "/fmu/in/offboard_control_mode", 10);
     thrust_pub_ = create_publisher<px4_msgs::msg::VehicleThrustSetpoint>(
@@ -355,6 +362,8 @@ private:
     control.derivative_cutoff_hz = scalar("derivative_cutoff_hz", 20.0);
     control.thrust_n_per_unit = scalar("thrust_n_per_unit", 0.0);
     control.torque_nm_per_unit = triple("torque_nm_per_unit", {});
+    control.clip_duration_ms = declare_parameter<std::int64_t>(
+      "full_control.clip_duration_ms", control.clip_duration_ms);
     control.thrust_limit = scalar("thrust_limit", 0.0);
     control.torque_limit = triple("torque_limit", {});
     control.thrust_rate_per_s = scalar("thrust_rate_per_s", 0.0);
@@ -576,6 +585,7 @@ private:
     applied_ns_ = 0;
     bounded_session_ = 0;
     land_received_ns_ = 0;
+    land_stamp_us_ = 0;
     control_mode_received_ns_ = 0;
     offboard_since_ns_ = 0;
 
@@ -805,9 +815,11 @@ private:
     if ((control_active_ || bounded_session_ != 0) && (significant(unallocated_thrust) || significant(unallocated_torque))) {
       if (allocation_bad_since_ns_ == 0) {
         allocation_bad_since_ns_ = allocator_status_received_ns_;
+        allocation_bad_since_sample_us_ = message->timestamp;
       }
     } else {
       allocation_bad_since_ns_ = 0;
+      allocation_bad_since_sample_us_ = 0;
     }
   }
 
@@ -936,6 +948,11 @@ private:
     if (faults & pregme::FaultFailsafe) {add("failsafe");}
     if (faults & pregme::FaultReentryRequired) {add("reentry_required");}
     if (faults & pregme::FaultControlComputation) {add("control_computation");}
+    if (faults & pregme::FaultSustainedControlClipping) {add("sustained_control_clipping");}
+    if (faults & pregme::FaultGroundAdmission) {add("ground_admission");}
+    if (faults & pregme::FaultAttitudeEnvelope) {add("attitude_envelope");}
+    if (faults & pregme::FaultTorqueSolve) {add("torque_solve");}
+    if (faults & pregme::FaultSustainedAllocationResidual) {add("sustained_allocation_residual");}
   }
 
   // 周期主循环（默认 50 Hz），每拍执行：
@@ -1011,8 +1028,10 @@ private:
     inputs.angular_velocity_valid = angular_velocity_valid_;
     inputs.vehicle_status_valid = vehicle_status_valid_;
     constexpr std::int64_t allocator_fault_duration_ns = 250000000LL;
-    const bool sustained_residual = allocation_bad_since_ns_ != 0 &&
-      now_ns - allocation_bad_since_ns_ >= allocator_fault_duration_ns;
+    const bool sustained_residual = full_requested ?
+      (allocation_bad_since_sample_us_ != 0 && state_.allocator_timestamp_us >= allocation_bad_since_sample_us_ &&
+      state_.allocator_timestamp_us - allocation_bad_since_sample_us_ >= allocator_fault_duration_ns / 1000) :
+      (allocation_bad_since_ns_ != 0 && now_ns - allocation_bad_since_ns_ >= allocator_fault_duration_ns);
     inputs.allocator_status_valid = (full_requested || bounded_requested) ?
       allocator_hardware_valid_ && !sustained_residual : allocator_status_valid_;
     inputs.reference_valid = reference_valid_;
@@ -1045,7 +1064,32 @@ private:
     const bool algorithm_ready = (full_requested && full_ready_) || (bounded_requested && bounded_enabled_);
     auto decision = gate_.evaluate(requested_mode, output_requested, algorithm_ready, inputs);
     if (full_requested) {
+      if (sustained_residual) {
+        decision.fault_flags |= pregme::FaultSustainedAllocationResidual;
+      }
+      const auto clock_us = get_clock()->now().nanoseconds() / 1000;
+      const auto land_age_us = clock_us - static_cast<std::int64_t>(land_stamp_us_);
+      if (!control_active_ && (!landed_ || !fresh(land_received_ns_, 1500000000LL) ||
+        land_stamp_us_ == 0 || land_age_us < -50000 || land_age_us > 1500000))
+      {
+        decision.fault_flags |= pregme::FaultGroundAdmission;
+        decision.active_mode = pregme::Mode::Native;
+        decision.publish_control = false;
+        decision.inputs_valid = false;
+      }
+      const bool handing_over = control_active_ && armed_ && offboard_;
       run_full_control(decision, now_ns);
+      if (handing_over && !control_active_ && reentry_required_) {
+        px4_msgs::msg::VehicleCommand command{};
+        command.timestamp = static_cast<std::uint64_t>(clock_us);
+        command.command = command.VEHICLE_CMD_NAV_LAND;
+        command.target_system = 1;
+        command.target_component = 1;
+        command.source_system = 1;
+        command.source_component = 192;
+        command.from_external = true;
+        land_request_pub_->publish(command);
+      }
     } else if (bounded_requested) {
       run_bounded(decision, now_ns);
     }
@@ -1157,10 +1201,30 @@ private:
     prepared_since_ns_ = 0;
     last_controller_sample_us_ = 0;
     allocation_bad_since_ns_ = 0;
+    allocation_bad_since_sample_us_ = 0;
     first_output_ns_ = 0;
     control_active_ = false;
     last_output_ = {};
     full_result_ = {};
+  }
+
+  void publish_limits(std::uint64_t sample_us, bool sent)
+  {
+    if (limits_pub_->get_subscription_count() == 0) {
+      return;
+    }
+    eso_interfaces::msg::FullControlLimits msg;
+    msg.timestamp_sample = sample_us;
+    msg.force_ned_n = full_result_.force_ned_n;
+    msg.torque_frd_nm = full_result_.torque_frd_nm;
+    msg.raw = full_result_.limits.raw;
+    const auto & command = full_result_.command;
+    msg.candidate = {command.torque_frd[0], command.torque_frd[1], command.torque_frd[2],
+      -command.thrust_frd[2]};
+    msg.flags = full_result_.limits.flags;
+    msg.sustained = full_result_.limits.sustained;
+    msg.sent = sent;
+    limits_pub_->publish(msg);
   }
 
   void run_full_control(pregme::SafetyDecision & decision, std::int64_t now_ns)
@@ -1195,7 +1259,10 @@ private:
       decision.active_mode = pregme::Mode::Native;
       decision.inputs_valid = false;
       decision.publish_control = false;
-      decision.fault_flags |= pregme::FaultControlComputation | pregme::FaultReentryRequired;
+      decision.fault_flags |= full_result_.failure_fault | pregme::FaultReentryRequired;
+      if (full_result_.limits.sustained != 0) {
+        publish_limits(sample_us, false);
+      }
       reset_full_control();
       return;
     }
@@ -1203,6 +1270,7 @@ private:
     if (decision.publish_control && output.valid) {
       publish_control(output);
       controller_->commit(output);
+      publish_limits(sample_us, true);
       if (trace_pub_->get_subscription_count() > 0) {
         eso_interfaces::msg::FullControlTrace trace;
         trace.timestamp_sample = sample_us;
@@ -1480,9 +1548,11 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPositionSetpoint>::SharedPtr reference_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr native_thrust_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr native_torque_sub_;
+  rclcpp::Publisher<eso_interfaces::msg::FullControlLimits>::SharedPtr limits_pub_;
   rclcpp::Publisher<eso_interfaces::msg::FullControlTrace>::SharedPtr trace_pub_;
   rclcpp::Publisher<eso_interfaces::msg::PregmeStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<eso_interfaces::msg::SafetyEvent>::SharedPtr event_pub_;
+  rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr land_request_pub_;
   rclcpp::Publisher<px4_msgs::msg::OffboardControlMode>::SharedPtr offboard_mode_pub_;
   rclcpp::Publisher<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr thrust_pub_;
   rclcpp::Publisher<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr torque_pub_;
@@ -1499,7 +1569,9 @@ private:
   std::int64_t first_output_ns_{0};
   std::int64_t offboard_since_ns_{0};
   std::int64_t allocation_bad_since_ns_{0};
+  std::uint64_t allocation_bad_since_sample_us_{};
   std::int64_t control_mode_received_ns_{0};
+  std::uint64_t land_stamp_us_{};
   std::int64_t land_received_ns_{0};
   std::array<float, 3> unallocated_thrust_{};
   std::array<float, 3> unallocated_torque_{};

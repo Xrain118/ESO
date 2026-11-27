@@ -182,6 +182,8 @@ bool is_valid(const FullControlConfig & config) noexcept
            config.mass_kg, config.inertia_frd_kg_m2, config.thrust_n_per_unit,
            config.torque_nm_per_unit}) &&
          valid_tracking(config.position) && valid_tracking(config.attitude) &&
+         config.clip_duration_ms > 0 &&
+         static_cast<std::uint64_t>(config.clip_duration_ms) <= UINT64_MAX / 1000 &&
          positive(config.derivative_cutoff_hz) && positive(config.thrust_limit) &&
          config.thrust_limit <= 1.0 &&
          config.mass_kg * gravity < config.thrust_limit * config.thrust_n_per_unit &&
@@ -261,10 +263,37 @@ bool attitude_torque(
   return true;
 }
 
+std::uint8_t ClippingMonitor::update(
+  std::uint64_t sample_us, std::uint8_t flags, std::uint64_t duration_us) noexcept
+{
+  if (sample_us <= last_us_) {
+    return sustained_;
+  }
+  last_us_ = sample_us;
+  sustained_ = 0;
+  for (std::size_t i = 0; i < since_us_.size(); ++i) {
+    const auto bit = 1U << i;
+    if (!(flags & bit)) {
+      since_us_[i] = 0;
+      continue;
+    }
+    if (since_us_[i] == 0) {
+      since_us_[i] = sample_us;
+    }
+    if (sample_us - since_us_[i] >= duration_us) {
+      sustained_ |= bit;
+    }
+  }
+  return sustained_;
+}
+
 ControlOutput normalized_command(
   const FullControlConfig & config, double thrust_n, const Vector3d & torque_nm,
-  const ControlOutput & previous, double dt) noexcept
+  const ControlOutput & previous, double dt, ControlLimits * diagnostics) noexcept
 {
+  ControlLimits local{};
+  auto & limits = diagnostics ? *diagnostics : local;
+  limits = {};
   ControlOutput output{};
   if (!std::isfinite(thrust_n) || thrust_n < 0.0 || !vec(torque_nm).allFinite() ||
     !positive(dt) || !is_valid(config) || !vec(previous.thrust_frd).allFinite() ||
@@ -272,9 +301,19 @@ ControlOutput normalized_command(
   {
     return output;
   }
-  const double thrust = std::min(thrust_n / config.thrust_n_per_unit, config.thrust_limit);
+  limits.raw[3] = thrust_n / config.thrust_n_per_unit;
+  const double thrust = std::min(limits.raw[3], config.thrust_limit);
+  if (limits.raw[3] > config.thrust_limit) {
+    limits.flags |= LimitCollective;
+  }
   Vec torque = vec(torque_nm).cwiseQuotient(vec(config.torque_nm_per_unit));
   const Vec limit = vec(config.torque_limit);
+  for (std::size_t i = 0; i < 3; ++i) {
+    limits.raw[i] = torque[i];
+    if (std::abs(torque[i]) > limit[i]) {
+      limits.flags |= 1U << i;
+    }
+  }
   torque = torque.cwiseMax(-limit).cwiseMin(limit);
 
   // PX4 normalizes mixer coefficients to unit magnitude or less. Reserve enough
@@ -282,6 +321,7 @@ ControlOutput normalized_command(
   const double torque_sum = torque.lpNorm<1>();
   const double headroom = std::min(thrust, 1.0 - thrust);
   if (torque_sum > headroom) {
+    limits.flags |= LimitHeadroom;
     torque *= headroom / torque_sum;
   }
   const double thrust_change = -thrust - previous.thrust_frd[2];
@@ -291,6 +331,9 @@ ControlOutput normalized_command(
     torque_change.cwiseAbs().cwiseQuotient(vec(config.torque_rate_per_s)).maxCoeff());
   // A common interpolation fraction keeps the whole wrench inside the convex limit.
   const double fraction = seconds_needed > dt ? dt / seconds_needed : 1.0;
+  if (fraction < 1.0) {
+    limits.flags |= LimitSlew;
+  }
   output.thrust_frd[2] = static_cast<float>(previous.thrust_frd[2] + fraction * thrust_change);
   for (std::size_t axis = 0; axis < 3; ++axis) {
     output.torque_frd[axis] = static_cast<float>(
@@ -318,12 +361,15 @@ void FullController::reset() noexcept
   desired_omega_ = {};
   desired_omega_dot_ = {};
   previous_ = {};
+  clipping_ = {};
   was_landed_ = true;
 }
 
 bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
 {
   result.command = {};
+  result.limits = {};
+  result.failure_fault = FaultControlComputation;
   result.failure_stage = "sample time or calibration";
   const auto & state = sample.state;
   const auto stamp = state.angular_velocity_timestamp_sample_us;
@@ -437,15 +483,21 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
       error.quaternion_vector, error.quaternion_vector_dot,
       config_.attitude.envelope.l, config_.attitude.preset_c};
   }
-  result.failure_stage = "attitude envelope or torque solve";
+  result.failure_stage = "attitude envelope";
   if (!preset_and_margin(
       config_.attitude, attitude_preset_, elapsed, error.quaternion_vector, beta,
-      beta_dot, beta_ddot, result.attitude_margin) ||
-    !attitude_torque(
+      beta_dot, beta_ddot, result.attitude_margin))
+  {
+    result.failure_fault |= FaultAttitudeEnvelope;
+    return false;
+  }
+  result.failure_stage = "attitude torque solve";
+  if (!attitude_torque(
       actual_array, desired_array, config_.inertia_frd_kg_m2, config_.attitude,
       array(omega), desired_omega_, desired_omega_dot_, beta, beta_dot, beta_ddot,
       w_estimate.estimate.disturbance_hat, result.torque_frd_nm))
   {
+    result.failure_fault |= FaultTorqueSolve;
     return false;
   }
   for (std::size_t i = 0; i < 3; ++i) {
@@ -454,10 +506,19 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
   }
   result.failure_stage = "normalization";
   result.command = normalized_command(
-    config_, vec(result.force_ned_n).norm(), result.torque_frd_nm, previous_, dt);
+    config_, vec(result.force_ned_n).norm(), result.torque_frd_nm, previous_, dt, &result.limits);
   last_us_ = stamp;
   if (result.command.valid) {
+    result.limits.sustained = clipping_.update(
+      stamp, result.limits.flags, static_cast<std::uint64_t>(config_.clip_duration_ms) * 1000);
+    if (result.limits.sustained != 0) {
+      result.command.valid = false;
+      result.failure_stage = "sustained control clipping";
+      result.failure_fault = FaultSustainedControlClipping;
+      return false;
+    }
     result.failure_stage = nullptr;
+    result.failure_fault = FaultNone;
   }
   return result.command.valid;
 }

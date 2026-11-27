@@ -189,9 +189,86 @@ TEST(FullControl, NormalizesSignsAndBoundsTheCompleteWrench)
   EXPECT_FALSE(pregme::normalized_command(cfg, 10, {}, {}, 1.0).valid);
 }
 
+TEST(FullControl, ReportsPhysicalAxisHeadroomAndSlewLimitsSeparately)
+{
+  auto cfg = test_config();
+  pregme::ControlLimits limits;
+  for (unsigned axis = 0; axis < 4; ++axis) {
+    Vector3d torque{};
+    double thrust = 15.0;
+    if (axis == 3) {
+      thrust = 30.0;
+    } else {
+      torque[axis] = -2.0 * cfg.torque_limit[axis] * cfg.torque_nm_per_unit[axis];
+    }
+    ASSERT_TRUE(pregme::normalized_command(cfg, thrust, torque, {}, 1., &limits).valid);
+    EXPECT_EQ(limits.flags, 1U << axis);
+    EXPECT_DOUBLE_EQ(limits.raw[axis], axis == 3 ? 1.0 : -2.0 * cfg.torque_limit[axis]);
+  }
+  ASSERT_TRUE(pregme::normalized_command(cfg, 24., {0.6, 0.45, 0.08}, {}, 1., &limits).valid);
+  EXPECT_EQ(limits.flags, pregme::LimitHeadroom);
+  ASSERT_TRUE(pregme::normalized_command(cfg, 15., {}, {}, .001, &limits).valid);
+  EXPECT_EQ(limits.flags, pregme::LimitSlew);
+  cfg.clip_duration_ms = 0;
+  EXPECT_FALSE(pregme::is_valid(cfg));
+}
+
+TEST(FullControl, ClippingTimersRequireContinuousFreshSamplesOfTheSameCondition)
+{
+  pregme::ClippingMonitor monitor;
+  constexpr std::uint64_t threshold = 500000;
+  for (unsigned i = 0; i < 5; ++i) {
+    const auto flag = 1U << i;
+    monitor = {};
+    EXPECT_EQ(monitor.update(1000, flag, threshold), 0U);
+    EXPECT_EQ(monitor.update(500999, flag, threshold), 0U);
+    EXPECT_EQ(monitor.update(500999, 0, threshold), 0U);  // duplicate cannot clear
+    EXPECT_EQ(monitor.update(501000, flag, threshold), flag);
+    EXPECT_EQ(monitor.update(501001, 0, threshold), 0U);
+    EXPECT_EQ(monitor.update(501002, flag, threshold), 0U);
+  }
+  monitor = {};
+  EXPECT_EQ(monitor.update(1000, pregme::LimitRoll, threshold), 0U);
+  EXPECT_EQ(monitor.update(400000, pregme::LimitPitch, threshold), 0U);
+  EXPECT_EQ(monitor.update(550000, pregme::LimitRoll, threshold), 0U);
+  EXPECT_EQ(monitor.update(900000, pregme::LimitSlew, threshold), 0U);
+  EXPECT_EQ(monitor.update(2000000, pregme::LimitSlew, threshold), 0U);
+}
+
+TEST(FullControl, ResetStartsANewClippingWindow)
+{
+  auto cfg = test_config();
+  cfg.clip_duration_ms = 20;
+  pregme::FullController controller(cfg);
+  pregme::FullControlSample sample{};
+  sample.landed = true;
+  sample.state.attitude_wxyz = {1, 0, 0, 0};
+  pregme::FullControlResult result{};
+  for (int session = 0; session < 2; ++session) {
+    controller.reset();
+    for (int i = 0; i < 4; ++i) {
+      sample.state.angular_velocity_timestamp_sample_us += 10000;
+      sample.state.local_position_timestamp_sample_us = sample.state.angular_velocity_timestamp_sample_us;
+      sample.state.position_ned[2] = i == 0 ? 0.f : 1.f;
+      bool ok = controller.step(sample, result);
+      if (i < 3) {
+        ASSERT_TRUE(ok) << i << " " << result.failure_stage;
+        controller.commit(result.command);
+      } else {
+        EXPECT_FALSE(ok);
+        EXPECT_FALSE(result.command.valid);
+        EXPECT_EQ(result.failure_fault, pregme::FaultSustainedControlClipping);
+        EXPECT_EQ(result.limits.sustained, pregme::LimitCollective);
+      }
+    }
+  }
+}
+
 TEST(FullControl, EquivalentQuaternionSignsAcrossYawWrapGiveIdenticalCommands)
 {
   auto config = test_config();
+  // This 650 ms synthetic trajectory exercises the quaternion wrap even under clipping.
+  config.clip_duration_ms = 1000;
   config.yaw_change_rad = 0.2;
   pregme::FullControlSample sample{};
   // Start near +pi and track an increasing yaw through the wrap.
@@ -216,11 +293,33 @@ TEST(FullControl, EquivalentQuaternionSignsAcrossYawWrapGiveIdenticalCommands)
       for (auto & value : sample.state.attitude_wxyz) {value = -value;}
     }
     ASSERT_TRUE(flipped.step(sample, b)) << i << " " << b.failure_stage;
+    EXPECT_EQ(a.limits.flags, b.limits.flags);
     EXPECT_EQ(a.command.thrust_frd, b.command.thrust_frd);
     EXPECT_EQ(a.command.torque_frd, b.command.torque_frd);
     continuous.commit(a.command);
     flipped.commit(b.command);
   }
+}
+
+TEST(FullControl, IdentifiesAttitudeEnvelopeBeforeTorqueSolve)
+{
+  auto cfg = test_config();
+  cfg.attitude.envelope.rho_0 = {0.2, 0.2, 0.2};
+  pregme::FullController controller(cfg);
+  pregme::FullControlSample sample{};
+  sample.landed = true;
+  sample.state.attitude_wxyz = {1, 0, 0, 0};
+  sample.state.angular_velocity_timestamp_sample_us = 10000;
+  sample.state.local_position_timestamp_sample_us = 10000;
+  pregme::FullControlResult result{};
+  ASSERT_TRUE(controller.step(sample, result));
+  controller.commit(result.command);
+  sample.state.attitude_wxyz = {0.8660254f, 0.5f, 0, 0};
+  sample.state.angular_velocity_timestamp_sample_us += 10000;
+  sample.state.local_position_timestamp_sample_us += 10000;
+  EXPECT_FALSE(controller.step(sample, result));
+  EXPECT_STREQ(result.failure_stage, "attitude envelope");
+  EXPECT_EQ(result.failure_fault, pregme::FaultControlComputation | pregme::FaultAttitudeEnvelope);
 }
 
 TEST(FullControl, RejectsSingularRelativeAttitudeExpiredDerivativeAndEnvelopeBreach)

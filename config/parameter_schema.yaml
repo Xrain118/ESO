@@ -173,3 +173,7 @@ shadow:
 bounded:
   enabled: {type: boolean, default: false, mutable: false}
   gain: {type: number, unit: dimensionless, minimum: 0.0, maximum: 0.35, default: 0.35, mutable: false}
+
+# Mode 3 startup calibration. One timer per amplitude bound and one for joint headroom.
+full_control:
+  clip_duration_ms: {type: integer, unit: ms, exclusive_minimum: 0, maximum: 18446744073709551, default: 500, mutable: false}

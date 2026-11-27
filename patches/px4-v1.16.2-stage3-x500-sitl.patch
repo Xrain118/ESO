@@ -1,0 +1,67 @@
+--- a/src/modules/control_allocator/ControlAllocator.cpp
++++ b/src/modules/control_allocator/ControlAllocator.cpp
+@@ -173,6 +173,9 @@
+ 	param_get(param_find("SYS_AUTOSTART"), &autostart);
+ 	param_get(param_find("CA_ROTOR_COUNT"), &rotors);
+ 	_pregme_x500 = autostart == 4001 && rotors == 4 && _param_ca_airframe.get() == 0 && _param_ca_method.get() == 2;
++	// The paired x500 fault fixture writes per-motor limits on the simulation clock.
++	// Consume its parameter notifications on allocation cycles throughout the fault.
++	_parameter_update_sub.set_interval_us(_pregme_x500 && _pair_enabled ? 0 : 1_s);
+ #endif
+ 	_has_slew_rate = false;
+ 
+@@ -200,6 +203,13 @@
+ 	}
+ 
+ 	update_effectiveness_matrix_if_needed(EffectivenessUpdateReason::CONFIGURATION_UPDATE);
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++	if (_pregme_x500 && _pair_enabled) {
++		PX4_INFO("x500 slew %llu %.1f %.1f %.1f %.1f", (unsigned long long)hrt_absolute_time(),
++			 (double)_params.slew_rate_motors[0], (double)_params.slew_rate_motors[1],
++			 (double)_params.slew_rate_motors[2], (double)_params.slew_rate_motors[3]);
++	}
++#endif
+ }
+ 
+ void
+@@ -562,11 +572,30 @@
+ 			_actuator_effectiveness->updateSetpoint(c[i], i, _control_allocation[i]->_actuator_sp,
+ 								_control_allocation[i]->getActuatorMin(), _control_allocation[i]->getActuatorMax());
+ 
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++			const auto pre_slew = _control_allocation[i]->getActuatorSetpoint();
++
++			if (_pregme_x500 && _pair_enabled && _has_slew_rate) {
++				_slew_trace_until = now + 2_s;
++			}
++
++#endif
+ 			if (_has_slew_rate) {
+ 				_control_allocation[i]->applySlewRateLimit(dt);
+ 			}
+ 
+ 			_control_allocation[i]->clipActuatorSetpoint();
++#ifdef CONFIG_ARCH_BOARD_PX4_SITL
++
++			if (i == 0 && now < _slew_trace_until) {
++				const auto &output = _control_allocation[i]->getActuatorSetpoint();
++				PX4_INFO("x500 motors %llu %.5f %.5f %.5f %.5f %.5f %.5f %.5f %.5f",
++					 (unsigned long long)_timestamp_sample, (double)pre_slew(0), (double)pre_slew(1),
++					 (double)pre_slew(2), (double)pre_slew(3), (double)output(0),
++					 (double)output(1), (double)output(2), (double)output(3));
++			}
++
++#endif
+ 		}
+ 	}
+ 
+--- a/src/modules/control_allocator/ControlAllocator.hpp
++++ b/src/modules/control_allocator/ControlAllocator.hpp
+@@ -189,6 +189,7 @@
+ 	bool _pair_enabled{}, _pair_active{};
+ 	hrt_abstime _pair_torque_sample{}, _pair_thrust_sample{}, _pair_last{};
+ 	uORB::SubscriptionCallbackWorkItem _pair_thrust_wakeup{this, ORB_ID(vehicle_thrust_setpoint)};
++	hrt_abstime _slew_trace_until{};
+ 	bool _pregme_x500{}, _pregme_native{}, _pregme_failsafe{};
+ #endif
+ 

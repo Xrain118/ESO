@@ -102,6 +102,14 @@ class Trial(Probe):
         super().mark(name)
         print(name, self.clock_us, flush=True)
 
+    def motor_parameter(self, name, value):
+        requested = time.monotonic_ns()
+        subprocess.run([self.args.param_cli, "set", name, str(value)], check=True,
+                       stdout=subprocess.DEVNULL)
+        self.evidence.setdefault("parameter_writes", []).append(dict(name=name, value=value,
+            request_monotonic_ns=requested, return_monotonic_ns=time.monotonic_ns(),
+            last_observed_px4_us=self.clock_us))
+
     def run_trial(self):
         self.wait(
             lambda: self.params.service_is_ready()
@@ -152,6 +160,16 @@ class Trial(Probe):
             origin=self.origin, t0=self.t0, mode=self.which, seed=self.args.seed, fault=self.fault
         )
         self.at(8)
+        if self.args.airborne_request:
+            self.mark("airborne_request")
+            assert self.status.position_ned[2] < self.origin[2] - .65
+            self.set_control(3, True)
+            self.at(8.5)
+            assert self.status.requested_mode == 3 and self.status.fault_flags & self.status.FAULT_GROUND_ADMISSION
+            assert not self.status.offboard_preparing and not self.status.output_enabled
+            assert self.counts["thrust"] == self.counts["torque"] == 0
+            self.set_control(0, False)
+            self.mark("airborne_request_end")
         if self.which == 2:
             self.set_control(2, True)
             self.wait(
@@ -173,11 +191,7 @@ class Trial(Probe):
             motors, slew_s, force, torque = challenge
             names = [f"CA_R{i}_SLEW" for i in motors]
             for name in names:
-                subprocess.run(
-                    [self.args.param_cli, "set", name, str(slew_s)],
-                    check=True,
-                    stdout=subprocess.DEVNULL,
-                )
+                self.motor_parameter(name, slew_s)
         self.at(FAULT_S)
         self.mark("fault")
         if challenge:
@@ -189,10 +203,8 @@ class Trial(Probe):
         self.load(None, None)
         self.injection = "none"
         if challenge:
-            for name in names:
-                subprocess.run(
-                    [self.args.param_cli, "set", name, "0"], check=True, stdout=subprocess.DEVNULL
-                )
+            for name in (reversed(names) if self.args.reverse_release else names):
+                self.motor_parameter(name, 0)
         self.at(FAULT_S + 3.0)
         self.mark("mission_loss")
         # Native missions lose their external position source here. Mode 3 must have
@@ -223,6 +235,8 @@ def main():
     parser.add_argument("origin", type=Path)
     parser.add_argument("pid", type=int)
     parser.add_argument("param_cli")
+    parser.add_argument("--reverse-release", action="store_true")
+    parser.add_argument("--airborne-request", action="store_true")
     args = parser.parse_args()
     rclpy.init()
     trial = Trial(args)
