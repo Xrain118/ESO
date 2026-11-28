@@ -1,0 +1,20 @@
+{
+  "before_bytes": 8927954574,
+  "after_bytes": 1544587403,
+  "reclaimed_bytes": 7383367171,
+  "removed_trees": [
+    "log",
+    "build",
+    "install"
+  ],
+  "removed_caches": [
+    ".pytest_cache",
+    "test/pregme/__pycache__",
+    "tools/__pycache__",
+    "tools/pregme_reference/__pycache__",
+    "src/pregme_control/test/__pycache__"
+  ],
+  "preserved_log_files": 7551,
+  "existing_evidence_archives_unchanged": true,
+  "tracked_files_unchanged": true
+}

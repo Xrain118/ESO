@@ -1,0 +1,12 @@
+{
+  "/fmu/out/vehicle_local_position": {
+    "arrival_gap_ms": 15.956426,
+    "previous_sample_us": 36832000,
+    "next_sample_us": 36840000
+  },
+  "/pregme_test/position": {
+    "arrival_gap_ms": 57.567644,
+    "previous_sample_us": 36808000,
+    "next_sample_us": 36824000
+  }
+}

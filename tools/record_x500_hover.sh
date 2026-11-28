@@ -35,10 +35,13 @@ cp config/sitl_x500.yaml "$out/profile.yaml"
 python3 - "$out/profile.yaml" <<'PYPROFILE'
 import sys,yaml
 from pathlib import Path
+sys.path.insert(0, "tools")
+from profile_hash import rehash_profile_file
 p=Path(sys.argv[1]); data=yaml.safe_load(p.read_text())
 overlay=yaml.safe_load(Path("config/sitl_x500_hover.yaml").read_text())
 data["pregme_control"]["ros__parameters"].update(overlay["pregme_control"]["ros__parameters"])
 p.write_text(yaml.safe_dump(data))
+rehash_profile_file(p, "sitl_x500_hover")
 PYPROFILE
 extra=(-r /fmu/out/vehicle_thrust_setpoint:=/pregme_test/native_thrust
        -r /fmu/out/vehicle_torque_setpoint:=/pregme_test/native_torque
@@ -49,7 +52,7 @@ extra=(-r /fmu/out/vehicle_thrust_setpoint:=/pregme_test/native_thrust
 install/pregme_control/lib/pregme_control/pregme_control_node --ros-args "${extra[@]}" --params-file "$out/profile.yaml" \
   >"$out/node.log" 2>&1 &
 node=$!
-topics=(/eso/pregme/hover_handover /pregme_test/native_thrust /pregme_test/native_torque /pregme_test/gyro /pregme_test/research_heartbeat /pregme_test/control_mode /fmu/in/trajectory_setpoint /fmu/out/vehicle_local_position_setpoint /eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
+topics=(/eso/pregme/hover_handover /pregme_test/native_thrust /pregme_test/native_torque /pregme_test/gyro /pregme_test/research_heartbeat /pregme_test/control_mode /fmu/in/trajectory_setpoint /fmu/out/vehicle_local_position_setpoint /eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_trace_v2 /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position /fmu/out/sensor_combined)
 for topic in vehicle_thrust_setpoint vehicle_torque_setpoint offboard_control_mode vehicle_command; do
   topics+=("/fmu/in/$topic")
 done
@@ -94,4 +97,4 @@ for attempt in range(100):
 else:
     raise RuntimeError(f"Expected one completed flight ULog in {root}: {logs}")
 PYLOG
-python3 tools/analyze_x500_hover.py "$out" > "$out/replay.json"
+PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_hover.py "$out" > "$out/replay.json"

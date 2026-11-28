@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="5" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-27T21:31:19" name="AllTests">
+  <testsuite name="Envelope" tests="2" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-27T21:31:19">
+    <testcase name="InitialAsymptoticAndInitialDerivative" status="run" result="completed" time="0.001" timestamp="2026-11-27T21:31:19" classname="pregme_core.Envelope" />
+    <testcase name="AnalyticDerivativeMatchesFivePointDifference" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.Envelope" />
+  </testsuite>
+  <testsuite name="PresetTrajectory" tests="2" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="InitialConditionsAndAnalyticDerivatives" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.PresetTrajectory" />
+    <testcase name="SmallCUsesRemovableLimit" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.PresetTrajectory" />
+  </testsuite>
+  <testsuite name="EnvelopeAndPresetTrajectory" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="InvalidParametersAndTimesAreRejected" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EnvelopeAndPresetTrajectory" />
+  </testsuite>
+</testsuites>

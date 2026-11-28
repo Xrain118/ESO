@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="9" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19" name="AllTests">
+  <testsuite name="SafetyGate" tests="7" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="NativeAndShadowNeverPublishControl" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="ActiveModesRequireBothHardGates" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="StaleStateAndResetForceNative" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="InvalidModeIsRejected" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="FullControlDoesNotWaitForNativeReferences" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="ShadowRequiresNativeControlObservationsOnly" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+    <testcase name="PlaceholderRequiresVerifiedSimulationContext" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SafetyGate" />
+  </testsuite>
+  <testsuite name="TimestampTracker" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="DuplicateRegressionAndRecoveryAreExplicit" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.TimestampTracker" />
+  </testsuite>
+  <testsuite name="SimulationClockGuard" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="RequiresStableOffsetFreshnessAndBothPermissions" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.SimulationClockGuard" />
+  </testsuite>
+</testsuites>

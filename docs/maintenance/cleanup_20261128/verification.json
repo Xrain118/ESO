@@ -1,0 +1,16 @@
+{
+  "restore_examples": [
+    {
+      "path": "log/stage4_x500/pilot_thrust/drop_thrust/dds/dds_0.db3",
+      "archive": "docs/evidence/stage4/development-runs.tar.gz",
+      "restored_sha256_identical": true
+    },
+    {
+      "path": "log/stage2_x500/final_limited/limited/dds/dds_0.db3",
+      "archive": "docs/maintenance/cleanup_20261128/unique-log-content.tar.gz",
+      "restored_sha256_identical": true
+    }
+  ],
+  "stage6_unchanged_artifacts": 88,
+  "gallery_and_cleanup_links_valid": true
+}

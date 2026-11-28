@@ -172,7 +172,16 @@ def replay(directory, require_recovery=False):
     flight = json.loads((directory/"flight.json").read_text())
     fault, phases = flight["fault"], flight["phases_us"]
     verify_ownership(flight["publishers"], fault)
-    cfg = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]["full_control"]
+    raw_profile = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]
+    cfg = raw_profile["full_control"]
+    expected_profile_hash = None
+    if isinstance(raw_profile.get("fixture"), dict) and raw_profile["fixture"].get("parameter_set_sha256", "none") != "none":
+        from profile_hash import compute_profile_hash
+        expected_profile_hash = compute_profile_hash(raw_profile)
+        assert expected_profile_hash == (
+            raw_profile["fixture"]["parameter_set_sha256"],
+            raw_profile["fixture"]["watermark"],
+        ), "T12 profile.yaml fixture hash or watermark mismatch"
     params = {k:float(v) for k,v in (line.split() for line in (directory/"px4_params.txt").read_text().splitlines())}
     assert [params[k] for k in ("SYS_AUTOSTART","CA_AIRFRAME","CA_ROTOR_COUNT","CA_METHOD","CA_PGM_PAIR")] == [4001,0,4,2,1]
     assert params["COM_OBL_RC_ACT"] == 4 and params["COM_OF_LOSS_T"] == .5
@@ -195,6 +204,11 @@ def replay(directory, require_recovery=False):
     assert all(t.timestamp == q.timestamp for _,t,q in pairs)
     assert all(q.timestamp_sample <= q.timestamp + 16000 for q in torques)
     status = [s for s in data[STATUS] if s.active_mode == 3 and s.output_enabled]
+    if expected_profile_hash is not None:
+        assert data[STATUS] and all(
+            (s.parameter_set_sha256, s.fixture_watermark) == expected_profile_hash
+            for s in data[STATUS]
+        ), "PregmeStatus parameter_set_sha256 did not match profile.yaml"
     by_sample = {s.angular_velocity_timestamp_sample:s for s in status}
     timing_contract = "input_match_tolerance_us" in cfg or bool(data["/eso/pregme/full_pairing"])
     if timing_contract:
@@ -206,6 +220,13 @@ def replay(directory, require_recovery=False):
                                     minimum_integrations=0 if tight else 100))
     else:
         output = check_output(pairs, by_sample, cfg)
+    if data.get("/eso/pregme/full_trace_v2"):
+        from analyze_full_trace import verify_full_trace_v2
+        output.update(verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=3, sent_keys=keys))
+        assert status and all(
+            s.position_eso_timestamp_sample > 0 and s.attitude_eso_timestamp_sample > 0
+            for s in status
+        ), "Active mode-3 PregmeStatus missing ESO sample timestamps"
     if "clip_duration_ms" in cfg:
         output.update(check_limit_diagnostics(data["/eso/pregme/full_limits"], pairs, cfg, tight))
     if cfg["thrust_limit"] == .734 and not tight:

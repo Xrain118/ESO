@@ -94,8 +94,31 @@ struct FullControlResult {
   std::uint32_t failure_fault{};
   ControlLimits limits{};
   const char * failure_stage{};
+  ControlOutput previous_command{};
   ControlOutput command{};
   PositionReference reference{};
+  InputState aligned_state{};
+  double dt_s{};
+  double elapsed_s{};
+  Vector3d position_error{};
+  Vector3d velocity_error{};
+  Vector3d position_envelope{};
+  Vector3d position_beta0{};
+  Vector3d position_beta_dot0{};
+  Vector3d position_beta{};
+  Vector3d position_beta_dot{};
+  Vector3d position_beta_ddot{};
+  std::array<double, 4> desired_quaternion_wxyz{1.0, 0.0, 0.0, 0.0};
+  Vector3d desired_omega{};
+  Vector3d desired_omega_dot{};
+  Vector3d attitude_error_qv{};
+  Vector3d attitude_error_qv_dot{};
+  Vector3d attitude_envelope{};
+  Vector3d attitude_beta0{};
+  Vector3d attitude_beta_dot0{};
+  Vector3d attitude_beta{};
+  Vector3d attitude_beta_dot{};
+  Vector3d attitude_beta_ddot{};
   Vector3d force_ned_n{};
   Vector3d torque_frd_nm{};
   Vector3d position_margin{};
@@ -139,8 +162,14 @@ class FullController
 public:
   explicit FullController(const FullControlConfig & config) noexcept;
   void reset() noexcept;
+  void reset_tracking() noexcept;
   // Passive observer warmup never produces a candidate or changes the output limiter.
   [[nodiscard]] bool observe(const InputState & state, FullControlResult & result) noexcept;
+  // Read-only candidate evaluation using an external reference and external observer estimates.
+  [[nodiscard]] bool evaluate_candidate(
+    const InputState & state, const PositionReference & reference,
+    const ObserverPairing & position_obs, const ObserverPairing & attitude_obs,
+    FullControlResult & result) noexcept;
   void reset_observers() noexcept;
   [[nodiscard]] bool initialize_hover(
     const PositionReference & reference, const ControlOutput & native,
@@ -163,6 +192,10 @@ private:
   };
   bool update_observers(const InputState & state, FullControlResult & result) noexcept;
   bool align_state(InputState & state) noexcept;
+  bool compute_control_law(
+    const InputState & state, const Matrix3dRowMajor & actual_rotation,
+    const Vector3d & body_omega, std::uint64_t stamp, bool first, double dt,
+    double elapsed, FullControlResult & result) noexcept;
   SampleHistory<PositionObservation> position_history_;
   SampleHistory<std::array<float, 4>> orientation_history_;
   SampleHistory<ControlOutput> input_history_;

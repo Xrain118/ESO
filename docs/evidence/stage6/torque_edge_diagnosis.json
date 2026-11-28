@@ -1,0 +1,60 @@
+{
+  "seed": 1302,
+  "mode": 3,
+  "note": "Supplementary window sensitivity; the 15\u201390 ms original criterion and failure remain unchanged.",
+  "event_px4_us": 32328000,
+  "windows": [
+    {
+      "window_s": [
+        0.004,
+        0.02
+      ],
+      "ratio": null,
+      "reason": "Insufficient truth samples",
+      "samples_before": 1,
+      "samples_after": 1,
+      "frozen_acceptance": false
+    },
+    {
+      "window_s": [
+        0.008,
+        0.04
+      ],
+      "ratio": null,
+      "reason": "Insufficient truth samples",
+      "samples_before": 2,
+      "samples_after": 2,
+      "frozen_acceptance": false
+    },
+    {
+      "window_s": [
+        0.004,
+        0.06
+      ],
+      "before_slope": 0.7514953815611591,
+      "after_slope": 1.2382350471452834,
+      "ratio": 0.4867396655841243,
+      "frozen_acceptance": false
+    },
+    {
+      "window_s": [
+        0.008,
+        0.08
+      ],
+      "before_slope": 0.840701707049944,
+      "after_slope": 1.1430605310455109,
+      "ratio": 0.3023588239955669,
+      "frozen_acceptance": false
+    },
+    {
+      "window_s": [
+        0.015,
+        0.09
+      ],
+      "before_slope": 1.0386175400802802,
+      "after_slope": 1.0523910277797723,
+      "ratio": 0.01377348769949216,
+      "frozen_acceptance": true
+    }
+  ]
+}

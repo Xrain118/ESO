@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-28",
+  "G5": "FAIL_OPEN",
+  "t12_passed": 18,
+  "diagnostic_passed": 8,
+  "formal_flights": 20,
+  "formal_passed": 19,
+  "remained_upright": 20,
+  "upright_landing": 20,
+  "full_replay_exit_code": 1,
+  "additional_review_exit_code": 1,
+  "additional_review_completed_flights": 20,
+  "archive_replay_identical": 20,
+  "failures": [
+    {
+      "seed": 1302,
+      "mode": 3,
+      "checks": [
+        "external_torque_response"
+      ]
+    }
+  ],
+  "validation": {
+    "pytest": 139,
+    "colcon": 77,
+    "historical_t12_identical": 7,
+    "historical_t13_verdicts_identical": 20
+  },
+  "HIL_authorized_by_gate": false
+}

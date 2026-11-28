@@ -1,0 +1,19 @@
+actuator_limit PASS: archived metrics identical
+drop_position PASS: archived metrics identical
+drop_thrust PASS: archived metrics identical
+drop_thrust20 PASS: archived metrics identical
+drop_torque PASS: archived metrics identical
+drop_torque20 PASS: archived metrics identical
+envelope PASS: archived metrics identical
+handover_drop PASS: archived metrics identical
+handover_late PASS: archived metrics identical
+handover_reject PASS: archived metrics identical
+held_thrust_authority PASS: archived metrics identical
+hover_hover PASS: archived metrics identical
+hover_reject PASS: archived metrics identical
+hover_timeout PASS: archived metrics identical
+hover_yaw PASS: archived metrics identical
+limited PASS: archived metrics identical
+reset_position PASS: archived metrics identical
+saturation PASS: archived metrics identical
+Stage-6 T12 archive PASS: 18 flights

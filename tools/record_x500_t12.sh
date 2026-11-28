@@ -35,6 +35,7 @@ cp config/sitl_x500.yaml "$out/profile.yaml"
 if [[ -n ${T12_STATUS_RATE_HZ:-} ]]; then
   status_rate=$(printf '%.6f' "$T12_STATUS_RATE_HZ")
   sed -i "s/status_rate_hz: 100.0/status_rate_hz: $status_rate/" "$out/profile.yaml"
+  python3 tools/profile_hash.py "$out/profile.yaml" >/dev/null
 fi
 probe_fault=$case_name
 if [[ $case_name == limited ]]; then
@@ -43,11 +44,14 @@ if [[ $case_name == limited ]]; then
 import sys
 from pathlib import Path
 import yaml
+sys.path.insert(0, "tools")
+from profile_hash import rehash_profile_file
 path = Path(sys.argv[1])
 data = yaml.safe_load(path.read_text())
 control = data["pregme_control"]["ros__parameters"]["full_control"]
 control.update(thrust_limit=0.734, torque_limit=[0.002, 0.002, 0.003])
 path.write_text(yaml.safe_dump(data))
+rehash_profile_file(path, "sitl_x500_limited")
 PYPROFILE
 fi
 extra=()
@@ -73,12 +77,12 @@ fi
 install/pregme_control/lib/pregme_control/pregme_control_node --ros-args "${extra[@]}" --params-file "$out/profile.yaml" \
   >"$out/node.log" 2>&1 &
 node=$!
-topics=(/eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
+topics=(/eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_trace_v2 /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
 for topic in vehicle_thrust_setpoint vehicle_torque_setpoint offboard_control_mode vehicle_command; do
   topics+=("/fmu/in/$topic")
 done
 for topic in pregme_allocation actuator_motors control_allocator_status vehicle_control_mode vehicle_status_v1 vehicle_command_ack vehicle_land_detected \
-  vehicle_thrust_setpoint vehicle_torque_setpoint vehicle_local_position vehicle_attitude vehicle_angular_velocity; do
+  vehicle_thrust_setpoint vehicle_torque_setpoint vehicle_local_position vehicle_attitude vehicle_angular_velocity sensor_combined; do
   topics+=("/fmu/out/$topic")
 done
 if [[ $case_name == drop_thrust ]]; then topics+=(/pregme_test/intended_thrust); fi
@@ -118,4 +122,4 @@ for attempt in range(100):
 else:
     raise RuntimeError(f"Expected one completed flight ULog in {root}: {logs}")
 PYLOG
-python3 tools/analyze_x500_t12.py "$out" --require-recovery > "$out/replay.json"
+PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_t12.py "$out" --require-recovery > "$out/replay.json"

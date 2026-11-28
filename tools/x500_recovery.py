@@ -4,6 +4,24 @@ from bisect import bisect_right
 import numpy as np
 
 
+def position_expiry_evidence(lock_us, control_us, position_us, rows, fault_us, tolerance_us):
+    """Confirm the causal-input timeout at its recorded accepted/rejected boundary."""
+    if not (tolerance_us > 0 and 0 < position_us <= fault_us <= control_us <= lock_us
+            and control_us - position_us > tolerance_us):
+        return False
+    sent = [r for r in rows if r.sent]
+    rejected = [r for r in rows if r.timestamp_sample == control_us and not r.sent]
+    if not sent or len(rejected) != 1:
+        return False
+    last = sent[-1]
+    return bool(
+        fault_us <= last.timestamp_sample < control_us
+        and last.position_valid and last.position_sample == position_us
+        and 0 <= last.timestamp_sample - position_us <= tolerance_us
+        and not rejected[0].position_valid
+    )
+
+
 def recovery(truth, active, fault, disarm):
     if not 0 < active <= fault < disarm:
         raise ValueError("Missing or unordered active, fault or disarm event")

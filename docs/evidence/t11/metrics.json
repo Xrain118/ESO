@@ -1,0 +1,263 @@
+{
+  "milestone": "M6/T11",
+  "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "patches": {
+    "dds": {
+      "path": "patches/px4-v1.16.2-pregme-dds.patch",
+      "sha256": "ee29f8f3ac95f8f9f28dea00ca6a8ba0c7a6bde60857377b8f6085ec30b92c00"
+    },
+    "t11": {
+      "path": "patches/px4-v1.16.2-t11-sitl.patch",
+      "sha256": "99ff841bedbf8a83ceb07704b95c75dbd270d484b8c9eb0d791a37271c8a46ea"
+    }
+  },
+  "cases": {
+    "nominal": {
+      "archive": "docs/evidence/t11/x500-t11-nominal.tar.gz",
+      "archive_sha256": "f13aef7d239c278d39e7a8091695eb663d4424e3fed50e314ed9db00599c9e82",
+      "bag_sqlite_sha256": "821f90f9a65f30e88c3a67e8ba35c07504550df25b45f24bbb95b5657017032d",
+      "px4_ulog_sha256": "bc996b0b9c31a40a5e1078984800147b26ad84eeb27315a707f9946e872aea3d",
+      "metrics": {
+        "phases": {
+          "stock_mode0": 487312000,
+          "stock_mode2": 508496000,
+          "stock_mode2_switch": 520496000,
+          "half_i_mode0": 529824000,
+          "half_i_mode2": 551016000,
+          "half_i_mode2_switch": 563016000,
+          "imu_delay": 570456000,
+          "reset_position": 573596000,
+          "lost_requests": 576696000,
+          "actuator_limit": 579796000,
+          "done": 583308000
+        },
+        "switches": [
+          {
+            "case": "stock_mode2",
+            "seconds": 1.1119999999999999,
+            "delta_step": 9.65707004070282e-05,
+            "total_step": 0.0014133225195109844,
+            "motor_step": 0.0011428594589233398
+          },
+          {
+            "case": "half_i_mode2",
+            "seconds": 1.1119999999999999,
+            "delta_step": 9.692739695310593e-05,
+            "total_step": 0.001260105986148119,
+            "motor_step": 0.0009574294090270996
+          }
+        ],
+        "faults": {
+          "imu_delay": "reentry_required,control_computation",
+          "reset_position": "estimator_reset,reentry_required",
+          "lost_requests": "reentry_required,control_computation",
+          "actuator_limit": "allocator_status,reentry_required"
+        },
+        "stock_gains": {
+          "MC_ROLLRATE_I": 0.2,
+          "MC_PITCHRATE_I": 0.2,
+          "MC_YAWRATE_I": 0.1,
+          "MPC_Z_VEL_I_ACC": 2.0
+        },
+        "stock_mode0": {
+          "rms_m": 0.028364462573163874,
+          "peak_m": 0.05305490771051289,
+          "rate_integrals": [
+            0.006938212551176548,
+            0.004224664997309446,
+            -0.01711668074131012
+          ],
+          "final_delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "samples": 600
+        },
+        "stock_mode2": {
+          "rms_m": 0.024755540466052463,
+          "peak_m": 0.04990553773736016,
+          "rate_integrals": [
+            0.004539317451417446,
+            0.0027046273462474346,
+            -0.011172906495630741
+          ],
+          "final_delta": [
+            0.0024357950314879417,
+            0.001466075424104929,
+            -0.006052491255104542,
+            -0.005332231521606445
+          ],
+          "samples": 600
+        },
+        "half_i_gains": {
+          "MC_ROLLRATE_I": 0.1,
+          "MC_PITCHRATE_I": 0.1,
+          "MC_YAWRATE_I": 0.05,
+          "MPC_Z_VEL_I_ACC": 1.0
+        },
+        "half_i_mode0": {
+          "rms_m": 0.034522297060069804,
+          "peak_m": 0.059684452996563664,
+          "rate_integrals": [
+            0.007017994299530983,
+            0.00420543784275651,
+            -0.016401180997490883
+          ],
+          "final_delta": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "samples": 600
+        },
+        "half_i_mode2": {
+          "rms_m": 0.02787114375481941,
+          "peak_m": 0.04414478958761986,
+          "rate_integrals": [
+            0.004547020886093378,
+            0.002699729520827532,
+            -0.010821136645972729
+          ],
+          "final_delta": [
+            0.002473252359777689,
+            0.0014703987399116158,
+            -0.006055129691958427,
+            -0.005311012268066406
+          ],
+          "samples": 600
+        },
+        "external_wrench_setpoints": 0,
+        "requests": 1597
+      },
+      "replay": {
+        "formula_samples": 1592,
+        "max_formula_error": 5.091230076414988e-10,
+        "requests": 1592,
+        "accepted_samples": 3224,
+        "four_motor_samples": 11908,
+        "zero_delta_samples": 8084,
+        "max_abs_delta": [
+          0.002535526640713215,
+          0.0014879899099469185,
+          0.006098004989326,
+          0.005335748195648193
+        ],
+        "max_delta_per_s": [
+          0.004476595980425675,
+          0.003918452421203256,
+          0.01218338729813695,
+          0.01205007235209147
+        ],
+        "fade_in_s": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "fade_out_s": [
+          1.016,
+          1.016,
+          1.016,
+          1.016,
+          1.016,
+          1.016
+        ],
+        "saturation_peak": 0.2230921983718872,
+        "sustained_residual_s": 0.296,
+        "fault_elapsed_s": {
+          "imu_delay": {
+            "gate_latched_s": 0.13599999999999998,
+            "px4_zero_s": 1.152
+          },
+          "reset_position": {
+            "gate_latched_s": 0.016,
+            "px4_zero_s": 1.1119999999999999
+          },
+          "lost_requests": {
+            "gate_latched_s": 0.11599999999999999,
+            "px4_zero_s": 1.1119999999999999
+          },
+          "actuator_limit": {
+            "gate_latched_s": 1.6159999999999999,
+            "px4_zero_s": 2.7119999999999997
+          }
+        }
+      }
+    },
+    "mass_bias": {
+      "archive": "docs/evidence/t11/x500-t11-mass-bias.tar.gz",
+      "archive_sha256": "7078d0b30636ff065fa7aec9d3f7b387b404a14599e577bc7d33013cd0eaf778",
+      "bag_sqlite_sha256": "ab12b0294fa68e6d0486b511c8875a961c3090ea0bc6e04f98d43c591209c792",
+      "px4_ulog_sha256": "3cd05d0a122dcc1aa28c80ad2f47049cb0def7c42e140b7cadea5d8fd12394a8",
+      "metrics": {
+        "phases": {
+          "mass_bias": 445208000,
+          "mass_bias_switch": 457208000,
+          "done": 463428000
+        },
+        "switches": [
+          {
+            "case": "mass_bias",
+            "seconds": 1.0999999999999999,
+            "delta_step": 9.645894169807434e-05,
+            "total_step": 0.002118665724992752,
+            "motor_step": 0.002579331398010254
+          }
+        ],
+        "faults": {},
+        "mass_bias": {
+          "rms_m": 0.02793838357273886,
+          "peak_m": 0.048351056415302865,
+          "rate_integrals": [
+            0.004625360481441021,
+            0.0026845159009099007,
+            -0.011161554604768753
+          ],
+          "final_delta": [
+            0.0024710283614695072,
+            0.0014361708890646696,
+            -0.006018521264195442,
+            0.006021082401275635
+          ],
+          "samples": 600
+        },
+        "external_wrench_setpoints": 0,
+        "requests": 651
+      },
+      "replay": {
+        "formula_samples": 651,
+        "max_formula_error": 5.298190653563184e-10,
+        "requests": 651,
+        "accepted_samples": 1310,
+        "four_motor_samples": 4337,
+        "zero_delta_samples": 2928,
+        "max_abs_delta": [
+          0.0025419769808650017,
+          0.0014815365429967642,
+          0.006086281500756741,
+          0.006024777889251709
+        ],
+        "max_delta_per_s": [
+          0.016077887266874313,
+          0.015317113138735294,
+          0.0200001522898674,
+          0.0065267086029052734
+        ],
+        "fade_in_s": [
+          1.0
+        ],
+        "fade_out_s": [
+          1.0
+        ],
+        "saturation_peak": 0.0,
+        "sustained_residual_s": 0.0,
+        "fault_elapsed_s": {}
+      }
+    }
+  }
+}

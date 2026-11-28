@@ -1,0 +1,388 @@
+{
+  "profile": "FIXTURE:shadow_x500_v1:84fdfb1ada13",
+  "dds": {
+    "actuator_motors": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "vehicle_thrust_setpoint": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "vehicle_torque_setpoint": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "control_allocator_status": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 8.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "vehicle_local_position": {
+      "n": 13600,
+      "bag_n": 13599,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 8.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "vehicle_attitude": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 12.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 12.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "sensor_combined": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    },
+    "vehicle_angular_velocity": {
+      "n": 13600,
+      "bag_n": 13600,
+      "bag_sample_period_p50_ms": 8.0,
+      "bag_sample_period_p99_ms": 16.0,
+      "bag_regressions": 0,
+      "sample_period_p50_ms": 8.0,
+      "sample_period_p99_ms": 16.0,
+      "duplicates": 0,
+      "regressions": 0,
+      "intervals_over_twice_median": 0,
+      "sample_to_publish_p99_ms": 0.0,
+      "clock_at_receipt_minus_publish_p99_ms": 4.0,
+      "clock_at_receipt_minus_publish_min_ms": 0.0
+    }
+  },
+  "observer": {
+    "valid_fraction": 0.9997058823529412,
+    "valid_records": 6798,
+    "position_dt_p50_ms": 8.0,
+    "rate_dt_p50_ms": 4.0,
+    "matched_input_lag": {
+      "thrust_to_position": {
+        "max_ms": 4.0,
+        "p99_ms": 4.0,
+        "min_ms": 0.0
+      },
+      "attitude_to_position": {
+        "max_ms": 12.0,
+        "p99_ms": 12.0,
+        "min_ms": 0.0
+      },
+      "torque_to_rate": {
+        "max_ms": 8.0,
+        "p99_ms": 0.0,
+        "min_ms": 0.0
+      }
+    },
+    "updates_without_truth": 996,
+    "output_enabled_records": 0,
+    "mode2_records": 0
+  },
+  "wrench": {
+    "mass_kg": 2.0643076923076915,
+    "inertia_frd_kg_m2": [
+      [
+        0.02383948067755798,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.023942405487905428,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.04399995371400395
+      ]
+    ],
+    "rotor_joint_lag_ms": 8.0,
+    "hover_output_driver_map_rmse_rad_s": 0.3071478274418289,
+    "matched_allocator_samples": 13036,
+    "matched_fraction": 0.9951145038167939,
+    "allocator_residual_abs_p99": [
+      1.1920928955078125e-07,
+      1.1210577213205382e-07,
+      5.654728738591072e-08,
+      4.470348358154297e-08
+    ],
+    "actuator_speed_model_rmse_rad_s": 0.5047644164609231,
+    "excitation_motor_reconstruction_rmse_si": [
+      0.017838373895623216,
+      0.002063108805003071,
+      0.0025374207696813055,
+      9.226531311286441e-05
+    ],
+    "excitation_normalized_reconstruction_rmse_si": [
+      0.04305767718638705,
+      0.00577577171810874,
+      0.0025399492094930294,
+      0.0002637005645060288
+    ],
+    "excitation_correlation_by_axis": [
+      0.9892518090019473,
+      0.7884019442391087,
+      0.8194209721400313,
+      0.999794872705256
+    ],
+    "steady": {
+      "hover": {
+        "pre_si": [
+          -20.250626136712594,
+          -0.00022794219628410046,
+          -0.000354813483839878,
+          -4.443184352506158e-06
+        ],
+        "allocated_si": [
+          -20.25062529430694,
+          -0.00022793945093365383,
+          -0.00035481370287693194,
+          -4.443991022926271e-06
+        ],
+        "motor_output_si": [
+          -20.230346432922254,
+          -0.00014355574096723548,
+          -0.0003550292436291703,
+          -4.325380674428621e-06
+        ],
+        "joint_si": [
+          -20.235290702524548,
+          -5.323958481202528e-05,
+          -0.0001507032195564882,
+          8.699906272935604e-06
+        ]
+      },
+      "positive": {
+        "pre_si": [
+          -20.498265557354767,
+          -0.04300655254678048,
+          0.02513923385347798,
+          -0.03177117674349246
+        ],
+        "allocated_si": [
+          -20.498264599234368,
+          -0.043006558621066796,
+          0.025139228051653056,
+          -0.031771178160128505
+        ],
+        "motor_output_si": [
+          -20.67540576525649,
+          -0.04147905453253332,
+          0.023426722490309842,
+          -0.03041588227298304
+        ],
+        "joint_si": [
+          -20.679380770202847,
+          -0.041606988101131295,
+          0.02340035653362581,
+          -0.030431477905459345
+        ]
+      },
+      "negative": {
+        "pre_si": [
+          -20.003828843484573,
+          0.01303211805194525,
+          -0.04066506353494753,
+          0.031346581340135626
+        ],
+        "allocated_si": [
+          -20.003827948366567,
+          0.013032129961554425,
+          -0.04066506524344476,
+          0.03134658235101847
+        ],
+        "motor_output_si": [
+          -19.878919149646467,
+          0.025103267824175553,
+          -0.04135282928958795,
+          0.029451252076989953
+        ],
+        "joint_si": [
+          -19.88199807613028,
+          0.025134316326710662,
+          -0.04143636083225557,
+          0.02945871609950629
+        ]
+      }
+    },
+    "signed_torque_ratio_measured_to_allocated": [
+      1.190986193929953,
+      0.9852961580352004,
+      0.9488643690770471
+    ],
+    "hover_joint_mg_ratio": 0.9995725966906979,
+    "hover_prediction_ratio": 0.9992427595909,
+    "fixture_inertia_over_sdf_diagonal": [
+      1.0025386174833495,
+      0.9940521645589303,
+      1.0000010519555622
+    ]
+  },
+  "coordinates": {
+    "position_axis_correlations": [
+      0.9912799886143736,
+      0.9935260617933246,
+      0.9940802409071859
+    ],
+    "position_axis_centered_rmse_m": [
+      0.030241566646063256,
+      0.025216707317089502,
+      0.02154629422031997
+    ],
+    "attitude_error_p50_rad": 0.034843767272566786,
+    "attitude_error_p99_rad": 0.13131128649773816,
+    "accel_ground_median_frd_m_s2": [
+      -0.0003181869979016483,
+      0.0004810640821233392,
+      -9.794391632080078
+    ],
+    "accel_hover_median_frd_m_s2": [
+      -0.0013789611402899027,
+      0.00035288394428789616,
+      -9.800397872924805
+    ],
+    "accel_relative_time_p99_ms": 0.0,
+    "accel_integral_dt_p50_ms": 4.0,
+    "accel_sample_regressions": 0,
+    "accel_clipping_samples": 0
+  },
+  "disturbance": {
+    "positive": {
+      "position_samples": 400,
+      "attitude_samples": 400,
+      "expected_linear_m_s2": [
+        0.6297510806379493,
+        -0.31487554031897463,
+        0.19376956327321518
+      ],
+      "observed_linear_m_s2": [
+        0.6711807250976562,
+        -0.2214128077030182,
+        0.09461720287799835
+      ],
+      "expected_angular_rad_s2": [
+        1.644780547693061,
+        -0.9278895653577939,
+        0.6911876691197674
+      ],
+      "observed_angular_rad_s2": [
+        1.7981129884719849,
+        -1.0578792095184326,
+        0.7226389050483704
+      ],
+      "linear_vector_relative_error": 0.1950236972433043,
+      "angular_vector_relative_error": 0.10117643192873109
+    },
+    "negative": {
+      "position_samples": 400,
+      "attitude_samples": 400,
+      "expected_linear_m_s2": [
+        -0.6297510806379493,
+        0.31487554031897463,
+        -0.19376956327321518
+      ],
+      "observed_linear_m_s2": [
+        -0.5294733643531799,
+        0.4659452736377716,
+        -0.1403679996728897
+      ],
+      "expected_angular_rad_s2": [
+        -0.9768608303981656,
+        1.643521539774093,
+        -0.6684794597885051
+      ],
+      "observed_angular_rad_s2": [
+        -0.5511654019355774,
+        1.707462191581726,
+        -0.712659478187561
+      ],
+      "linear_vector_relative_error": 0.25884239982656676,
+      "angular_vector_relative_error": 0.21365151648446737
+    }
+  },
+  "acceptance": {
+    "dds_monotonic": true,
+    "causal_alignment": true,
+    "shadow_only": true,
+    "ned_position_axes": true,
+    "frd_attitude_and_acceleration": true,
+    "allocator_pairing": true,
+    "hover_force_and_motor_interface": true,
+    "nominal_torque_scale": true,
+    "positive_linear_sign_and_scale": true,
+    "positive_angular_sign_and_scale": true,
+    "negative_linear_sign_and_scale": true,
+    "negative_angular_sign_and_scale": true
+  }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="7" failures="0" disabled="0" errors="0" time="0.057" timestamp="2026-11-27T21:31:19" name="AllTests">
+  <testsuite name="EsoBoundaries" tests="6" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="ZeroTimestampAndRegressionLatch" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+    <testcase name="DuplicateReturnsCacheWithoutConsumingPayload" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+    <testcase name="PeriodWindowIsInclusiveAndOutOfRangeLatches" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+    <testcase name="NonfiniteInputLatchesAndResetRecovers" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+    <testcase name="InvalidConfigurationsNeverIntegrate" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+    <testcase name="ExtremeFiniteValuesRemainFinite" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoBoundaries" />
+  </testsuite>
+  <testsuite name="EsoPerformance" tests="1" failures="0" disabled="0" errors="0" time="0.057" timestamp="2026-11-27T21:31:19">
+    <testcase name="TwoHundredThousandUpdatesMeetAverageBudget" status="run" result="completed" time="0.057" timestamp="2026-11-27T21:31:19" classname="pregme_core.EsoPerformance" />
+  </testsuite>
+</testsuites>

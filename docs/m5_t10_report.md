@@ -6,7 +6,7 @@
 
 本次录制 160.85 s，共 192,437 条 ROS 消息，含 IMU、估计状态、原生推力／力矩、分配残差、四路电机、时钟和 PreGME 状态。Gazebo 位姿、转子关节速度和电机目标速度另存 CSV，仅供离线分析。关闭位姿、关节真值订阅后，两个 ESO 在 5 s 内继续积分 996 次。录包中模式 2 请求和 PreGME 控制输出均为 0。
 
-原始录包与 CSV 位于 `log/t10_x500`，离线结果为同目录的 `metrics.json`。本次 SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。
+原始录包、模型快照与配置清单已归档于 [docs/evidence/t10/x500-t10.tar.gz](evidence/t10/x500-t10.tar.gz)（归档 SHA-256：`25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1`），离线指标与哈希索引分别为 [docs/evidence/t10/metrics.json](evidence/t10/metrics.json) 与 [docs/evidence/t10/manifest.json](evidence/t10/manifest.json)。SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。干净检出无需依赖外部 `/home/ubuntu/PX4-Autopilot` 即可解压重算全部指标。
 
 ## DDS 时序与坐标
 
@@ -18,9 +18,9 @@
 | 姿态 ESO 实际匹配样本 | 力矩最大滞后 8 ms，p99 为 0 ms |
 | 两路同时有效的影子状态 | 6798／6800，匹配到的全部源样本均不晚于观测样本，均在 60 ms 配对窗内 |
 | 位置估计与真值逐轴方向 | NED 去偏置 RMSE 分别为 0.030、0.025、0.022 m，相关系数为 0.991、0.994、0.994 |
-| 姿态与 IMU | 转换 ENU／FLU 真值后，FRD→NED 姿态角差 p99 为 0.131 rad。水平悬停时 FRD 加速度中位数约为 `[-0.0014, 0.0004, -9.8004]` m/s² |
+| 姿态与 IMU | 转换 ENU／FLU 真值后，FRD→NED 姿态角差 p99 为 0.131 rad。地面静止段 FRD 比力中位数约为 `[-0.0003, 0.0005, -9.7944]` m/s²，水平悬停段中位数约为 `[-0.0014, 0.0004, -9.8004]` m/s²；`accelerometer_integral_dt` 中位数 4.0 ms，相对采样时间偏移 p99 为 0.0 ms，零回退、零削顶 |
 
-离线用 `[n,e,d]=[y,x,-z]` 将 ENU 转成 NED，用 `diag(1,-1,-1)` 转换 FLU／FRD。IMU 水平悬停读数为负 Z 的比力。位置 ESO 继续使用 EKF 的 NED 速度，重力作为模型项单独加入。重复、倒退、过期及 EKF 重置恢复语义由 C++ 和 ROS 回归覆盖。
+离线用 `[n,e,d]=[y,x,-z]` 将 ENU 转成 NED，用 `diag(1,-1,-1)` 转换 FLU／FRD。`sensor_combined.accelerometer_m_s2` 为机体系 FRD 比力 $R^\top(\dot{v}-g e_3)$，静止与水平悬停读数均为约 $-9.80\,\text{m/s}^2$ 的负 Z 比力。位置 ESO 继续维持以 EKF NED 速度为输入的公式，重力作为模型项单独加入；机载节点仅对 `sensor_combined` 做只读诊断记录，该通道断流仅清除诊断有效位，对两路 ESO 估计、状态有效性与安全门无任何影响。重复、倒退、过期及 EKF 重置恢复语义由 C++ 和 ROS 回归覆盖。
 
 ## 分配前后推力和力矩
 

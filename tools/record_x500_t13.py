@@ -20,6 +20,9 @@ TOPICS = [
     "/eso/pregme/status",
     "/eso/pregme/safety_event",
     "/eso/pregme/full_trace",
+    "/eso/pregme/full_trace_v2",
+    "/eso/pregme/full_limits",
+    "/eso/pregme/full_pairing",
     "/pregme_test/reference",
     "/pregme_test/position",
     "/clock",
@@ -48,6 +51,8 @@ TOPICS += [
         "vehicle_command_ack",
         "vehicle_land_detected",
         "vehicle_control_mode",
+        "vehicle_local_position_setpoint",
+        "sensor_combined",
     )
 ]
 
@@ -101,6 +106,12 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
         pose_enu=[0] * 6,
         hashes=hashes,
         firmware_sha256=digest(firmware),
+        node_binary_sha256=digest(ROOT / "install/pregme_control/lib/pregme_control/pregme_control_node"),
+        source_sha256={str(p.relative_to(ROOT)): digest(p)
+                       for folder in ("src", "config", "tools")
+                       for p in sorted((ROOT / folder).rglob("*"))
+                       if p.is_file() and p.suffix in (".cpp", ".hpp", ".msg", ".yaml", ".py", ".sh", ".txt")},
+        baseline_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         px4_head=subprocess.check_output(
             ["git", "-C", build.parent.parent, "rev-parse", "HEAD"], text=True
         ).strip(),

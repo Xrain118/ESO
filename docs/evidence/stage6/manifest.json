@@ -1,0 +1,29 @@
+{
+  "baseline_commit": "16e150b3ab626b1bd8c9fc255c644a3e62b85bb0",
+  "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "node_binary_sha256": "2bfbcced23a441bd20a0af2fe5daa4a573d96e7c24499169adea2b6bce83df77",
+  "firmware_binary_sha256": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+  "artifacts": {
+    "source.patch": "dcc05d6fdacd435e96ad90d81bbe68a1f391dca13b1ef4e0e2b8a012314be0bf",
+    "firmware.patch": "1c25e4c775a2dab07796feacb4ddea1e7df0e8a6ba7a3597db1c73398a12a50c",
+    "source.tar.gz": "bcffbf31e493bc3700b862cf924349d2b56d610b076c2246e28ac92cc909afd8"
+  },
+  "parameters_changed_in_stage6": false,
+  "validation": {
+    "build": 0,
+    "pytest": {
+      "exit_code": 0,
+      "passed": 135
+    },
+    "colcon": {
+      "exit_code": 0,
+      "passed": 77
+    },
+    "historical_t12": {
+      "exit_code": 0,
+      "flights": 7,
+      "metrics_identical": true
+    },
+    "firmware_build": 0
+  }
+}

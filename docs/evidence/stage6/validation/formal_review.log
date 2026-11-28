@@ -1,0 +1,21 @@
+Audited 1301/0: peak 0.488 deg
+Audited 1301/1: peak 0.280 deg
+Audited 1301/2: peak 0.220 deg
+Audited 1301/3: peak 0.337 deg
+Audited 1302/0: peak 0.336 deg
+Audited 1302/1: peak 0.310 deg
+Audited 1302/2: peak 0.262 deg
+Audited 1302/3: peak 0.302 deg
+Audited 1303/0: peak 13.167 deg
+Audited 1303/1: peak 15.777 deg
+Audited 1303/2: peak 13.096 deg
+Audited 1303/3: peak 27.627 deg
+Audited 1304/0: peak 10.132 deg
+Audited 1304/1: peak 13.275 deg
+Audited 1304/2: peak 6.100 deg
+Audited 1304/3: peak 8.211 deg
+Audited 1305/0: peak 2.609 deg
+Audited 1305/1: peak 10.553 deg
+Audited 1305/2: peak 8.310 deg
+Audited 1305/3: peak 2.473 deg
+Original T13 checks failed: [(1302, 3, 'external_torque_response')]

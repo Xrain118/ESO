@@ -10,6 +10,7 @@
 本用例使用未许可主动控制的参数配置。
 """
 
+import math
 import time
 import unittest
 from pathlib import Path
@@ -18,9 +19,10 @@ import launch
 import launch_ros.actions
 import launch_testing.actions
 import rclpy
-from eso_interfaces.msg import PregmeCorrection, PregmeStatus
+from eso_interfaces.msg import FullControlTraceV2, PregmeCorrection, PregmeStatus
 from px4_msgs.msg import ControlAllocatorStatus
 from px4_msgs.msg import OffboardControlMode
+from px4_msgs.msg import SensorCombined
 from px4_msgs.msg import VehicleAngularVelocity
 from px4_msgs.msg import VehicleAttitude
 from px4_msgs.msg import VehicleLocalPosition
@@ -64,8 +66,10 @@ class TestNodeSafety(unittest.TestCase):
         cls.node = rclpy.create_node("pregme_control_safety_test")
         # 计数节点向四个 /fmu/in 话题发布控制消息的次数；期望始终为 0。
         cls.output_counts = {"mode": 0, "thrust": 0, "torque": 0, "correction": 0}
-        # 缓存最新一条 PregmeStatus，供断言读取。
+        # 缓存最新一条 PregmeStatus 与 FullControlTraceV2，供断言读取。
         cls.latest_status = None
+        cls.latest_trace_v2 = None
+        cls.trace_v2_history = []
         cls.subscriptions = [
             cls.node.create_subscription(
                 PregmeCorrection, "/fmu/in/pregme_correction", lambda _: cls._increment("correction"), 10
@@ -93,6 +97,12 @@ class TestNodeSafety(unittest.TestCase):
                 "/eso/pregme/status",
                 cls._store_status,
                 10,
+            ),
+            cls.node.create_subscription(
+                FullControlTraceV2,
+                "/eso/pregme/full_trace_v2",
+                cls._store_trace_v2,
+                200,
             ),
         ]
         # 参数客户端用于运行期切换模式和验证启动期参数会被拒绝。
@@ -135,6 +145,11 @@ class TestNodeSafety(unittest.TestCase):
                 "/fmu/out/vehicle_torque_setpoint",
                 10,
             ),
+            "sensor_combined": cls.node.create_publisher(
+                SensorCombined,
+                "/fmu/out/sensor_combined",
+                10,
+            ),
         }
         # 单调递增的采样时间戳，满足节点的时间戳单调性要求。
         cls.sample_timestamp_us = 1_000_000
@@ -158,6 +173,11 @@ class TestNodeSafety(unittest.TestCase):
         cls.latest_status = message
 
     @classmethod
+    def _store_trace_v2(cls, message):
+        cls.latest_trace_v2 = message
+        cls.trace_v2_history.append(message)
+
+    @classmethod
     def _spin_until(cls, predicate, timeout_s=5.0):
         """以小步长 spin，直到谓词为真或超时。"""
         deadline = time.monotonic() + timeout_s
@@ -168,7 +188,7 @@ class TestNodeSafety(unittest.TestCase):
         return False
 
     @classmethod
-    def _publish_valid_inputs(cls, reference_valid=True, position_reset_counter=0):
+    def _publish_valid_inputs(cls, reference_valid=True, position_reset_counter=0, publish_imu=True):
         """注入一组全部健康、时间戳统一递增的 PX4 输入。
 
         每个字段都按节点的 valid 判据填写：位置/速度四个有效位为真、
@@ -238,12 +258,21 @@ class TestNodeSafety(unittest.TestCase):
         native_torque.xyz = [0.0, 0.0, 0.0]
         cls.input_publishers["native_torque"].publish(native_torque)
 
+        if publish_imu:
+            imu = SensorCombined()
+            imu.timestamp = timestamp
+            imu.accelerometer_timestamp_relative = -1000
+            imu.accelerometer_m_s2 = [0.0, 0.0, -9.80665]
+            imu.accelerometer_integral_dt = 4000
+            imu.accelerometer_clipping = 0
+            cls.input_publishers["sensor_combined"].publish(imu)
+
     @classmethod
-    def _spin_with_inputs(cls, duration_s, reference_valid=True, position_reset_counter=0):
+    def _spin_with_inputs(cls, duration_s, reference_valid=True, position_reset_counter=0, publish_imu=True):
         """在指定时长内持续注入健康输入，避免节点超时进入故障状态。"""
         deadline = time.monotonic() + duration_s
         while time.monotonic() < deadline:
-            cls._publish_valid_inputs(reference_valid, position_reset_counter)
+            cls._publish_valid_inputs(reference_valid, position_reset_counter, publish_imu)
             rclpy.spin_once(cls.node, timeout_sec=0.02)
 
     @classmethod
@@ -341,6 +370,60 @@ class TestNodeSafety(unittest.TestCase):
             and self.latest_status.position_eso_timestamp_sample == 0
             and self.latest_status.attitude_eso_timestamp_sample == 0
         ))
+
+    def test_shadow_candidate_and_imu_diagnostic_isolation(self):
+        """模式 1 有效参考产生有限候选控制量，缺少参考时候选无效但 ESO 持续更新，且 IMU 诊断断流不影响安全状态。"""
+        response = self._set_mode_and_enable(1)
+        self.assertTrue(all(result.successful for result in response.results))
+        self.trace_v2_history.clear()
+        self._spin_with_inputs(0.5, reference_valid=True, publish_imu=True)
+        valid_traces = [m for m in self.trace_v2_history if m.mode == 1 and m.candidate_valid]
+        self.assertGreater(len(valid_traces), 5)
+        sample = valid_traces[-1]
+        self.assertFalse(sample.sent)
+        self.assertTrue(sample.imu_valid)
+        self.assertAlmostEqual(sample.imu_specific_force_frd_m_s2[2], -9.80665, places=4)
+        self.assertTrue(all(math.isfinite(v) for v in sample.force_ned_n))
+        self.assertTrue(all(math.isfinite(v) for v in sample.torque_frd_nm))
+        self.assertTrue(all(math.isfinite(v) for v in sample.position_sliding_ned_m_s))
+        self.assertTrue(all(math.isfinite(v) for v in sample.attitude_sliding_per_s))
+        self.assertGreater(sample.candidate_wrench[3], 0.0)
+        repo_root = Path(__file__).resolve().parents[3]
+        import sys
+        sys.path.insert(0, str(repo_root / "tools"))
+        from analyze_full_trace import verify_full_trace_v2
+        shadow_cfg = {
+            "mass_kg": 2.0643,
+            "inertia_diagonal_kg_m2": [0.0239, 0.0238, 0.0440],
+            "thrust_n_per_unit": 27.8,
+            "torque_nm_per_unit": [5.5, 5.5, 0.72],
+            "thrust_limit": 0.89,
+            "torque_limit": [0.06, 0.06, 0.035],
+            "thrust_rate_per_s": 1.6,
+            "torque_rate_per_s": [3.0, 3.0, 1.0],
+        }
+        trace_summary = verify_full_trace_v2(
+            [m for m in self.trace_v2_history if m.mode == 1], shadow_cfg, expected_mode=1
+        )
+        self.assertGreater(trace_summary["valid_candidate_samples"], 5)
+        self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
+
+        # Drop reference AND stop sensor_combined (> state_timeout_ms = 800 ms):
+        # candidate must become invalid and imu_valid must drop, while both ESOs keep integrating with zero faults.
+        eso_before = self.latest_status.eso_update_count
+        self.trace_v2_history.clear()
+        self._spin_with_inputs(1.1, reference_valid=False, publish_imu=False)
+        self.assertGreater(self.latest_status.eso_update_count, eso_before + 20)
+        self.assertEqual(self.latest_status.active_mode, 1)
+        self.assertEqual(self.latest_status.fault_flags, 0)
+        self.assertEqual(self.latest_status.position_eso_status, 1)
+        self.assertEqual(self.latest_status.attitude_eso_status, 1)
+        tail = [m for m in self.trace_v2_history if m.mode == 1][-1]
+        self.assertFalse(tail.candidate_valid)
+        self.assertFalse(tail.sent)
+        self.assertFalse(tail.imu_valid)
+        self.assertTrue(tail.position_eso_valid and tail.attitude_eso_valid)
+        self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
 
     def test_startup_only_parameter_is_rejected(self):
         """运行期修改启动期参数（如 state_timeout_ms）必须被参数回调拒绝。"""

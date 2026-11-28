@@ -245,13 +245,26 @@ def check_allocation(data, mode, t0, cfg, test):
     return nominated, alloc, axes, delta, limits
 
 
-def observer_curves(data, nominated, mode, t0, test):
-    mode3trace = data["/eso/pregme/full_trace"]
+def observer_curves(data, nominated, mode, t0, test, cfg=None):
+    from analyze_full_trace import read_trace_stream, verify_full_trace_v2
+
+    trace_version, mode3trace = read_trace_stream(data)
+    if trace_version == "v2":
+        mode3trace = [r for r in mode3trace if r.mode == mode and r.candidate_valid]
     eso = np.full((len(GRID), 6), np.nan)
     sliding = np.full_like(eso, np.nan)
     margin = np.full((len(GRID), 2), np.nan)
     if mode == 3:
         test("full_trace", len(mode3trace) > 300)
+        if trace_version == "v2" and cfg is not None:
+            verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=3)
+            test(
+                "mode3_status_eso_timestamps",
+                all(
+                    r.position_eso_timestamp_sample > 0 and r.attitude_eso_timestamp_sample > 0
+                    for r in nominated
+                ),
+            )
         eso = sample(
             mode3trace,
             "timestamp_sample",
@@ -273,6 +286,8 @@ def observer_curves(data, nominated, mode, t0, test):
     elif mode in (1, 2):
         observed = [r for r in nominated if r.position_eso_status == 1 and r.attitude_eso_status == 1]
         test("shadow_eso", len(observed) > 0.8 * len(nominated))
+        if mode == 1 and trace_version == "v2" and cfg is not None:
+            verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=1)
         if observed:
             eso = sample(
                 observed,
@@ -469,9 +484,12 @@ def replay(directory):
     def test(name, condition):
         checks[name] = bool(condition)
 
-    cfg = yaml.safe_load((directory / "profile.yaml").read_text())["pregme_control"]["ros__parameters"][
-        "full_control"
+    raw_profile = yaml.safe_load((directory / "profile.yaml").read_text())["pregme_control"][
+        "ros__parameters"
     ]
+    cfg = raw_profile["full_control"]
+    from profile_hash import compute_profile_hash
+    expected_sha, expected_watermark = compute_profile_hash(raw_profile)
     params = dict(line.split() for line in (directory / "px4_params.txt").read_text().splitlines())
     test(
         "x500_allocator",
@@ -489,7 +507,17 @@ def replay(directory):
         ]
         == [4001, 0, 4, 2, 1, 4, manifest.get("offboard_loss_s", 0.5)],
     )
-    test("fixture_hash", manifest["hashes"]["profile"] == digest(directory / "profile.yaml"))
+    test(
+        "fixture_hash",
+        manifest["hashes"]["profile"] == digest(directory / "profile.yaml")
+        and (raw_profile["fixture"]["parameter_set_sha256"], raw_profile["fixture"]["watermark"])
+        == (expected_sha, expected_watermark)
+        and bool(data[STATUS])
+        and all(
+            (s.parameter_set_sha256, s.fixture_watermark) == (expected_sha, expected_watermark)
+            for s in data[STATUS]
+        ),
+    )
     phases = f["phases_us"]
     load_jitter = max(abs((phases[f"load_{i}"] - t0) * 1e-6 - row[0]) for i, row in enumerate(LOADS))
     test(
@@ -580,9 +608,24 @@ def replay(directory):
                 and latch.fault_flags & latch.FAULT_CONTROL_COMPUTATION
                 and any("envelope" in stage for stage in rejected_stages)
             )
+            # Stage 4 intentionally expires the causal position input before the
+            # legacy position watchdog. Require the actual accepted/rejected
+            # pairing boundary, not just a generic computation-failure flag.
+            from x500_recovery import position_expiry_evidence
+            causal_position_expired = (
+                f["fault"] == "drop_position" and mode == 3 and latch
+                and latch.fault_flags & latch.FAULT_OBSERVER_TIMING
+                and latch.fault_flags & latch.FAULT_CONTROL_COMPUTATION
+                and position_expiry_evidence(
+                    latch.timestamp, latch.angular_velocity_timestamp_sample,
+                    latch.local_position_timestamp_sample, data["/eso/pregme/full_pairing"],
+                    fault_time, cfg.get("input_match_tolerance_us", 0),
+                )
+            )
             test(
                 "fault_class",
-                latch and (latch.fault_flags & expected or observer_expired or envelope_rejected),
+                latch and (latch.fault_flags & expected or observer_expired or envelope_rejected
+                           or causal_position_expired),
             )
             test(
                 "fault_event_recorded",
@@ -626,7 +669,7 @@ def replay(directory):
             and land
             and 0 < (land.timestamp - phases["mission_loss"]) * 1e-6 < 1.5,
         )
-    eso, sliding, margin = observer_curves(data, nominated, mode, t0, test)
+    eso, sliding, margin = observer_curves(data, nominated, mode, t0, test, cfg)
     resource = np.asarray(f["resource"])
     cpu = 100 * np.diff(resource[:, 2]) / np.diff(resource[:, 1])
     cpu_grid = np.interp(GRID, (resource[1:, 0] - t0) * 1e-6, cpu)

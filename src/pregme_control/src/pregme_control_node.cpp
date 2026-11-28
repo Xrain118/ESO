@@ -30,6 +30,7 @@
 #include <rclcpp/qos.hpp>
 
 #include <eso_interfaces/msg/full_control_trace.hpp>
+#include <eso_interfaces/msg/full_control_trace_v2.hpp>
 #include <eso_interfaces/msg/full_control_limits.hpp>
 #include <eso_interfaces/msg/full_control_pairing.hpp>
 #include <eso_interfaces/msg/pregme_status.hpp>
@@ -47,6 +48,7 @@
 #include <pregme_core/types.hpp>
 #include <px4_msgs/msg/control_allocator_status.hpp>
 #include <px4_msgs/msg/offboard_control_mode.hpp>
+#include <px4_msgs/msg/sensor_combined.hpp>
 #include <px4_msgs/msg/vehicle_angular_velocity.hpp>
 #include <px4_msgs/msg/vehicle_attitude.hpp>
 #include <px4_msgs/msg/vehicle_control_mode.hpp>
@@ -97,8 +99,37 @@ public:
     full_ready_ = pregme::algorithm_ready(full_config);
     if (full_ready_) {
       controller_.emplace(full_config);
+      shadow_candidate_controller_.emplace(full_config);
     } else if (full_config.mass_kg != 0.0 || config_.mode == 3) {
       RCLCPP_ERROR(get_logger(), "Full control needs valid vehicle calibration and limits");
+    }
+    if (!shadow_candidate_controller_ && shadow_) {
+      auto candidate_config = full_config;
+      candidate_config.mass_kg = calibration_.mass_kg;
+      candidate_config.inertia_frd_kg_m2 = calibration_.inertia_frd_kg_m2;
+      candidate_config.thrust_n_per_unit = calibration_.thrust_n_per_unit;
+      candidate_config.torque_nm_per_unit = calibration_.torque_nm_per_unit;
+      candidate_config.derivative_cutoff_hz = config_.desired_attitude_derivative_cutoff_hz;
+      candidate_config.input_match_tolerance_us = shadow_match_tolerance_us_;
+      candidate_config.position.eso = shadow_position_eso_;
+      candidate_config.attitude.eso = shadow_attitude_eso_;
+      if (candidate_config.thrust_limit <= 0.0) {
+        candidate_config.thrust_limit = 0.89;
+        candidate_config.torque_limit = {0.06, 0.06, 0.035};
+        candidate_config.thrust_rate_per_s = 1.6;
+        candidate_config.torque_rate_per_s = {3.0, 3.0, 1.0};
+      }
+      if (pregme::is_valid(candidate_config)) {
+        shadow_candidate_controller_.emplace(candidate_config);
+      }
+    }
+    diagnostics_sensor_combined_topic_ = declare_parameter<std::string>(
+      "diagnostics.sensor_combined_topic", "/fmu/out/sensor_combined");
+    if (diagnostics_sensor_combined_topic_.size() <= 1U ||
+      diagnostics_sensor_combined_topic_.front() != '/' ||
+      diagnostics_sensor_combined_topic_.find(' ') != std::string::npos)
+    {
+      throw std::invalid_argument("diagnostics.sensor_combined_topic must be an absolute ROS topic");
     }
     hover_config_.enabled = declare_parameter<bool>("hover_handover.enabled", false);
     if (hover_config_.enabled && (!full_ready_ || !use_sim_time_ || !config_.allow_placeholder_in_sitl)) {
@@ -158,6 +189,9 @@ public:
     native_torque_sub_ = create_subscription<px4_msgs::msg::VehicleTorqueSetpoint>(
       config_.native_torque_topic, sensor_qos,
       std::bind(&PregmeControlNode::on_native_torque, this, std::placeholders::_1));
+    sensor_combined_sub_ = create_subscription<px4_msgs::msg::SensorCombined>(
+      diagnostics_sensor_combined_topic_, sensor_qos,
+      std::bind(&PregmeControlNode::on_sensor_combined, this, std::placeholders::_1));
 
     control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
       "/fmu/out/vehicle_control_mode", sensor_qos,
@@ -192,6 +226,7 @@ public:
     pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
     limits_pub_ = create_publisher<eso_interfaces::msg::FullControlLimits>("/eso/pregme/full_limits", 10);
     trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
+    trace_v2_pub_ = create_publisher<eso_interfaces::msg::FullControlTraceV2>("/eso/pregme/full_trace_v2", 10);
     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
@@ -349,6 +384,9 @@ private:
       throw std::invalid_argument("shadow ESO requires valid gains and a watermarked calibration");
     }
     calibration_ = shadow_config.calibration;
+    shadow_match_tolerance_us_ = shadow_config.match_tolerance_us;
+    shadow_position_eso_ = shadow_config.position;
+    shadow_attitude_eso_ = shadow_config.attitude;
     shadow_.emplace(shadow_config);
   }
 
@@ -467,7 +505,9 @@ private:
            name == "allow_placeholder_in_sitl" || name == "simulation_clock_timeout_ms" ||
            name == "simulation_time_tolerance_ms" || name == "use_sim_time" ||
            name.rfind("topics.", 0) == 0 || name.rfind("fixture.", 0) == 0 ||
-           name.rfind("bounded.", 0) == 0 || name.rfind("full_control.", 0) == 0 || name.rfind("shadow.", 0) == 0;
+           name.rfind("bounded.", 0) == 0 || name.rfind("full_control.", 0) == 0 ||
+           name.rfind("shadow.", 0) == 0 || name.rfind("diagnostics.", 0) == 0 ||
+           name.rfind("hover_handover.", 0) == 0;
   }
 
   // ROS 参数热更新回调。采用「先全部校验、再一次性提交」的两阶段策略：
@@ -511,9 +551,12 @@ private:
     }
 
     // 全部校验通过后一次性提交到原子变量。
-    if (shadow_ && mode != requested_mode_.load()) {
-      shadow_->reset();
-      last_shadow_status_ns_ = 0;
+    if (mode != requested_mode_.load()) {
+      if (shadow_) {
+        shadow_->reset();
+        last_shadow_status_ns_ = 0;
+      }
+      reset_shadow_candidate(true);
     }
     if (mode != 2) {
       bounded_session_ = 0;
@@ -601,6 +644,14 @@ private:
     native_torque_timestamp_.reset();
     simulation_clock_guard_.reset();
     if (shadow_) {shadow_->reset();}
+    reset_shadow_candidate(true);
+    imu_timestamp_.reset();
+    imu_valid_ = false;
+    imu_received_ns_ = 0;
+    imu_sample_us_ = 0;
+    imu_integral_dt_us_ = 0;
+    imu_clipping_ = 0;
+    imu_specific_force_frd_ = {};
     applied_ = eso_interfaces::msg::PregmeAllocation{};
     applied_ns_ = 0;
     bounded_session_ = 0;
@@ -696,10 +747,15 @@ private:
       pending_event_source_ = EventSource::LocalPosition;
       reentry_required_ = true;
       if (shadow_) {shadow_->reset();}
+      reset_shadow_candidate(true);
       return;
     }
     if (controller_ && local_valid_) {
       controller_->record_position(state_.position_ned, state_.velocity_ned, message->timestamp_sample);
+    }
+    if (shadow_candidate_controller_ && local_valid_) {
+      shadow_candidate_controller_->record_position(
+        state_.position_ned, state_.velocity_ned, message->timestamp_sample);
     }
     if (auto * shadow = active_shadow()) {
       if (local_valid_) {
@@ -740,11 +796,16 @@ private:
       pending_event_source_ = EventSource::Attitude;
       reentry_required_ = true;
       if (shadow_) {shadow_->reset();}
+      reset_shadow_candidate(true);
     }
     attitude_reset_counter_ = message->quat_reset_counter;
     attitude_reset_initialized_ = true;
     if (controller_ && attitude_valid_) {
       controller_->record_attitude(state_.attitude_wxyz, message->timestamp_sample);
+    }
+    if (shadow_candidate_controller_ && attitude_valid_) {
+      shadow_candidate_controller_->record_attitude(
+        state_.attitude_wxyz, message->timestamp_sample);
     }
     if (auto * shadow = active_shadow()) {
       if (attitude_valid_) {
@@ -776,6 +837,9 @@ private:
       } else {
         shadow->invalidate_attitude(pregme::EsoStatus::NonfiniteInput);
       }
+    }
+    if (requested_mode_.load() == 1) {
+      update_shadow_candidate(angular_velocity_received_ns_);
     }
     if (controller_ && (requested_mode_.load() == 3 || hover_config_.enabled)) {
       tick();
@@ -899,6 +963,7 @@ private:
     native_thrust_history_.record({state_.native_thrust_setpoint_frd, message->timestamp},
       message->timestamp_sample, native_thrust_received_ns_);
     refresh_native_pair(message->timestamp_sample);
+    record_shadow_fallback_pair(message->timestamp_sample);
     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
       if (native_thrust_valid_) {
         shadow->record_thrust(
@@ -926,6 +991,7 @@ private:
     native_torque_history_.record({state_.native_torque_setpoint_frd, message->timestamp},
       message->timestamp_sample, native_torque_received_ns_);
     refresh_native_pair(message->timestamp_sample);
+    record_shadow_fallback_pair(message->timestamp_sample);
     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
       if (native_torque_valid_) {
         shadow->record_torque(
@@ -934,6 +1000,46 @@ private:
         shadow->clear_torque(pregme::EsoStatus::NonfiniteInput);
       }
     }
+  }
+
+  // 只读机载比力诊断（sensor_combined）。位置 ESO 维持速度输入公式，本通道
+  // 断流或异常只清除 imu_valid_，不触发任何安全门故障或观测器复位。
+  void on_sensor_combined(const px4_msgs::msg::SensorCombined::SharedPtr message)
+  {
+    if (message->timestamp == 0 ||
+      message->accelerometer_timestamp_relative ==
+      px4_msgs::msg::SensorCombined::RELATIVE_TIMESTAMP_INVALID)
+    {
+      imu_valid_ = false;
+      return;
+    }
+    const std::int64_t signed_sample = static_cast<std::int64_t>(message->timestamp) +
+      static_cast<std::int64_t>(message->accelerometer_timestamp_relative);
+    if (signed_sample <= 0) {
+      imu_valid_ = false;
+      return;
+    }
+    const auto sample_us = static_cast<std::uint64_t>(signed_sample);
+    const auto stamp_result = imu_timestamp_.observe(sample_us);
+    if (stamp_result == pregme::TimestampResult::InvalidZero ||
+      stamp_result == pregme::TimestampResult::Regression)
+    {
+      imu_valid_ = false;
+      return;
+    }
+    if (!pregme::timestamp_is_new(stamp_result)) {
+      return;
+    }
+    if (!finite3(message->accelerometer_m_s2)) {
+      imu_valid_ = false;
+      return;
+    }
+    imu_received_ns_ = steady_now_ns();
+    imu_sample_us_ = sample_us;
+    imu_integral_dt_us_ = message->accelerometer_integral_dt;
+    imu_clipping_ = message->accelerometer_clipping;
+    imu_specific_force_frd_ = message->accelerometer_m_s2;
+    imu_valid_ = true;
   }
 
   // 把各通道 valid 布尔值打包成 PregmeStatus.validity_flags 位掩码，
@@ -1027,6 +1133,11 @@ private:
       } else {
         shadow_->expire(now_ns);
       }
+    }
+    if (!shadow_requested) {
+      reset_shadow_candidate(false);
+    } else if (allocation_only_) {
+      reset_shadow_candidate(true);
     }
     const bool output_requested = enable_control_output_.load();
     if ((!full_requested || !output_requested) && prepared_since_ns_ != 0) {
@@ -1182,6 +1293,9 @@ private:
       command.torque_frd = message.final_torque;
       command.valid = true;
       controller_->record_applied(command, message.timestamp);
+      if (!shadow_ && shadow_candidate_controller_ && requested_mode_.load() == 1) {
+        shadow_candidate_controller_->record_applied(command, message.timestamp);
+      }
     }
     native_allocation_history_.record(message, message.timestamp_sample, applied_ns_);
     refresh_native_pair(message.timestamp_sample);
@@ -1291,6 +1405,231 @@ private:
     msg.sustained = full_result_.limits.sustained;
     msg.sent = sent;
     limits_pub_->publish(msg);
+  }
+
+  void publish_trace_v2(
+    std::uint8_t mode, std::uint64_t sample_us, const pregme::FullControlResult & res,
+    bool candidate_valid, bool sent, std::int64_t now_ns)
+  {
+    if (trace_v2_pub_->get_subscription_count() == 0) {
+      return;
+    }
+    eso_interfaces::msg::FullControlTraceV2 msg{};
+    msg.timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
+    msg.timestamp_sample = sample_us;
+    msg.mode = mode;
+    msg.candidate_valid = candidate_valid;
+    msg.sent = sent;
+    msg.dt_s = res.dt_s;
+    msg.elapsed_s = res.elapsed_s;
+    const auto & s = candidate_valid ? res.aligned_state : state_;
+    msg.position_sample = s.local_position_timestamp_sample_us;
+    msg.attitude_sample = s.attitude_timestamp_sample_us;
+    for (std::size_t i = 0; i < 3; ++i) {
+      msg.position_ned_m[i] = s.position_ned[i];
+      msg.velocity_ned_m_s[i] = s.velocity_ned[i];
+      msg.angular_velocity_frd_rad_s[i] = s.angular_velocity_frd[i];
+    }
+    for (std::size_t i = 0; i < 4; ++i) {
+      msg.attitude_wxyz[i] = s.attitude_wxyz[i];
+    }
+    msg.reference_timestamp = res.reference.timestamp_us;
+    msg.reference_position_ned_m = res.reference.position_ned_m;
+    msg.reference_velocity_ned_m_s = res.reference.velocity_ned_m_s;
+    msg.reference_acceleration_ned_m_s2 = res.reference.acceleration_ned_m_s2;
+    msg.reference_yaw_ned_rad = res.reference.yaw_ned_rad;
+    msg.reference_yawspeed_ned_rad_s = res.reference.yawspeed_ned_rad_s;
+
+    const auto & p = res.position_pairing;
+    msg.position_eso_status = static_cast<std::uint8_t>(p.estimate.status);
+    msg.position_eso_valid = p.estimate.valid;
+    msg.position_eso_integrated = p.estimate.integrated;
+    if (p.measurement_us != 0) {
+      msg.position_sample = p.measurement_us;
+    }
+    msg.position_orientation_sample = p.orientation_us;
+    msg.position_input_first = p.input_first_us;
+    msg.position_input_last = p.input_last_us;
+    msg.position_eso_dt_s = p.dt_s;
+    msg.position_eso_h_ned_m_s = p.estimate.estimate.h;
+    msg.position_eso_innovation_ned_m_s = p.estimate.estimate.innovation;
+    msg.position_disturbance_ned_m_s2 = p.estimate.estimate.disturbance_hat;
+
+    const auto & a = res.attitude_pairing;
+    msg.attitude_eso_status = static_cast<std::uint8_t>(a.estimate.status);
+    msg.attitude_eso_valid = a.estimate.valid;
+    msg.attitude_eso_integrated = a.estimate.integrated;
+    msg.attitude_input_first = a.input_first_us;
+    msg.attitude_input_last = a.input_last_us;
+    msg.attitude_eso_dt_s = a.dt_s;
+    msg.attitude_eso_h_frd_rad_s = a.estimate.estimate.h;
+    msg.attitude_eso_innovation_frd_rad_s = a.estimate.estimate.innovation;
+    msg.attitude_disturbance_frd_rad_s2 = a.estimate.estimate.disturbance_hat;
+
+    msg.position_error_ned_m = res.position_error;
+    msg.velocity_error_ned_m_s = res.velocity_error;
+    msg.position_envelope_m = res.position_envelope;
+    msg.position_envelope_margin_m = res.position_margin;
+    msg.position_beta0_m = res.position_beta0;
+    msg.position_beta_dot0_m_s = res.position_beta_dot0;
+    msg.position_beta_m = res.position_beta;
+    msg.position_beta_dot_m_s = res.position_beta_dot;
+    msg.position_beta_ddot_m_s2 = res.position_beta_ddot;
+    msg.position_sliding_ned_m_s = res.position_sliding;
+
+    msg.desired_quaternion_wxyz = res.desired_quaternion_wxyz;
+    msg.desired_omega_frd_rad_s = res.desired_omega;
+    msg.desired_omega_dot_frd_rad_s2 = res.desired_omega_dot;
+    msg.attitude_error_qv = res.attitude_error_qv;
+    msg.attitude_error_qv_dot_per_s = res.attitude_error_qv_dot;
+    msg.attitude_envelope = res.attitude_envelope;
+    msg.attitude_envelope_margin = res.attitude_margin;
+    msg.attitude_beta0 = res.attitude_beta0;
+    msg.attitude_beta_dot0_per_s = res.attitude_beta_dot0;
+    msg.attitude_beta = res.attitude_beta;
+    msg.attitude_beta_dot_per_s = res.attitude_beta_dot;
+    msg.attitude_beta_ddot_per_s2 = res.attitude_beta_ddot;
+    msg.attitude_sliding_per_s = res.attitude_sliding;
+
+    msg.force_ned_n = res.force_ned_n;
+    msg.torque_frd_nm = res.torque_frd_nm;
+    msg.previous_wrench = {
+      res.previous_command.torque_frd[0], res.previous_command.torque_frd[1],
+      res.previous_command.torque_frd[2], -res.previous_command.thrust_frd[2]};
+    msg.raw_wrench = res.limits.raw;
+    msg.candidate_wrench = {
+      res.command.torque_frd[0], res.command.torque_frd[1],
+      res.command.torque_frd[2], -res.command.thrust_frd[2]};
+    msg.limit_flags = res.limits.flags;
+    msg.sustained_clip_flags = res.limits.sustained;
+    msg.fault_flags = res.failure_fault;
+
+    const bool imu_fresh = imu_valid_ && imu_received_ns_ > 0 &&
+      now_ns - imu_received_ns_ <= config_.state_timeout_ms * 1000000LL;
+    msg.imu_valid = imu_fresh;
+    msg.imu_sample = imu_fresh ? imu_sample_us_ : 0;
+    msg.imu_integral_dt_us = imu_fresh ? imu_integral_dt_us_ : 0;
+    msg.imu_clipping = imu_fresh ? imu_clipping_ : 0;
+    msg.imu_specific_force_frd_m_s2 = imu_fresh ?
+      imu_specific_force_frd_ : std::array<float, 3>{};
+    trace_v2_pub_->publish(msg);
+  }
+
+  void record_shadow_fallback_pair(std::uint64_t sample)
+  {
+    if (shadow_ || !shadow_candidate_controller_ || requested_mode_.load() != 1) {
+      return;
+    }
+    const auto * t = native_thrust_history_.aligned(sample, 0);
+    const auto * q = native_torque_history_.aligned(sample, 0);
+    if (!t || !q || !finite3(t->value.xyz) || !finite3(q->value.xyz)) {
+      return;
+    }
+    pregme::ControlOutput native{t->value.xyz, q->value.xyz, true};
+    shadow_candidate_controller_->record_applied(native, sample);
+  }
+
+  void reset_shadow_candidate(bool reset_fallback_observers)
+  {
+    if (shadow_candidate_controller_) {
+      shadow_candidate_controller_->reset_tracking();
+      if (reset_fallback_observers && !shadow_) {
+        shadow_candidate_controller_->reset_observers();
+        shadow_fallback_obs_ = {};
+      }
+    }
+    shadow_candidate_valid_ = false;
+    shadow_candidate_result_ = {};
+    last_shadow_candidate_sample_us_ = 0;
+  }
+
+  void update_shadow_candidate(std::int64_t now_ns)
+  {
+    if (!shadow_candidate_controller_ || allocation_only_) {
+      reset_shadow_candidate(false);
+      return;
+    }
+    const auto sample_us = state_.angular_velocity_timestamp_sample_us;
+    if (sample_us == 0 || sample_us == last_shadow_candidate_sample_us_) {
+      return;
+    }
+    last_shadow_candidate_sample_us_ = sample_us;
+
+    const auto timeout_ns = config_.state_timeout_ms * 1000000LL;
+    const auto recent = [now_ns, timeout_ns](std::int64_t received_ns) {
+        return received_ns > 0 && now_ns - received_ns <= timeout_ns;
+      };
+
+    pregme::ObserverPairing pos_obs{};
+    pregme::ObserverPairing att_obs{};
+    if (auto * shadow = active_shadow()) {
+      shadow->expire(now_ns);
+      const auto & p = shadow->position();
+      const auto & a = shadow->attitude();
+      pos_obs = {
+        p.update, p.timestamp_sample_us, p.orientation_sample_us,
+        p.actuation_sample_us, p.actuation_sample_us, p.dt_s};
+      att_obs = {
+        a.update, a.timestamp_sample_us, 0,
+        a.actuation_sample_us, a.actuation_sample_us, a.dt_s};
+    } else if (local_valid_ && attitude_valid_ && angular_velocity_valid_ &&
+      recent(local_received_ns_) && recent(attitude_received_ns_) &&
+      recent(angular_velocity_received_ns_) && !any_timestamp_fault(true, false) &&
+      pending_reset_reason_flags_ == pregme::ResetNone)
+    {
+      if (!shadow_candidate_controller_->observe(state_, shadow_fallback_obs_)) {
+        shadow_candidate_controller_->reset_observers();
+        shadow_fallback_obs_ = {};
+        ++shadow_fallback_fault_count_;
+      } else {
+        shadow_fallback_update_count_ +=
+          static_cast<std::uint32_t>(shadow_fallback_obs_.position_pairing.estimate.integrated) +
+          static_cast<std::uint32_t>(shadow_fallback_obs_.attitude_pairing.estimate.integrated);
+      }
+      pos_obs = shadow_fallback_obs_.position_pairing;
+      att_obs = shadow_fallback_obs_.attitude_pairing;
+    }
+
+    const bool state_ok = local_valid_ && attitude_valid_ && angular_velocity_valid_ &&
+      recent(local_received_ns_) && recent(attitude_received_ns_) &&
+      recent(angular_velocity_received_ns_) && !any_timestamp_fault(true, false) &&
+      pending_reset_reason_flags_ == pregme::ResetNone;
+    const bool ref_ok = reference_valid_ && !reference_timestamp_.fault_latched() &&
+      recent(reference_received_ns_) && state_.reference_timestamp_us != 0;
+
+    if (!state_ok || !ref_ok || !pos_obs.estimate.valid || !att_obs.estimate.valid) {
+      shadow_candidate_controller_->reset_tracking();
+      shadow_candidate_valid_ = false;
+      shadow_candidate_result_ = {};
+      shadow_candidate_result_.position_pairing = pos_obs;
+      shadow_candidate_result_.attitude_pairing = att_obs;
+      if (!ref_ok) {
+        shadow_candidate_result_.failure_fault |= pregme::FaultReference;
+      }
+      if (!pos_obs.estimate.valid || !att_obs.estimate.valid) {
+        shadow_candidate_result_.failure_fault |= pregme::FaultObserverTiming;
+      }
+      publish_trace_v2(
+        eso_interfaces::msg::FullControlTraceV2::MODE_SHADOW, sample_us,
+        shadow_candidate_result_, false, false, now_ns);
+      return;
+    }
+
+    pregme::PositionReference ref{};
+    for (std::size_t i = 0; i < 3; ++i) {
+      ref.position_ned_m[i] = state_.reference_position_ned[i];
+      ref.velocity_ned_m_s[i] = state_.reference_velocity_ned[i];
+      ref.acceleration_ned_m_s2[i] = state_.reference_acceleration_ned[i];
+    }
+    ref.yaw_ned_rad = state_.reference_yaw_ned;
+    ref.yawspeed_ned_rad_s = state_.reference_yawspeed_ned;
+    ref.timestamp_us = state_.reference_timestamp_us;
+
+    shadow_candidate_valid_ = shadow_candidate_controller_->evaluate_candidate(
+      state_, ref, pos_obs, att_obs, shadow_candidate_result_);
+    publish_trace_v2(
+      eso_interfaces::msg::FullControlTraceV2::MODE_SHADOW, sample_us,
+      shadow_candidate_result_, shadow_candidate_valid_, false, now_ns);
   }
 
   void publish_pairing(std::uint64_t stamp, bool sent)
@@ -1528,8 +1867,14 @@ private:
       return;
     }
     const bool computed = controller_->step({state_, landed_, static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000)}, full_result_);
+    full_eso_update_count_ +=
+      static_cast<std::uint32_t>(full_result_.position_pairing.estimate.integrated) +
+      static_cast<std::uint32_t>(full_result_.attitude_pairing.estimate.integrated);
     publish_pairing(sample_us, computed && decision.publish_control && full_result_.command.valid);
     if (!computed) {
+      if ((full_result_.failure_fault & pregme::FaultObserverTiming) != 0U) {
+        ++full_eso_fault_count_;
+      }
       RCLCPP_WARN(
         get_logger(), "PreGME rejected a control sample (%s); stopping Offboard output",
         full_result_.failure_stage);
@@ -1541,6 +1886,9 @@ private:
       if (full_result_.limits.sustained != 0) {
         publish_limits(sample_us, false);
       }
+      publish_trace_v2(
+        eso_interfaces::msg::FullControlTraceV2::MODE_FULL_CONTROL, sample_us,
+        full_result_, false, false, now_ns);
       reset_full_control();
       return;
     }
@@ -1558,6 +1906,9 @@ private:
         trace.attitude_disturbance_frd_rad_s2 = full_result_.attitude_disturbance;
         trace_pub_->publish(trace);
       }
+      publish_trace_v2(
+        eso_interfaces::msg::FullControlTraceV2::MODE_FULL_CONTROL, sample_us,
+        full_result_, true, true, now_ns);
       last_controller_sample_us_ = sample_us;
       if (!control_active_) {
         first_output_ns_ = now_ns;
@@ -1589,7 +1940,8 @@ private:
     message.algorithm_ready = decision.requested_mode == pregme::Mode::BoundedCompensation ? bounded_enabled_ : full_ready_;
     message.input_valid = decision.inputs_valid;
     message.output_enabled = decision.publish_control;
-    message.has_placeholder = config_.has_placeholder;
+    message.has_placeholder = config_.has_placeholder ||
+      (decision.requested_mode == pregme::Mode::FullControl && full_ready_);
     message.simulation_context_valid = simulation_context_valid;
     message.validity_flags = validity_flags();
     message.fault_flags = decision.fault_flags;
@@ -1622,46 +1974,101 @@ private:
       message.reference_yaw_ned = static_cast<float>(reference.yaw_ned_rad);
       message.reference_yawspeed_ned = static_cast<float>(reference.yawspeed_ned_rad_s);
     }
+    const bool use_shadow_candidate =
+      decision.active_mode == pregme::Mode::Shadow && shadow_candidate_valid_;
+    const auto & demand_source = use_shadow_candidate ? shadow_candidate_result_ : full_result_;
     for (std::size_t axis = 0; axis < 3; ++axis) {
       if (control_active_) {
         message.reference_position_ned[axis] = full_result_.reference.position_ned_m[axis];
         message.reference_velocity_ned[axis] = full_result_.reference.velocity_ned_m_s[axis];
         message.reference_acceleration_ned[axis] = full_result_.reference.acceleration_ned_m_s2[axis];
       }
-      message.position_envelope_margin_m[axis] = full_result_.position_margin[axis];
-      message.attitude_envelope_margin[axis] = full_result_.attitude_margin[axis];
-      message.thrust_demand_ned_n[axis] = full_result_.force_ned_n[axis];
-      message.torque_demand_frd_nm[axis] = full_result_.torque_frd_nm[axis];
+      message.position_envelope_margin_m[axis] = demand_source.position_margin[axis];
+      message.attitude_envelope_margin[axis] = demand_source.attitude_margin[axis];
+      message.thrust_demand_ned_n[axis] = demand_source.force_ned_n[axis];
+      message.torque_demand_frd_nm[axis] = demand_source.torque_frd_nm[axis];
     }
-    const auto * shadow = active_shadow();
-    const auto position = shadow ? shadow->position() : ShadowEstimate{};
-    const auto attitude = shadow ? shadow->attitude() : ShadowEstimate{};
     const auto floats = [](const pregme::Vector3d & values) {
         return std::array<float, 3>{
           static_cast<float>(values[0]), static_cast<float>(values[1]),
           static_cast<float>(values[2])};
       };
-    message.position_eso_h_v_ned_m_s = floats(position.update.estimate.h);
-    message.position_eso_innovation_ned_m_s = floats(position.update.estimate.innovation);
-    message.position_eso_disturbance_hat_ned_m_s2 = floats(position.update.estimate.disturbance_hat);
-    message.position_eso_status = static_cast<std::uint8_t>(position.update.status);
-    message.position_eso_timestamp_sample = position.timestamp_sample_us;
-    message.position_eso_dt_s = position.dt_s;
-    message.position_eso_thrust_timestamp_sample = position.actuation_sample_us;
-    message.position_eso_attitude_timestamp_sample = position.orientation_sample_us;
-    message.attitude_eso_h_omega_frd_rad_s = floats(attitude.update.estimate.h);
-    message.attitude_eso_innovation_frd_rad_s = floats(attitude.update.estimate.innovation);
-    message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(
-      attitude.update.estimate.disturbance_hat);
-    message.attitude_eso_status = static_cast<std::uint8_t>(attitude.update.status);
-    message.attitude_eso_timestamp_sample = attitude.timestamp_sample_us;
-    message.attitude_eso_dt_s = attitude.dt_s;
-    message.attitude_eso_torque_timestamp_sample = attitude.actuation_sample_us;
-    message.eso_update_count = shadow ? shadow->update_count() : 0;
-    message.eso_fault_count = shadow ? shadow->fault_count() : 0;
-    message.shadow_status_interval_ns = shadow && last_shadow_status_ns_ != 0 ?
-      static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
-    last_shadow_status_ns_ = shadow ? now_ns : 0;
+    const auto * shadow = active_shadow();
+    if (shadow) {
+      const auto position = shadow->position();
+      const auto attitude = shadow->attitude();
+      message.position_eso_h_v_ned_m_s = floats(position.update.estimate.h);
+      message.position_eso_innovation_ned_m_s = floats(position.update.estimate.innovation);
+      message.position_eso_disturbance_hat_ned_m_s2 = floats(position.update.estimate.disturbance_hat);
+      message.position_eso_status = static_cast<std::uint8_t>(position.update.status);
+      message.position_eso_timestamp_sample = position.timestamp_sample_us;
+      message.position_eso_dt_s = position.dt_s;
+      message.position_eso_thrust_timestamp_sample = position.actuation_sample_us;
+      message.position_eso_attitude_timestamp_sample = position.orientation_sample_us;
+      message.attitude_eso_h_omega_frd_rad_s = floats(attitude.update.estimate.h);
+      message.attitude_eso_innovation_frd_rad_s = floats(attitude.update.estimate.innovation);
+      message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(
+        attitude.update.estimate.disturbance_hat);
+      message.attitude_eso_status = static_cast<std::uint8_t>(attitude.update.status);
+      message.attitude_eso_timestamp_sample = attitude.timestamp_sample_us;
+      message.attitude_eso_dt_s = attitude.dt_s;
+      message.attitude_eso_torque_timestamp_sample = attitude.actuation_sample_us;
+      message.eso_update_count = shadow->update_count();
+      message.eso_fault_count = shadow->fault_count();
+      message.shadow_status_interval_ns = last_shadow_status_ns_ != 0 ?
+        static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
+      last_shadow_status_ns_ = now_ns;
+    } else if (decision.requested_mode == pregme::Mode::FullControl ||
+      (decision.requested_mode == pregme::Mode::Shadow && shadow_candidate_controller_))
+    {
+      const bool mode3 = decision.requested_mode == pregme::Mode::FullControl;
+      const auto & obs = mode3 ?
+        ((control_active_ || full_result_.position_pairing.measurement_us != 0 ||
+        full_result_.attitude_pairing.measurement_us != 0) ? full_result_ : hover_observation_) :
+        shadow_fallback_obs_;
+      const auto & p = obs.position_pairing;
+      const auto & a = obs.attitude_pairing;
+      message.position_eso_h_v_ned_m_s = floats(p.estimate.estimate.h);
+      message.position_eso_innovation_ned_m_s = floats(p.estimate.estimate.innovation);
+      message.position_eso_disturbance_hat_ned_m_s2 = floats(p.estimate.estimate.disturbance_hat);
+      message.position_eso_status = static_cast<std::uint8_t>(p.estimate.status);
+      message.position_eso_timestamp_sample = p.estimate.valid ? p.measurement_us : 0;
+      message.position_eso_dt_s = p.dt_s;
+      message.position_eso_thrust_timestamp_sample = p.estimate.valid ? p.input_last_us : 0;
+      message.position_eso_attitude_timestamp_sample = p.estimate.valid ? p.orientation_us : 0;
+      message.attitude_eso_h_omega_frd_rad_s = floats(a.estimate.estimate.h);
+      message.attitude_eso_innovation_frd_rad_s = floats(a.estimate.estimate.innovation);
+      message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(a.estimate.estimate.disturbance_hat);
+      message.attitude_eso_status = static_cast<std::uint8_t>(a.estimate.status);
+      message.attitude_eso_timestamp_sample = a.estimate.valid ? a.measurement_us : 0;
+      message.attitude_eso_dt_s = a.dt_s;
+      message.attitude_eso_torque_timestamp_sample = a.estimate.valid ? a.input_last_us : 0;
+      message.eso_update_count = mode3 ? full_eso_update_count_ : shadow_fallback_update_count_;
+      message.eso_fault_count = mode3 ? full_eso_fault_count_ : shadow_fallback_fault_count_;
+      message.shadow_status_interval_ns = !mode3 && last_shadow_status_ns_ != 0 ?
+        static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
+      last_shadow_status_ns_ = mode3 ? 0 : now_ns;
+    } else {
+      message.position_eso_h_v_ned_m_s = {};
+      message.position_eso_innovation_ned_m_s = {};
+      message.position_eso_disturbance_hat_ned_m_s2 = {};
+      message.position_eso_status = 0;
+      message.position_eso_timestamp_sample = 0;
+      message.position_eso_dt_s = 0.0;
+      message.position_eso_thrust_timestamp_sample = 0;
+      message.position_eso_attitude_timestamp_sample = 0;
+      message.attitude_eso_h_omega_frd_rad_s = {};
+      message.attitude_eso_innovation_frd_rad_s = {};
+      message.attitude_eso_disturbance_hat_frd_rad_s2 = {};
+      message.attitude_eso_status = 0;
+      message.attitude_eso_timestamp_sample = 0;
+      message.attitude_eso_dt_s = 0.0;
+      message.attitude_eso_torque_timestamp_sample = 0;
+      message.eso_update_count = 0;
+      message.eso_fault_count = 0;
+      message.shadow_status_interval_ns = 0;
+      last_shadow_status_ns_ = 0;
+    }
     status_pub_->publish(message);
   }
 
@@ -1827,10 +2234,12 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPositionSetpoint>::SharedPtr reference_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr native_thrust_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr native_torque_sub_;
+  rclcpp::Subscription<px4_msgs::msg::SensorCombined>::SharedPtr sensor_combined_sub_;
   rclcpp::Publisher<eso_interfaces::msg::FullControlLimits>::SharedPtr limits_pub_;
   rclcpp::Publisher<eso_interfaces::msg::FullControlPairing>::SharedPtr pairing_pub_;
   std::int64_t last_status_ns_{};
   rclcpp::Publisher<eso_interfaces::msg::FullControlTrace>::SharedPtr trace_pub_;
+  rclcpp::Publisher<eso_interfaces::msg::FullControlTraceV2>::SharedPtr trace_v2_pub_;
   rclcpp::Publisher<eso_interfaces::msg::PregmeStatus>::SharedPtr status_pub_;
   rclcpp::Publisher<eso_interfaces::msg::SafetyEvent>::SharedPtr event_pub_;
   rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr land_request_pub_;
@@ -1862,9 +2271,29 @@ private:
   rclcpp::Publisher<eso_interfaces::msg::HoverHandover>::SharedPtr hover_pub_;
 
   std::optional<ShadowObserver> shadow_;
+  std::uint64_t shadow_match_tolerance_us_{60000};
+  pregme::EsoConfig shadow_position_eso_{};
+  pregme::EsoConfig shadow_attitude_eso_{};
   std::int64_t last_shadow_status_ns_{};
   std::optional<pregme::FullController> controller_;
+  std::optional<pregme::FullController> shadow_candidate_controller_;
   pregme::FullControlResult full_result_{};
+  pregme::FullControlResult shadow_candidate_result_{};
+  pregme::FullControlResult shadow_fallback_obs_{};
+  bool shadow_candidate_valid_{false};
+  std::uint64_t last_shadow_candidate_sample_us_{0};
+  std::uint32_t full_eso_update_count_{0};
+  std::uint32_t full_eso_fault_count_{0};
+  std::uint32_t shadow_fallback_update_count_{0};
+  std::uint32_t shadow_fallback_fault_count_{0};
+  std::string diagnostics_sensor_combined_topic_{"/fmu/out/sensor_combined"};
+  pregme::TimestampTracker imu_timestamp_{};
+  std::int64_t imu_received_ns_{0};
+  std::uint64_t imu_sample_us_{0};
+  std::uint32_t imu_integral_dt_us_{0};
+  std::uint8_t imu_clipping_{0};
+  std::array<float, 3> imu_specific_force_frd_{};
+  bool imu_valid_{false};
   std::uint64_t last_controller_sample_us_{0};
   std::int64_t prepared_since_ns_{0};
   std::int64_t first_output_ns_{0};

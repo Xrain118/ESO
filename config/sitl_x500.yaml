@@ -1,6 +1,5 @@
 pregme_control:
   ros__parameters:
-    # This profile is for the stock PX4 gz_x500 model and a simulation clock.
     mode: 0
     enable_control_output: false
     use_sim_time: true
@@ -9,32 +8,87 @@ pregme_control:
     state_timeout_ms: 800
     allocator_timeout_ms: 350
     simulation_clock_timeout_ms: 800
+    fixture:
+      has_placeholder: true
+      id: sitl_x500_v1
+      parameter_set_sha256: 42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de
+      watermark: FIXTURE:sitl_x500_v1:42f828ab4137
+      body_mass_kg: 2.0643
+      arm_mass_kg: 0.0
+      wheelbase_m: 0.4921
+      inertia_xx_kg_m2: 0.0239
+      inertia_yy_kg_m2: 0.0238
+      inertia_zz_kg_m2: 0.044
+      expected_position_period_s: 0.02
+      expected_attitude_period_s: 0.01
+      minimum_period_s: 0.001
+      maximum_period_s: 0.15
+      desired_attitude_derivative_cutoff_hz: 3.0
     full_control:
       mass_kg: 2.0643
-      inertia_diagonal_kg_m2: [0.0239, 0.0238, 0.0440]
+      inertia_diagonal_kg_m2:
+      - 0.0239
+      - 0.0238
+      - 0.044
       thrust_n_per_unit: 27.8
-      torque_nm_per_unit: [5.5, 5.5, 0.72]
+      torque_nm_per_unit:
+      - 5.5
+      - 5.5
+      - 0.72
       input_match_tolerance_us: 60000
-      clip_duration_ms: 500  # Each amplitude or joint headroom limit, on fresh control samples.
+      clip_duration_ms: 500
       thrust_limit: 0.89
-      torque_limit: [0.06, 0.06, 0.035]
+      torque_limit:
+      - 0.06
+      - 0.06
+      - 0.035
       thrust_rate_per_s: 1.6
-      torque_rate_per_s: [3.0, 3.0, 1.0]
+      torque_rate_per_s:
+      - 3.0
+      - 3.0
+      - 1.0
       maximum_period_s: 0.15
       derivative_cutoff_hz: 3.0
       takeoff_height_m: 1.0
       takeoff_time_s: 6.0
       hover_time_s: 4.0
-      translation_ned_m: [0.35, 0.0, 0.0]
+      translation_ned_m:
+      - 0.35
+      - 0.0
+      - 0.0
       yaw_change_rad: 0.25
       maneuver_time_s: 5.0
       position:
-        rho_inf: [0.22, 0.22, 0.22]
-        l: [0.40, 0.40, 0.40]
-        gain: [1.4, 1.4, 3.0]
-        lambda: [1.8, 1.8, 3.0]
+        rho_inf:
+        - 0.22
+        - 0.22
+        - 0.22
+        l:
+        - 0.4
+        - 0.4
+        - 0.4
+        gain:
+        - 1.4
+        - 1.4
+        - 3.0
+        lambda:
+        - 1.8
+        - 1.8
+        - 3.0
       attitude:
-        rho_inf: [0.10, 0.10, 0.10]
-        l: [0.50, 0.50, 0.50]
-        gain: [7.0, 7.0, 5.0]
-        lambda: [6.0, 6.0, 4.0]
+        rho_inf:
+        - 0.1
+        - 0.1
+        - 0.1
+        l:
+        - 0.5
+        - 0.5
+        - 0.5
+        gain:
+        - 7.0
+        - 7.0
+        - 5.0
+        lambda:
+        - 6.0
+        - 6.0
+        - 4.0

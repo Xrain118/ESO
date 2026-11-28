@@ -60,8 +60,7 @@ PX4 在原生力矩唤醒的分配周期，将增量加到最新原生指令一�
 ## 证据与复现
 
 - [PX4 v1.16.2 SITL 仲裁补丁](../patches/px4-v1.16.2-t11-sitl.patch) 以 T10 已校核的本地 PX4 工作树 `54f0455ffc` 为基线。试验在独立副本应用并编译。ROS 使用 [x500 专用配置](../config/bounded_x500.yaml)，水印为 `FIXTURE:bounded_x500_v1:14da5bc17dca`。
-- [标称录包](../log/t11_x500/nominal/dds/metadata.yaml) · [切换与消融指标](../log/t11_x500/nominal/metrics.json) · [逐样本回放](../log/t11_x500/nominal/replay.json)。SQLite SHA-256 为 `821f90f9a65f30e88c3a67e8ba35c07504550df25b45f24bbb95b5657017032d`。
-- [质量偏差录包](../log/t11_x500/mass_bias/dds/metadata.yaml) · [切换指标](../log/t11_x500/mass_bias/metrics.json) · [逐样本回放](../log/t11_x500/mass_bias/replay.json)。SQLite SHA-256 为 `ab12b0294fa68e6d0486b511c8875a961c3090ea0bc6e04f98d43c591209c792`。大文件保存在本地忽略目录 `log/t11_x500`。
+- **干净检出归档证据**：[汇总指标与哈希清单](evidence/t11/metrics.json) · [标称录包归档](evidence/t11/x500-t11-nominal.tar.gz)（归档 SHA-256：`f13aef7d239c278d39e7a8091695eb663d4424e3fed50e314ed9db00599c9e82`，SQLite SHA-256：`821f90f9a65f30e88c3a67e8ba35c07504550df25b45f24bbb95b5657017032d`） · [质量偏差录包归档](evidence/t11/x500-t11-mass-bias.tar.gz)（归档 SHA-256：`7078d0b30636ff065fa7aec9d3f7b387b404a14599e577bc7d33013cd0eaf778`，SQLite SHA-256：`ab12b0294fa68e6d0486b511c8875a961c3090ea0bc6e04f98d43c591209c792`）。解压至临时目录后可直接用 `tools/analyze_x500_t11.py` 独立复算全部指标。
 - 两包共 2,243 条送到 PX4 输入话题的增量，均能用同采样的 ESO 估计、姿态与标定独立重算，最大归一化误差低于 `6×10⁻¹⁰`。实际增量与斜率逐轴满足限值，接收增量时四个原生控制标志与分配标志均开启。ROS 工作区 58 项测试、Python 参考 124 项测试全部通过。
 
 先对 T10 的 PX4 副本运行 `git apply --check` 和 `git apply`，构建 `px4_sitl_default`，再按 [x500 SITL 环境](sitl_x500.md) 启动它、独立 DDS 域、仿真时钟桥和地面站心跳。以下命令从本仓库执行，`PX4_BUILD` 指向补丁副本的 SITL 构建目录；两个测试都从落地上锁开始。

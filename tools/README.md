@@ -22,3 +22,21 @@ ESO；`generate_golden_vectors.py` 生成带哈希清单的位置 M2 黄金向�
 论文实验、SITL、HIL 或实机数据。
 
 在论文版本、公式编号、单位、坐标系和离散方法完成冻结之前，不在此处推测或补写 PreGME 公式。
+
+## 阶段 6 重跑入口
+
+`run_x500_stage6.py BUILD ROOT STAGE` 顺序执行独占 PX4 实例的试验，
+`STAGE` 为 `history`、`t12`、`diagnostic` 或 `t13`。每阶段必须使用尚不存在的
+`ROOT/STAGE` 目录；任何子进程失败即停止，并保留命令、退出码、日志和录包。
+
+- `history`：重放历史 T12 七场并逐项比较已归档指标；使用隔离系统 Python。
+- `t12`：原有七场、七场地面恢复／诊断专项及四场悬停专项，共十八场。
+- `diagnostic`：1303／1304 各四模式的八场定位，不计入正式矩阵。
+- `t13`：1301–1305 各四模式的独立正式二十场，保持 0.5 s Offboard 超时。
+
+先构建并运行数学／节点回归，再加载 ROS Humble、px4_msgs 和本工作区安装环境。
+飞行与 ULog 提取需要 pymavlink／pyulog；离线回放使用
+`PYTHONNOUSERSITE=1 /usr/bin/python3`，避免用户 NumPy 与系统 SciPy 冲突。
+T13 的 `probe_process.run_pumped` 在等待参数 CLI 时持续处理 ROS 回调，
+避免测试探针自身阻塞位置转发。完整步骤与结果见
+[阶段 6 报告](../docs/stage6_g5_report.md)。

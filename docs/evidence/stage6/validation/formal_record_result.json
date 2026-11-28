@@ -1,0 +1,10 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "/home/ubuntu/ESO-simple-quadcopter/tools/record_x500_t13.py",
+    "/tmp/pregme-stage3-firmware-erlrcdsf/PX4/build/px4_sitl_default",
+    "/home/ubuntu/ESO-simple-quadcopter/log/stage6_20261128_final/t13/flights"
+  ],
+  "exit_code": 0,
+  "wall_seconds": 999.5746207237244
+}

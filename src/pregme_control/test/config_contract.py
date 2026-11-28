@@ -217,6 +217,20 @@ def main():
     require(bounded["mode"] == 0 and not bounded["enable_control_output"], "bounded profile must boot native")
     require(bounded["shadow"] == shadow["shadow"], "T11 must reuse the T10 observer calibration")
 
+    x500_copy = copy.deepcopy(x500)
+    xf = x500_copy["fixture"]
+    x_digest = xf.pop("parameter_set_sha256")
+    x_watermark = xf.pop("watermark")
+    x_expected = hashlib.sha256(json.dumps(x500_copy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    require(xf["has_placeholder"] is True and xf["id"] == "sitl_x500_v1", "sitl_x500 fixture id missing")
+    require(x_digest == x_expected and x_watermark == f"FIXTURE:{xf['id']}:{x_expected[:12]}",
+            "sitl_x500 profile hash or watermark drifted")
+    require(xf["body_mass_kg"] + xf["arm_mass_kg"] == x500["full_control"]["mass_kg"],
+            "sitl_x500 fixture mass drifted from full_control.mass_kg")
+    require([xf[f"inertia_{axis}_kg_m2"] for axis in ("xx", "yy", "zz")]
+            == x500["full_control"]["inertia_diagonal_kg_m2"],
+            "sitl_x500 fixture inertia drifted from full_control.inertia_diagonal_kg_m2")
+
     print("PreGME config contract: ok")
 
 

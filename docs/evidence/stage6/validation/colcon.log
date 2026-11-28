@@ -1,0 +1,11 @@
+Starting >>> eso_interfaces
+Starting >>> pregme_core
+Finished <<< eso_interfaces [0.17s]
+Finished <<< pregme_core [0.54s]
+Starting >>> pregme_control
+[Processing: pregme_control]
+Finished <<< pregme_control [31.1s]
+Starting >>> eso_bringup
+Finished <<< eso_bringup [0.40s]
+
+Summary: 4 packages finished [32.2s]

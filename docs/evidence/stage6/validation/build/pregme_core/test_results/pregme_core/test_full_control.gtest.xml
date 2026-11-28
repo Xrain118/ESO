@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="17" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-27T21:31:19" name="AllTests">
+  <testsuite name="FullControl" tests="10" failures="0" disabled="0" errors="0" time="0.001" timestamp="2026-11-27T21:31:19">
+    <testcase name="PositionV1" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="AttitudeV2" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="RelativeQuaternionKinematicsWithMovingReference" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="NormalizesSignsAndBoundsTheCompleteWrench" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="ReportsPhysicalAxisHeadroomAndSlewLimitsSeparately" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="ClippingTimersRequireContinuousFreshSamplesOfTheSameCondition" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="ResetStartsANewClippingWindow" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="EquivalentQuaternionSignsAcrossYawWrapGiveIdenticalCommands" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="IdentifiesAttitudeEnvelopeBeforeTorqueSolve" status="run" result="completed" time="0.001" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+    <testcase name="RejectsSingularRelativeAttitudeExpiredDerivativeAndEnvelopeBreach" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControl" />
+  </testsuite>
+  <testsuite name="FullControlTiming" tests="5" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="Selects96msNot104msAndDoesNotReintegratePosition" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControlTiming" />
+    <testcase name="FutureOnlyOrientationCannotStartControl" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControlTiming" />
+    <testcase name="QueuesPositionNewerThanTheControlSample" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControlTiming" />
+    <testcase name="HistoryRejectsDuplicatesRegressionAndExpiredSamples" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControlTiming" />
+    <testcase name="EffectiveInputChangesOnlyAtItsRecordedTime" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.FullControlTiming" />
+  </testsuite>
+  <testsuite name="HoverHandover" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="WarmObserversSeedSlewAndHoldReference" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.HoverHandover" />
+  </testsuite>
+  <testsuite name="Stage5Candidate" tests="1" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="ReadOnlyCandidateTracksValidReferenceAndResetsWithoutAffectingMode3" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.Stage5Candidate" />
+  </testsuite>
+</testsuites>

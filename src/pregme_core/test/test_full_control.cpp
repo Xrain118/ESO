@@ -525,3 +525,92 @@ TEST(HoverHandover, WarmObserversSeedSlewAndHoldReference)
   controller.reset();
   EXPECT_FALSE(controller.initialize_hover(ref,native,1300000,1301000));
 }
+
+TEST(Stage5Candidate, ReadOnlyCandidateTracksValidReferenceAndResetsWithoutAffectingMode3)
+{
+  auto cfg = test_config();
+  pregme::FullController candidate_ctrl(cfg);
+  pregme::FullController mode3_ctrl(cfg);
+
+  pregme::ObserverPairing pos_obs{}, att_obs{};
+  pos_obs.estimate.valid = true;
+  pos_obs.estimate.status = pregme::EsoStatus::Integrated;
+  pos_obs.estimate.estimate.disturbance_hat = {0.1, -0.05, 0.2};
+  pos_obs.measurement_us = 1000000;
+  pos_obs.orientation_us = 1000000;
+  pos_obs.input_first_us = 990000;
+  pos_obs.input_last_us = 1000000;
+  pos_obs.dt_s = 0.01;
+  att_obs = pos_obs;
+  att_obs.estimate.estimate.disturbance_hat = {0.02, -0.03, 0.01};
+
+  pregme::InputState state{};
+  state.position_ned = {0.1f, -0.1f, 0.0f};
+  state.velocity_ned = {0.0f, 0.0f, 0.0f};
+  state.attitude_wxyz = {1.0f, 0.0f, 0.0f, 0.0f};
+  state.angular_velocity_frd = {0.01f, -0.02f, 0.005f};
+  state.local_position_timestamp_sample_us = 1000000;
+  state.attitude_timestamp_sample_us = 1000000;
+  state.angular_velocity_timestamp_sample_us = 1000000;
+
+  pregme::PositionReference ref{};
+  ref.position_ned_m = {0.0, 0.0, -1.0};
+  ref.yaw_ned_rad = 0.15;
+  ref.timestamp_us = 1000000;
+
+  pregme::FullControlResult cand{};
+  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
+  EXPECT_TRUE(cand.command.valid);
+  EXPECT_EQ(cand.failure_fault, pregme::FaultNone);
+  EXPECT_DOUBLE_EQ(cand.elapsed_s, 0.0);
+  for (std::size_t i = 0; i < 3; ++i) {
+    EXPECT_TRUE(std::isfinite(cand.force_ned_n[i]));
+    EXPECT_TRUE(std::isfinite(cand.torque_frd_nm[i]));
+    EXPECT_TRUE(std::isfinite(cand.position_sliding[i]));
+    EXPECT_TRUE(std::isfinite(cand.attitude_sliding[i]));
+    EXPECT_GT(cand.position_envelope[i], 0.0);
+    EXPECT_GT(cand.attitude_envelope[i], 0.0);
+    EXPECT_NEAR(
+      cand.position_margin[i],
+      cand.position_envelope[i] - std::abs(cand.position_error[i]), 1e-12);
+    EXPECT_NEAR(
+      cand.attitude_margin[i],
+      cand.attitude_envelope[i] - std::abs(cand.attitude_error_qv[i]), 1e-12);
+  }
+
+  // Advance a second valid step to exercise desired attitude derivative filtering and preset evolution.
+  state.local_position_timestamp_sample_us = 1010000;
+  state.attitude_timestamp_sample_us = 1010000;
+  state.angular_velocity_timestamp_sample_us = 1010000;
+  pos_obs.measurement_us = 1010000;
+  att_obs.measurement_us = 1010000;
+  ref.timestamp_us = 1010000;
+  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
+  EXPECT_NEAR(cand.elapsed_s, 0.01, 1e-12);
+  EXPECT_NEAR(cand.dt_s, 0.01, 1e-12);
+
+  // Missing / non-finite reference invalidates the candidate and resets tracking cleanly.
+  auto bad_ref = ref;
+  bad_ref.yaw_ned_rad = NAN;
+  state.local_position_timestamp_sample_us = 1020000;
+  state.attitude_timestamp_sample_us = 1020000;
+  state.angular_velocity_timestamp_sample_us = 1020000;
+  EXPECT_FALSE(candidate_ctrl.evaluate_candidate(state, bad_ref, pos_obs, att_obs, cand));
+  EXPECT_FALSE(cand.command.valid);
+  EXPECT_EQ(cand.failure_fault, pregme::FaultReference);
+
+  // Subsequent valid reference starts a fresh candidate window (elapsed_s == 0).
+  state.local_position_timestamp_sample_us = 1030000;
+  state.attitude_timestamp_sample_us = 1030000;
+  state.angular_velocity_timestamp_sample_us = 1030000;
+  ref.timestamp_us = 1030000;
+  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
+  EXPECT_DOUBLE_EQ(cand.elapsed_s, 0.0);
+
+  // Separate Mode 3 controller instance remains completely untouched.
+  pregme::FullControlSample m3_sample{state, true, 1031000};
+  pregme::FullControlResult m3_res{};
+  mode3_ctrl.record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+  ASSERT_TRUE(mode3_ctrl.step(m3_sample, m3_res));
+  EXPECT_DOUBLE_EQ(m3_res.elapsed_s, 0.0);
+}

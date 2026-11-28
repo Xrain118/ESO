@@ -1,0 +1,3089 @@
+diff --git a/config/sitl_x500.yaml b/config/sitl_x500.yaml
+index 4116e56..92c19bd 100644
+--- a/config/sitl_x500.yaml
++++ b/config/sitl_x500.yaml
+@@ -1,6 +1,5 @@
+ pregme_control:
+   ros__parameters:
+-    # This profile is for the stock PX4 gz_x500 model and a simulation clock.
+     mode: 0
+     enable_control_output: false
+     use_sim_time: true
+@@ -9,32 +8,87 @@ pregme_control:
+     state_timeout_ms: 800
+     allocator_timeout_ms: 350
+     simulation_clock_timeout_ms: 800
++    fixture:
++      has_placeholder: true
++      id: sitl_x500_v1
++      parameter_set_sha256: 42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de
++      watermark: FIXTURE:sitl_x500_v1:42f828ab4137
++      body_mass_kg: 2.0643
++      arm_mass_kg: 0.0
++      wheelbase_m: 0.4921
++      inertia_xx_kg_m2: 0.0239
++      inertia_yy_kg_m2: 0.0238
++      inertia_zz_kg_m2: 0.044
++      expected_position_period_s: 0.02
++      expected_attitude_period_s: 0.01
++      minimum_period_s: 0.001
++      maximum_period_s: 0.15
++      desired_attitude_derivative_cutoff_hz: 3.0
+     full_control:
+       mass_kg: 2.0643
+-      inertia_diagonal_kg_m2: [0.0239, 0.0238, 0.0440]
++      inertia_diagonal_kg_m2:
++      - 0.0239
++      - 0.0238
++      - 0.044
+       thrust_n_per_unit: 27.8
+-      torque_nm_per_unit: [5.5, 5.5, 0.72]
++      torque_nm_per_unit:
++      - 5.5
++      - 5.5
++      - 0.72
+       input_match_tolerance_us: 60000
+-      clip_duration_ms: 500  # Each amplitude or joint headroom limit, on fresh control samples.
++      clip_duration_ms: 500
+       thrust_limit: 0.89
+-      torque_limit: [0.06, 0.06, 0.035]
++      torque_limit:
++      - 0.06
++      - 0.06
++      - 0.035
+       thrust_rate_per_s: 1.6
+-      torque_rate_per_s: [3.0, 3.0, 1.0]
++      torque_rate_per_s:
++      - 3.0
++      - 3.0
++      - 1.0
+       maximum_period_s: 0.15
+       derivative_cutoff_hz: 3.0
+       takeoff_height_m: 1.0
+       takeoff_time_s: 6.0
+       hover_time_s: 4.0
+-      translation_ned_m: [0.35, 0.0, 0.0]
++      translation_ned_m:
++      - 0.35
++      - 0.0
++      - 0.0
+       yaw_change_rad: 0.25
+       maneuver_time_s: 5.0
+       position:
+-        rho_inf: [0.22, 0.22, 0.22]
+-        l: [0.40, 0.40, 0.40]
+-        gain: [1.4, 1.4, 3.0]
+-        lambda: [1.8, 1.8, 3.0]
++        rho_inf:
++        - 0.22
++        - 0.22
++        - 0.22
++        l:
++        - 0.4
++        - 0.4
++        - 0.4
++        gain:
++        - 1.4
++        - 1.4
++        - 3.0
++        lambda:
++        - 1.8
++        - 1.8
++        - 3.0
+       attitude:
+-        rho_inf: [0.10, 0.10, 0.10]
+-        l: [0.50, 0.50, 0.50]
+-        gain: [7.0, 7.0, 5.0]
+-        lambda: [6.0, 6.0, 4.0]
++        rho_inf:
++        - 0.1
++        - 0.1
++        - 0.1
++        l:
++        - 0.5
++        - 0.5
++        - 0.5
++        gain:
++        - 7.0
++        - 7.0
++        - 5.0
++        lambda:
++        - 6.0
++        - 6.0
++        - 4.0
+diff --git "a/docs/T12\346\227\245\345\277\227\345\244\215\346\240\270\344\270\216\345\210\206\351\230\266\346\256\265\344\277\256\346\224\271\346\270\205\345\215\225.md" "b/docs/T12\346\227\245\345\277\227\345\244\215\346\240\270\344\270\216\345\210\206\351\230\266\346\256\265\344\277\256\346\224\271\346\270\205\345\215\225.md"
+index 4f8a7f1..9df2714 100644
+--- "a/docs/T12\346\227\245\345\277\227\345\244\215\346\240\270\344\270\216\345\210\206\351\230\266\346\256\265\344\277\256\346\224\271\346\270\205\345\215\225.md"
++++ "b/docs/T12\346\227\245\345\277\227\345\244\215\346\240\270\344\270\216\345\210\206\351\230\266\346\256\265\344\277\256\346\224\271\346\270\205\345\215\225.md"
+@@ -10,7 +10,7 @@
+ | 2 · P0 | 区分模式 3 持续裁剪、分配残差和姿态计算失败 | 已实施。三场 x500 SITL 通过，历史 1303／3 已定位到 X 轴姿态包络。见[阶段 2 验收记录](#阶段-2-实施和验收记录)。 |
+ | 3 · P0 | 先限定地面首次接管；按阶段 1 的证据改进故障移交 | 已完成 x500 专项。地面准入、请求异常回退及三场复飞均已验证。见阶段 3 验收记录。 |
+ | 4 · P1 | 修复 ESO 样本配对，再验收悬停切入模式 3 | 时间配对及悬停接管专项均已通过。悬停功能默认关闭，x500 SITL 显式启用；五场独立验收完成。见[时间配对报告](stage4_input_timing_report.md)与[悬停接管报告](stage4_hover_handover_report.md)。 |
+-| 5 · P1 | 补齐影子计算、诊断字段和历史证据 | 模式 1 候选输出可复核，模式 3 内部量可逐拍追溯 |
++| 5 · P1 | 补齐影子计算、诊断字段和历史证据 | 已完成。兼容扩展 `FullControlTraceV2`、模式 3 状态 ESO 时间戳、T12 参数哈希、模式 1 只读候选、`sensor_combined` 静止/悬停复核及 T10/T11 干净检出归档均已验证。见[阶段 5 报告](stage5_diagnostics_report.md)。 |
+ | 6 · 门禁 | 重跑 T12、专项工况和完整 T13 | 新录包、完整逐场判定和 G5 结论 |
+ 
+ ## 一、日志给出的边界
+@@ -225,6 +225,13 @@ done
+ | T10 线加速度 | 对照 [T10 报告](m5_t10_report.md) 与 [uORB 契约](uorb_contract.md)，明确 `sensor_combined` 的机载诊断用途、采样时刻、FRD 比力、重力符号和滤波延迟。维持位置 ESO 的速度输入公式。 | 用静止、悬停数据复核方向和单位，记录该诊断断流对估计和状态的预期影响。 |
+ | T10／T11 证据与提交 | 按 [T10](m5_t10_report.md)、[T11](m6_t11_report.md) 报告补充可获取的定版录包、配置、固件及哈希；本轮每个可独立验证的改动随附测试、失败路径、回滚方式。 | 干净检出后可重算已发布指标。T12／T13 修复前、修复后的同名工况分别归档。 |
+ 
++#### 阶段 5 实施和验收记录（2026-11-27）
++
++- **模式 3 诊断与配置哈希**：保持 `PregmeStatus` 与 `/eso/pregme/full_trace` 二进制兼容不变；活动模式 3 将实际 `ObserverPairing` 写入 `PregmeStatus` 观测器字段（`position_eso_timestamp_sample`、`attitude_eso_timestamp_sample` 及配对源样本时间不再为 0）。新增 `/eso/pregme/full_trace_v2`（`FullControlTraceV2`）与版本化重建器 `tools/analyze_full_trace.py`，逐拍独立重算包络、预设轨迹、滑模量、位置力、期望姿态、姿态力矩及限幅输出。`config/sitl_x500.yaml` 绑定规范化哈希 `42f828ab4137…171d0c0de`（`FIXTURE:sitl_x500_v1:42f828ab4137`），派生配置由 `tools/profile_hash.py` 自动重算并在 T12/T13 回放中逐帧校验。
++- **模式 1 只读候选计算**：`FullController` 提取共用控制律并新增 `evaluate_candidate` / `reset_tracking`，节点维护独立 `shadow_candidate_controller_`。有效参考时输出有限候选推力、力矩与滑模量（`sent=false`）；参考缺失、含 `NaN`、超时或发生模式切换/估计器重置时立即重置候选并置 `candidate_valid=false`，两路 ESO 继续按自身输入积分，四个 `/fmu/in/*` 飞控输出计数恒为 0。
++- **`sensor_combined` 诊断与 T10／T11 归档**：节点只读订阅 `/fmu/out/sensor_combined` 记录 FRD 比力诊断，维持位置 ESO 速度输入公式不变，断流对估计与安全门零影响；T10 复核地面静止段中位数 `[-0.0003, 0.0005, -9.7944]` m/s²、悬停段 `[-0.0014, 0.0004, -9.8004]` m/s²。T10 与 T11 定版录包、模型快照及哈希清单已归档至 [evidence/t10](evidence/t10/manifest.json) 与 [evidence/t11](evidence/t11/metrics.json)，临时目录干净解压复算全部通过。
++- **回归结果**：`colcon` 77 项测试、Python 135 项测试全部通过；T10、T11、历史 T12 七场、阶段 2 三场、阶段 3 专项、阶段 4 四场、悬停接管五场及 T13 历史二十场反序列化与重放合同均通过。完整 T12／T13 重飞与 G5 留在阶段 6 关闭。详见 [阶段 5 报告](stage5_diagnostics_report.md)。
++
+ ### 阶段 6 · 重跑与关闭条件
+ 
+ - [ ] 先跑 `python3 -m pytest -q test/pregme`、`colcon test --base-paths src` 和 `colcon test-result --verbose`。记录新增测试名称、退出码、失败项及参数变更。保留既有数学黄金向量和节点无输出回归。
+diff --git a/docs/m5_t10_report.md b/docs/m5_t10_report.md
+index bdc4a40..ceca9e9 100644
+--- a/docs/m5_t10_report.md
++++ b/docs/m5_t10_report.md
+@@ -6,7 +6,7 @@
+ 
+ 本次录制 160.85 s，共 192,437 条 ROS 消息，含 IMU、估计状态、原生推力／力矩、分配残差、四路电机、时钟和 PreGME 状态。Gazebo 位姿、转子关节速度和电机目标速度另存 CSV，仅供离线分析。关闭位姿、关节真值订阅后，两个 ESO 在 5 s 内继续积分 996 次。录包中模式 2 请求和 PreGME 控制输出均为 0。
+ 
+-原始录包与 CSV 位于 `log/t10_x500`，离线结果为同目录的 `metrics.json`。本次 SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。
++原始录包、模型快照与配置清单已归档于 [docs/evidence/t10/x500-t10.tar.gz](evidence/t10/x500-t10.tar.gz)（归档 SHA-256：`25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1`），离线指标与哈希索引分别为 [docs/evidence/t10/metrics.json](evidence/t10/metrics.json) 与 [docs/evidence/t10/manifest.json](evidence/t10/manifest.json)。SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。干净检出无需依赖外部 `/home/ubuntu/PX4-Autopilot` 即可解压重算全部指标。
+ 
+ ## DDS 时序与坐标
+ 
+@@ -18,9 +18,9 @@
+ | 姿态 ESO 实际匹配样本 | 力矩最大滞后 8 ms，p99 为 0 ms |
+ | 两路同时有效的影子状态 | 6798／6800，匹配到的全部源样本均不晚于观测样本，均在 60 ms 配对窗内 |
+ | 位置估计与真值逐轴方向 | NED 去偏置 RMSE 分别为 0.030、0.025、0.022 m，相关系数为 0.991、0.994、0.994 |
+-| 姿态与 IMU | 转换 ENU／FLU 真值后，FRD→NED 姿态角差 p99 为 0.131 rad。水平悬停时 FRD 加速度中位数约为 `[-0.0014, 0.0004, -9.8004]` m/s² |
++| 姿态与 IMU | 转换 ENU／FLU 真值后，FRD→NED 姿态角差 p99 为 0.131 rad。地面静止段 FRD 比力中位数约为 `[-0.0003, 0.0005, -9.7944]` m/s²，水平悬停段中位数约为 `[-0.0014, 0.0004, -9.8004]` m/s²；`accelerometer_integral_dt` 中位数 4.0 ms，相对采样时间偏移 p99 为 0.0 ms，零回退、零削顶 |
+ 
+-离线用 `[n,e,d]=[y,x,-z]` 将 ENU 转成 NED，用 `diag(1,-1,-1)` 转换 FLU／FRD。IMU 水平悬停读数为负 Z 的比力。位置 ESO 继续使用 EKF 的 NED 速度，重力作为模型项单独加入。重复、倒退、过期及 EKF 重置恢复语义由 C++ 和 ROS 回归覆盖。
++离线用 `[n,e,d]=[y,x,-z]` 将 ENU 转成 NED，用 `diag(1,-1,-1)` 转换 FLU／FRD。`sensor_combined.accelerometer_m_s2` 为机体系 FRD 比力 $R^\top(\dot{v}-g e_3)$，静止与水平悬停读数均为约 $-9.80\,\text{m/s}^2$ 的负 Z 比力。位置 ESO 继续维持以 EKF NED 速度为输入的公式，重力作为模型项单独加入；机载节点仅对 `sensor_combined` 做只读诊断记录，该通道断流仅清除诊断有效位，对两路 ESO 估计、状态有效性与安全门无任何影响。重复、倒退、过期及 EKF 重置恢复语义由 C++ 和 ROS 回归覆盖。
+ 
+ ## 分配前后推力和力矩
+ 
+diff --git a/docs/m6_t11_report.md b/docs/m6_t11_report.md
+index 58481ff..f083fa2 100644
+--- a/docs/m6_t11_report.md
++++ b/docs/m6_t11_report.md
+@@ -60,8 +60,7 @@ PX4 在原生力矩唤醒的分配周期，将增量加到最新原生指令一
+ ## 证据与复现
+ 
+ - [PX4 v1.16.2 SITL 仲裁补丁](../patches/px4-v1.16.2-t11-sitl.patch) 以 T10 已校核的本地 PX4 工作树 `54f0455ffc` 为基线。试验在独立副本应用并编译。ROS 使用 [x500 专用配置](../config/bounded_x500.yaml)，水印为 `FIXTURE:bounded_x500_v1:14da5bc17dca`。
+-- [标称录包](../log/t11_x500/nominal/dds/metadata.yaml) · [切换与消融指标](../log/t11_x500/nominal/metrics.json) · [逐样本回放](../log/t11_x500/nominal/replay.json)。SQLite SHA-256 为 `821f90f9a65f30e88c3a67e8ba35c07504550df25b45f24bbb95b5657017032d`。
+-- [质量偏差录包](../log/t11_x500/mass_bias/dds/metadata.yaml) · [切换指标](../log/t11_x500/mass_bias/metrics.json) · [逐样本回放](../log/t11_x500/mass_bias/replay.json)。SQLite SHA-256 为 `ab12b0294fa68e6d0486b511c8875a961c3090ea0bc6e04f98d43c591209c792`。大文件保存在本地忽略目录 `log/t11_x500`。
++- **干净检出归档证据**：[汇总指标与哈希清单](evidence/t11/metrics.json) · [标称录包归档](evidence/t11/x500-t11-nominal.tar.gz)（归档 SHA-256：`f13aef7d239c278d39e7a8091695eb663d4424e3fed50e314ed9db00599c9e82`，SQLite SHA-256：`821f90f9a65f30e88c3a67e8ba35c07504550df25b45f24bbb95b5657017032d`） · [质量偏差录包归档](evidence/t11/x500-t11-mass-bias.tar.gz)（归档 SHA-256：`7078d0b30636ff065fa7aec9d3f7b387b404a14599e577bc7d33013cd0eaf778`，SQLite SHA-256：`ab12b0294fa68e6d0486b511c8875a961c3090ea0bc6e04f98d43c591209c792`）。解压至临时目录后可直接用 `tools/analyze_x500_t11.py` 独立复算全部指标。
+ - 两包共 2,243 条送到 PX4 输入话题的增量，均能用同采样的 ESO 估计、姿态与标定独立重算，最大归一化误差低于 `6×10⁻¹⁰`。实际增量与斜率逐轴满足限值，接收增量时四个原生控制标志与分配标志均开启。ROS 工作区 58 项测试、Python 参考 124 项测试全部通过。
+ 
+ 先对 T10 的 PX4 副本运行 `git apply --check` 和 `git apply`，构建 `px4_sitl_default`，再按 [x500 SITL 环境](sitl_x500.md) 启动它、独立 DDS 域、仿真时钟桥和地面站心跳。以下命令从本仓库执行，`PX4_BUILD` 指向补丁副本的 SITL 构建目录；两个测试都从落地上锁开始。
+diff --git a/docs/parameter_dictionary.md b/docs/parameter_dictionary.md
+index aa47d13..0d19e24 100644
+--- a/docs/parameter_dictionary.md
++++ b/docs/parameter_dictionary.md
+@@ -72,3 +72,9 @@ x500 影子配置哈希覆盖去掉哈希值和水印后的整个 ROS 参数表
+ `full_control.input_match_tolerance_us`：启动期整数参数，默认 60000 μs，范围 `(0, 150000]`。模式 3 的位置测量年龄、姿态历史和分配器已采用输入均须在此窗口内；历史积分区间也检查覆盖与年龄。超窗时以 `FAULT_OBSERVER_TIMING`（bit 27）停止输出并锁存，沿用阶段 3 的降落移交。该阈值约束的是 ESO 输入可用性，不替代独立的 250 ms 分配残差保护。
+ 
+ 完整控制配置有效时，新角速度消息到达后触发控制；独立 100 Hz 墙钟定时器保留超时和安全检查，相同控制拍不重发。`status_rate_hz` 仅控制状态诊断发布；边界故障状态立即发布。模式 3 的逐拍 `FullControlPairing` 与 `FullControlLimits` 不受该诊断频率限制。模式 0／1／2 未配置完整控制时保留原调度频率。
++
++## 阶段 5：模式 3 配置哈希与诊断参数补充
++
++- `config/sitl_x500.yaml` 绑定独立夹具身份 `fixture.id=sitl_x500_v1`、`fixture.has_placeholder=true`、规范化 JSON 参数集摘要 `fixture.parameter_set_sha256=42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de` 与水印 `FIXTURE:sitl_x500_v1:42f828ab4137`。其物理质量与对角惯量与 `shadow_x500.yaml`、`bounded_x500.yaml` 完全一致，合并生成 `paired_x500_t13` 时保持配对哈希规则不变。测试脚本派生修改运行配置（如收紧限幅 `limited`、状态频率对照或叠加 `sitl_x500_hover.yaml`）时，由 `tools/profile_hash.py` 自动重算真实 SHA-256 与水印，并在回放时与 `PregmeStatus` 逐帧核对。
++- `diagnostics.sensor_combined_topic`：启动期字符串参数，默认值 `/fmu/out/sensor_combined`，必须为非空绝对 ROS 话题名，运行期禁止热更新。仅用于机载只读比力诊断，不计入八路正式闭环门禁话题。
++- `hover_handover.enabled`：启动期布尔参数，默认值 `false`，运行期禁止热更新；仅在已标定的 x500 SITL 悬停接管专项配置中显式开启。
+diff --git a/docs/uorb_contract.md b/docs/uorb_contract.md
+index 5210d0a..b5d0806 100644
+--- a/docs/uorb_contract.md
++++ b/docs/uorb_contract.md
+@@ -73,3 +73,22 @@ x500 SITL 补丁订阅 `/fmu/in/pregme_correction`。请求的 `timestamp` 取
+ `position_sample`／`attitude_sample` 和有效位、创新向量对应预热 ESO；`converged_since` 是连续准入窗口的起点。`native_sample`、`native_publication`、`allocation_timestamp` 和 `native_command` 对应最后一对完整的原生指令及实际分配反馈；向量顺序是 FRD 力矩 xyz、正总推力。交接成功后这些字段保留实际限速器种子，`reference_position`／`reference_yaw` 保留冻结悬停参考。三个交接事件时间分别记录准入、首次研究心跳和首对输出。实际首拍限速验收以记录的推力／力矩发布时间为准，而不以诊断消息到达次序代替。
+ 
+ 详细阈值、适用范围和复验步骤见 [stage4_hover_handover_report.md](stage4_hover_handover_report.md)。默认配置不启用该路径。
++
++## 阶段 5：扩展控制诊断与模式 1 影子候选（`FullControlTraceV2`）
++
++为保持历史 `.db3` 录包反序列化兼容，`PregmeStatus` 与 `/eso/pregme/full_trace`（`FullControlTrace`）的字段布局保持不变：
++
++- **模式 3 下的 `PregmeStatus` 观测器字段**：活动模式 3（及悬停接管预热期）将实际参与当拍计算的 `ObserverPairing` 写入既有的 `position_eso_*` 与 `attitude_eso_*` 字段。`position_eso_timestamp_sample` 与 `attitude_eso_timestamp_sample` 分别记录两路测量样本时刻（单位 μs，无效时为 0）；`position_eso_thrust_timestamp_sample`、`attitude_eso_torque_timestamp_sample` 记录区间末次生效分配输入时刻，`position_eso_attitude_timestamp_sample` 记录位置测量对齐的姿态样本时刻。
++- **扩展逐拍诊断 `/eso/pregme/full_trace_v2`（`FullControlTraceV2`）**：仅当存在订阅者时发布。包含 `mode`（`1` 为影子只读候选，`3` 为完整控制）、`candidate_valid`、`sent`、步长 `dt_s`、经过时间 `elapsed_s`、对齐后的状态与参考、两路 ESO 完整状态 `h`/创新/扰动与因果配对窗口、位置与姿态包络上界及余量、预设误差轨迹 $(\beta,\dot{\beta},\ddot{\beta})$、期望四元数及滤波角速度/角加速度、相对姿态误差 $(\tilde{q}_v,\dot{\tilde{q}}_v)$、滑模向量、物理需求、归一化原始/候选推力与力矩、裁剪位、持续裁剪位、故障位及机载比力快照。回放端由 `tools/analyze_full_trace.py` 提供版本化读取：存在 `full_trace_v2` 时逐拍重算全部控制律方程；旧包自动回退读取 `full_trace`。
++- **模式 1 只读候选规则**：模式 1 使用独立于模式 3 的 `FullController` 实例，消费 `/fmu/out/vehicle_local_position_setpoint` 参考与 `ShadowObserver`（或回退观测器）的两路扰动估计，仅执行只读候选评估（`sent` 恒为 `false`，三个 `/fmu/in/*` 飞控控制话题与 `/fmu/in/pregme_correction` 发布计数恒为 `0`）。当参考缺失、含非有限值或超时，或发生模式切换、时间纪元切换、估计器重置、包络越界时，立即重置候选跟踪初值并置 `candidate_valid=false`，但两路 ESO 继续按自身速度/角速度与原生推力/力矩独立积分。
++
++## 阶段 5：`sensor_combined` 机载比力诊断契约
++
++| ROS 2 主题 | PX4 消息 | 样本时刻换算 | 陈旧判定 | 用途与闭环隔离边界 |
++|---|---|---|---|---|
++| `/fmu/out/sensor_combined` | `SensorCombined` | `timestamp + accelerometer_timestamp_relative`（μs） | 稳态接收时间（`state_timeout_ms`） | **仅机载只读诊断**；记录校准后 FRD 比力、积分窗与削顶标志，不参与闭环 |
++
++- **公式边界不变**：位置 ESO 维持以 `VehicleLocalPosition` 的 NED 速度 $v$ 为测量、重力 $g n$（$g=9.80665\,\text{m/s}^2$）与机体总推力为已知输入的式 (6)–(7) 实现，不把 `sensor_combined` 线加速度接入位置 ESO 积分链。
++- **坐标系、单位与重力符号**：`accelerometer_m_s2` 为校准后的机体系 FRD 比力 $f_{\text{FRD}} = R^\top (\dot{v}_{\text{NED}} - g e_3)$，单位 $\text{m/s}^2$。机体水平静止或稳态悬停（$\dot{v}_{\text{NED}} \approx 0, R \approx I$）时，地面支撑力或旋翼推力沿机体 $-Z$（向上），理论读数为 $[0, 0, -g] \approx [0, 0, -9.80665]\,\text{m/s}^2$（Z 分量为负）。
++- **采样时刻与滤波/积分延迟**：加速度样本时刻由 `int64(timestamp) + int64(accelerometer_timestamp_relative)` 给出；当 `accelerometer_timestamp_relative == RELATIVE_TIMESTAMP_INVALID`（`2147483647`）、计算结果非正、样本时间戳不单调或数值非有限时，拒收该帧。`accelerometer_integral_dt`（μs，x500 SITL 典型值 `4000` μs 即 4 ms 预积分窗）表征传感器采样积分窗口，链路延迟另含 PX4 抗混叠/低通滤波与 DDS 发布相位（T10 实测 `clock - timestamp` p99 为 4 ms）。
++- **断流与异常预期影响**：该话题不属于八路 `SafetyGate` 门禁输入。断流、超时、时间戳异常或非有限值仅使诊断快照中的 `imu_valid=false`（`imu_sample=0`、比力清零），**对两路 ESO 状态/扰动估计、`PregmeStatus.fault_flags`、活动模式及飞控输出均无任何影响**。
+diff --git a/src/eso_interfaces/CMakeLists.txt b/src/eso_interfaces/CMakeLists.txt
+index f02e153..698abb7 100644
+--- a/src/eso_interfaces/CMakeLists.txt
++++ b/src/eso_interfaces/CMakeLists.txt
+@@ -7,6 +7,7 @@ find_package(rosidl_default_generators REQUIRED)
+ rosidl_generate_interfaces(${PROJECT_NAME}
+   "msg/PregmeStatus.msg"
+   "msg/FullControlTrace.msg"
++  "msg/FullControlTraceV2.msg"
+   "msg/FullControlLimits.msg"
+   "msg/FullControlPairing.msg"
+   "msg/HoverHandover.msg"
+diff --git a/src/pregme_control/CMakeLists.txt b/src/pregme_control/CMakeLists.txt
+index d996d84..ed95df5 100644
+--- a/src/pregme_control/CMakeLists.txt
++++ b/src/pregme_control/CMakeLists.txt
+@@ -49,6 +49,10 @@ if(BUILD_TESTING)
+     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/check_full_startup.py
+       $<TARGET_FILE:pregme_control_node> ${CMAKE_CURRENT_SOURCE_DIR}/../../config/sitl_x500.yaml)
+   set_tests_properties(full_control_startup PROPERTIES TIMEOUT 10)
++  add_test(NAME mode3_diagnostics
++    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_mode3_diagnostics.py
++      $<TARGET_FILE:pregme_control_node> ${CMAKE_CURRENT_SOURCE_DIR}/../../config/sitl_x500.yaml)
++  set_tests_properties(mode3_diagnostics PROPERTIES TIMEOUT 25)
+   add_test(
+     NAME source_contract
+     COMMAND ${CMAKE_COMMAND}
+diff --git a/src/pregme_control/src/pregme_control_node.cpp b/src/pregme_control/src/pregme_control_node.cpp
+index a8c4767..36c145a 100644
+--- a/src/pregme_control/src/pregme_control_node.cpp
++++ b/src/pregme_control/src/pregme_control_node.cpp
+@@ -30,6 +30,7 @@
+ #include <rclcpp/qos.hpp>
+ 
+ #include <eso_interfaces/msg/full_control_trace.hpp>
++#include <eso_interfaces/msg/full_control_trace_v2.hpp>
+ #include <eso_interfaces/msg/full_control_limits.hpp>
+ #include <eso_interfaces/msg/full_control_pairing.hpp>
+ #include <eso_interfaces/msg/pregme_status.hpp>
+@@ -47,6 +48,7 @@
+ #include <pregme_core/types.hpp>
+ #include <px4_msgs/msg/control_allocator_status.hpp>
+ #include <px4_msgs/msg/offboard_control_mode.hpp>
++#include <px4_msgs/msg/sensor_combined.hpp>
+ #include <px4_msgs/msg/vehicle_angular_velocity.hpp>
+ #include <px4_msgs/msg/vehicle_attitude.hpp>
+ #include <px4_msgs/msg/vehicle_control_mode.hpp>
+@@ -97,9 +99,38 @@ public:
+     full_ready_ = pregme::algorithm_ready(full_config);
+     if (full_ready_) {
+       controller_.emplace(full_config);
++      shadow_candidate_controller_.emplace(full_config);
+     } else if (full_config.mass_kg != 0.0 || config_.mode == 3) {
+       RCLCPP_ERROR(get_logger(), "Full control needs valid vehicle calibration and limits");
+     }
++    if (!shadow_candidate_controller_ && shadow_) {
++      auto candidate_config = full_config;
++      candidate_config.mass_kg = calibration_.mass_kg;
++      candidate_config.inertia_frd_kg_m2 = calibration_.inertia_frd_kg_m2;
++      candidate_config.thrust_n_per_unit = calibration_.thrust_n_per_unit;
++      candidate_config.torque_nm_per_unit = calibration_.torque_nm_per_unit;
++      candidate_config.derivative_cutoff_hz = config_.desired_attitude_derivative_cutoff_hz;
++      candidate_config.input_match_tolerance_us = shadow_match_tolerance_us_;
++      candidate_config.position.eso = shadow_position_eso_;
++      candidate_config.attitude.eso = shadow_attitude_eso_;
++      if (candidate_config.thrust_limit <= 0.0) {
++        candidate_config.thrust_limit = 0.89;
++        candidate_config.torque_limit = {0.06, 0.06, 0.035};
++        candidate_config.thrust_rate_per_s = 1.6;
++        candidate_config.torque_rate_per_s = {3.0, 3.0, 1.0};
++      }
++      if (pregme::is_valid(candidate_config)) {
++        shadow_candidate_controller_.emplace(candidate_config);
++      }
++    }
++    diagnostics_sensor_combined_topic_ = declare_parameter<std::string>(
++      "diagnostics.sensor_combined_topic", "/fmu/out/sensor_combined");
++    if (diagnostics_sensor_combined_topic_.size() <= 1U ||
++      diagnostics_sensor_combined_topic_.front() != '/' ||
++      diagnostics_sensor_combined_topic_.find(' ') != std::string::npos)
++    {
++      throw std::invalid_argument("diagnostics.sensor_combined_topic must be an absolute ROS topic");
++    }
+     hover_config_.enabled = declare_parameter<bool>("hover_handover.enabled", false);
+     if (hover_config_.enabled && (!full_ready_ || !use_sim_time_ || !config_.allow_placeholder_in_sitl)) {
+       throw std::invalid_argument("hover handover requires the calibrated SITL full controller");
+@@ -158,6 +189,9 @@ public:
+     native_torque_sub_ = create_subscription<px4_msgs::msg::VehicleTorqueSetpoint>(
+       config_.native_torque_topic, sensor_qos,
+       std::bind(&PregmeControlNode::on_native_torque, this, std::placeholders::_1));
++    sensor_combined_sub_ = create_subscription<px4_msgs::msg::SensorCombined>(
++      diagnostics_sensor_combined_topic_, sensor_qos,
++      std::bind(&PregmeControlNode::on_sensor_combined, this, std::placeholders::_1));
+ 
+     control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
+       "/fmu/out/vehicle_control_mode", sensor_qos,
+@@ -192,6 +226,7 @@ public:
+     pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
+     limits_pub_ = create_publisher<eso_interfaces::msg::FullControlLimits>("/eso/pregme/full_limits", 10);
+     trace_pub_ = create_publisher<eso_interfaces::msg::FullControlTrace>("/eso/pregme/full_trace", 10);
++    trace_v2_pub_ = create_publisher<eso_interfaces::msg::FullControlTraceV2>("/eso/pregme/full_trace_v2", 10);
+     status_pub_ = create_publisher<eso_interfaces::msg::PregmeStatus>("/eso/pregme/status", 10);
+     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
+       "/eso/pregme/safety_event", 10);
+@@ -349,6 +384,9 @@ private:
+       throw std::invalid_argument("shadow ESO requires valid gains and a watermarked calibration");
+     }
+     calibration_ = shadow_config.calibration;
++    shadow_match_tolerance_us_ = shadow_config.match_tolerance_us;
++    shadow_position_eso_ = shadow_config.position;
++    shadow_attitude_eso_ = shadow_config.attitude;
+     shadow_.emplace(shadow_config);
+   }
+ 
+@@ -467,7 +505,9 @@ private:
+            name == "allow_placeholder_in_sitl" || name == "simulation_clock_timeout_ms" ||
+            name == "simulation_time_tolerance_ms" || name == "use_sim_time" ||
+            name.rfind("topics.", 0) == 0 || name.rfind("fixture.", 0) == 0 ||
+-           name.rfind("bounded.", 0) == 0 || name.rfind("full_control.", 0) == 0 || name.rfind("shadow.", 0) == 0;
++           name.rfind("bounded.", 0) == 0 || name.rfind("full_control.", 0) == 0 ||
++           name.rfind("shadow.", 0) == 0 || name.rfind("diagnostics.", 0) == 0 ||
++           name.rfind("hover_handover.", 0) == 0;
+   }
+ 
+   // ROS 参数热更新回调。采用「先全部校验、再一次性提交」的两阶段策略：
+@@ -511,9 +551,12 @@ private:
+     }
+ 
+     // 全部校验通过后一次性提交到原子变量。
+-    if (shadow_ && mode != requested_mode_.load()) {
+-      shadow_->reset();
+-      last_shadow_status_ns_ = 0;
++    if (mode != requested_mode_.load()) {
++      if (shadow_) {
++        shadow_->reset();
++        last_shadow_status_ns_ = 0;
++      }
++      reset_shadow_candidate(true);
+     }
+     if (mode != 2) {
+       bounded_session_ = 0;
+@@ -601,6 +644,14 @@ private:
+     native_torque_timestamp_.reset();
+     simulation_clock_guard_.reset();
+     if (shadow_) {shadow_->reset();}
++    reset_shadow_candidate(true);
++    imu_timestamp_.reset();
++    imu_valid_ = false;
++    imu_received_ns_ = 0;
++    imu_sample_us_ = 0;
++    imu_integral_dt_us_ = 0;
++    imu_clipping_ = 0;
++    imu_specific_force_frd_ = {};
+     applied_ = eso_interfaces::msg::PregmeAllocation{};
+     applied_ns_ = 0;
+     bounded_session_ = 0;
+@@ -696,11 +747,16 @@ private:
+       pending_event_source_ = EventSource::LocalPosition;
+       reentry_required_ = true;
+       if (shadow_) {shadow_->reset();}
++      reset_shadow_candidate(true);
+       return;
+     }
+     if (controller_ && local_valid_) {
+       controller_->record_position(state_.position_ned, state_.velocity_ned, message->timestamp_sample);
+     }
++    if (shadow_candidate_controller_ && local_valid_) {
++      shadow_candidate_controller_->record_position(
++        state_.position_ned, state_.velocity_ned, message->timestamp_sample);
++    }
+     if (auto * shadow = active_shadow()) {
+       if (local_valid_) {
+         shadow->position_sample(state_.velocity_ned, message->timestamp_sample, local_received_ns_);
+@@ -740,12 +796,17 @@ private:
+       pending_event_source_ = EventSource::Attitude;
+       reentry_required_ = true;
+       if (shadow_) {shadow_->reset();}
++      reset_shadow_candidate(true);
+     }
+     attitude_reset_counter_ = message->quat_reset_counter;
+     attitude_reset_initialized_ = true;
+     if (controller_ && attitude_valid_) {
+       controller_->record_attitude(state_.attitude_wxyz, message->timestamp_sample);
+     }
++    if (shadow_candidate_controller_ && attitude_valid_) {
++      shadow_candidate_controller_->record_attitude(
++        state_.attitude_wxyz, message->timestamp_sample);
++    }
+     if (auto * shadow = active_shadow()) {
+       if (attitude_valid_) {
+         shadow->record_attitude(
+@@ -777,6 +838,9 @@ private:
+         shadow->invalidate_attitude(pregme::EsoStatus::NonfiniteInput);
+       }
+     }
++    if (requested_mode_.load() == 1) {
++      update_shadow_candidate(angular_velocity_received_ns_);
++    }
+     if (controller_ && (requested_mode_.load() == 3 || hover_config_.enabled)) {
+       tick();
+     }
+@@ -899,6 +963,7 @@ private:
+     native_thrust_history_.record({state_.native_thrust_setpoint_frd, message->timestamp},
+       message->timestamp_sample, native_thrust_received_ns_);
+     refresh_native_pair(message->timestamp_sample);
++    record_shadow_fallback_pair(message->timestamp_sample);
+     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
+       if (native_thrust_valid_) {
+         shadow->record_thrust(
+@@ -926,6 +991,7 @@ private:
+     native_torque_history_.record({state_.native_torque_setpoint_frd, message->timestamp},
+       message->timestamp_sample, native_torque_received_ns_);
+     refresh_native_pair(message->timestamp_sample);
++    record_shadow_fallback_pair(message->timestamp_sample);
+     if (auto * shadow = active_shadow(); shadow && requested_mode_.load() == 1) {
+       if (native_torque_valid_) {
+         shadow->record_torque(
+@@ -936,6 +1002,46 @@ private:
+     }
+   }
+ 
++  // 只读机载比力诊断（sensor_combined）。位置 ESO 维持速度输入公式，本通道
++  // 断流或异常只清除 imu_valid_，不触发任何安全门故障或观测器复位。
++  void on_sensor_combined(const px4_msgs::msg::SensorCombined::SharedPtr message)
++  {
++    if (message->timestamp == 0 ||
++      message->accelerometer_timestamp_relative ==
++      px4_msgs::msg::SensorCombined::RELATIVE_TIMESTAMP_INVALID)
++    {
++      imu_valid_ = false;
++      return;
++    }
++    const std::int64_t signed_sample = static_cast<std::int64_t>(message->timestamp) +
++      static_cast<std::int64_t>(message->accelerometer_timestamp_relative);
++    if (signed_sample <= 0) {
++      imu_valid_ = false;
++      return;
++    }
++    const auto sample_us = static_cast<std::uint64_t>(signed_sample);
++    const auto stamp_result = imu_timestamp_.observe(sample_us);
++    if (stamp_result == pregme::TimestampResult::InvalidZero ||
++      stamp_result == pregme::TimestampResult::Regression)
++    {
++      imu_valid_ = false;
++      return;
++    }
++    if (!pregme::timestamp_is_new(stamp_result)) {
++      return;
++    }
++    if (!finite3(message->accelerometer_m_s2)) {
++      imu_valid_ = false;
++      return;
++    }
++    imu_received_ns_ = steady_now_ns();
++    imu_sample_us_ = sample_us;
++    imu_integral_dt_us_ = message->accelerometer_integral_dt;
++    imu_clipping_ = message->accelerometer_clipping;
++    imu_specific_force_frd_ = message->accelerometer_m_s2;
++    imu_valid_ = true;
++  }
++
+   // 把各通道 valid 布尔值打包成 PregmeStatus.validity_flags 位掩码，
+   // 便于订阅端一次读取全部通道健康度。
+   std::uint32_t validity_flags() const noexcept
+@@ -1028,6 +1134,11 @@ private:
+         shadow_->expire(now_ns);
+       }
+     }
++    if (!shadow_requested) {
++      reset_shadow_candidate(false);
++    } else if (allocation_only_) {
++      reset_shadow_candidate(true);
++    }
+     const bool output_requested = enable_control_output_.load();
+     if ((!full_requested || !output_requested) && prepared_since_ns_ != 0) {
+       if (full_requested && control_active_) {
+@@ -1182,6 +1293,9 @@ private:
+       command.torque_frd = message.final_torque;
+       command.valid = true;
+       controller_->record_applied(command, message.timestamp);
++      if (!shadow_ && shadow_candidate_controller_ && requested_mode_.load() == 1) {
++        shadow_candidate_controller_->record_applied(command, message.timestamp);
++      }
+     }
+     native_allocation_history_.record(message, message.timestamp_sample, applied_ns_);
+     refresh_native_pair(message.timestamp_sample);
+@@ -1293,6 +1407,231 @@ private:
+     limits_pub_->publish(msg);
+   }
+ 
++  void publish_trace_v2(
++    std::uint8_t mode, std::uint64_t sample_us, const pregme::FullControlResult & res,
++    bool candidate_valid, bool sent, std::int64_t now_ns)
++  {
++    if (trace_v2_pub_->get_subscription_count() == 0) {
++      return;
++    }
++    eso_interfaces::msg::FullControlTraceV2 msg{};
++    msg.timestamp = static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000);
++    msg.timestamp_sample = sample_us;
++    msg.mode = mode;
++    msg.candidate_valid = candidate_valid;
++    msg.sent = sent;
++    msg.dt_s = res.dt_s;
++    msg.elapsed_s = res.elapsed_s;
++    const auto & s = candidate_valid ? res.aligned_state : state_;
++    msg.position_sample = s.local_position_timestamp_sample_us;
++    msg.attitude_sample = s.attitude_timestamp_sample_us;
++    for (std::size_t i = 0; i < 3; ++i) {
++      msg.position_ned_m[i] = s.position_ned[i];
++      msg.velocity_ned_m_s[i] = s.velocity_ned[i];
++      msg.angular_velocity_frd_rad_s[i] = s.angular_velocity_frd[i];
++    }
++    for (std::size_t i = 0; i < 4; ++i) {
++      msg.attitude_wxyz[i] = s.attitude_wxyz[i];
++    }
++    msg.reference_timestamp = res.reference.timestamp_us;
++    msg.reference_position_ned_m = res.reference.position_ned_m;
++    msg.reference_velocity_ned_m_s = res.reference.velocity_ned_m_s;
++    msg.reference_acceleration_ned_m_s2 = res.reference.acceleration_ned_m_s2;
++    msg.reference_yaw_ned_rad = res.reference.yaw_ned_rad;
++    msg.reference_yawspeed_ned_rad_s = res.reference.yawspeed_ned_rad_s;
++
++    const auto & p = res.position_pairing;
++    msg.position_eso_status = static_cast<std::uint8_t>(p.estimate.status);
++    msg.position_eso_valid = p.estimate.valid;
++    msg.position_eso_integrated = p.estimate.integrated;
++    if (p.measurement_us != 0) {
++      msg.position_sample = p.measurement_us;
++    }
++    msg.position_orientation_sample = p.orientation_us;
++    msg.position_input_first = p.input_first_us;
++    msg.position_input_last = p.input_last_us;
++    msg.position_eso_dt_s = p.dt_s;
++    msg.position_eso_h_ned_m_s = p.estimate.estimate.h;
++    msg.position_eso_innovation_ned_m_s = p.estimate.estimate.innovation;
++    msg.position_disturbance_ned_m_s2 = p.estimate.estimate.disturbance_hat;
++
++    const auto & a = res.attitude_pairing;
++    msg.attitude_eso_status = static_cast<std::uint8_t>(a.estimate.status);
++    msg.attitude_eso_valid = a.estimate.valid;
++    msg.attitude_eso_integrated = a.estimate.integrated;
++    msg.attitude_input_first = a.input_first_us;
++    msg.attitude_input_last = a.input_last_us;
++    msg.attitude_eso_dt_s = a.dt_s;
++    msg.attitude_eso_h_frd_rad_s = a.estimate.estimate.h;
++    msg.attitude_eso_innovation_frd_rad_s = a.estimate.estimate.innovation;
++    msg.attitude_disturbance_frd_rad_s2 = a.estimate.estimate.disturbance_hat;
++
++    msg.position_error_ned_m = res.position_error;
++    msg.velocity_error_ned_m_s = res.velocity_error;
++    msg.position_envelope_m = res.position_envelope;
++    msg.position_envelope_margin_m = res.position_margin;
++    msg.position_beta0_m = res.position_beta0;
++    msg.position_beta_dot0_m_s = res.position_beta_dot0;
++    msg.position_beta_m = res.position_beta;
++    msg.position_beta_dot_m_s = res.position_beta_dot;
++    msg.position_beta_ddot_m_s2 = res.position_beta_ddot;
++    msg.position_sliding_ned_m_s = res.position_sliding;
++
++    msg.desired_quaternion_wxyz = res.desired_quaternion_wxyz;
++    msg.desired_omega_frd_rad_s = res.desired_omega;
++    msg.desired_omega_dot_frd_rad_s2 = res.desired_omega_dot;
++    msg.attitude_error_qv = res.attitude_error_qv;
++    msg.attitude_error_qv_dot_per_s = res.attitude_error_qv_dot;
++    msg.attitude_envelope = res.attitude_envelope;
++    msg.attitude_envelope_margin = res.attitude_margin;
++    msg.attitude_beta0 = res.attitude_beta0;
++    msg.attitude_beta_dot0_per_s = res.attitude_beta_dot0;
++    msg.attitude_beta = res.attitude_beta;
++    msg.attitude_beta_dot_per_s = res.attitude_beta_dot;
++    msg.attitude_beta_ddot_per_s2 = res.attitude_beta_ddot;
++    msg.attitude_sliding_per_s = res.attitude_sliding;
++
++    msg.force_ned_n = res.force_ned_n;
++    msg.torque_frd_nm = res.torque_frd_nm;
++    msg.previous_wrench = {
++      res.previous_command.torque_frd[0], res.previous_command.torque_frd[1],
++      res.previous_command.torque_frd[2], -res.previous_command.thrust_frd[2]};
++    msg.raw_wrench = res.limits.raw;
++    msg.candidate_wrench = {
++      res.command.torque_frd[0], res.command.torque_frd[1],
++      res.command.torque_frd[2], -res.command.thrust_frd[2]};
++    msg.limit_flags = res.limits.flags;
++    msg.sustained_clip_flags = res.limits.sustained;
++    msg.fault_flags = res.failure_fault;
++
++    const bool imu_fresh = imu_valid_ && imu_received_ns_ > 0 &&
++      now_ns - imu_received_ns_ <= config_.state_timeout_ms * 1000000LL;
++    msg.imu_valid = imu_fresh;
++    msg.imu_sample = imu_fresh ? imu_sample_us_ : 0;
++    msg.imu_integral_dt_us = imu_fresh ? imu_integral_dt_us_ : 0;
++    msg.imu_clipping = imu_fresh ? imu_clipping_ : 0;
++    msg.imu_specific_force_frd_m_s2 = imu_fresh ?
++      imu_specific_force_frd_ : std::array<float, 3>{};
++    trace_v2_pub_->publish(msg);
++  }
++
++  void record_shadow_fallback_pair(std::uint64_t sample)
++  {
++    if (shadow_ || !shadow_candidate_controller_ || requested_mode_.load() != 1) {
++      return;
++    }
++    const auto * t = native_thrust_history_.aligned(sample, 0);
++    const auto * q = native_torque_history_.aligned(sample, 0);
++    if (!t || !q || !finite3(t->value.xyz) || !finite3(q->value.xyz)) {
++      return;
++    }
++    pregme::ControlOutput native{t->value.xyz, q->value.xyz, true};
++    shadow_candidate_controller_->record_applied(native, sample);
++  }
++
++  void reset_shadow_candidate(bool reset_fallback_observers)
++  {
++    if (shadow_candidate_controller_) {
++      shadow_candidate_controller_->reset_tracking();
++      if (reset_fallback_observers && !shadow_) {
++        shadow_candidate_controller_->reset_observers();
++        shadow_fallback_obs_ = {};
++      }
++    }
++    shadow_candidate_valid_ = false;
++    shadow_candidate_result_ = {};
++    last_shadow_candidate_sample_us_ = 0;
++  }
++
++  void update_shadow_candidate(std::int64_t now_ns)
++  {
++    if (!shadow_candidate_controller_ || allocation_only_) {
++      reset_shadow_candidate(false);
++      return;
++    }
++    const auto sample_us = state_.angular_velocity_timestamp_sample_us;
++    if (sample_us == 0 || sample_us == last_shadow_candidate_sample_us_) {
++      return;
++    }
++    last_shadow_candidate_sample_us_ = sample_us;
++
++    const auto timeout_ns = config_.state_timeout_ms * 1000000LL;
++    const auto recent = [now_ns, timeout_ns](std::int64_t received_ns) {
++        return received_ns > 0 && now_ns - received_ns <= timeout_ns;
++      };
++
++    pregme::ObserverPairing pos_obs{};
++    pregme::ObserverPairing att_obs{};
++    if (auto * shadow = active_shadow()) {
++      shadow->expire(now_ns);
++      const auto & p = shadow->position();
++      const auto & a = shadow->attitude();
++      pos_obs = {
++        p.update, p.timestamp_sample_us, p.orientation_sample_us,
++        p.actuation_sample_us, p.actuation_sample_us, p.dt_s};
++      att_obs = {
++        a.update, a.timestamp_sample_us, 0,
++        a.actuation_sample_us, a.actuation_sample_us, a.dt_s};
++    } else if (local_valid_ && attitude_valid_ && angular_velocity_valid_ &&
++      recent(local_received_ns_) && recent(attitude_received_ns_) &&
++      recent(angular_velocity_received_ns_) && !any_timestamp_fault(true, false) &&
++      pending_reset_reason_flags_ == pregme::ResetNone)
++    {
++      if (!shadow_candidate_controller_->observe(state_, shadow_fallback_obs_)) {
++        shadow_candidate_controller_->reset_observers();
++        shadow_fallback_obs_ = {};
++        ++shadow_fallback_fault_count_;
++      } else {
++        shadow_fallback_update_count_ +=
++          static_cast<std::uint32_t>(shadow_fallback_obs_.position_pairing.estimate.integrated) +
++          static_cast<std::uint32_t>(shadow_fallback_obs_.attitude_pairing.estimate.integrated);
++      }
++      pos_obs = shadow_fallback_obs_.position_pairing;
++      att_obs = shadow_fallback_obs_.attitude_pairing;
++    }
++
++    const bool state_ok = local_valid_ && attitude_valid_ && angular_velocity_valid_ &&
++      recent(local_received_ns_) && recent(attitude_received_ns_) &&
++      recent(angular_velocity_received_ns_) && !any_timestamp_fault(true, false) &&
++      pending_reset_reason_flags_ == pregme::ResetNone;
++    const bool ref_ok = reference_valid_ && !reference_timestamp_.fault_latched() &&
++      recent(reference_received_ns_) && state_.reference_timestamp_us != 0;
++
++    if (!state_ok || !ref_ok || !pos_obs.estimate.valid || !att_obs.estimate.valid) {
++      shadow_candidate_controller_->reset_tracking();
++      shadow_candidate_valid_ = false;
++      shadow_candidate_result_ = {};
++      shadow_candidate_result_.position_pairing = pos_obs;
++      shadow_candidate_result_.attitude_pairing = att_obs;
++      if (!ref_ok) {
++        shadow_candidate_result_.failure_fault |= pregme::FaultReference;
++      }
++      if (!pos_obs.estimate.valid || !att_obs.estimate.valid) {
++        shadow_candidate_result_.failure_fault |= pregme::FaultObserverTiming;
++      }
++      publish_trace_v2(
++        eso_interfaces::msg::FullControlTraceV2::MODE_SHADOW, sample_us,
++        shadow_candidate_result_, false, false, now_ns);
++      return;
++    }
++
++    pregme::PositionReference ref{};
++    for (std::size_t i = 0; i < 3; ++i) {
++      ref.position_ned_m[i] = state_.reference_position_ned[i];
++      ref.velocity_ned_m_s[i] = state_.reference_velocity_ned[i];
++      ref.acceleration_ned_m_s2[i] = state_.reference_acceleration_ned[i];
++    }
++    ref.yaw_ned_rad = state_.reference_yaw_ned;
++    ref.yawspeed_ned_rad_s = state_.reference_yawspeed_ned;
++    ref.timestamp_us = state_.reference_timestamp_us;
++
++    shadow_candidate_valid_ = shadow_candidate_controller_->evaluate_candidate(
++      state_, ref, pos_obs, att_obs, shadow_candidate_result_);
++    publish_trace_v2(
++      eso_interfaces::msg::FullControlTraceV2::MODE_SHADOW, sample_us,
++      shadow_candidate_result_, shadow_candidate_valid_, false, now_ns);
++  }
++
+   void publish_pairing(std::uint64_t stamp, bool sent)
+   {
+     eso_interfaces::msg::FullControlPairing msg{};
+@@ -1528,8 +1867,14 @@ private:
+       return;
+     }
+     const bool computed = controller_->step({state_, landed_, static_cast<std::uint64_t>(get_clock()->now().nanoseconds() / 1000)}, full_result_);
++    full_eso_update_count_ +=
++      static_cast<std::uint32_t>(full_result_.position_pairing.estimate.integrated) +
++      static_cast<std::uint32_t>(full_result_.attitude_pairing.estimate.integrated);
+     publish_pairing(sample_us, computed && decision.publish_control && full_result_.command.valid);
+     if (!computed) {
++      if ((full_result_.failure_fault & pregme::FaultObserverTiming) != 0U) {
++        ++full_eso_fault_count_;
++      }
+       RCLCPP_WARN(
+         get_logger(), "PreGME rejected a control sample (%s); stopping Offboard output",
+         full_result_.failure_stage);
+@@ -1541,6 +1886,9 @@ private:
+       if (full_result_.limits.sustained != 0) {
+         publish_limits(sample_us, false);
+       }
++      publish_trace_v2(
++        eso_interfaces::msg::FullControlTraceV2::MODE_FULL_CONTROL, sample_us,
++        full_result_, false, false, now_ns);
+       reset_full_control();
+       return;
+     }
+@@ -1558,6 +1906,9 @@ private:
+         trace.attitude_disturbance_frd_rad_s2 = full_result_.attitude_disturbance;
+         trace_pub_->publish(trace);
+       }
++      publish_trace_v2(
++        eso_interfaces::msg::FullControlTraceV2::MODE_FULL_CONTROL, sample_us,
++        full_result_, true, true, now_ns);
+       last_controller_sample_us_ = sample_us;
+       if (!control_active_) {
+         first_output_ns_ = now_ns;
+@@ -1589,7 +1940,8 @@ private:
+     message.algorithm_ready = decision.requested_mode == pregme::Mode::BoundedCompensation ? bounded_enabled_ : full_ready_;
+     message.input_valid = decision.inputs_valid;
+     message.output_enabled = decision.publish_control;
+-    message.has_placeholder = config_.has_placeholder;
++    message.has_placeholder = config_.has_placeholder ||
++      (decision.requested_mode == pregme::Mode::FullControl && full_ready_);
+     message.simulation_context_valid = simulation_context_valid;
+     message.validity_flags = validity_flags();
+     message.fault_flags = decision.fault_flags;
+@@ -1622,46 +1974,101 @@ private:
+       message.reference_yaw_ned = static_cast<float>(reference.yaw_ned_rad);
+       message.reference_yawspeed_ned = static_cast<float>(reference.yawspeed_ned_rad_s);
+     }
++    const bool use_shadow_candidate =
++      decision.active_mode == pregme::Mode::Shadow && shadow_candidate_valid_;
++    const auto & demand_source = use_shadow_candidate ? shadow_candidate_result_ : full_result_;
+     for (std::size_t axis = 0; axis < 3; ++axis) {
+       if (control_active_) {
+         message.reference_position_ned[axis] = full_result_.reference.position_ned_m[axis];
+         message.reference_velocity_ned[axis] = full_result_.reference.velocity_ned_m_s[axis];
+         message.reference_acceleration_ned[axis] = full_result_.reference.acceleration_ned_m_s2[axis];
+       }
+-      message.position_envelope_margin_m[axis] = full_result_.position_margin[axis];
+-      message.attitude_envelope_margin[axis] = full_result_.attitude_margin[axis];
+-      message.thrust_demand_ned_n[axis] = full_result_.force_ned_n[axis];
+-      message.torque_demand_frd_nm[axis] = full_result_.torque_frd_nm[axis];
++      message.position_envelope_margin_m[axis] = demand_source.position_margin[axis];
++      message.attitude_envelope_margin[axis] = demand_source.attitude_margin[axis];
++      message.thrust_demand_ned_n[axis] = demand_source.force_ned_n[axis];
++      message.torque_demand_frd_nm[axis] = demand_source.torque_frd_nm[axis];
+     }
+-    const auto * shadow = active_shadow();
+-    const auto position = shadow ? shadow->position() : ShadowEstimate{};
+-    const auto attitude = shadow ? shadow->attitude() : ShadowEstimate{};
+     const auto floats = [](const pregme::Vector3d & values) {
+         return std::array<float, 3>{
+           static_cast<float>(values[0]), static_cast<float>(values[1]),
+           static_cast<float>(values[2])};
+       };
+-    message.position_eso_h_v_ned_m_s = floats(position.update.estimate.h);
+-    message.position_eso_innovation_ned_m_s = floats(position.update.estimate.innovation);
+-    message.position_eso_disturbance_hat_ned_m_s2 = floats(position.update.estimate.disturbance_hat);
+-    message.position_eso_status = static_cast<std::uint8_t>(position.update.status);
+-    message.position_eso_timestamp_sample = position.timestamp_sample_us;
+-    message.position_eso_dt_s = position.dt_s;
+-    message.position_eso_thrust_timestamp_sample = position.actuation_sample_us;
+-    message.position_eso_attitude_timestamp_sample = position.orientation_sample_us;
+-    message.attitude_eso_h_omega_frd_rad_s = floats(attitude.update.estimate.h);
+-    message.attitude_eso_innovation_frd_rad_s = floats(attitude.update.estimate.innovation);
+-    message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(
+-      attitude.update.estimate.disturbance_hat);
+-    message.attitude_eso_status = static_cast<std::uint8_t>(attitude.update.status);
+-    message.attitude_eso_timestamp_sample = attitude.timestamp_sample_us;
+-    message.attitude_eso_dt_s = attitude.dt_s;
+-    message.attitude_eso_torque_timestamp_sample = attitude.actuation_sample_us;
+-    message.eso_update_count = shadow ? shadow->update_count() : 0;
+-    message.eso_fault_count = shadow ? shadow->fault_count() : 0;
+-    message.shadow_status_interval_ns = shadow && last_shadow_status_ns_ != 0 ?
+-      static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
+-    last_shadow_status_ns_ = shadow ? now_ns : 0;
++    const auto * shadow = active_shadow();
++    if (shadow) {
++      const auto position = shadow->position();
++      const auto attitude = shadow->attitude();
++      message.position_eso_h_v_ned_m_s = floats(position.update.estimate.h);
++      message.position_eso_innovation_ned_m_s = floats(position.update.estimate.innovation);
++      message.position_eso_disturbance_hat_ned_m_s2 = floats(position.update.estimate.disturbance_hat);
++      message.position_eso_status = static_cast<std::uint8_t>(position.update.status);
++      message.position_eso_timestamp_sample = position.timestamp_sample_us;
++      message.position_eso_dt_s = position.dt_s;
++      message.position_eso_thrust_timestamp_sample = position.actuation_sample_us;
++      message.position_eso_attitude_timestamp_sample = position.orientation_sample_us;
++      message.attitude_eso_h_omega_frd_rad_s = floats(attitude.update.estimate.h);
++      message.attitude_eso_innovation_frd_rad_s = floats(attitude.update.estimate.innovation);
++      message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(
++        attitude.update.estimate.disturbance_hat);
++      message.attitude_eso_status = static_cast<std::uint8_t>(attitude.update.status);
++      message.attitude_eso_timestamp_sample = attitude.timestamp_sample_us;
++      message.attitude_eso_dt_s = attitude.dt_s;
++      message.attitude_eso_torque_timestamp_sample = attitude.actuation_sample_us;
++      message.eso_update_count = shadow->update_count();
++      message.eso_fault_count = shadow->fault_count();
++      message.shadow_status_interval_ns = last_shadow_status_ns_ != 0 ?
++        static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
++      last_shadow_status_ns_ = now_ns;
++    } else if (decision.requested_mode == pregme::Mode::FullControl ||
++      (decision.requested_mode == pregme::Mode::Shadow && shadow_candidate_controller_))
++    {
++      const bool mode3 = decision.requested_mode == pregme::Mode::FullControl;
++      const auto & obs = mode3 ?
++        ((control_active_ || full_result_.position_pairing.measurement_us != 0 ||
++        full_result_.attitude_pairing.measurement_us != 0) ? full_result_ : hover_observation_) :
++        shadow_fallback_obs_;
++      const auto & p = obs.position_pairing;
++      const auto & a = obs.attitude_pairing;
++      message.position_eso_h_v_ned_m_s = floats(p.estimate.estimate.h);
++      message.position_eso_innovation_ned_m_s = floats(p.estimate.estimate.innovation);
++      message.position_eso_disturbance_hat_ned_m_s2 = floats(p.estimate.estimate.disturbance_hat);
++      message.position_eso_status = static_cast<std::uint8_t>(p.estimate.status);
++      message.position_eso_timestamp_sample = p.estimate.valid ? p.measurement_us : 0;
++      message.position_eso_dt_s = p.dt_s;
++      message.position_eso_thrust_timestamp_sample = p.estimate.valid ? p.input_last_us : 0;
++      message.position_eso_attitude_timestamp_sample = p.estimate.valid ? p.orientation_us : 0;
++      message.attitude_eso_h_omega_frd_rad_s = floats(a.estimate.estimate.h);
++      message.attitude_eso_innovation_frd_rad_s = floats(a.estimate.estimate.innovation);
++      message.attitude_eso_disturbance_hat_frd_rad_s2 = floats(a.estimate.estimate.disturbance_hat);
++      message.attitude_eso_status = static_cast<std::uint8_t>(a.estimate.status);
++      message.attitude_eso_timestamp_sample = a.estimate.valid ? a.measurement_us : 0;
++      message.attitude_eso_dt_s = a.dt_s;
++      message.attitude_eso_torque_timestamp_sample = a.estimate.valid ? a.input_last_us : 0;
++      message.eso_update_count = mode3 ? full_eso_update_count_ : shadow_fallback_update_count_;
++      message.eso_fault_count = mode3 ? full_eso_fault_count_ : shadow_fallback_fault_count_;
++      message.shadow_status_interval_ns = !mode3 && last_shadow_status_ns_ != 0 ?
++        static_cast<std::uint64_t>(now_ns - last_shadow_status_ns_) : 0;
++      last_shadow_status_ns_ = mode3 ? 0 : now_ns;
++    } else {
++      message.position_eso_h_v_ned_m_s = {};
++      message.position_eso_innovation_ned_m_s = {};
++      message.position_eso_disturbance_hat_ned_m_s2 = {};
++      message.position_eso_status = 0;
++      message.position_eso_timestamp_sample = 0;
++      message.position_eso_dt_s = 0.0;
++      message.position_eso_thrust_timestamp_sample = 0;
++      message.position_eso_attitude_timestamp_sample = 0;
++      message.attitude_eso_h_omega_frd_rad_s = {};
++      message.attitude_eso_innovation_frd_rad_s = {};
++      message.attitude_eso_disturbance_hat_frd_rad_s2 = {};
++      message.attitude_eso_status = 0;
++      message.attitude_eso_timestamp_sample = 0;
++      message.attitude_eso_dt_s = 0.0;
++      message.attitude_eso_torque_timestamp_sample = 0;
++      message.eso_update_count = 0;
++      message.eso_fault_count = 0;
++      message.shadow_status_interval_ns = 0;
++      last_shadow_status_ns_ = 0;
++    }
+     status_pub_->publish(message);
+   }
+ 
+@@ -1827,10 +2234,12 @@ private:
+   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPositionSetpoint>::SharedPtr reference_sub_;
+   rclcpp::Subscription<px4_msgs::msg::VehicleThrustSetpoint>::SharedPtr native_thrust_sub_;
+   rclcpp::Subscription<px4_msgs::msg::VehicleTorqueSetpoint>::SharedPtr native_torque_sub_;
++  rclcpp::Subscription<px4_msgs::msg::SensorCombined>::SharedPtr sensor_combined_sub_;
+   rclcpp::Publisher<eso_interfaces::msg::FullControlLimits>::SharedPtr limits_pub_;
+   rclcpp::Publisher<eso_interfaces::msg::FullControlPairing>::SharedPtr pairing_pub_;
+   std::int64_t last_status_ns_{};
+   rclcpp::Publisher<eso_interfaces::msg::FullControlTrace>::SharedPtr trace_pub_;
++  rclcpp::Publisher<eso_interfaces::msg::FullControlTraceV2>::SharedPtr trace_v2_pub_;
+   rclcpp::Publisher<eso_interfaces::msg::PregmeStatus>::SharedPtr status_pub_;
+   rclcpp::Publisher<eso_interfaces::msg::SafetyEvent>::SharedPtr event_pub_;
+   rclcpp::Publisher<px4_msgs::msg::VehicleCommand>::SharedPtr land_request_pub_;
+@@ -1862,9 +2271,29 @@ private:
+   rclcpp::Publisher<eso_interfaces::msg::HoverHandover>::SharedPtr hover_pub_;
+ 
+   std::optional<ShadowObserver> shadow_;
++  std::uint64_t shadow_match_tolerance_us_{60000};
++  pregme::EsoConfig shadow_position_eso_{};
++  pregme::EsoConfig shadow_attitude_eso_{};
+   std::int64_t last_shadow_status_ns_{};
+   std::optional<pregme::FullController> controller_;
++  std::optional<pregme::FullController> shadow_candidate_controller_;
+   pregme::FullControlResult full_result_{};
++  pregme::FullControlResult shadow_candidate_result_{};
++  pregme::FullControlResult shadow_fallback_obs_{};
++  bool shadow_candidate_valid_{false};
++  std::uint64_t last_shadow_candidate_sample_us_{0};
++  std::uint32_t full_eso_update_count_{0};
++  std::uint32_t full_eso_fault_count_{0};
++  std::uint32_t shadow_fallback_update_count_{0};
++  std::uint32_t shadow_fallback_fault_count_{0};
++  std::string diagnostics_sensor_combined_topic_{"/fmu/out/sensor_combined"};
++  pregme::TimestampTracker imu_timestamp_{};
++  std::int64_t imu_received_ns_{0};
++  std::uint64_t imu_sample_us_{0};
++  std::uint32_t imu_integral_dt_us_{0};
++  std::uint8_t imu_clipping_{0};
++  std::array<float, 3> imu_specific_force_frd_{};
++  bool imu_valid_{false};
+   std::uint64_t last_controller_sample_us_{0};
+   std::int64_t prepared_since_ns_{0};
+   std::int64_t first_output_ns_{0};
+diff --git a/src/pregme_control/test/config_contract.py b/src/pregme_control/test/config_contract.py
+index 3bede47..d1ef60a 100644
+--- a/src/pregme_control/test/config_contract.py
++++ b/src/pregme_control/test/config_contract.py
+@@ -217,6 +217,20 @@ def main():
+     require(bounded["mode"] == 0 and not bounded["enable_control_output"], "bounded profile must boot native")
+     require(bounded["shadow"] == shadow["shadow"], "T11 must reuse the T10 observer calibration")
+ 
++    x500_copy = copy.deepcopy(x500)
++    xf = x500_copy["fixture"]
++    x_digest = xf.pop("parameter_set_sha256")
++    x_watermark = xf.pop("watermark")
++    x_expected = hashlib.sha256(json.dumps(x500_copy, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
++    require(xf["has_placeholder"] is True and xf["id"] == "sitl_x500_v1", "sitl_x500 fixture id missing")
++    require(x_digest == x_expected and x_watermark == f"FIXTURE:{xf['id']}:{x_expected[:12]}",
++            "sitl_x500 profile hash or watermark drifted")
++    require(xf["body_mass_kg"] + xf["arm_mass_kg"] == x500["full_control"]["mass_kg"],
++            "sitl_x500 fixture mass drifted from full_control.mass_kg")
++    require([xf[f"inertia_{axis}_kg_m2"] for axis in ("xx", "yy", "zz")]
++            == x500["full_control"]["inertia_diagonal_kg_m2"],
++            "sitl_x500 fixture inertia drifted from full_control.inertia_diagonal_kg_m2")
++
+     print("PreGME config contract: ok")
+ 
+ 
+diff --git a/src/pregme_control/test/test_node_safety.py b/src/pregme_control/test/test_node_safety.py
+index fdadfd0..efbe13f 100644
+--- a/src/pregme_control/test/test_node_safety.py
++++ b/src/pregme_control/test/test_node_safety.py
+@@ -10,6 +10,7 @@
+ 本用例使用未许可主动控制的参数配置。
+ """
+ 
++import math
+ import time
+ import unittest
+ from pathlib import Path
+@@ -18,9 +19,10 @@ import launch
+ import launch_ros.actions
+ import launch_testing.actions
+ import rclpy
+-from eso_interfaces.msg import PregmeCorrection, PregmeStatus
++from eso_interfaces.msg import FullControlTraceV2, PregmeCorrection, PregmeStatus
+ from px4_msgs.msg import ControlAllocatorStatus
+ from px4_msgs.msg import OffboardControlMode
++from px4_msgs.msg import SensorCombined
+ from px4_msgs.msg import VehicleAngularVelocity
+ from px4_msgs.msg import VehicleAttitude
+ from px4_msgs.msg import VehicleLocalPosition
+@@ -64,8 +66,10 @@ class TestNodeSafety(unittest.TestCase):
+         cls.node = rclpy.create_node("pregme_control_safety_test")
+         # 计数节点向四个 /fmu/in 话题发布控制消息的次数；期望始终为 0。
+         cls.output_counts = {"mode": 0, "thrust": 0, "torque": 0, "correction": 0}
+-        # 缓存最新一条 PregmeStatus，供断言读取。
++        # 缓存最新一条 PregmeStatus 与 FullControlTraceV2，供断言读取。
+         cls.latest_status = None
++        cls.latest_trace_v2 = None
++        cls.trace_v2_history = []
+         cls.subscriptions = [
+             cls.node.create_subscription(
+                 PregmeCorrection, "/fmu/in/pregme_correction", lambda _: cls._increment("correction"), 10
+@@ -94,6 +98,12 @@ class TestNodeSafety(unittest.TestCase):
+                 cls._store_status,
+                 10,
+             ),
++            cls.node.create_subscription(
++                FullControlTraceV2,
++                "/eso/pregme/full_trace_v2",
++                cls._store_trace_v2,
++                200,
++            ),
+         ]
+         # 参数客户端用于运行期切换模式和验证启动期参数会被拒绝。
+         cls.parameter_client = cls.node.create_client(
+@@ -135,6 +145,11 @@ class TestNodeSafety(unittest.TestCase):
+                 "/fmu/out/vehicle_torque_setpoint",
+                 10,
+             ),
++            "sensor_combined": cls.node.create_publisher(
++                SensorCombined,
++                "/fmu/out/sensor_combined",
++                10,
++            ),
+         }
+         # 单调递增的采样时间戳，满足节点的时间戳单调性要求。
+         cls.sample_timestamp_us = 1_000_000
+@@ -157,6 +172,11 @@ class TestNodeSafety(unittest.TestCase):
+         """状态话题回调：保存最新状态消息。"""
+         cls.latest_status = message
+ 
++    @classmethod
++    def _store_trace_v2(cls, message):
++        cls.latest_trace_v2 = message
++        cls.trace_v2_history.append(message)
++
+     @classmethod
+     def _spin_until(cls, predicate, timeout_s=5.0):
+         """以小步长 spin，直到谓词为真或超时。"""
+@@ -168,7 +188,7 @@ class TestNodeSafety(unittest.TestCase):
+         return False
+ 
+     @classmethod
+-    def _publish_valid_inputs(cls, reference_valid=True, position_reset_counter=0):
++    def _publish_valid_inputs(cls, reference_valid=True, position_reset_counter=0, publish_imu=True):
+         """注入一组全部健康、时间戳统一递增的 PX4 输入。
+ 
+         每个字段都按节点的 valid 判据填写：位置/速度四个有效位为真、
+@@ -238,12 +258,21 @@ class TestNodeSafety(unittest.TestCase):
+         native_torque.xyz = [0.0, 0.0, 0.0]
+         cls.input_publishers["native_torque"].publish(native_torque)
+ 
++        if publish_imu:
++            imu = SensorCombined()
++            imu.timestamp = timestamp
++            imu.accelerometer_timestamp_relative = -1000
++            imu.accelerometer_m_s2 = [0.0, 0.0, -9.80665]
++            imu.accelerometer_integral_dt = 4000
++            imu.accelerometer_clipping = 0
++            cls.input_publishers["sensor_combined"].publish(imu)
++
+     @classmethod
+-    def _spin_with_inputs(cls, duration_s, reference_valid=True, position_reset_counter=0):
++    def _spin_with_inputs(cls, duration_s, reference_valid=True, position_reset_counter=0, publish_imu=True):
+         """在指定时长内持续注入健康输入，避免节点超时进入故障状态。"""
+         deadline = time.monotonic() + duration_s
+         while time.monotonic() < deadline:
+-            cls._publish_valid_inputs(reference_valid, position_reset_counter)
++            cls._publish_valid_inputs(reference_valid, position_reset_counter, publish_imu)
+             rclpy.spin_once(cls.node, timeout_sec=0.02)
+ 
+     @classmethod
+@@ -342,6 +371,60 @@ class TestNodeSafety(unittest.TestCase):
+             and self.latest_status.attitude_eso_timestamp_sample == 0
+         ))
+ 
++    def test_shadow_candidate_and_imu_diagnostic_isolation(self):
++        """模式 1 有效参考产生有限候选控制量，缺少参考时候选无效但 ESO 持续更新，且 IMU 诊断断流不影响安全状态。"""
++        response = self._set_mode_and_enable(1)
++        self.assertTrue(all(result.successful for result in response.results))
++        self.trace_v2_history.clear()
++        self._spin_with_inputs(0.5, reference_valid=True, publish_imu=True)
++        valid_traces = [m for m in self.trace_v2_history if m.mode == 1 and m.candidate_valid]
++        self.assertGreater(len(valid_traces), 5)
++        sample = valid_traces[-1]
++        self.assertFalse(sample.sent)
++        self.assertTrue(sample.imu_valid)
++        self.assertAlmostEqual(sample.imu_specific_force_frd_m_s2[2], -9.80665, places=4)
++        self.assertTrue(all(math.isfinite(v) for v in sample.force_ned_n))
++        self.assertTrue(all(math.isfinite(v) for v in sample.torque_frd_nm))
++        self.assertTrue(all(math.isfinite(v) for v in sample.position_sliding_ned_m_s))
++        self.assertTrue(all(math.isfinite(v) for v in sample.attitude_sliding_per_s))
++        self.assertGreater(sample.candidate_wrench[3], 0.0)
++        repo_root = Path(__file__).resolve().parents[3]
++        import sys
++        sys.path.insert(0, str(repo_root / "tools"))
++        from analyze_full_trace import verify_full_trace_v2
++        shadow_cfg = {
++            "mass_kg": 2.0643,
++            "inertia_diagonal_kg_m2": [0.0239, 0.0238, 0.0440],
++            "thrust_n_per_unit": 27.8,
++            "torque_nm_per_unit": [5.5, 5.5, 0.72],
++            "thrust_limit": 0.89,
++            "torque_limit": [0.06, 0.06, 0.035],
++            "thrust_rate_per_s": 1.6,
++            "torque_rate_per_s": [3.0, 3.0, 1.0],
++        }
++        trace_summary = verify_full_trace_v2(
++            [m for m in self.trace_v2_history if m.mode == 1], shadow_cfg, expected_mode=1
++        )
++        self.assertGreater(trace_summary["valid_candidate_samples"], 5)
++        self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
++
++        # Drop reference AND stop sensor_combined (> state_timeout_ms = 800 ms):
++        # candidate must become invalid and imu_valid must drop, while both ESOs keep integrating with zero faults.
++        eso_before = self.latest_status.eso_update_count
++        self.trace_v2_history.clear()
++        self._spin_with_inputs(1.1, reference_valid=False, publish_imu=False)
++        self.assertGreater(self.latest_status.eso_update_count, eso_before + 20)
++        self.assertEqual(self.latest_status.active_mode, 1)
++        self.assertEqual(self.latest_status.fault_flags, 0)
++        self.assertEqual(self.latest_status.position_eso_status, 1)
++        self.assertEqual(self.latest_status.attitude_eso_status, 1)
++        tail = [m for m in self.trace_v2_history if m.mode == 1][-1]
++        self.assertFalse(tail.candidate_valid)
++        self.assertFalse(tail.sent)
++        self.assertFalse(tail.imu_valid)
++        self.assertTrue(tail.position_eso_valid and tail.attitude_eso_valid)
++        self.assertEqual(self.output_counts, {"mode": 0, "thrust": 0, "torque": 0, "correction": 0})
++
+     def test_startup_only_parameter_is_rejected(self):
+         """运行期修改启动期参数（如 state_timeout_ms）必须被参数回调拒绝。"""
+         self.assertTrue(self.parameter_client.wait_for_service(timeout_sec=3.0))
+diff --git a/src/pregme_core/include/pregme_core/full_control.hpp b/src/pregme_core/include/pregme_core/full_control.hpp
+index b8db5aa..61dabb6 100644
+--- a/src/pregme_core/include/pregme_core/full_control.hpp
++++ b/src/pregme_core/include/pregme_core/full_control.hpp
+@@ -94,8 +94,31 @@ struct FullControlResult {
+   std::uint32_t failure_fault{};
+   ControlLimits limits{};
+   const char * failure_stage{};
++  ControlOutput previous_command{};
+   ControlOutput command{};
+   PositionReference reference{};
++  InputState aligned_state{};
++  double dt_s{};
++  double elapsed_s{};
++  Vector3d position_error{};
++  Vector3d velocity_error{};
++  Vector3d position_envelope{};
++  Vector3d position_beta0{};
++  Vector3d position_beta_dot0{};
++  Vector3d position_beta{};
++  Vector3d position_beta_dot{};
++  Vector3d position_beta_ddot{};
++  std::array<double, 4> desired_quaternion_wxyz{1.0, 0.0, 0.0, 0.0};
++  Vector3d desired_omega{};
++  Vector3d desired_omega_dot{};
++  Vector3d attitude_error_qv{};
++  Vector3d attitude_error_qv_dot{};
++  Vector3d attitude_envelope{};
++  Vector3d attitude_beta0{};
++  Vector3d attitude_beta_dot0{};
++  Vector3d attitude_beta{};
++  Vector3d attitude_beta_dot{};
++  Vector3d attitude_beta_ddot{};
+   Vector3d force_ned_n{};
+   Vector3d torque_frd_nm{};
+   Vector3d position_margin{};
+@@ -139,8 +162,14 @@ class FullController
+ public:
+   explicit FullController(const FullControlConfig & config) noexcept;
+   void reset() noexcept;
++  void reset_tracking() noexcept;
+   // Passive observer warmup never produces a candidate or changes the output limiter.
+   [[nodiscard]] bool observe(const InputState & state, FullControlResult & result) noexcept;
++  // Read-only candidate evaluation using an external reference and external observer estimates.
++  [[nodiscard]] bool evaluate_candidate(
++    const InputState & state, const PositionReference & reference,
++    const ObserverPairing & position_obs, const ObserverPairing & attitude_obs,
++    FullControlResult & result) noexcept;
+   void reset_observers() noexcept;
+   [[nodiscard]] bool initialize_hover(
+     const PositionReference & reference, const ControlOutput & native,
+@@ -163,6 +192,10 @@ private:
+   };
+   bool update_observers(const InputState & state, FullControlResult & result) noexcept;
+   bool align_state(InputState & state) noexcept;
++  bool compute_control_law(
++    const InputState & state, const Matrix3dRowMajor & actual_rotation,
++    const Vector3d & body_omega, std::uint64_t stamp, bool first, double dt,
++    double elapsed, FullControlResult & result) noexcept;
+   SampleHistory<PositionObservation> position_history_;
+   SampleHistory<std::array<float, 4>> orientation_history_;
+   SampleHistory<ControlOutput> input_history_;
+diff --git a/src/pregme_core/src/full_control.cpp b/src/pregme_core/src/full_control.cpp
+index dee5447..554fe16 100644
+--- a/src/pregme_core/src/full_control.cpp
++++ b/src/pregme_core/src/full_control.cpp
+@@ -122,10 +122,10 @@ bool attitude_terms(
+ 
+ bool preset_and_margin(
+   const TrackingConfig & config, const PresetTrajectoryParameters & preset, double elapsed,
+-  const Vector3d & error, Vector3d & beta, Vector3d & beta_dot,
++  const Vector3d & error, Vector3d & bound, Vector3d & beta, Vector3d & beta_dot,
+   Vector3d & beta_ddot, Vector3d & margin)
+ {
+-  Vector3d bound{};
++  bound = {};
+   if (!envelope(config.envelope, elapsed, bound) ||
+     !preset_trajectory(preset, elapsed, beta) ||
+     !preset_trajectory_dot(preset, elapsed, beta_dot) ||
+@@ -353,22 +353,29 @@ FullController::FullController(const FullControlConfig & config) noexcept
+ {
+ }
+ 
+-void FullController::reset() noexcept
++void FullController::reset_tracking() noexcept
+ {
+-  position_eso_.reset();
+-  attitude_eso_.reset();
+-  position_pairing_ = {};
+-  attitude_pairing_ = {};
+-  position_history_.clear();
+-  orientation_history_.clear();
+-  input_history_.clear();
+-  omega_history_.clear();
+   start_us_ = 0;
+   last_us_ = 0;
++  origin_ = {};
++  yaw_origin_ = 0.0;
++  position_preset_ = {};
++  attitude_preset_ = {};
++  desired_quaternion_ = {1.0, 0.0, 0.0, 0.0};
+   desired_omega_ = {};
+   desired_omega_dot_ = {};
+   previous_ = {};
+   clipping_ = {};
++}
++
++void FullController::reset() noexcept
++{
++  reset_observers();
++  reset_tracking();
++  position_history_.clear();
++  orientation_history_.clear();
++  input_history_.clear();
++  omega_history_.clear();
+   was_landed_ = true;
+   hover_reference_ = {};
+   native_publication_us_ = 0;
+@@ -495,92 +502,39 @@ bool FullController::initialize_hover(const PositionReference & ref, const Contr
+   return true;
+ }
+ 
+-bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
++bool FullController::compute_control_law(
++  const InputState & state, const Matrix3dRowMajor & actual_array,
++  const Vector3d & body_omega, std::uint64_t stamp, bool first, double dt,
++  double elapsed, FullControlResult & result) noexcept
+ {
+-  result.position_pairing = {};
+-  result.attitude_pairing = {};
+-  result.command = {};
+-  result.limits = {};
+-  result.failure_fault = FaultControlComputation;
+-  result.failure_stage = "sample time or calibration";
+-  auto state = sample.state;
+-  const auto stamp = state.angular_velocity_timestamp_sample_us;
+-  if (!configured_ || stamp <= last_us_) {
+-    return false;
+-  }
+-  const bool first = start_us_ == 0;
+-  const double dt = first ? (hover_session_ ?
+-    (sample.publication_us > native_publication_us_ ?
+-    (sample.publication_us - native_publication_us_) * 1e-6 : 0.0) :
+-    config_.attitude.eso.minimum_period_s) :
+-    static_cast<double>(stamp - last_us_) * 1e-6;
+-  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
+-    return false;
+-  }
+-  if (!align_state(state)) {
+-    result.failure_stage = "observer input timing";
+-    result.failure_fault |= FaultObserverTiming;
+-    return false;
+-  }
+-  result.failure_stage = "vehicle attitude";
+-  const auto & wxyz = state.attitude_wxyz;
+-  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
+-  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
+-    return false;
+-  }
+-  const Mat rotation = q.normalized().toRotationMatrix();
+-  const Vec omega = vec(state.angular_velocity_frd);
+-  if (first) {
+-    start_us_ = stamp;
+-    origin_ = array(vec(state.position_ned));
+-    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
+-  }
+-  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
+-  result.reference = hover_session_ ? hover_reference_ :
+-    reference(config_, origin_, yaw_origin_, elapsed, stamp);
+-  result.reference.timestamp_us = stamp;
+-
+-  // Contact forces violate the flight model. Start both observers at liftoff.
+-  if (sample.landed || was_landed_) {
+-    position_eso_.reset();
+-    attitude_eso_.reset();
+-    position_pairing_ = {};
+-    attitude_pairing_ = {};
+-  }
+-  was_landed_ = sample.landed;
+-  result.failure_stage = "observer input timing";
+-  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+-  omega_history_.record(state.angular_velocity_frd, stamp);
+-  // Ground-only bootstrap: no flight-model integration before the first allocation.
+-  if (first && sample.landed && !input_history_.aligned(stamp, config_.input_match_tolerance_us)) {
+-    input_history_.record(ControlOutput{}, std::min(stamp, state.local_position_timestamp_sample_us));
+-  }
+-  if (!update_observers(state, result)) {
+-    result.failure_fault |= FaultObserverTiming;
+-    return false;
+-  }
+   const auto & v_estimate = result.position_pairing.estimate;
+   const auto & w_estimate = result.attitude_pairing.estimate;
+ 
+   const Vec position_error = vec(state.position_ned) - vec(result.reference.position_ned_m);
+   const Vec velocity_error = vec(state.velocity_ned) - vec(result.reference.velocity_ned_m_s);
++  result.position_error = array(position_error);
++  result.velocity_error = array(velocity_error);
+   if (first) {
+     position_preset_ = {
+-      array(position_error), array(velocity_error),
++      result.position_error, result.velocity_error,
+       config_.position.envelope.l, config_.position.preset_c};
++    desired_omega_ = {};
++    desired_omega_dot_ = {};
+   }
+-  Vector3d beta{}, beta_dot{}, beta_ddot{};
++  result.position_beta0 = position_preset_.beta_0;
++  result.position_beta_dot0 = position_preset_.beta_dot_0;
+   result.failure_stage = "position envelope";
+   if (!preset_and_margin(
+-      config_.position, position_preset_, elapsed, array(position_error),
+-      beta, beta_dot, beta_ddot, result.position_margin))
++      config_.position, position_preset_, elapsed, result.position_error,
++      result.position_envelope, result.position_beta, result.position_beta_dot,
++      result.position_beta_ddot, result.position_margin))
+   {
+     return false;
+   }
+   const auto force = position_force(
+-    config_.mass_kg, config_.position, array(position_error), array(velocity_error),
+-    beta, beta_dot, beta_ddot, result.reference.acceleration_ned_m_s2,
+-    v_estimate.estimate.disturbance_hat);
++    config_.mass_kg, config_.position, result.position_error, result.velocity_error,
++    result.position_beta, result.position_beta_dot, result.position_beta_ddot,
++    result.reference.acceleration_ned_m_s2, v_estimate.estimate.disturbance_hat);
+   result.force_ned_n = force.force_ned_n;
+   result.position_sliding = force.sliding;
+   result.position_disturbance = v_estimate.estimate.disturbance_hat;
+@@ -611,22 +565,30 @@ bool FullController::step(const FullControlSample & sample, FullControlResult &
+       previous_accel + alpha * ((rate - previous_rate) / dt - previous_accel)));
+   }
+   desired_quaternion_ = {q_desired.w(), q_desired.x(), q_desired.y(), q_desired.z()};
+-  const auto actual_array = array(rotation);
++  result.desired_quaternion_wxyz = desired_quaternion_;
++  result.desired_omega = desired_omega_;
++  result.desired_omega_dot = desired_omega_dot_;
++
+   const auto desired_array = array(desired);
+   result.failure_stage = "attitude error kinematics";
+   AttitudeError error{};
+-  if (!attitude_error(actual_array, desired_array, array(omega), desired_omega_, error)) {
++  if (!attitude_error(actual_array, desired_array, body_omega, desired_omega_, error)) {
+     return false;
+   }
++  result.attitude_error_qv = error.quaternion_vector;
++  result.attitude_error_qv_dot = error.quaternion_vector_dot;
+   if (first) {
+     attitude_preset_ = {
+       error.quaternion_vector, error.quaternion_vector_dot,
+       config_.attitude.envelope.l, config_.attitude.preset_c};
+   }
++  result.attitude_beta0 = attitude_preset_.beta_0;
++  result.attitude_beta_dot0 = attitude_preset_.beta_dot_0;
+   result.failure_stage = "attitude envelope";
+   if (!preset_and_margin(
+-      config_.attitude, attitude_preset_, elapsed, error.quaternion_vector, beta,
+-      beta_dot, beta_ddot, result.attitude_margin))
++      config_.attitude, attitude_preset_, elapsed, error.quaternion_vector,
++      result.attitude_envelope, result.attitude_beta, result.attitude_beta_dot,
++      result.attitude_beta_ddot, result.attitude_margin))
+   {
+     result.failure_fault |= FaultAttitudeEnvelope;
+     return false;
+@@ -634,17 +596,19 @@ bool FullController::step(const FullControlSample & sample, FullControlResult &
+   result.failure_stage = "attitude torque solve";
+   if (!attitude_torque(
+       actual_array, desired_array, config_.inertia_frd_kg_m2, config_.attitude,
+-      array(omega), desired_omega_, desired_omega_dot_, beta, beta_dot, beta_ddot,
++      body_omega, desired_omega_, desired_omega_dot_, result.attitude_beta,
++      result.attitude_beta_dot, result.attitude_beta_ddot,
+       w_estimate.estimate.disturbance_hat, result.torque_frd_nm))
+   {
+     result.failure_fault |= FaultTorqueSolve;
+     return false;
+   }
+   for (std::size_t i = 0; i < 3; ++i) {
+-    result.attitude_sliding[i] = error.quaternion_vector_dot[i] - beta_dot[i] +
+-      config_.attitude.lambda[i] * (error.quaternion_vector[i] - beta[i]);
++    result.attitude_sliding[i] = error.quaternion_vector_dot[i] - result.attitude_beta_dot[i] +
++      config_.attitude.lambda[i] * (error.quaternion_vector[i] - result.attitude_beta[i]);
+   }
+   result.failure_stage = "normalization";
++  result.previous_command = previous_;
+   result.command = normalized_command(
+     config_, vec(result.force_ned_n).norm(), result.torque_frd_nm, previous_, dt, &result.limits);
+   last_us_ = stamp;
+@@ -663,4 +627,152 @@ bool FullController::step(const FullControlSample & sample, FullControlResult &
+   return result.command.valid;
+ }
+ 
++bool FullController::evaluate_candidate(
++  const InputState & source, const PositionReference & ref,
++  const ObserverPairing & position_obs, const ObserverPairing & attitude_obs,
++  FullControlResult & result) noexcept
++{
++  result = {};
++  result.position_pairing = position_obs;
++  result.attitude_pairing = attitude_obs;
++  result.reference = ref;
++  result.failure_fault = FaultControlComputation;
++  result.failure_stage = "sample time or calibration";
++  if (!configured_) {
++    return false;
++  }
++  if (!position_obs.estimate.valid || !attitude_obs.estimate.valid ||
++    !vec(position_obs.estimate.estimate.disturbance_hat).allFinite() ||
++    !vec(attitude_obs.estimate.estimate.disturbance_hat).allFinite())
++  {
++    result.failure_fault = FaultObserverTiming;
++    result.failure_stage = "observer input timing";
++    reset_tracking();
++    return false;
++  }
++  if (ref.timestamp_us == 0 || !vec(ref.position_ned_m).allFinite() ||
++    !vec(ref.velocity_ned_m_s).allFinite() || !vec(ref.acceleration_ned_m_s2).allFinite() ||
++    !std::isfinite(ref.yaw_ned_rad) || !std::isfinite(ref.yawspeed_ned_rad_s))
++  {
++    result.failure_fault = FaultReference;
++    result.failure_stage = "reference";
++    reset_tracking();
++    return false;
++  }
++  auto state = source;
++  const auto stamp = state.angular_velocity_timestamp_sample_us;
++  if (stamp == 0 || stamp <= last_us_ || !vec(state.angular_velocity_frd).allFinite()) {
++    if (stamp == 0 || !vec(state.angular_velocity_frd).allFinite()) {
++      reset_tracking();
++    }
++    return false;
++  }
++  const bool first = start_us_ == 0;
++  const double dt = first ? config_.attitude.eso.minimum_period_s :
++    static_cast<double>(stamp - last_us_) * 1e-6;
++  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
++    reset_tracking();
++    return false;
++  }
++  if (!align_state(state) || !vec(state.position_ned).allFinite() ||
++    !vec(state.velocity_ned).allFinite())
++  {
++    result.failure_stage = "observer input timing";
++    result.failure_fault |= FaultObserverTiming;
++    reset_tracking();
++    return false;
++  }
++  result.failure_stage = "vehicle attitude";
++  const auto & wxyz = state.attitude_wxyz;
++  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
++  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
++    reset_tracking();
++    return false;
++  }
++  const Mat rotation = q.normalized().toRotationMatrix();
++  const Vec omega = vec(state.angular_velocity_frd);
++  if (first) {
++    start_us_ = stamp;
++    origin_ = array(vec(state.position_ned));
++    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
++  }
++  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
++  result.aligned_state = state;
++  result.dt_s = dt;
++  result.elapsed_s = elapsed;
++  if (!compute_control_law(state, array(rotation), array(omega), stamp, first, dt, elapsed, result)) {
++    reset_tracking();
++    return false;
++  }
++  commit(result.command);
++  return true;
++}
++
++bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
++{
++  result = {};
++  result.failure_fault = FaultControlComputation;
++  result.failure_stage = "sample time or calibration";
++  auto state = sample.state;
++  const auto stamp = state.angular_velocity_timestamp_sample_us;
++  if (!configured_ || stamp <= last_us_) {
++    return false;
++  }
++  const bool first = start_us_ == 0;
++  const double dt = first ? (hover_session_ ?
++    (sample.publication_us > native_publication_us_ ?
++    (sample.publication_us - native_publication_us_) * 1e-6 : 0.0) :
++    config_.attitude.eso.minimum_period_s) :
++    static_cast<double>(stamp - last_us_) * 1e-6;
++  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
++    return false;
++  }
++  if (!align_state(state)) {
++    result.failure_stage = "observer input timing";
++    result.failure_fault |= FaultObserverTiming;
++    return false;
++  }
++  result.aligned_state = state;
++  result.dt_s = dt;
++  result.failure_stage = "vehicle attitude";
++  const auto & wxyz = state.attitude_wxyz;
++  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
++  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
++    return false;
++  }
++  const Mat rotation = q.normalized().toRotationMatrix();
++  const Vec omega = vec(state.angular_velocity_frd);
++  if (first) {
++    start_us_ = stamp;
++    origin_ = array(vec(state.position_ned));
++    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
++  }
++  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
++  result.elapsed_s = elapsed;
++  result.reference = hover_session_ ? hover_reference_ :
++    reference(config_, origin_, yaw_origin_, elapsed, stamp);
++  result.reference.timestamp_us = stamp;
++
++  // Contact forces violate the flight model. Start both observers at liftoff.
++  if (sample.landed || was_landed_) {
++    position_eso_.reset();
++    attitude_eso_.reset();
++    position_pairing_ = {};
++    attitude_pairing_ = {};
++  }
++  was_landed_ = sample.landed;
++  result.failure_stage = "observer input timing";
++  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
++  omega_history_.record(state.angular_velocity_frd, stamp);
++  // Ground-only bootstrap: no flight-model integration before the first allocation.
++  if (first && sample.landed && !input_history_.aligned(stamp, config_.input_match_tolerance_us)) {
++    input_history_.record(ControlOutput{}, std::min(stamp, state.local_position_timestamp_sample_us));
++  }
++  if (!update_observers(state, result)) {
++    result.failure_fault |= FaultObserverTiming;
++    return false;
++  }
++  return compute_control_law(state, array(rotation), array(omega), stamp, first, dt, elapsed, result);
++}
++
+ }  // namespace pregme
+diff --git a/src/pregme_core/test/test_full_control.cpp b/src/pregme_core/test/test_full_control.cpp
+index cab0550..ae87a68 100644
+--- a/src/pregme_core/test/test_full_control.cpp
++++ b/src/pregme_core/test/test_full_control.cpp
+@@ -525,3 +525,92 @@ TEST(HoverHandover, WarmObserversSeedSlewAndHoldReference)
+   controller.reset();
+   EXPECT_FALSE(controller.initialize_hover(ref,native,1300000,1301000));
+ }
++
++TEST(Stage5Candidate, ReadOnlyCandidateTracksValidReferenceAndResetsWithoutAffectingMode3)
++{
++  auto cfg = test_config();
++  pregme::FullController candidate_ctrl(cfg);
++  pregme::FullController mode3_ctrl(cfg);
++
++  pregme::ObserverPairing pos_obs{}, att_obs{};
++  pos_obs.estimate.valid = true;
++  pos_obs.estimate.status = pregme::EsoStatus::Integrated;
++  pos_obs.estimate.estimate.disturbance_hat = {0.1, -0.05, 0.2};
++  pos_obs.measurement_us = 1000000;
++  pos_obs.orientation_us = 1000000;
++  pos_obs.input_first_us = 990000;
++  pos_obs.input_last_us = 1000000;
++  pos_obs.dt_s = 0.01;
++  att_obs = pos_obs;
++  att_obs.estimate.estimate.disturbance_hat = {0.02, -0.03, 0.01};
++
++  pregme::InputState state{};
++  state.position_ned = {0.1f, -0.1f, 0.0f};
++  state.velocity_ned = {0.0f, 0.0f, 0.0f};
++  state.attitude_wxyz = {1.0f, 0.0f, 0.0f, 0.0f};
++  state.angular_velocity_frd = {0.01f, -0.02f, 0.005f};
++  state.local_position_timestamp_sample_us = 1000000;
++  state.attitude_timestamp_sample_us = 1000000;
++  state.angular_velocity_timestamp_sample_us = 1000000;
++
++  pregme::PositionReference ref{};
++  ref.position_ned_m = {0.0, 0.0, -1.0};
++  ref.yaw_ned_rad = 0.15;
++  ref.timestamp_us = 1000000;
++
++  pregme::FullControlResult cand{};
++  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
++  EXPECT_TRUE(cand.command.valid);
++  EXPECT_EQ(cand.failure_fault, pregme::FaultNone);
++  EXPECT_DOUBLE_EQ(cand.elapsed_s, 0.0);
++  for (std::size_t i = 0; i < 3; ++i) {
++    EXPECT_TRUE(std::isfinite(cand.force_ned_n[i]));
++    EXPECT_TRUE(std::isfinite(cand.torque_frd_nm[i]));
++    EXPECT_TRUE(std::isfinite(cand.position_sliding[i]));
++    EXPECT_TRUE(std::isfinite(cand.attitude_sliding[i]));
++    EXPECT_GT(cand.position_envelope[i], 0.0);
++    EXPECT_GT(cand.attitude_envelope[i], 0.0);
++    EXPECT_NEAR(
++      cand.position_margin[i],
++      cand.position_envelope[i] - std::abs(cand.position_error[i]), 1e-12);
++    EXPECT_NEAR(
++      cand.attitude_margin[i],
++      cand.attitude_envelope[i] - std::abs(cand.attitude_error_qv[i]), 1e-12);
++  }
++
++  // Advance a second valid step to exercise desired attitude derivative filtering and preset evolution.
++  state.local_position_timestamp_sample_us = 1010000;
++  state.attitude_timestamp_sample_us = 1010000;
++  state.angular_velocity_timestamp_sample_us = 1010000;
++  pos_obs.measurement_us = 1010000;
++  att_obs.measurement_us = 1010000;
++  ref.timestamp_us = 1010000;
++  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
++  EXPECT_NEAR(cand.elapsed_s, 0.01, 1e-12);
++  EXPECT_NEAR(cand.dt_s, 0.01, 1e-12);
++
++  // Missing / non-finite reference invalidates the candidate and resets tracking cleanly.
++  auto bad_ref = ref;
++  bad_ref.yaw_ned_rad = NAN;
++  state.local_position_timestamp_sample_us = 1020000;
++  state.attitude_timestamp_sample_us = 1020000;
++  state.angular_velocity_timestamp_sample_us = 1020000;
++  EXPECT_FALSE(candidate_ctrl.evaluate_candidate(state, bad_ref, pos_obs, att_obs, cand));
++  EXPECT_FALSE(cand.command.valid);
++  EXPECT_EQ(cand.failure_fault, pregme::FaultReference);
++
++  // Subsequent valid reference starts a fresh candidate window (elapsed_s == 0).
++  state.local_position_timestamp_sample_us = 1030000;
++  state.attitude_timestamp_sample_us = 1030000;
++  state.angular_velocity_timestamp_sample_us = 1030000;
++  ref.timestamp_us = 1030000;
++  ASSERT_TRUE(candidate_ctrl.evaluate_candidate(state, ref, pos_obs, att_obs, cand));
++  EXPECT_DOUBLE_EQ(cand.elapsed_s, 0.0);
++
++  // Separate Mode 3 controller instance remains completely untouched.
++  pregme::FullControlSample m3_sample{state, true, 1031000};
++  pregme::FullControlResult m3_res{};
++  mode3_ctrl.record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
++  ASSERT_TRUE(mode3_ctrl.step(m3_sample, m3_res));
++  EXPECT_DOUBLE_EQ(m3_res.elapsed_s, 0.0);
++}
+diff --git a/tools/analyze_x500_t10.py b/tools/analyze_x500_t10.py
+index 95f6c70..f5a99c9 100644
+--- a/tools/analyze_x500_t10.py
++++ b/tools/analyze_x500_t10.py
+@@ -158,6 +158,8 @@ def timing(root, streams, phases):
+ 
+ def model_calibration(px4):
+     folder = px4 / "Tools/simulation/gz/models"
++    if not folder.is_dir() and (px4 / "models/x500/model.sdf").is_file():
++        folder = px4 / "models"
+     model = ET.parse(folder / "x500/model.sdf").getroot().find("model")
+     base = ET.parse(folder / "x500_base/model.sdf").getroot().find("model")
+     plugins = sorted((p for p in model.findall("plugin") if p.find("motorNumber") is not None),
+@@ -325,16 +327,29 @@ def coordinate_metrics(root, streams, phases, mass, inertia):
+ 
+     imu = streams[IMU]
+     accel = field(imu, "accelerometer_m_s2")
++    imu_pub = field(imu, "timestamp").astype(np.int64)
+     relative = field(imu, "accelerometer_timestamp_relative").astype(np.int64)
+-    use = between(field(imu, "timestamp"), phases["hover"][0], tail_s=6) & (relative != 2147483647)
++    valid_rel = relative != 2147483647
++    imu_sample = imu_pub[valid_rel] + relative[valid_rel]
++    integral_dt = field(imu, "accelerometer_integral_dt")[valid_rel].astype(np.float64) * 1e-3
++    clipping = field(imu, "accelerometer_clipping")[valid_rel].astype(np.int64)
++    use_ground = between(imu_pub, phases["ground"][0], tail_s=3) & valid_rel
++    use = between(imu_pub, phases["hover"][0], tail_s=6) & valid_rel
++    if np.count_nonzero(use_ground) < 100 or np.count_nonzero(use) < 100:
++        raise ValueError("insufficient stationary or hover sensor_combined samples")
++    imu_ground = np.median(accel[use_ground], axis=0)
+     imu_hover = np.median(accel[use], axis=0)
+     report = {
+         "position_axis_correlations": corr,
+         "position_axis_centered_rmse_m": as_json(np.sqrt(np.mean(centered_error ** 2, axis=0))),
+         "attitude_error_p50_rad": percentile(difference, 50),
+         "attitude_error_p99_rad": percentile(difference),
++        "accel_ground_median_frd_m_s2": as_json(imu_ground),
+         "accel_hover_median_frd_m_s2": as_json(imu_hover),
+         "accel_relative_time_p99_ms": percentile(np.abs(relative[use]) * 1e-3),
++        "accel_integral_dt_p50_ms": percentile(integral_dt, 50),
++        "accel_sample_regressions": int(np.sum(np.diff(imu_sample) < 0)),
++        "accel_clipping_samples": int(np.sum(clipping > 0)),
+     }
+     valid = [row for row in streams[STATUS]
+              if row.active_mode == 1 and row.position_eso_status == row.attitude_eso_status == 1]
+@@ -374,8 +389,12 @@ def acceptance(result, match_limit_ms):
+         "ned_position_axes": min(coords["position_axis_correlations"]) > 0.95
+         and max(coords["position_axis_centered_rmse_m"]) < 0.06,
+         "frd_attitude_and_acceleration": coords["attitude_error_p99_rad"] < 0.20
++        and abs(coords["accel_ground_median_frd_m_s2"][2] + GRAVITY) < 0.25
++        and max(map(abs, coords["accel_ground_median_frd_m_s2"][:2])) < 0.4
+         and abs(coords["accel_hover_median_frd_m_s2"][2] + GRAVITY) < 0.25
+-        and max(map(abs, coords["accel_hover_median_frd_m_s2"][:2])) < 0.4,
++        and max(map(abs, coords["accel_hover_median_frd_m_s2"][:2])) < 0.4
++        and coords["accel_sample_regressions"] == 0
++        and coords["accel_clipping_samples"] == 0,
+         "allocator_pairing": wrench["matched_fraction"] > 0.95
+         and max(wrench["allocator_residual_abs_p99"]) < 0.005,
+         "hover_force_and_motor_interface": abs(wrench["hover_joint_mg_ratio"] - 1) < 0.025
+@@ -399,9 +418,12 @@ def acceptance(result, match_limit_ms):
+ def main():
+     parser = argparse.ArgumentParser(description=__doc__)
+     parser.add_argument("--recording", type=Path, required=True)
+-    parser.add_argument("--px4-root", type=Path, required=True)
++    parser.add_argument("--px4-root", type=Path, default=None)
+     parser.add_argument("--output", type=Path, required=True)
+     args = parser.parse_args()
++    px4_root = args.px4_root
++    if px4_root is None:
++        px4_root = args.recording if (args.recording / "models/x500/model.sdf").is_file() else Path("/home/ubuntu/PX4-Autopilot")
+     profile = yaml.safe_load((WORKSPACE / "config/shadow_x500.yaml").read_text())[
+         "pregme_control"]["ros__parameters"]
+     fixture = profile["fixture"]
+@@ -409,7 +431,7 @@ def main():
+     data = load_bag(args.recording / "dds")
+     phases = phase_table(args.recording / "phases.csv")
+     dds, observer = timing(args.recording, data, phases)
+-    wrench = wrench_metrics(args.recording, data, phases, args.px4_root, profile["shadow"])
++    wrench = wrench_metrics(args.recording, data, phases, px4_root, profile["shadow"])
+     coords, disturbance = coordinate_metrics(args.recording, data, phases,
+                                              wrench["mass_kg"], np.asarray(wrench["inertia_frd_kg_m2"]))
+     wrench["fixture_inertia_over_sdf_diagonal"] = as_json(
+diff --git a/tools/analyze_x500_t12.py b/tools/analyze_x500_t12.py
+index 1f95cca..93ca414 100644
+--- a/tools/analyze_x500_t12.py
++++ b/tools/analyze_x500_t12.py
+@@ -172,7 +172,16 @@ def replay(directory, require_recovery=False):
+     flight = json.loads((directory/"flight.json").read_text())
+     fault, phases = flight["fault"], flight["phases_us"]
+     verify_ownership(flight["publishers"], fault)
+-    cfg = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]["full_control"]
++    raw_profile = yaml.safe_load((directory/"profile.yaml").read_text())["pregme_control"]["ros__parameters"]
++    cfg = raw_profile["full_control"]
++    expected_profile_hash = None
++    if isinstance(raw_profile.get("fixture"), dict) and raw_profile["fixture"].get("parameter_set_sha256", "none") != "none":
++        from profile_hash import compute_profile_hash
++        expected_profile_hash = compute_profile_hash(raw_profile)
++        assert expected_profile_hash == (
++            raw_profile["fixture"]["parameter_set_sha256"],
++            raw_profile["fixture"]["watermark"],
++        ), "T12 profile.yaml fixture hash or watermark mismatch"
+     params = {k:float(v) for k,v in (line.split() for line in (directory/"px4_params.txt").read_text().splitlines())}
+     assert [params[k] for k in ("SYS_AUTOSTART","CA_AIRFRAME","CA_ROTOR_COUNT","CA_METHOD","CA_PGM_PAIR")] == [4001,0,4,2,1]
+     assert params["COM_OBL_RC_ACT"] == 4 and params["COM_OF_LOSS_T"] == .5
+@@ -195,6 +204,11 @@ def replay(directory, require_recovery=False):
+     assert all(t.timestamp == q.timestamp for _,t,q in pairs)
+     assert all(q.timestamp_sample <= q.timestamp + 16000 for q in torques)
+     status = [s for s in data[STATUS] if s.active_mode == 3 and s.output_enabled]
++    if expected_profile_hash is not None:
++        assert data[STATUS] and all(
++            (s.parameter_set_sha256, s.fixture_watermark) == expected_profile_hash
++            for s in data[STATUS]
++        ), "PregmeStatus parameter_set_sha256 did not match profile.yaml"
+     by_sample = {s.angular_velocity_timestamp_sample:s for s in status}
+     timing_contract = "input_match_tolerance_us" in cfg or bool(data["/eso/pregme/full_pairing"])
+     if timing_contract:
+@@ -206,6 +220,13 @@ def replay(directory, require_recovery=False):
+                                     minimum_integrations=0 if tight else 100))
+     else:
+         output = check_output(pairs, by_sample, cfg)
++    if data.get("/eso/pregme/full_trace_v2"):
++        from analyze_full_trace import verify_full_trace_v2
++        output.update(verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=3, sent_keys=keys))
++        assert status and all(
++            s.position_eso_timestamp_sample > 0 and s.attitude_eso_timestamp_sample > 0
++            for s in status
++        ), "Active mode-3 PregmeStatus missing ESO sample timestamps"
+     if "clip_duration_ms" in cfg:
+         output.update(check_limit_diagnostics(data["/eso/pregme/full_limits"], pairs, cfg, tight))
+     if cfg["thrust_limit"] == .734 and not tight:
+diff --git a/tools/analyze_x500_t13.py b/tools/analyze_x500_t13.py
+index b3eef5b..dead4b2 100644
+--- a/tools/analyze_x500_t13.py
++++ b/tools/analyze_x500_t13.py
+@@ -245,13 +245,26 @@ def check_allocation(data, mode, t0, cfg, test):
+     return nominated, alloc, axes, delta, limits
+ 
+ 
+-def observer_curves(data, nominated, mode, t0, test):
+-    mode3trace = data["/eso/pregme/full_trace"]
++def observer_curves(data, nominated, mode, t0, test, cfg=None):
++    from analyze_full_trace import read_trace_stream, verify_full_trace_v2
++
++    trace_version, mode3trace = read_trace_stream(data)
++    if trace_version == "v2":
++        mode3trace = [r for r in mode3trace if r.mode == mode and r.candidate_valid]
+     eso = np.full((len(GRID), 6), np.nan)
+     sliding = np.full_like(eso, np.nan)
+     margin = np.full((len(GRID), 2), np.nan)
+     if mode == 3:
+         test("full_trace", len(mode3trace) > 300)
++        if trace_version == "v2" and cfg is not None:
++            verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=3)
++            test(
++                "mode3_status_eso_timestamps",
++                all(
++                    r.position_eso_timestamp_sample > 0 and r.attitude_eso_timestamp_sample > 0
++                    for r in nominated
++                ),
++            )
+         eso = sample(
+             mode3trace,
+             "timestamp_sample",
+@@ -273,6 +286,8 @@ def observer_curves(data, nominated, mode, t0, test):
+     elif mode in (1, 2):
+         observed = [r for r in nominated if r.position_eso_status == 1 and r.attitude_eso_status == 1]
+         test("shadow_eso", len(observed) > 0.8 * len(nominated))
++        if mode == 1 and trace_version == "v2" and cfg is not None:
++            verify_full_trace_v2(data["/eso/pregme/full_trace_v2"], cfg, expected_mode=1)
+         if observed:
+             eso = sample(
+                 observed,
+@@ -469,9 +484,12 @@ def replay(directory):
+     def test(name, condition):
+         checks[name] = bool(condition)
+ 
+-    cfg = yaml.safe_load((directory / "profile.yaml").read_text())["pregme_control"]["ros__parameters"][
+-        "full_control"
++    raw_profile = yaml.safe_load((directory / "profile.yaml").read_text())["pregme_control"][
++        "ros__parameters"
+     ]
++    cfg = raw_profile["full_control"]
++    from profile_hash import compute_profile_hash
++    expected_sha, expected_watermark = compute_profile_hash(raw_profile)
+     params = dict(line.split() for line in (directory / "px4_params.txt").read_text().splitlines())
+     test(
+         "x500_allocator",
+@@ -489,7 +507,17 @@ def replay(directory):
+         ]
+         == [4001, 0, 4, 2, 1, 4, manifest.get("offboard_loss_s", 0.5)],
+     )
+-    test("fixture_hash", manifest["hashes"]["profile"] == digest(directory / "profile.yaml"))
++    test(
++        "fixture_hash",
++        manifest["hashes"]["profile"] == digest(directory / "profile.yaml")
++        and (raw_profile["fixture"]["parameter_set_sha256"], raw_profile["fixture"]["watermark"])
++        == (expected_sha, expected_watermark)
++        and bool(data[STATUS])
++        and all(
++            (s.parameter_set_sha256, s.fixture_watermark) == (expected_sha, expected_watermark)
++            for s in data[STATUS]
++        ),
++    )
+     phases = f["phases_us"]
+     load_jitter = max(abs((phases[f"load_{i}"] - t0) * 1e-6 - row[0]) for i, row in enumerate(LOADS))
+     test(
+@@ -626,7 +654,7 @@ def replay(directory):
+             and land
+             and 0 < (land.timestamp - phases["mission_loss"]) * 1e-6 < 1.5,
+         )
+-    eso, sliding, margin = observer_curves(data, nominated, mode, t0, test)
++    eso, sliding, margin = observer_curves(data, nominated, mode, t0, test, cfg)
+     resource = np.asarray(f["resource"])
+     cpu = 100 * np.diff(resource[:, 2]) / np.diff(resource[:, 1])
+     cpu_grid = np.interp(GRID, (resource[1:, 0] - t0) * 1e-6, cpu)
+diff --git a/tools/record_x500_hover.sh b/tools/record_x500_hover.sh
+index 778e309..7d3d778 100644
+--- a/tools/record_x500_hover.sh
++++ b/tools/record_x500_hover.sh
+@@ -35,10 +35,13 @@ cp config/sitl_x500.yaml "$out/profile.yaml"
+ python3 - "$out/profile.yaml" <<'PYPROFILE'
+ import sys,yaml
+ from pathlib import Path
++sys.path.insert(0, "tools")
++from profile_hash import rehash_profile_file
+ p=Path(sys.argv[1]); data=yaml.safe_load(p.read_text())
+ overlay=yaml.safe_load(Path("config/sitl_x500_hover.yaml").read_text())
+ data["pregme_control"]["ros__parameters"].update(overlay["pregme_control"]["ros__parameters"])
+ p.write_text(yaml.safe_dump(data))
++rehash_profile_file(p, "sitl_x500_hover")
+ PYPROFILE
+ extra=(-r /fmu/out/vehicle_thrust_setpoint:=/pregme_test/native_thrust
+        -r /fmu/out/vehicle_torque_setpoint:=/pregme_test/native_torque
+@@ -49,7 +52,7 @@ extra=(-r /fmu/out/vehicle_thrust_setpoint:=/pregme_test/native_thrust
+ install/pregme_control/lib/pregme_control/pregme_control_node --ros-args "${extra[@]}" --params-file "$out/profile.yaml" \
+   >"$out/node.log" 2>&1 &
+ node=$!
+-topics=(/eso/pregme/hover_handover /pregme_test/native_thrust /pregme_test/native_torque /pregme_test/gyro /pregme_test/research_heartbeat /pregme_test/control_mode /fmu/in/trajectory_setpoint /fmu/out/vehicle_local_position_setpoint /eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
++topics=(/eso/pregme/hover_handover /pregme_test/native_thrust /pregme_test/native_torque /pregme_test/gyro /pregme_test/research_heartbeat /pregme_test/control_mode /fmu/in/trajectory_setpoint /fmu/out/vehicle_local_position_setpoint /eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_trace_v2 /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position /fmu/out/sensor_combined)
+ for topic in vehicle_thrust_setpoint vehicle_torque_setpoint offboard_control_mode vehicle_command; do
+   topics+=("/fmu/in/$topic")
+ done
+@@ -94,4 +97,4 @@ for attempt in range(100):
+ else:
+     raise RuntimeError(f"Expected one completed flight ULog in {root}: {logs}")
+ PYLOG
+-python3 tools/analyze_x500_hover.py "$out" > "$out/replay.json"
++PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_hover.py "$out" > "$out/replay.json"
+diff --git a/tools/record_x500_t12.sh b/tools/record_x500_t12.sh
+index 886d516..79b4935 100644
+--- a/tools/record_x500_t12.sh
++++ b/tools/record_x500_t12.sh
+@@ -35,6 +35,7 @@ cp config/sitl_x500.yaml "$out/profile.yaml"
+ if [[ -n ${T12_STATUS_RATE_HZ:-} ]]; then
+   status_rate=$(printf '%.6f' "$T12_STATUS_RATE_HZ")
+   sed -i "s/status_rate_hz: 100.0/status_rate_hz: $status_rate/" "$out/profile.yaml"
++  python3 tools/profile_hash.py "$out/profile.yaml" >/dev/null
+ fi
+ probe_fault=$case_name
+ if [[ $case_name == limited ]]; then
+@@ -43,11 +44,14 @@ if [[ $case_name == limited ]]; then
+ import sys
+ from pathlib import Path
+ import yaml
++sys.path.insert(0, "tools")
++from profile_hash import rehash_profile_file
+ path = Path(sys.argv[1])
+ data = yaml.safe_load(path.read_text())
+ control = data["pregme_control"]["ros__parameters"]["full_control"]
+ control.update(thrust_limit=0.734, torque_limit=[0.002, 0.002, 0.003])
+ path.write_text(yaml.safe_dump(data))
++rehash_profile_file(path, "sitl_x500_limited")
+ PYPROFILE
+ fi
+ extra=()
+@@ -73,12 +77,12 @@ fi
+ install/pregme_control/lib/pregme_control/pregme_control_node --ros-args "${extra[@]}" --params-file "$out/profile.yaml" \
+   >"$out/node.log" 2>&1 &
+ node=$!
+-topics=(/eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
++topics=(/eso/pregme/full_pairing /pregme_test/land /pregme_test/land_request /eso/pregme/full_trace /eso/pregme/full_trace_v2 /eso/pregme/full_limits /clock /eso/pregme/status /eso/pregme/safety_event /pregme_test/allocator /pregme_test/position)
+ for topic in vehicle_thrust_setpoint vehicle_torque_setpoint offboard_control_mode vehicle_command; do
+   topics+=("/fmu/in/$topic")
+ done
+ for topic in pregme_allocation actuator_motors control_allocator_status vehicle_control_mode vehicle_status_v1 vehicle_command_ack vehicle_land_detected \
+-  vehicle_thrust_setpoint vehicle_torque_setpoint vehicle_local_position vehicle_attitude vehicle_angular_velocity; do
++  vehicle_thrust_setpoint vehicle_torque_setpoint vehicle_local_position vehicle_attitude vehicle_angular_velocity sensor_combined; do
+   topics+=("/fmu/out/$topic")
+ done
+ if [[ $case_name == drop_thrust ]]; then topics+=(/pregme_test/intended_thrust); fi
+@@ -118,4 +122,4 @@ for attempt in range(100):
+ else:
+     raise RuntimeError(f"Expected one completed flight ULog in {root}: {logs}")
+ PYLOG
+-python3 tools/analyze_x500_t12.py "$out" --require-recovery > "$out/replay.json"
++PYTHONNOUSERSITE=1 /usr/bin/python3 tools/analyze_x500_t12.py "$out" --require-recovery > "$out/replay.json"
+diff --git a/tools/record_x500_t13.py b/tools/record_x500_t13.py
+index ca94129..ec1a2ce 100644
+--- a/tools/record_x500_t13.py
++++ b/tools/record_x500_t13.py
+@@ -20,6 +20,9 @@ TOPICS = [
+     "/eso/pregme/status",
+     "/eso/pregme/safety_event",
+     "/eso/pregme/full_trace",
++    "/eso/pregme/full_trace_v2",
++    "/eso/pregme/full_limits",
++    "/eso/pregme/full_pairing",
+     "/pregme_test/reference",
+     "/pregme_test/position",
+     "/clock",
+@@ -48,6 +51,8 @@ TOPICS += [
+         "vehicle_command_ack",
+         "vehicle_land_detected",
+         "vehicle_control_mode",
++        "vehicle_local_position_setpoint",
++        "sensor_combined",
+     )
+ ]
+ 
+@@ -101,6 +106,12 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
+         pose_enu=[0] * 6,
+         hashes=hashes,
+         firmware_sha256=digest(firmware),
++        node_binary_sha256=digest(ROOT / "install/pregme_control/lib/pregme_control/pregme_control_node"),
++        source_sha256={str(p.relative_to(ROOT)): digest(p)
++                       for folder in ("src", "config", "tools")
++                       for p in sorted((ROOT / folder).rglob("*"))
++                       if p.is_file() and p.suffix in (".cpp", ".hpp", ".msg", ".yaml", ".py", ".sh", ".txt")},
++        baseline_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+         px4_head=subprocess.check_output(
+             ["git", "-C", build.parent.parent, "rev-parse", "HEAD"], text=True
+         ).strip(),
+diff --git a/src/eso_interfaces/msg/FullControlTraceV2.msg b/src/eso_interfaces/msg/FullControlTraceV2.msg
+new file mode 100644
+index 0000000..a75d687
+--- /dev/null
++++ b/src/eso_interfaces/msg/FullControlTraceV2.msg
+@@ -0,0 +1,95 @@
++# Extended backward-compatible per-sample diagnostics for Mode 3 full control
++# and Mode 1 read-only shadow candidate evaluation.
++# Legacy /eso/pregme/full_trace (FullControlTrace) remains unchanged for old bags.
++
++uint8 MODE_SHADOW = 1
++uint8 MODE_FULL_CONTROL = 3
++
++uint64 timestamp
++uint64 timestamp_sample
++uint8 mode
++bool candidate_valid
++bool sent
++
++# Step timing and aligned state used by the control law (PX4 microseconds).
++float64 dt_s
++float64 elapsed_s
++uint64 position_sample
++uint64 attitude_sample
++float64[3] position_ned_m
++float64[3] velocity_ned_m_s
++float64[4] attitude_wxyz
++float64[3] angular_velocity_frd_rad_s
++
++# Reference used by this step (PX4 microseconds).
++uint64 reference_timestamp
++float64[3] reference_position_ned_m
++float64[3] reference_velocity_ned_m_s
++float64[3] reference_acceleration_ned_m_s2
++float64 reference_yaw_ned_rad
++float64 reference_yawspeed_ned_rad_s
++
++# Position and attitude ESO states, innovations, disturbances, and causal pairing times.
++uint8 position_eso_status
++bool position_eso_valid
++bool position_eso_integrated
++uint64 position_orientation_sample
++uint64 position_input_first
++uint64 position_input_last
++float64 position_eso_dt_s
++float64[3] position_eso_h_ned_m_s
++float64[3] position_eso_innovation_ned_m_s
++float64[3] position_disturbance_ned_m_s2
++
++uint8 attitude_eso_status
++bool attitude_eso_valid
++bool attitude_eso_integrated
++uint64 attitude_input_first
++uint64 attitude_input_last
++float64 attitude_eso_dt_s
++float64[3] attitude_eso_h_frd_rad_s
++float64[3] attitude_eso_innovation_frd_rad_s
++float64[3] attitude_disturbance_frd_rad_s2
++
++# Envelopes, margins, preset error trajectories, errors, and sliding vectors.
++float64[3] position_error_ned_m
++float64[3] velocity_error_ned_m_s
++float64[3] position_envelope_m
++float64[3] position_envelope_margin_m
++float64[3] position_beta0_m
++float64[3] position_beta_dot0_m_s
++float64[3] position_beta_m
++float64[3] position_beta_dot_m_s
++float64[3] position_beta_ddot_m_s2
++float64[3] position_sliding_ned_m_s
++
++float64[4] desired_quaternion_wxyz
++float64[3] desired_omega_frd_rad_s
++float64[3] desired_omega_dot_frd_rad_s2
++float64[3] attitude_error_qv
++float64[3] attitude_error_qv_dot_per_s
++float64[3] attitude_envelope
++float64[3] attitude_envelope_margin
++float64[3] attitude_beta0
++float64[3] attitude_beta_dot0_per_s
++float64[3] attitude_beta
++float64[3] attitude_beta_dot_per_s
++float64[3] attitude_beta_ddot_per_s2
++float64[3] attitude_sliding_per_s
++
++# Physical demands, normalized previous/raw/candidate commands ([roll, pitch, yaw, +collective]), and limit/fault flags.
++float64[3] force_ned_n
++float64[3] torque_frd_nm
++float32[4] previous_wrench
++float64[4] raw_wrench
++float32[4] candidate_wrench
++uint8 limit_flags
++uint8 sustained_clip_flags
++uint32 fault_flags
++
++# Read-only onboard IMU specific-force diagnostic snapshot (never gates ESO or control).
++bool imu_valid
++uint64 imu_sample
++uint32 imu_integral_dt_us
++uint8 imu_clipping
++float32[3] imu_specific_force_frd_m_s2
+diff --git a/src/pregme_control/test/test_mode3_diagnostics.py b/src/pregme_control/test/test_mode3_diagnostics.py
+new file mode 100644
+index 0000000..070fb25
+--- /dev/null
++++ b/src/pregme_control/test/test_mode3_diagnostics.py
+@@ -0,0 +1,223 @@
++#!/usr/bin/env python3
++"""Verify live Mode 3 PregmeStatus ESO timestamps, profile SHA-256, and FullControlTraceV2 equation reconstruction."""
++
++import os
++from pathlib import Path
++import signal
++import subprocess
++import sys
++import time
++
++import rclpy
++from eso_interfaces.msg import FullControlTrace, FullControlTraceV2, PregmeAllocation, PregmeStatus
++from px4_msgs.msg import (
++    ControlAllocatorStatus,
++    OffboardControlMode,
++    VehicleAngularVelocity,
++    VehicleAttitude,
++    VehicleControlMode,
++    VehicleLandDetected,
++    VehicleLocalPosition,
++    VehicleStatus,
++    VehicleThrustSetpoint,
++    VehicleTorqueSetpoint,
++)
++from rcl_interfaces.msg import Parameter, ParameterType, ParameterValue
++from rcl_interfaces.srv import SetParameters
++from rclpy.qos import qos_profile_sensor_data
++from rosgraph_msgs.msg import Clock
++import yaml
++
++
++def main():
++    exe = Path(sys.argv[1]).resolve()
++    profile_path = Path(sys.argv[2]).resolve()
++    repo_root = profile_path.parents[1]
++    sys.path.insert(0, str(repo_root / "tools"))
++    from analyze_full_trace import verify_full_trace_v2
++    from profile_hash import compute_profile_hash
++
++    raw_params = yaml.safe_load(profile_path.read_text(encoding="utf-8"))["pregme_control"]["ros__parameters"]
++    expected_sha, expected_mark = compute_profile_hash(raw_params)
++    cfg = raw_params["full_control"]
++
++    env = os.environ.copy()
++    env["ROS_DOMAIN_ID"] = "93"
++    proc = subprocess.Popen(
++        [str(exe), "--ros-args", "--params-file", str(profile_path)],
++        env=env,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.STDOUT,
++        text=True,
++    )
++    os.environ["ROS_DOMAIN_ID"] = "93"
++    rclpy.init()
++    node = rclpy.create_node("mode3_diagnostics_harness")
++    try:
++        statuses = []
++        traces_v1 = []
++        traces_v2 = []
++        thrusts = []
++        torques = []
++        heartbeats = []
++
++        node.create_subscription(PregmeStatus, "/eso/pregme/status", statuses.append, 20)
++        node.create_subscription(FullControlTrace, "/eso/pregme/full_trace", traces_v1.append, 50)
++        node.create_subscription(FullControlTraceV2, "/eso/pregme/full_trace_v2", traces_v2.append, 50)
++        node.create_subscription(OffboardControlMode, "/fmu/in/offboard_control_mode", heartbeats.append, 20)
++
++        alloc_pub = node.create_publisher(PregmeAllocation, "/fmu/out/pregme_allocation", qos_profile_sensor_data)
++        clock_pub = node.create_publisher(Clock, "/clock", 10)
++        pos_pub = node.create_publisher(VehicleLocalPosition, "/fmu/out/vehicle_local_position", qos_profile_sensor_data)
++        att_pub = node.create_publisher(VehicleAttitude, "/fmu/out/vehicle_attitude", qos_profile_sensor_data)
++        gyro_pub = node.create_publisher(VehicleAngularVelocity, "/fmu/out/vehicle_angular_velocity", qos_profile_sensor_data)
++        veh_pub = node.create_publisher(VehicleStatus, "/fmu/out/vehicle_status_v1", qos_profile_sensor_data)
++        ca_pub = node.create_publisher(ControlAllocatorStatus, "/fmu/out/control_allocator_status", qos_profile_sensor_data)
++        cm_pub = node.create_publisher(VehicleControlMode, "/fmu/out/vehicle_control_mode", qos_profile_sensor_data)
++        land_pub = node.create_publisher(VehicleLandDetected, "/fmu/out/vehicle_land_detected", qos_profile_sensor_data)
++
++        latest_thrust = {}
++
++        def on_thrust(msg):
++            thrusts.append(msg)
++            latest_thrust[msg.timestamp_sample] = msg
++
++        def on_torque(msg):
++            torques.append(msg)
++            t_msg = latest_thrust.get(msg.timestamp_sample)
++            if t_msg is not None:
++                ap = PregmeAllocation()
++                ap.timestamp = int(msg.timestamp_sample)
++                ap.timestamp_sample = int(msg.timestamp_sample)
++                ap.eligible = False
++                ap.accepting = False
++                ap.blend = 0.0
++                ap.native_thrust_z = float(t_msg.xyz[2])
++                ap.native_torque = [float(x) for x in msg.xyz]
++                ap.final_thrust_z = float(t_msg.xyz[2])
++                ap.final_torque = [float(x) for x in msg.xyz]
++                alloc_pub.publish(ap)
++
++        node.create_subscription(VehicleThrustSetpoint, "/fmu/in/vehicle_thrust_setpoint", on_thrust, 50)
++        node.create_subscription(VehicleTorqueSetpoint, "/fmu/in/vehicle_torque_setpoint", on_torque, 50)
++        param_client = node.create_client(SetParameters, "/pregme_control/set_parameters")
++
++        sim_us = 10_000_000
++
++        def step_inputs(armed=False, offboard=False, landed=True):
++            nonlocal sim_us
++            sim_us += 10_000
++            clk = Clock()
++            clk.clock.sec = sim_us // 1_000_000
++            clk.clock.nanosec = (sim_us % 1_000_000) * 1000
++            clock_pub.publish(clk)
++
++            land = VehicleLandDetected(timestamp=sim_us, landed=landed, freefall=False)
++            land_pub.publish(land)
++
++            cm = VehicleControlMode(
++                timestamp=sim_us,
++                flag_control_offboard_enabled=offboard,
++                flag_control_allocation_enabled=True,
++                flag_control_position_enabled=not offboard,
++                flag_control_velocity_enabled=not offboard,
++                flag_control_attitude_enabled=not offboard,
++                flag_control_rates_enabled=not offboard,
++            )
++            cm_pub.publish(cm)
++
++            vs = VehicleStatus(
++                timestamp=sim_us,
++                arming_state=VehicleStatus.ARMING_STATE_ARMED if armed else VehicleStatus.ARMING_STATE_DISARMED,
++                nav_state=VehicleStatus.NAVIGATION_STATE_OFFBOARD if offboard else VehicleStatus.NAVIGATION_STATE_POSCTL,
++                failsafe=False,
++            )
++            veh_pub.publish(vs)
++
++            ca = ControlAllocatorStatus(
++                timestamp=sim_us,
++                torque_setpoint_achieved=True,
++                thrust_setpoint_achieved=True,
++                unallocated_torque=[0.0, 0.0, 0.0],
++                unallocated_thrust=[0.0, 0.0, 0.0],
++                handled_motor_failure_mask=0,
++            )
++            ca_pub.publish(ca)
++
++            lp = VehicleLocalPosition(
++                timestamp=sim_us,
++                timestamp_sample=sim_us,
++                xy_valid=True,
++                z_valid=True,
++                v_xy_valid=True,
++                v_z_valid=True,
++                x=0.0,
++                y=0.0,
++                z=0.0 if landed else -0.1,
++                vx=0.0,
++                vy=0.0,
++                vz=0.0,
++            )
++            pos_pub.publish(lp)
++
++            att = VehicleAttitude(timestamp=sim_us, timestamp_sample=sim_us, q=[1.0, 0.0, 0.0, 0.0])
++            att_pub.publish(att)
++
++            gyro = VehicleAngularVelocity(timestamp=sim_us, timestamp_sample=sim_us, xyz=[0.0, 0.0, 0.0])
++            gyro_pub.publish(gyro)
++            for _ in range(12):
++                rclpy.spin_once(node, timeout_sec=0.002)
++
++        assert param_client.wait_for_service(timeout_sec=5.0), "Parameter service unavailable"
++        for _ in range(15):
++            step_inputs(armed=False, offboard=False, landed=True)
++            time.sleep(0.01)
++
++        req = SetParameters.Request(
++            parameters=[
++                Parameter(name="mode", value=ParameterValue(type=ParameterType.PARAMETER_INTEGER, integer_value=3)),
++                Parameter(name="enable_control_output", value=ParameterValue(type=ParameterType.PARAMETER_BOOL, bool_value=True)),
++            ]
++        )
++        fut = param_client.call_async(req)
++        while not fut.done():
++            step_inputs(armed=False, offboard=False, landed=True)
++            time.sleep(0.01)
++        assert all(r.successful for r in fut.result().results)
++
++        # Wait >= 1.15 s wall time for ground preparation window while feeding landed inputs, then arm + offboard + liftoff.
++        prep_deadline = time.monotonic() + 1.25
++        while time.monotonic() < prep_deadline:
++            step_inputs(armed=False, offboard=False, landed=True)
++            time.sleep(0.015)
++        assert heartbeats, "Expected Offboard preparation heartbeats on ground"
++
++        for i in range(25):
++            step_inputs(armed=True, offboard=True, landed=(i < 2))
++            time.sleep(0.015)
++
++        active_statuses = [s for s in statuses if s.active_mode == 3 and s.output_enabled]
++        assert len(active_statuses) >= 5, f"Expected active mode 3 statuses, got {len(active_statuses)}"
++        assert all(
++            s.parameter_set_sha256 == expected_sha and s.fixture_watermark == expected_mark and s.has_placeholder
++            for s in statuses
++        ), "Profile SHA-256 or watermark mismatch in PregmeStatus"
++        assert all(
++            s.position_eso_timestamp_sample > 0 and s.attitude_eso_timestamp_sample > 0
++            for s in active_statuses
++        ), "Active Mode 3 PregmeStatus must report non-zero ESO sample timestamps"
++        assert len(traces_v1) >= 10 and len(traces_v2) == len(traces_v1)
++        sent_keys = [m.timestamp_sample for m in torques]
++        summary = verify_full_trace_v2(traces_v2, cfg, expected_mode=3, sent_keys=sent_keys)
++        assert summary["valid_candidate_samples"] == len(sent_keys)
++        assert active_statuses[-1].eso_update_count > 10
++    finally:
++        node.destroy_node()
++        rclpy.shutdown()
++        proc.send_signal(signal.SIGINT)
++        proc.communicate(timeout=5)
++    assert proc.returncode == 0
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/test/pregme/test_stage5_diagnostics.py b/test/pregme/test_stage5_diagnostics.py
+new file mode 100644
+index 0000000..5087add
+--- /dev/null
++++ b/test/pregme/test_stage5_diagnostics.py
+@@ -0,0 +1,166 @@
++from pathlib import Path
++from types import SimpleNamespace as Row
++
++import numpy as np
++import pytest
++import yaml
++
++from tools.analyze_full_trace import read_trace_stream, verify_full_trace_v2
++from tools.profile_hash import compute_profile_hash, rehash_profile_file
++
++
++def _sample_cfg():
++    return {
++        "mass_kg": 2.0643,
++        "inertia_diagonal_kg_m2": [0.0239, 0.0238, 0.0440],
++        "thrust_n_per_unit": 27.8,
++        "torque_nm_per_unit": [5.5, 5.5, 0.72],
++        "thrust_limit": 0.89,
++        "torque_limit": [0.06, 0.06, 0.035],
++        "thrust_rate_per_s": 1.6,
++        "torque_rate_per_s": [3.0, 3.0, 1.0],
++        "position": {
++            "rho_0": [3.0, 3.0, 3.0],
++            "rho_inf": [0.22, 0.22, 0.22],
++            "l": [0.40, 0.40, 0.40],
++            "preset_c": [5.0, 5.0, 5.0],
++            "lambda": [1.8, 1.8, 3.0],
++            "gain": [1.4, 1.4, 3.0],
++        },
++        "attitude": {
++            "rho_0": [0.4, 0.4, 0.4],
++            "rho_inf": [0.10, 0.10, 0.10],
++            "l": [0.50, 0.50, 0.50],
++            "preset_c": [5.0, 5.0, 5.0],
++            "lambda": [6.0, 6.0, 4.0],
++            "gain": [7.0, 7.0, 5.0],
++        },
++    }
++
++
++def _hover_trace_row(mode=3, sent=True):
++    mass = 2.0643
++    g = 9.80665
++    force_z = mass * g
++    raw_collective = force_z / 27.8
++    cand_collective = min(raw_collective, 1.6 * 0.001)
++    return Row(
++        timestamp=1_000_000,
++        timestamp_sample=1_000_000,
++        mode=mode,
++        candidate_valid=True,
++        sent=sent,
++        dt_s=0.001,
++        elapsed_s=0.0,
++        position_sample=1_000_000,
++        attitude_sample=1_000_000,
++        position_ned_m=[0.0, 0.0, -1.0],
++        velocity_ned_m_s=[0.0, 0.0, 0.0],
++        attitude_wxyz=[1.0, 0.0, 0.0, 0.0],
++        angular_velocity_frd_rad_s=[0.0, 0.0, 0.0],
++        reference_timestamp=1_000_000,
++        reference_position_ned_m=[0.0, 0.0, -1.0],
++        reference_velocity_ned_m_s=[0.0, 0.0, 0.0],
++        reference_acceleration_ned_m_s2=[0.0, 0.0, 0.0],
++        reference_yaw_ned_rad=0.0,
++        reference_yawspeed_ned_rad_s=0.0,
++        position_eso_status=1,
++        position_eso_valid=True,
++        position_eso_integrated=True,
++        position_orientation_sample=1_000_000,
++        position_input_first=990_000,
++        position_input_last=1_000_000,
++        position_eso_dt_s=0.01,
++        position_eso_h_ned_m_s=[0.0, 0.0, 0.0],
++        position_eso_innovation_ned_m_s=[0.0, 0.0, 0.0],
++        position_disturbance_ned_m_s2=[0.0, 0.0, 0.0],
++        attitude_eso_status=1,
++        attitude_eso_valid=True,
++        attitude_eso_integrated=True,
++        attitude_input_first=990_000,
++        attitude_input_last=1_000_000,
++        attitude_eso_dt_s=0.01,
++        attitude_eso_h_frd_rad_s=[0.0, 0.0, 0.0],
++        attitude_eso_innovation_frd_rad_s=[0.0, 0.0, 0.0],
++        attitude_disturbance_frd_rad_s2=[0.0, 0.0, 0.0],
++        position_error_ned_m=[0.0, 0.0, 0.0],
++        velocity_error_ned_m_s=[0.0, 0.0, 0.0],
++        position_envelope_m=[3.0, 3.0, 3.0],
++        position_envelope_margin_m=[3.0, 3.0, 3.0],
++        position_beta0_m=[0.0, 0.0, 0.0],
++        position_beta_dot0_m_s=[0.0, 0.0, 0.0],
++        position_beta_m=[0.0, 0.0, 0.0],
++        position_beta_dot_m_s=[0.0, 0.0, 0.0],
++        position_beta_ddot_m_s2=[0.0, 0.0, 0.0],
++        position_sliding_ned_m_s=[0.0, 0.0, 0.0],
++        desired_quaternion_wxyz=[1.0, 0.0, 0.0, 0.0],
++        desired_omega_frd_rad_s=[0.0, 0.0, 0.0],
++        desired_omega_dot_frd_rad_s2=[0.0, 0.0, 0.0],
++        attitude_error_qv=[0.0, 0.0, 0.0],
++        attitude_error_qv_dot_per_s=[0.0, 0.0, 0.0],
++        attitude_envelope=[0.4, 0.4, 0.4],
++        attitude_envelope_margin=[0.4, 0.4, 0.4],
++        attitude_beta0=[0.0, 0.0, 0.0],
++        attitude_beta_dot0_per_s=[0.0, 0.0, 0.0],
++        attitude_beta=[0.0, 0.0, 0.0],
++        attitude_beta_dot_per_s=[0.0, 0.0, 0.0],
++        attitude_beta_ddot_per_s2=[0.0, 0.0, 0.0],
++        attitude_sliding_per_s=[0.0, 0.0, 0.0],
++        force_ned_n=[0.0, 0.0, force_z],
++        torque_frd_nm=[0.0, 0.0, 0.0],
++        previous_wrench=[0.0, 0.0, 0.0, 0.0],
++        raw_wrench=[0.0, 0.0, 0.0, raw_collective],
++        candidate_wrench=[0.0, 0.0, 0.0, np.float32(cand_collective)],
++        limit_flags=32,
++        sustained_clip_flags=0,
++        fault_flags=0,
++        imu_valid=True,
++        imu_sample=999_000,
++        imu_integral_dt_us=4000,
++        imu_clipping=0,
++        imu_specific_force_frd_m_s2=[0.0, 0.0, -9.80665],
++    )
++
++
++def test_versioned_trace_reader_falls_back_to_v1_for_legacy_bags():
++    legacy_row = Row(timestamp_sample=100, position_sliding_ned_m_s=[0, 0, 0])
++    version, rows = read_trace_stream({"/eso/pregme/full_trace": [legacy_row]})
++    assert version == "v1" and rows == [legacy_row]
++    v2_row = _hover_trace_row()
++    version2, rows2 = read_trace_stream(
++        {"/eso/pregme/full_trace": [legacy_row], "/eso/pregme/full_trace_v2": [v2_row]}
++    )
++    assert version2 == "v2" and rows2 == [v2_row]
++
++
++def test_full_trace_v2_reconstructs_equations_and_catches_drift():
++    cfg = _sample_cfg()
++    row = _hover_trace_row(mode=3, sent=True)
++    summary = verify_full_trace_v2([row], cfg, expected_mode=3, sent_keys=[1_000_000])
++    assert summary["valid_candidate_samples"] == 1
++    assert summary["max_force_reconstruction_error_n"] < 1e-12
++
++    shadow_ok = _hover_trace_row(mode=1, sent=False)
++    shadow_invalid = _hover_trace_row(mode=1, sent=False)
++    shadow_invalid.candidate_valid = False
++    summary_shadow = verify_full_trace_v2([shadow_invalid, shadow_ok], cfg, expected_mode=1)
++    assert summary_shadow["valid_candidate_samples"] == 1
++
++    corrupted = _hover_trace_row(mode=1, sent=True)
++    with pytest.raises(AssertionError):
++        verify_full_trace_v2([corrupted], cfg, expected_mode=1)
++
++    corrupted_force = _hover_trace_row(mode=3, sent=True)
++    corrupted_force.force_ned_n = [0.0, 0.0, 10.0]
++    with pytest.raises(AssertionError):
++        verify_full_trace_v2([corrupted_force], cfg, expected_mode=3, sent_keys=[1_000_000])
++
++
++def test_rehash_profile_roundtrip(tmp_path: Path):
++    repo = Path(__file__).resolve().parents[2]
++    target = tmp_path / "profile.yaml"
++    target.write_text((repo / "config/sitl_x500.yaml").read_text(encoding="utf-8"), encoding="utf-8")
++    sha, mark = rehash_profile_file(target, "sitl_x500_custom")
++    loaded = yaml.safe_load(target.read_text(encoding="utf-8"))["pregme_control"]["ros__parameters"]
++    assert compute_profile_hash(loaded) == (sha, mark)
++    assert mark == f"FIXTURE:sitl_x500_custom:{sha[:12]}"
+diff --git a/tools/analyze_full_trace.py b/tools/analyze_full_trace.py
+new file mode 100644
+index 0000000..38ac3d1
+--- /dev/null
++++ b/tools/analyze_full_trace.py
+@@ -0,0 +1,271 @@
++"""Versioned reader and sample-by-sample PreGME equation verifier for FullControlTrace / FullControlTraceV2."""
++
++import math
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++GRAVITY = 9.80665
++
++
++def read_trace_stream(bag_data):
++    """Return ('v2', rows) when FullControlTraceV2 is recorded, otherwise ('v1', rows)."""
++    v2 = bag_data.get("/eso/pregme/full_trace_v2", [])
++    if v2:
++        return "v2", v2
++    return "v1", bag_data.get("/eso/pregme/full_trace", [])
++
++
++def _envelope(rho_0, rho_inf, rate_l, elapsed):
++    return (rho_0 - rho_inf) * np.exp(-rate_l * elapsed) + rho_inf
++
++
++def _preset(beta0, beta_dot0, rate_l, rate_c, t):
++    b = rate_l * beta0 + beta_dot0
++    exp_lt = np.exp(-rate_l * t)
++    small = rate_c < 1e-6
++    safe_c = np.where(small, 1.0, rate_c)
++    one_minus = -np.expm1(-safe_c * t)
++    beta_gen = (beta0 + (b / safe_c) * one_minus) * exp_lt
++    beta_dot_gen = (
++        -rate_l * beta0 * exp_lt
++        + b * np.exp(-(rate_l + safe_c) * t)
++        - (b * rate_l / safe_c) * one_minus * exp_lt
++    )
++    beta_ddot_gen = (
++        (rate_l**2) * beta0 * exp_lt
++        - b * (2.0 * rate_l + safe_c) * np.exp(-(rate_l + safe_c) * t)
++        + (b * (rate_l**2) / safe_c) * one_minus * exp_lt
++    )
++    lin = beta0 + b * t
++    beta_lim = lin * exp_lt
++    beta_dot_lim = (b - rate_l * lin) * exp_lt
++    beta_ddot_lim = ((rate_l**2) * lin - 2.0 * rate_l * b) * exp_lt
++    return (
++        np.where(small, beta_lim, beta_gen),
++        np.where(small, beta_dot_lim, beta_dot_gen),
++        np.where(small, beta_ddot_lim, beta_ddot_gen),
++    )
++
++
++def _skew(v):
++    return np.array(
++        [[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]], dtype=float
++    )
++
++
++def _quat_to_rot(wxyz):
++    q = np.asarray(wxyz, dtype=float)
++    q = q / np.linalg.norm(q)
++    return Rotation.from_quat([q[1], q[2], q[3], q[0]]).as_matrix()
++
++
++def _tracking_defaults(section, is_attitude=False):
++    default_rho0 = [0.4, 0.4, 0.4] if is_attitude else [3.0, 3.0, 3.0]
++    default_rho_inf = [0.06, 0.06, 0.06] if is_attitude else [0.05, 0.05, 0.05]
++    default_l = [1.0, 1.0, 1.0]
++    default_c = [5.0, 5.0, 5.0]
++    default_lambda = [14.0, 14.0, 10.0] if is_attitude else [3.0, 3.0, 3.0]
++    default_gain = [12.0, 12.0, 10.0] if is_attitude else [3.0, 3.0, 3.0]
++    return (
++        np.asarray(section.get("rho_0", default_rho0), dtype=float),
++        np.asarray(section.get("rho_inf", default_rho_inf), dtype=float),
++        np.asarray(section.get("l", default_l), dtype=float),
++        np.asarray(section.get("preset_c", default_c), dtype=float),
++        np.asarray(section.get("lambda", default_lambda), dtype=float),
++        np.asarray(section.get("gain", default_gain), dtype=float),
++    )
++
++
++def verify_full_trace_v2(rows, cfg, expected_mode=3, sent_keys=None):
++    """Independently reconstruct every PreGME control variable from FullControlTraceV2."""
++    assert rows, "Empty FullControlTraceV2 stream"
++    mass = float(cfg["mass_kg"])
++    inertia = np.diag(np.asarray(cfg["inertia_diagonal_kg_m2"], dtype=float))
++    scales = np.array([*cfg["torque_nm_per_unit"], cfg["thrust_n_per_unit"]], dtype=float)
++    limits = np.array([*cfg["torque_limit"], cfg["thrust_limit"]], dtype=float)
++    rates = np.array([*cfg["torque_rate_per_s"], cfg["thrust_rate_per_s"]], dtype=float)
++    pos_rho0, pos_rho_inf, pos_l, pos_c, pos_lam, pos_k = _tracking_defaults(
++        cfg.get("position", {}), is_attitude=False
++    )
++    att_rho0, att_rho_inf, att_l, att_c, att_lam, att_k = _tracking_defaults(
++        cfg.get("attitude", {}), is_attitude=True
++    )
++
++    if sent_keys is not None:
++        assert [r.timestamp_sample for r in rows if r.sent] == list(sent_keys)
++
++    pos_init = None
++    att_init = None
++    previous_wrench = None
++    previous_sample_us = None
++    valid_count = 0
++    max_force_err = 0.0
++    max_torque_err = 0.0
++    max_norm_err = 0.0
++
++    for r in rows:
++        assert r.mode == expected_mode
++        if expected_mode == 1:
++            assert not r.sent, "Shadow mode must never mark a candidate as sent"
++        if not r.candidate_valid:
++            assert not r.sent
++            pos_init = None
++            att_init = None
++            previous_wrench = None
++            previous_sample_us = None
++            continue
++
++        valid_count += 1
++        assert r.position_eso_valid and r.attitude_eso_valid
++        assert r.position_sample > 0 and r.attitude_sample > 0
++        t = float(r.elapsed_s)
++        dt = float(r.dt_s)
++        assert dt > 0.0 and t >= 0.0
++
++        pos_err = np.asarray(r.position_ned_m) - np.asarray(r.reference_position_ned_m)
++        vel_err = np.asarray(r.velocity_ned_m_s) - np.asarray(r.reference_velocity_ned_m_s)
++        np.testing.assert_allclose(r.position_error_ned_m, pos_err, atol=1e-6, rtol=0)
++        np.testing.assert_allclose(r.velocity_error_ned_m_s, vel_err, atol=1e-6, rtol=0)
++
++        p_beta0 = np.asarray(getattr(r, "position_beta0_m", pos_err), dtype=float)
++        p_beta_dot0 = np.asarray(getattr(r, "position_beta_dot0_m_s", vel_err), dtype=float)
++        if t == 0.0:
++            np.testing.assert_allclose(p_beta0, pos_err, atol=1e-6, rtol=0)
++            np.testing.assert_allclose(p_beta_dot0, vel_err, atol=1e-6, rtol=0)
++            pos_init = (p_beta0.copy(), p_beta_dot0.copy())
++        elif pos_init is not None:
++            np.testing.assert_allclose(p_beta0, pos_init[0], atol=1e-9, rtol=0)
++            np.testing.assert_allclose(p_beta_dot0, pos_init[1], atol=1e-9, rtol=0)
++        else:
++            pos_init = (p_beta0.copy(), p_beta_dot0.copy())
++
++        pos_env = _envelope(pos_rho0, pos_rho_inf, pos_l, t)
++        pos_beta, pos_beta_dot, pos_beta_ddot = _preset(pos_init[0], pos_init[1], pos_l, pos_c, t)
++        np.testing.assert_allclose(r.position_envelope_m, pos_env, atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(
++            r.position_envelope_margin_m, pos_env - np.abs(pos_err), atol=1e-9, rtol=1e-9
++        )
++        np.testing.assert_allclose(r.position_beta_m, pos_beta, atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(r.position_beta_dot_m_s, pos_beta_dot, atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(r.position_beta_ddot_m_s2, pos_beta_ddot, atol=1e-8, rtol=1e-8)
++
++        z_p = pos_err - pos_beta
++        z_p_dot = vel_err - pos_beta_dot
++        s_p = z_p_dot + pos_lam * z_p
++        force = mass * (
++            np.array([0.0, 0.0, GRAVITY])
++            + np.asarray(r.position_disturbance_ned_m_s2)
++            - np.asarray(r.reference_acceleration_ned_m_s2)
++            - pos_beta_ddot
++            + pos_lam * z_p_dot
++            + pos_k * s_p
++        )
++        np.testing.assert_allclose(r.position_sliding_ned_m_s, s_p, atol=1e-9, rtol=1e-9)
++        max_force_err = max(max_force_err, float(np.max(np.abs(force - np.asarray(r.force_ned_n)))))
++        assert max_force_err < 1e-8, max_force_err
++
++        # Desired rotation and relative quaternion kinematics
++        b3 = force / np.linalg.norm(force)
++        heading = np.array([math.cos(r.reference_yaw_ned_rad), math.sin(r.reference_yaw_ned_rad), 0.0])
++        b2 = np.cross(b3, heading)
++        b2 /= np.linalg.norm(b2)
++        b1 = np.cross(b2, b3)
++        r_des = np.column_stack([b1, b2, b3])
++        r_qd = _quat_to_rot(r.desired_quaternion_wxyz)
++        np.testing.assert_allclose(r_qd, r_des, atol=1e-9, rtol=1e-9)
++
++        r_act = _quat_to_rot(r.attitude_wxyz)
++        r_err = r_des.T @ r_act
++        q_xyzw = Rotation.from_matrix(r_err).as_quat()
++        q_wxyz = np.array([q_xyzw[3], q_xyzw[0], q_xyzw[1], q_xyzw[2]])
++        if q_wxyz[0] < 0.0:
++            q_wxyz = -q_wxyz
++        omega = np.asarray(r.angular_velocity_frd_rad_s, dtype=float)
++        omega_d = np.asarray(r.desired_omega_frd_rad_s, dtype=float)
++        omega_d_dot = np.asarray(r.desired_omega_dot_frd_rad_s2, dtype=float)
++        ref_in_body = r_err.T @ omega_d
++        omega_err = omega - ref_in_body
++        q_mat = q_wxyz[0] * np.eye(3) + _skew(q_wxyz[1:])
++        qv_dot = 0.5 * (q_mat @ omega_err)
++        np.testing.assert_allclose(r.attitude_error_qv, q_wxyz[1:], atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(r.attitude_error_qv_dot_per_s, qv_dot, atol=1e-8, rtol=1e-8)
++
++        a_beta0 = np.asarray(getattr(r, "attitude_beta0", q_wxyz[1:]), dtype=float)
++        a_beta_dot0 = np.asarray(getattr(r, "attitude_beta_dot0_per_s", qv_dot), dtype=float)
++        if t == 0.0:
++            np.testing.assert_allclose(a_beta0, q_wxyz[1:], atol=1e-8, rtol=0)
++            np.testing.assert_allclose(a_beta_dot0, qv_dot, atol=1e-8, rtol=0)
++            att_init = (a_beta0.copy(), a_beta_dot0.copy())
++        elif att_init is not None:
++            np.testing.assert_allclose(a_beta0, att_init[0], atol=1e-9, rtol=0)
++            np.testing.assert_allclose(a_beta_dot0, att_init[1], atol=1e-9, rtol=0)
++        else:
++            att_init = (a_beta0.copy(), a_beta_dot0.copy())
++        att_env = _envelope(att_rho0, att_rho_inf, att_l, t)
++        att_beta, att_beta_dot, att_beta_ddot = _preset(att_init[0], att_init[1], att_l, att_c, t)
++        np.testing.assert_allclose(r.attitude_envelope, att_env, atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(
++            r.attitude_envelope_margin, att_env - np.abs(q_wxyz[1:]), atol=1e-9, rtol=1e-9
++        )
++        np.testing.assert_allclose(r.attitude_beta, att_beta, atol=1e-9, rtol=1e-9)
++        np.testing.assert_allclose(r.attitude_beta_dot_per_s, att_beta_dot, atol=1e-8, rtol=1e-8)
++        np.testing.assert_allclose(r.attitude_beta_ddot_per_s2, att_beta_ddot, atol=1e-7, rtol=1e-7)
++
++        q0_dot = -0.5 * float(q_wxyz[1:] @ omega_err)
++        q_dot_mat = q0_dot * np.eye(3) + _skew(qv_dot)
++        gyro = np.linalg.solve(inertia, np.cross(omega, inertia @ omega))
++        ref_rate_dot = -np.cross(omega, ref_in_body) + (r_act.T @ r_des @ omega_d_dot)
++        f_q = 0.5 * (q_dot_mat @ omega_err - q_mat @ (gyro + ref_rate_dot))
++        z_q = q_wxyz[1:] - att_beta
++        z_q_dot = qv_dot - att_beta_dot
++        s_q = z_q_dot + att_lam * z_q
++        rhs = (
++            -f_q
++            - 0.5 * (q_mat @ np.asarray(r.attitude_disturbance_frd_rad_s2))
++            + att_beta_ddot
++            - att_lam * z_q_dot
++            - att_k * s_q
++        )
++        torque = 2.0 * (inertia @ np.linalg.solve(q_mat, rhs))
++        np.testing.assert_allclose(r.attitude_sliding_per_s, s_q, atol=1e-8, rtol=1e-8)
++        max_torque_err = max(max_torque_err, float(np.max(np.abs(torque - np.asarray(r.torque_frd_nm)))))
++        assert max_torque_err < 1e-8, max_torque_err
++
++        raw = np.array([*torque, np.linalg.norm(force)]) / scales
++        np.testing.assert_allclose(r.raw_wrench, raw, atol=1e-10, rtol=1e-10)
++        target = np.clip(raw, -limits, limits)
++        headroom = min(target[3], 1.0 - target[3])
++        torque_l1 = float(np.sum(np.abs(target[:3])))
++        if torque_l1 > headroom:
++            target[:3] *= headroom / torque_l1
++        prev_field = getattr(r, "previous_wrench", None)
++        adjacent = (
++            previous_sample_us is not None
++            and abs((int(r.timestamp_sample) - int(previous_sample_us)) * 1e-6 - dt) < 1e-6
++        )
++        if prev_field is not None:
++            prev_arr = np.asarray(prev_field, dtype=float)
++            if previous_wrench is not None and t > 0.0 and adjacent:
++                np.testing.assert_allclose(prev_arr, previous_wrench, atol=1e-7, rtol=0)
++            previous_wrench = prev_arr
++        elif previous_wrench is None:
++            previous_wrench = np.zeros(4, dtype=float)
++        needed = float(np.max(np.abs(target - previous_wrench) / rates))
++        fraction = min(1.0, dt / needed) if needed > dt else 1.0
++        expected_cand = previous_wrench + fraction * (target - previous_wrench)
++        max_norm_err = max(
++            max_norm_err, float(np.max(np.abs(expected_cand - np.asarray(r.candidate_wrench))))
++        )
++        assert max_norm_err < 2e-6, max_norm_err
++        if r.sent or expected_mode == 1:
++            previous_wrench = np.asarray(r.candidate_wrench, dtype=float)
++            previous_sample_us = int(r.timestamp_sample)
++
++    return {
++        "trace_version": "v2",
++        "trace_samples": len(rows),
++        "valid_candidate_samples": valid_count,
++        "max_force_reconstruction_error_n": max_force_err,
++        "max_torque_reconstruction_error_nm": max_torque_err,
++        "max_wrench_reconstruction_error": max_norm_err,
++    }
+diff --git a/tools/package_x500_t10_t11.py b/tools/package_x500_t10_t11.py
+new file mode 100644
+index 0000000..d22de48
+--- /dev/null
++++ b/tools/package_x500_t10_t11.py
+@@ -0,0 +1,156 @@
++"""Package official M5/T10 and M6/T11 recordings into docs/evidence/t10 and docs/evidence/t11
++so a clean checkout can independently recompute all published metrics without external repos."""
++
++import hashlib
++import json
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import tarfile
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def sha256(path: Path) -> str:
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def make_deterministic_tar(source_dir: Path, archive_path: Path) -> str:
++    archive_path.parent.mkdir(parents=True, exist_ok=True)
++    with tarfile.open(archive_path, "w:gz") as tar:
++        for item in sorted(source_dir.rglob("*")):
++            rel = item.relative_to(source_dir)
++            info = tar.gettarinfo(str(item), arcname=str(rel))
++            info.uid = info.gid = 0
++            info.uname = info.gname = ""
++            info.mtime = 0
++            if item.is_file():
++                with item.open("rb") as f:
++                    tar.addfile(info, f)
++            elif item.is_dir():
++                tar.addfile(info)
++    return sha256(archive_path)
++
++
++def package_t10(px4_root: Path):
++    src = ROOT / "log/t10_x500"
++    dest = ROOT / "docs/evidence/t10"
++    dest.mkdir(parents=True, exist_ok=True)
++    with tempfile.TemporaryDirectory() as tmp:
++        stage = Path(tmp) / "t10"
++        stage.mkdir()
++        for name in (
++            "phases.csv",
++            "odometry.csv",
++            "joints.csv",
++            "motor_speed.csv",
++            "dds_arrivals.csv",
++            "capture.log",
++            "node.log",
++            "rosbag.log",
++        ):
++            shutil.copy2(src / name, stage / name)
++        shutil.copytree(src / "dds", stage / "dds")
++        shutil.copy2(ROOT / "config/shadow_x500.yaml", stage / "shadow_x500.yaml")
++        for model_name in ("x500", "x500_base"):
++            model_dir = stage / "models" / model_name
++            model_dir.mkdir(parents=True, exist_ok=True)
++            shutil.copy2(
++                px4_root / "Tools/simulation/gz/models" / model_name / "model.sdf",
++                model_dir / "model.sdf",
++            )
++        recomputed = stage / "metrics.json"
++        subprocess.run(
++            [
++                sys.executable,
++                str(ROOT / "tools/analyze_x500_t10.py"),
++                "--recording",
++                str(stage),
++                "--output",
++                str(recomputed),
++            ],
++            check=True,
++        )
++        shutil.copy2(recomputed, dest / "metrics.json")
++        archive_sha = make_deterministic_tar(stage, dest / "x500-t10.tar.gz")
++        manifest = {
++            "milestone": "M5/T10",
++            "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
++            "px4_patch": {
++                "path": "patches/px4-v1.16.2-pregme-dds.patch",
++                "sha256": sha256(ROOT / "patches/px4-v1.16.2-pregme-dds.patch"),
++            },
++            "profile": {
++                "path": "config/shadow_x500.yaml",
++                "sha256": sha256(ROOT / "config/shadow_x500.yaml"),
++                "watermark": "FIXTURE:shadow_x500_v1:84fdfb1ada13",
++            },
++            "archive": {
++                "path": "docs/evidence/t10/x500-t10.tar.gz",
++                "sha256": archive_sha,
++            },
++            "bag_sqlite_sha256": sha256(src / "dds/dds_0.db3"),
++            "models_sha256": {
++                "x500_model_sdf": sha256(stage / "models/x500/model.sdf"),
++                "x500_base_model_sdf": sha256(stage / "models/x500_base/model.sdf"),
++            },
++        }
++        (dest / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
++
++
++def package_t11():
++    src = ROOT / "log/t11_x500"
++    dest = ROOT / "docs/evidence/t11"
++    dest.mkdir(parents=True, exist_ok=True)
++    summary = {
++        "milestone": "M6/T11",
++        "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
++        "patches": {
++            "dds": {
++                "path": "patches/px4-v1.16.2-pregme-dds.patch",
++                "sha256": sha256(ROOT / "patches/px4-v1.16.2-pregme-dds.patch"),
++            },
++            "t11": {
++                "path": "patches/px4-v1.16.2-t11-sitl.patch",
++                "sha256": sha256(ROOT / "patches/px4-v1.16.2-t11-sitl.patch"),
++            },
++        },
++        "cases": {},
++    }
++    for case in ("nominal", "mass_bias"):
++        case_src = src / case
++        with tempfile.TemporaryDirectory() as tmp:
++            stage = Path(tmp) / case
++            stage.mkdir()
++            for name in ("metrics.json", "capture.log", "node.log", "rosbag.log"):
++                shutil.copy2(case_src / name, stage / name)
++            shutil.copytree(case_src / "dds", stage / "dds")
++            if (case_src / "mass_bias.yaml").is_file():
++                shutil.copy2(case_src / "mass_bias.yaml", stage / "mass_bias.yaml")
++            else:
++                shutil.copy2(ROOT / "config/bounded_x500.yaml", stage / "bounded_x500.yaml")
++            out_json = subprocess.check_output(
++                [sys.executable, str(ROOT / "tools/analyze_x500_t11.py"), str(stage)],
++                text=True,
++            )
++            (stage / "replay.json").write_text(out_json, encoding="utf-8")
++            archive_name = f"x500-t11-{case.replace('_', '-')}.tar.gz"
++            archive_sha = make_deterministic_tar(stage, dest / archive_name)
++            summary["cases"][case] = {
++                "archive": f"docs/evidence/t11/{archive_name}",
++                "archive_sha256": archive_sha,
++                "bag_sqlite_sha256": sha256(case_src / "dds/dds_0.db3"),
++                "px4_ulog_sha256": sha256(case_src / "px4.ulg"),
++                "metrics": json.loads((case_src / "metrics.json").read_text(encoding="utf-8")),
++                "replay": json.loads(out_json),
++            }
++    (dest / "metrics.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
++
++
++if __name__ == "__main__":
++    px4 = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/home/ubuntu/PX4-Autopilot")
++    package_t10(px4)
++    package_t11()
++    print("Packaged T10 and T11 evidence into docs/evidence/t10 and docs/evidence/t11")
+diff --git a/tools/profile_hash.py b/tools/profile_hash.py
+new file mode 100644
+index 0000000..9f97ceb
+--- /dev/null
++++ b/tools/profile_hash.py
+@@ -0,0 +1,42 @@
++"""Canonical SHA-256 and watermark calculation for PreGME runtime YAML profiles."""
++
++import copy
++import hashlib
++import json
++from pathlib import Path
++import sys
++import yaml
++
++
++def compute_profile_hash(parameters: dict) -> tuple[str, str]:
++    """Return (sha256, watermark) for a pregme_control ros__parameters dict."""
++    cleaned = copy.deepcopy(parameters)
++    fixture = cleaned.get("fixture")
++    if not isinstance(fixture, dict) or not fixture.get("id") or fixture.get("id") == "none":
++        raise ValueError("Profile does not declare a non-default fixture.id")
++    fixture_id = fixture["id"]
++    fixture.pop("parameter_set_sha256", None)
++    fixture.pop("watermark", None)
++    payload = json.dumps(cleaned, sort_keys=True, separators=(",", ":")).encode("utf-8")
++    digest = hashlib.sha256(payload).hexdigest()
++    return digest, f"FIXTURE:{fixture_id}:{digest[:12]}"
++
++
++def rehash_profile_file(path: Path, fixture_id: str | None = None) -> tuple[str, str]:
++    """Recompute and write in-place the fixture SHA-256 and watermark of a YAML profile."""
++    document = yaml.safe_load(path.read_text(encoding="utf-8"))
++    params = document["pregme_control"]["ros__parameters"]
++    if fixture_id is not None:
++        params.setdefault("fixture", {})["id"] = fixture_id
++    digest, watermark = compute_profile_hash(params)
++    params["fixture"]["parameter_set_sha256"] = digest
++    params["fixture"]["watermark"] = watermark
++    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
++    return digest, watermark
++
++
++if __name__ == "__main__":
++    target = Path(sys.argv[1])
++    fid = sys.argv[2] if len(sys.argv) > 2 else None
++    sha, mark = rehash_profile_file(target, fid)
++    print(f"{sha} {mark}")
+diff --git a/tools/run_x500_stage6.py b/tools/run_x500_stage6.py
+new file mode 100644
+index 0000000..349289c
+--- /dev/null
++++ b/tools/run_x500_stage6.py
+@@ -0,0 +1,79 @@
++"""Run the frozen stage-6 matrix, preserving every attempt in a new directory.
++
++Source ROS Humble, px4_msgs and install/setup.bash first. Build and run the
++mathematical/node regressions before using this flight-only entry point.
++Stages are intentionally separate: review diagnostics before the formal matrix.
++"""
++import argparse
++import json
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tarfile
++import time
++
++ROOT = Path(__file__).resolve().parents[1]
++T12 = ("drop_position", "reset_position", "saturation", "envelope",
++       "drop_thrust", "actuator_limit", "limited", "drop_torque", "held_thrust_authority")
++
++
++def run(command, log, env=None):
++    print("Starting " + log.stem, flush=True)
++    started = time.time()
++    with log.open("w") as stream:
++        result = subprocess.run([str(x) for x in command], cwd=ROOT, env=env,
++                                stdout=stream, stderr=subprocess.STDOUT)
++    row = dict(command=[str(x) for x in command], exit_code=result.returncode,
++               wall_seconds=time.time() - started)
++    log.with_suffix(".result.json").write_text(json.dumps(row, indent=2) + "\n")
++    print(f"Finished {log.stem}: exit {result.returncode}", flush=True)
++    if result.returncode:
++        raise RuntimeError(f"Failed; retain and inspect {log}")
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("build", type=Path)
++    parser.add_argument("root", type=Path)
++    parser.add_argument("stage", choices=("history", "t12", "diagnostic", "t13"))
++    args = parser.parse_args()
++    base = args.root.resolve() / args.stage
++    base.mkdir(parents=True, exist_ok=False)
++    build = args.build.resolve()
++    if args.stage == "history":
++        from analyze_x500_t12 import replay
++        with tarfile.open(ROOT / "docs/evidence/t12/x500-dds.tar.gz") as archive:
++            archive.extractall(base)
++        expected = json.loads((ROOT / "docs/evidence/t12/metrics.json").read_text())
++        actual = {case: replay(base / case) for case in expected}
++        assert actual == expected, "Historical T12 metrics changed"
++        (base / "metrics.json").write_text(json.dumps(actual, indent=2) + "\n")
++        print("Historical T12: 7/7, metrics identical", flush=True)
++    elif args.stage == "t12":
++        cases = [(case, case, {}, None) for case in T12]
++        cases += [("handover_" + handover, "drop_position", {"T12_HANDOVER_TEST": handover}, None)
++                  for handover in ("drop", "reject", "late")]
++        cases += [(case + "20", case, {"T12_STATUS_RATE_HZ": "20.0"}, None)
++                  for case in ("drop_thrust", "drop_torque")]
++        cases += [("hover_" + case, case, {}, "record_x500_hover.sh")
++                  for case in ("hover", "yaw", "reject", "timeout")]
++        for label, case, overrides, script in cases:
++            env = os.environ.copy()
++            # Do not inherit diagnostic overrides into the formal cases.
++            for key in ("T12_HANDOVER_TEST", "T12_STATUS_RATE_HZ"):
++                env.pop(key, None)
++            env.update(overrides)
++            command = [sys.executable, ROOT / "tools/run_x500_t12.py", build, case, base / label]
++            if script:
++                command += ["--record-script", script]
++            run(command, base / (label + ".log"), env)
++    else:
++        command = [sys.executable, ROOT / "tools/record_x500_t13.py", build, base / "flights"]
++        if args.stage == "diagnostic":
++            command += ["--seeds", "1303", "1304"]
++        run(command, base / "record.log")
++
++
++if __name__ == "__main__":
++    main()

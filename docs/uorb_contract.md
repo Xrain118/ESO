@@ -73,3 +73,22 @@ x500 SITL 补丁订阅 `/fmu/in/pregme_correction`。请求的 `timestamp` 取�
 `position_sample`／`attitude_sample` 和有效位、创新向量对应预热 ESO；`converged_since` 是连续准入窗口的起点。`native_sample`、`native_publication`、`allocation_timestamp` 和 `native_command` 对应最后一对完整的原生指令及实际分配反馈；向量顺序是 FRD 力矩 xyz、正总推力。交接成功后这些字段保留实际限速器种子，`reference_position`／`reference_yaw` 保留冻结悬停参考。三个交接事件时间分别记录准入、首次研究心跳和首对输出。实际首拍限速验收以记录的推力／力矩发布时间为准，而不以诊断消息到达次序代替。
 
 详细阈值、适用范围和复验步骤见 [stage4_hover_handover_report.md](stage4_hover_handover_report.md)。默认配置不启用该路径。
+
+## 阶段 5：扩展控制诊断与模式 1 影子候选（`FullControlTraceV2`）
+
+为保持历史 `.db3` 录包反序列化兼容，`PregmeStatus` 与 `/eso/pregme/full_trace`（`FullControlTrace`）的字段布局保持不变：
+
+- **模式 3 下的 `PregmeStatus` 观测器字段**：活动模式 3（及悬停接管预热期）将实际参与当拍计算的 `ObserverPairing` 写入既有的 `position_eso_*` 与 `attitude_eso_*` 字段。`position_eso_timestamp_sample` 与 `attitude_eso_timestamp_sample` 分别记录两路测量样本时刻（单位 μs，无效时为 0）；`position_eso_thrust_timestamp_sample`、`attitude_eso_torque_timestamp_sample` 记录区间末次生效分配输入时刻，`position_eso_attitude_timestamp_sample` 记录位置测量对齐的姿态样本时刻。
+- **扩展逐拍诊断 `/eso/pregme/full_trace_v2`（`FullControlTraceV2`）**：仅当存在订阅者时发布。包含 `mode`（`1` 为影子只读候选，`3` 为完整控制）、`candidate_valid`、`sent`、步长 `dt_s`、经过时间 `elapsed_s`、对齐后的状态与参考、两路 ESO 完整状态 `h`/创新/扰动与因果配对窗口、位置与姿态包络上界及余量、预设误差轨迹 $(\beta,\dot{\beta},\ddot{\beta})$、期望四元数及滤波角速度/角加速度、相对姿态误差 $(\tilde{q}_v,\dot{\tilde{q}}_v)$、滑模向量、物理需求、归一化原始/候选推力与力矩、裁剪位、持续裁剪位、故障位及机载比力快照。回放端由 `tools/analyze_full_trace.py` 提供版本化读取：存在 `full_trace_v2` 时逐拍重算全部控制律方程；旧包自动回退读取 `full_trace`。
+- **模式 1 只读候选规则**：模式 1 使用独立于模式 3 的 `FullController` 实例，消费 `/fmu/out/vehicle_local_position_setpoint` 参考与 `ShadowObserver`（或回退观测器）的两路扰动估计，仅执行只读候选评估（`sent` 恒为 `false`，三个 `/fmu/in/*` 飞控控制话题与 `/fmu/in/pregme_correction` 发布计数恒为 `0`）。当参考缺失、含非有限值或超时，或发生模式切换、时间纪元切换、估计器重置、包络越界时，立即重置候选跟踪初值并置 `candidate_valid=false`，但两路 ESO 继续按自身速度/角速度与原生推力/力矩独立积分。
+
+## 阶段 5：`sensor_combined` 机载比力诊断契约
+
+| ROS 2 主题 | PX4 消息 | 样本时刻换算 | 陈旧判定 | 用途与闭环隔离边界 |
+|---|---|---|---|---|
+| `/fmu/out/sensor_combined` | `SensorCombined` | `timestamp + accelerometer_timestamp_relative`（μs） | 稳态接收时间（`state_timeout_ms`） | **仅机载只读诊断**；记录校准后 FRD 比力、积分窗与削顶标志，不参与闭环 |
+
+- **公式边界不变**：位置 ESO 维持以 `VehicleLocalPosition` 的 NED 速度 $v$ 为测量、重力 $g n$（$g=9.80665\,\text{m/s}^2$）与机体总推力为已知输入的式 (6)–(7) 实现，不把 `sensor_combined` 线加速度接入位置 ESO 积分链。
+- **坐标系、单位与重力符号**：`accelerometer_m_s2` 为校准后的机体系 FRD 比力 $f_{\text{FRD}} = R^\top (\dot{v}_{\text{NED}} - g e_3)$，单位 $\text{m/s}^2$。机体水平静止或稳态悬停（$\dot{v}_{\text{NED}} \approx 0, R \approx I$）时，地面支撑力或旋翼推力沿机体 $-Z$（向上），理论读数为 $[0, 0, -g] \approx [0, 0, -9.80665]\,\text{m/s}^2$（Z 分量为负）。
+- **采样时刻与滤波/积分延迟**：加速度样本时刻由 `int64(timestamp) + int64(accelerometer_timestamp_relative)` 给出；当 `accelerometer_timestamp_relative == RELATIVE_TIMESTAMP_INVALID`（`2147483647`）、计算结果非正、样本时间戳不单调或数值非有限时，拒收该帧。`accelerometer_integral_dt`（μs，x500 SITL 典型值 `4000` μs 即 4 ms 预积分窗）表征传感器采样积分窗口，链路延迟另含 PX4 抗混叠/低通滤波与 DDS 发布相位（T10 实测 `clock - timestamp` p99 为 4 ms）。
+- **断流与异常预期影响**：该话题不属于八路 `SafetyGate` 门禁输入。断流、超时、时间戳异常或非有限值仅使诊断快照中的 `imu_valid=false`（`imu_sample=0`、比力清零），**对两路 ESO 状态/扰动估计、`PregmeStatus.fault_flags`、活动模式及飞控输出均无任何影响**。

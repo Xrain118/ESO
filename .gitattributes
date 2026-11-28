@@ -1,0 +1,4 @@
+docs/evidence/stage6/**/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+docs/evidence/t10/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+docs/evidence/t11/*.tar.gz filter=lfs diff=lfs merge=lfs -text
+docs/maintenance/**/*.tar.gz filter=lfs diff=lfs merge=lfs -text

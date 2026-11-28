@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="2" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19" name="AllTests">
+  <testsuite name="HoverAdmission" tests="2" failures="0" disabled="0" errors="0" time="0" timestamp="2026-11-27T21:31:19">
+    <testcase name="ContinuousConvergenceAndEveryDenial" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.HoverAdmission" />
+    <testcase name="DisabledAndInvalidConfigurationNeverAdmit" status="run" result="completed" time="0" timestamp="2026-11-27T21:31:19" classname="pregme_core.HoverAdmission" />
+  </testsuite>
+</testsuites>

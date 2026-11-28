@@ -158,6 +158,8 @@ def timing(root, streams, phases):
 
 def model_calibration(px4):
     folder = px4 / "Tools/simulation/gz/models"
+    if not folder.is_dir() and (px4 / "models/x500/model.sdf").is_file():
+        folder = px4 / "models"
     model = ET.parse(folder / "x500/model.sdf").getroot().find("model")
     base = ET.parse(folder / "x500_base/model.sdf").getroot().find("model")
     plugins = sorted((p for p in model.findall("plugin") if p.find("motorNumber") is not None),
@@ -325,16 +327,29 @@ def coordinate_metrics(root, streams, phases, mass, inertia):
 
     imu = streams[IMU]
     accel = field(imu, "accelerometer_m_s2")
+    imu_pub = field(imu, "timestamp").astype(np.int64)
     relative = field(imu, "accelerometer_timestamp_relative").astype(np.int64)
-    use = between(field(imu, "timestamp"), phases["hover"][0], tail_s=6) & (relative != 2147483647)
+    valid_rel = relative != 2147483647
+    imu_sample = imu_pub[valid_rel] + relative[valid_rel]
+    integral_dt = field(imu, "accelerometer_integral_dt")[valid_rel].astype(np.float64) * 1e-3
+    clipping = field(imu, "accelerometer_clipping")[valid_rel].astype(np.int64)
+    use_ground = between(imu_pub, phases["ground"][0], tail_s=3) & valid_rel
+    use = between(imu_pub, phases["hover"][0], tail_s=6) & valid_rel
+    if np.count_nonzero(use_ground) < 100 or np.count_nonzero(use) < 100:
+        raise ValueError("insufficient stationary or hover sensor_combined samples")
+    imu_ground = np.median(accel[use_ground], axis=0)
     imu_hover = np.median(accel[use], axis=0)
     report = {
         "position_axis_correlations": corr,
         "position_axis_centered_rmse_m": as_json(np.sqrt(np.mean(centered_error ** 2, axis=0))),
         "attitude_error_p50_rad": percentile(difference, 50),
         "attitude_error_p99_rad": percentile(difference),
+        "accel_ground_median_frd_m_s2": as_json(imu_ground),
         "accel_hover_median_frd_m_s2": as_json(imu_hover),
         "accel_relative_time_p99_ms": percentile(np.abs(relative[use]) * 1e-3),
+        "accel_integral_dt_p50_ms": percentile(integral_dt, 50),
+        "accel_sample_regressions": int(np.sum(np.diff(imu_sample) < 0)),
+        "accel_clipping_samples": int(np.sum(clipping > 0)),
     }
     valid = [row for row in streams[STATUS]
              if row.active_mode == 1 and row.position_eso_status == row.attitude_eso_status == 1]
@@ -374,8 +389,12 @@ def acceptance(result, match_limit_ms):
         "ned_position_axes": min(coords["position_axis_correlations"]) > 0.95
         and max(coords["position_axis_centered_rmse_m"]) < 0.06,
         "frd_attitude_and_acceleration": coords["attitude_error_p99_rad"] < 0.20
+        and abs(coords["accel_ground_median_frd_m_s2"][2] + GRAVITY) < 0.25
+        and max(map(abs, coords["accel_ground_median_frd_m_s2"][:2])) < 0.4
         and abs(coords["accel_hover_median_frd_m_s2"][2] + GRAVITY) < 0.25
-        and max(map(abs, coords["accel_hover_median_frd_m_s2"][:2])) < 0.4,
+        and max(map(abs, coords["accel_hover_median_frd_m_s2"][:2])) < 0.4
+        and coords["accel_sample_regressions"] == 0
+        and coords["accel_clipping_samples"] == 0,
         "allocator_pairing": wrench["matched_fraction"] > 0.95
         and max(wrench["allocator_residual_abs_p99"]) < 0.005,
         "hover_force_and_motor_interface": abs(wrench["hover_joint_mg_ratio"] - 1) < 0.025
@@ -399,9 +418,12 @@ def acceptance(result, match_limit_ms):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--recording", type=Path, required=True)
-    parser.add_argument("--px4-root", type=Path, required=True)
+    parser.add_argument("--px4-root", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    px4_root = args.px4_root
+    if px4_root is None:
+        px4_root = args.recording if (args.recording / "models/x500/model.sdf").is_file() else Path("/home/ubuntu/PX4-Autopilot")
     profile = yaml.safe_load((WORKSPACE / "config/shadow_x500.yaml").read_text())[
         "pregme_control"]["ros__parameters"]
     fixture = profile["fixture"]
@@ -409,7 +431,7 @@ def main():
     data = load_bag(args.recording / "dds")
     phases = phase_table(args.recording / "phases.csv")
     dds, observer = timing(args.recording, data, phases)
-    wrench = wrench_metrics(args.recording, data, phases, args.px4_root, profile["shadow"])
+    wrench = wrench_metrics(args.recording, data, phases, px4_root, profile["shadow"])
     coords, disturbance = coordinate_metrics(args.recording, data, phases,
                                              wrench["mass_kg"], np.asarray(wrench["inertia_frd_kg_m2"]))
     wrench["fixture_inertia_over_sdf_diagonal"] = as_json(

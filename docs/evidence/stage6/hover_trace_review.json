@@ -1,0 +1,18 @@
+{
+  "hover": {
+    "trace_version": "v2",
+    "trace_samples": 800,
+    "valid_candidate_samples": 800,
+    "max_force_reconstruction_error_n": 5.551115123125783e-17,
+    "max_torque_reconstruction_error_nm": 5.637851296924623e-18,
+    "max_wrench_reconstruction_error": 2.9703387860458008e-08
+  },
+  "yaw": {
+    "trace_version": "v2",
+    "trace_samples": 800,
+    "valid_candidate_samples": 800,
+    "max_force_reconstruction_error_n": 4.163336342344337e-17,
+    "max_torque_reconstruction_error_nm": 2.4427074946098415e-16,
+    "max_wrench_reconstruction_error": 2.979159574589829e-08
+  }
+}

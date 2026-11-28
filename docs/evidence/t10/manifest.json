@@ -1,0 +1,22 @@
+{
+  "milestone": "M5/T10",
+  "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "px4_patch": {
+    "path": "patches/px4-v1.16.2-pregme-dds.patch",
+    "sha256": "ee29f8f3ac95f8f9f28dea00ca6a8ba0c7a6bde60857377b8f6085ec30b92c00"
+  },
+  "profile": {
+    "path": "config/shadow_x500.yaml",
+    "sha256": "95a3e8a6446f086343196bd460f5bb73c78d32d4ba2ff7465ebedc4f5f94f1e4",
+    "watermark": "FIXTURE:shadow_x500_v1:84fdfb1ada13"
+  },
+  "archive": {
+    "path": "docs/evidence/t10/x500-t10.tar.gz",
+    "sha256": "25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1"
+  },
+  "bag_sqlite_sha256": "b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea",
+  "models_sha256": {
+    "x500_model_sdf": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+    "x500_base_model_sdf": "d97e53de8c50f167b0b3a4f86dc21413236387f7b72cb817549362b63534e83c"
+  }
+}

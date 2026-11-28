@@ -1,0 +1,449 @@
+{
+  "date": "2026-11-28",
+  "timezone": "Asia/Shanghai",
+  "gate": "FAIL_OPEN",
+  "formal_flight_acceptance": "19/20",
+  "scope": "All stage6 evidence files except this index and Python caches; paths relative to this file.",
+  "files": [
+    {
+      "path": "development-diagnostic-1303.tar.gz",
+      "bytes": 68635475,
+      "sha256": "fa2fec9bd19f509588b8eefdf31eca56e7ddd329398aee912839e6748f283d02"
+    },
+    {
+      "path": "development-diagnostic-1304.tar.gz",
+      "bytes": 69263654,
+      "sha256": "86d6a54b47a91829df32fadd64f260ebe8b403d777172d48e5781be218687a09"
+    },
+    {
+      "path": "development-diagnostic_archives.json",
+      "bytes": 219,
+      "sha256": "73cddebe65e71a9c3168149431f17ffe883c4b6992239fe08f7308d85283365f"
+    },
+    {
+      "path": "development-environment.tar.gz",
+      "bytes": 10936543,
+      "sha256": "3244d6f2ccbf6612a400486384db1905d92f634bb052788c4ca891fac0a272b3"
+    },
+    {
+      "path": "development_diagnostic_metrics.json",
+      "bytes": 44913,
+      "sha256": "ac342c2615c1e7b8f656ab9567c180b631b7f5791392157c5369f5ac9c5b0654"
+    },
+    {
+      "path": "development_relay_gaps.json",
+      "bytes": 281,
+      "sha256": "96eaf57453674637ae35a295c9aab3eee30eb94bb74ea2654e330a3f819c3ed9"
+    },
+    {
+      "path": "diagnose_torque_edge.py",
+      "bytes": 2630,
+      "sha256": "424b02ca433d35d3ecf22cd93f4c6dfcc20796efe398bc750d8e9e2d565287d0"
+    },
+    {
+      "path": "diagnostic-1303.tar.gz",
+      "bytes": 68528555,
+      "sha256": "7f6dbb9db1613d9d7b801daecbe891819ec7abc52473a9a2f51ff4c321583268"
+    },
+    {
+      "path": "diagnostic-1304.tar.gz",
+      "bytes": 68610710,
+      "sha256": "bbdbaf3b99b1fbe83d9528b39df0d53f7fda18de98334a9d73c200ceecfbb556"
+    },
+    {
+      "path": "diagnostic_archives.json",
+      "bytes": 195,
+      "sha256": "3f3cc6c36a4c0757b755cb6819072f7db34a05e2113c02290c745a3198ce2278"
+    },
+    {
+      "path": "diagnostic_metrics.json",
+      "bytes": 44981,
+      "sha256": "4a8ddf79b7bf23e3c6f0a9a1972ba47c083943f6cb1585842ec50e48437df15a"
+    },
+    {
+      "path": "diagnostic_review.json",
+      "bytes": 12639,
+      "sha256": "d871e68586c0f71c153b2bb2ac692e47541babb2b10051ea6cec7116d3f6ae8a"
+    },
+    {
+      "path": "firmware.patch",
+      "bytes": 52649,
+      "sha256": "1c25e4c775a2dab07796feacb4ddea1e7df0e8a6ba7a3597db1c73398a12a50c"
+    },
+    {
+      "path": "fixed_relay_gaps.json",
+      "bytes": 280,
+      "sha256": "2ad7ece1ecbd4b9af7a8775f0a644d8b79092109fa6d2147a371fca611b08424"
+    },
+    {
+      "path": "formal_provenance/firmware.patch",
+      "bytes": 52649,
+      "sha256": "1c25e4c775a2dab07796feacb4ddea1e7df0e8a6ba7a3597db1c73398a12a50c"
+    },
+    {
+      "path": "formal_provenance/manifest.json",
+      "bytes": 1795,
+      "sha256": "f506a34a292aecdf299a2b3323cfc89ea543ff1181de78e8f391678d99053ce1"
+    },
+    {
+      "path": "formal_provenance/source.patch",
+      "bytes": 163386,
+      "sha256": "254ed84c3ab962dca1f5ad9fa4fe705971759d485614df56724459bd0303b688"
+    },
+    {
+      "path": "formal_provenance/source.tar.gz",
+      "bytes": 2085131,
+      "sha256": "391cd4e9a81d9fea7153d6dadab1bd1eb4478ac46a2208346c14a83d7ca04ea2"
+    },
+    {
+      "path": "formal_review.json",
+      "bytes": 31248,
+      "sha256": "c4169932c9621a441e3a778bb21352f1e76aa069f1d6a8c2baff75195b1f3635"
+    },
+    {
+      "path": "g5_review.json",
+      "bytes": 642,
+      "sha256": "e4ade3e4f5d43094c2672890ed3597f2be0b030d865ad3eb0e094eb8a92968eb"
+    },
+    {
+      "path": "historical_t12_metrics.json",
+      "bytes": 9342,
+      "sha256": "0c00a2e4eb3f603652ef594895631a3bc77fb46f71d4604ba23025f3ba2842b9"
+    },
+    {
+      "path": "hover_trace_review.json",
+      "bytes": 595,
+      "sha256": "22ade34f4dd12f9efcce2b8d9c59a4bc5e0b976605b19ebcad0c1e25a7c5f4c9"
+    },
+    {
+      "path": "interrupted-formal.tar.gz",
+      "bytes": 101229419,
+      "sha256": "eb38fca26b06c6ef8895e75d250e06d034a9bcaee4f3210cb341467a8dfd39aa"
+    },
+    {
+      "path": "interrupted_formal_metrics.json",
+      "bytes": 28461,
+      "sha256": "6ae29e3532e9d39ca3408663634eb96f9027cd0b91af464d312e537424dc9841"
+    },
+    {
+      "path": "manifest.json",
+      "bytes": 942,
+      "sha256": "aba908f27e9dcffe6468b8cf12128cde9d55d0bdf17cc1c9d8d8848dc914ffca"
+    },
+    {
+      "path": "replay_formal_archive.py",
+      "bytes": 1237,
+      "sha256": "2cf7c8694c1719b4af91a28f092053ab6815a28420ac9c2c3159b19a17f95ca3"
+    },
+    {
+      "path": "replay_historical_t13.py",
+      "bytes": 1359,
+      "sha256": "4b6b8909c54b520942962b945e44576950d5f0a7aa7e57a315c51f4f086343b1"
+    },
+    {
+      "path": "replay_t12_archive.py",
+      "bytes": 1061,
+      "sha256": "0dc10bc46d84fe8041e7ac4df98af1e1dd692f06512acbf4733f4660c164384d"
+    },
+    {
+      "path": "review_hover.py",
+      "bytes": 1052,
+      "sha256": "fa3cb8aa2146b0c1098891f99cb3abcddd697ab7b28bfa75a757bf5bd748a0ab"
+    },
+    {
+      "path": "review_t13.py",
+      "bytes": 4246,
+      "sha256": "3ede4aff6f7e29e7d58fe68edc5b078b613ad3678617ad8fa92e4f658ea39cfe"
+    },
+    {
+      "path": "runtime-binaries.tar.gz",
+      "bytes": 22212613,
+      "sha256": "ecd1e496ee4181b19c9e0cb593bd39769dbcda8306ab6f17e83eb14f3914cded"
+    },
+    {
+      "path": "source.patch",
+      "bytes": 154473,
+      "sha256": "dcc05d6fdacd435e96ad90d81bbe68a1f391dca13b1ef4e0e2b8a012314be0bf"
+    },
+    {
+      "path": "source.tar.gz",
+      "bytes": 2082684,
+      "sha256": "bcffbf31e493bc3700b862cf924349d2b56d610b076c2246e28ac92cc909afd8"
+    },
+    {
+      "path": "t12.tar.gz",
+      "bytes": 136228865,
+      "sha256": "83c46e24cea4e817a5e1358d6143c5f8571b7b9ccf9f2086dc3f841e53914f18"
+    },
+    {
+      "path": "t12_metrics.json",
+      "bytes": 290102,
+      "sha256": "213a23a2ccacadfb810b6c8a70fdb424fae78891729a4d9bd28444080e1f5a1e"
+    },
+    {
+      "path": "t12_model_manifest.json",
+      "bytes": 5388,
+      "sha256": "d40cbcc4bbb1759e609a7515dd75bc4ec03da7419a6945726baaf1c4ebc296f6"
+    },
+    {
+      "path": "t12_models.tar.gz",
+      "bytes": 9460992,
+      "sha256": "ebc91760c30a154772182938ea7dc34f41bee718699a0a28f711a19205f56ee7"
+    },
+    {
+      "path": "t13-1301.tar.gz",
+      "bytes": 68138579,
+      "sha256": "1030beb04e744d806102d37c91804ea33779871fd1b1e9224e8ac69aa30cf35d"
+    },
+    {
+      "path": "t13-1302.tar.gz",
+      "bytes": 68268641,
+      "sha256": "b4e8d87ba9fa64923e3a159faf2b309a3a4f34e8d51fe80f2bc9eb983c940e9d"
+    },
+    {
+      "path": "t13-1303.tar.gz",
+      "bytes": 68577725,
+      "sha256": "b9a299429bf51ea6c82138d8dbeaf585270f02b3d0140052974bd2f3f4f6fc63"
+    },
+    {
+      "path": "t13-1304.tar.gz",
+      "bytes": 68660014,
+      "sha256": "8e92637fb9b82a78dc48bf964c1186bce69c40f47cb7099c07b522fcb0d51433"
+    },
+    {
+      "path": "t13-1305.tar.gz",
+      "bytes": 68660459,
+      "sha256": "570275ed2d9bc8230104973e2184090f720c1f79d7f38309a637d6d2a1916a26"
+    },
+    {
+      "path": "t13_archives.json",
+      "bytes": 448,
+      "sha256": "00ade332cdbeea149cf93d7de8567479dce2274345b4d726040ff0b962902c4c"
+    },
+    {
+      "path": "t13_provenance/firmware.patch",
+      "bytes": 52649,
+      "sha256": "1c25e4c775a2dab07796feacb4ddea1e7df0e8a6ba7a3597db1c73398a12a50c"
+    },
+    {
+      "path": "t13_provenance/manifest.json",
+      "bytes": 1382,
+      "sha256": "701c46e5241554d0553c320bac6423a2326665c63c236afb073d35cd4b3de97e"
+    },
+    {
+      "path": "t13_provenance/source.patch",
+      "bytes": 157728,
+      "sha256": "024a16e716cce7b0c385075966fae3621e4ef421f4c3eac9ac61e6f3a5a104ea"
+    },
+    {
+      "path": "t13_provenance/source.tar.gz",
+      "bytes": 2083554,
+      "sha256": "917e9949edf6b7cc1b9e845c9cffffa88709b74fbbae4ee5d63e49a1406115e3"
+    },
+    {
+      "path": "t13_report/evidence/t13/metrics.json",
+      "bytes": 105246,
+      "sha256": "60bee95d9c258f762e4fb1c1c8830f3ade85a09a252bddfaf3fbb6a3e44f2d3d"
+    },
+    {
+      "path": "t13_report/evidence/t13/supplementary.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "t13_report/figures/t13_faults.png",
+      "bytes": 218970,
+      "sha256": "90d3b108a82f88c5a61547eb2b798367cf4f0b525ef4ed5f0d7a774926021446"
+    },
+    {
+      "path": "t13_report/figures/t13_observer.png",
+      "bytes": 391417,
+      "sha256": "3c6ee50ece6f21a7f816e47132ccef55f3cb5cb8bd05b7890a723b22ceb00b0b"
+    },
+    {
+      "path": "t13_report/figures/t13_sliding.png",
+      "bytes": 116471,
+      "sha256": "b7df19ff92fb6dbb811a6fb347b3d03fcab139a25004bf10f6ed0f5bdf756e38"
+    },
+    {
+      "path": "t13_report/figures/t13_tracking.png",
+      "bytes": 334385,
+      "sha256": "e5e901ed11fd4cb3b25b4e80f51a95cb8196b787253649510aaff59f1d678d4a"
+    },
+    {
+      "path": "t13_report/figures/t13_wrench.png",
+      "bytes": 195441,
+      "sha256": "6f6daaa8b3ea27c05953eb3ae5206c0fb11fb7285221fa477fa63a55c9dde2ab"
+    },
+    {
+      "path": "t13_report/m8_t13_report.md",
+      "bytes": 7543,
+      "sha256": "93b074b638f8bab57a927dbcb187fd8a26ee016bddbbf2017279b3f9fd0f7b12"
+    },
+    {
+      "path": "torque_edge_diagnosis.json",
+      "bytes": 1301,
+      "sha256": "9f863d3bbdec0aa603671bda29cf4fb01bc2c51e8d26a7b106d9e1f6e8eb1c28"
+    },
+    {
+      "path": "torque_edge_diagnosis.png",
+      "bytes": 75813,
+      "sha256": "0c2e3025437a37c3192f37de2657b5bbb950078d726cc898abce2105e45f4154"
+    },
+    {
+      "path": "validation/archive_interrupted.log",
+      "bytes": 116,
+      "sha256": "6c302e194ba67a4fbaf1a67e657419d7a7f83de64291af689f3e74cc7081dbb3"
+    },
+    {
+      "path": "validation/build/eso_bringup/Testing/Temporary/LastTest.log",
+      "bytes": 121,
+      "sha256": "3723d61f0df64c26000c0b38d5923f914c2137d8d489821bb5a08f9570093c53"
+    },
+    {
+      "path": "validation/build/eso_interfaces/Testing/Temporary/LastTest.log",
+      "bytes": 121,
+      "sha256": "3723d61f0df64c26000c0b38d5923f914c2137d8d489821bb5a08f9570093c53"
+    },
+    {
+      "path": "validation/build/pregme_control/Testing/Temporary/LastTest.log",
+      "bytes": 121,
+      "sha256": "3723d61f0df64c26000c0b38d5923f914c2137d8d489821bb5a08f9570093c53"
+    },
+    {
+      "path": "validation/build/pregme_control/test_results/pregme_control/test_runtime_config.gtest.xml",
+      "bytes": 1511,
+      "sha256": "8bcf5fca6be423dd8e29a6135044c93d52a5795d4a7d2b71b0e94bf42bca2b12"
+    },
+    {
+      "path": "validation/build/pregme_control/test_results/pregme_control/test_shadow_observer.gtest.xml",
+      "bytes": 1656,
+      "sha256": "5f9bbfd68b4acec1efb98ba07e6ae1d7813676fda89fd1c58c2ee3ddda4c41e2"
+    },
+    {
+      "path": "validation/build/pregme_control/test_results/pregme_control/test_test_node_safety.py.xunit.xml",
+      "bytes": 774,
+      "sha256": "38455891ab7f82652ba500db1a321cd35890cc6bb36e8bda146147efb01b8246"
+    },
+    {
+      "path": "validation/build/pregme_core/Testing/Temporary/LastTest.log",
+      "bytes": 121,
+      "sha256": "3723d61f0df64c26000c0b38d5923f914c2137d8d489821bb5a08f9570093c53"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_envelope.gtest.xml",
+      "bytes": 1478,
+      "sha256": "a12ced705e463317e899b06fac6341b97fe8d2eb7bd55673a650bb113136e060"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_eso_boundaries.gtest.xml",
+      "bytes": 1675,
+      "sha256": "2c8f21f6fb01efe07ccfcf94ded8141bb15f25cac4930ad70c91e4565f753d73"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_eso_golden.gtest.xml",
+      "bytes": 640,
+      "sha256": "955a6b1b28635ab1eb1e7b22bfda35df1d0b74bd5eaed06c5c7788a506b6b4ee"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_full_control.gtest.xml",
+      "bytes": 3792,
+      "sha256": "d1ee2d3ef6fe4a050ec9e0ae9f43cc9cf50230cf58b8eb4d5462c78d6d0767f0"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_hover_admission.gtest.xml",
+      "bytes": 659,
+      "sha256": "a63083367ec9507beeddc2d8f2d6d6cca6e44b7076c22b54b97628252f3c8243"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_safety_gate.gtest.xml",
+      "bytes": 2135,
+      "sha256": "7889afc26a36a487860afe5de3c34f7b9b44959a82247b88b782ec2b60e7ba28"
+    },
+    {
+      "path": "validation/build/pregme_core/test_results/pregme_core/test_variable_gain.gtest.xml",
+      "bytes": 942,
+      "sha256": "22bb416e1f1d25048390cc83a67da567ae53f667721b1ec6e6f6c955ac3e707c"
+    },
+    {
+      "path": "validation/build.log",
+      "bytes": 345,
+      "sha256": "db42147e8c1be9953a9ebdad68971b20bc12c94ef60613092171e258dc8cc3d6"
+    },
+    {
+      "path": "validation/colcon-result.log",
+      "bytes": 51,
+      "sha256": "19d1531371a656259b7f2a87a5d441b682b707c1e6999aa5a2549741f4a983e4"
+    },
+    {
+      "path": "validation/colcon.log",
+      "bytes": 311,
+      "sha256": "5afb7c4cb80c271c8aaa28246a12b5e28ebdd044ebd095c7a099a60f53ca187d"
+    },
+    {
+      "path": "validation/development_diagnostic.log",
+      "bytes": 191,
+      "sha256": "30e7e7bace333e78d184d29ff8bfc212c0e2a0c616c5b23e142205babff17ac1"
+    },
+    {
+      "path": "validation/diagnostic_review.log",
+      "bytes": 255,
+      "sha256": "7feee04db55c76138edefc561ff85ef5ea87750f05bf57e39ff9919ed76d5418"
+    },
+    {
+      "path": "validation/firmware-build.log",
+      "bytes": 36,
+      "sha256": "47594b885a139998c2ef79acf413ad1a5797f188ea9b7636d5f6dd784a929440"
+    },
+    {
+      "path": "validation/formal_archive_replay.log",
+      "bytes": 838,
+      "sha256": "a38280d1c36602fd5a55466e4c8ebad63603a49e358ed2bca5817cbbbdc87298"
+    },
+    {
+      "path": "validation/formal_record_result.json",
+      "bytes": 319,
+      "sha256": "2449d4cadbf3e1c36b3d1027f40ed2db046d2d95edebe5f523c93e7bcaf2af0f"
+    },
+    {
+      "path": "validation/formal_replay.log",
+      "bytes": 392,
+      "sha256": "5aae0603e2d15f42736c18f632b261534f3a8f5dde00303485ab504590a15e34"
+    },
+    {
+      "path": "validation/formal_review.log",
+      "bytes": 695,
+      "sha256": "8138694d8a9c050a96d745ac5d1288f0f72026fec789c0a06cf46d54751703b0"
+    },
+    {
+      "path": "validation/historical_t13_after_classifier.log",
+      "bytes": 582,
+      "sha256": "40c6aa2aa7fd6bc57d1a18099b0e40c34d6ccef762a749270bbf25fc467b9fd3"
+    },
+    {
+      "path": "validation/history.log",
+      "bytes": 39,
+      "sha256": "3f1bf02541743a388f2f7af3f27da0ecc83d09a51b56b92ede65b82a48e06b70"
+    },
+    {
+      "path": "validation/pytest.log",
+      "bytes": 181,
+      "sha256": "c9e83f7d35d5d17ce06ff2605aa454b04f558f25e46c696047d6adc0db12f7a7"
+    },
+    {
+      "path": "validation/pytest_after_classifier_fix.log",
+      "bytes": 181,
+      "sha256": "2fd741fb8c2461fc7a6c7cafae25a3f3d37ceaf76c6f6f576a819e6c1d3ba4c8"
+    },
+    {
+      "path": "validation/pytest_after_probe_fix.log",
+      "bytes": 181,
+      "sha256": "e95308cd64b44cbb574162c0c73684e723fc03e1e47097ed1094024fce3712b6"
+    },
+    {
+      "path": "validation/t12_archive_replay.log",
+      "bytes": 870,
+      "sha256": "51e2ae45f03f974c5648b6ec3393c828fa464893b3705b8047af38851074bc4d"
+    }
+  ]
+}

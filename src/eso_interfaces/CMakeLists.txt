@@ -7,6 +7,7 @@ find_package(rosidl_default_generators REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/PregmeStatus.msg"
   "msg/FullControlTrace.msg"
+  "msg/FullControlTraceV2.msg"
   "msg/FullControlLimits.msg"
   "msg/FullControlPairing.msg"
   "msg/HoverHandover.msg"

@@ -122,10 +122,10 @@ bool attitude_terms(
 
 bool preset_and_margin(
   const TrackingConfig & config, const PresetTrajectoryParameters & preset, double elapsed,
-  const Vector3d & error, Vector3d & beta, Vector3d & beta_dot,
+  const Vector3d & error, Vector3d & bound, Vector3d & beta, Vector3d & beta_dot,
   Vector3d & beta_ddot, Vector3d & margin)
 {
-  Vector3d bound{};
+  bound = {};
   if (!envelope(config.envelope, elapsed, bound) ||
     !preset_trajectory(preset, elapsed, beta) ||
     !preset_trajectory_dot(preset, elapsed, beta_dot) ||
@@ -353,22 +353,29 @@ FullController::FullController(const FullControlConfig & config) noexcept
 {
 }
 
-void FullController::reset() noexcept
+void FullController::reset_tracking() noexcept
 {
-  position_eso_.reset();
-  attitude_eso_.reset();
-  position_pairing_ = {};
-  attitude_pairing_ = {};
-  position_history_.clear();
-  orientation_history_.clear();
-  input_history_.clear();
-  omega_history_.clear();
   start_us_ = 0;
   last_us_ = 0;
+  origin_ = {};
+  yaw_origin_ = 0.0;
+  position_preset_ = {};
+  attitude_preset_ = {};
+  desired_quaternion_ = {1.0, 0.0, 0.0, 0.0};
   desired_omega_ = {};
   desired_omega_dot_ = {};
   previous_ = {};
   clipping_ = {};
+}
+
+void FullController::reset() noexcept
+{
+  reset_observers();
+  reset_tracking();
+  position_history_.clear();
+  orientation_history_.clear();
+  input_history_.clear();
+  omega_history_.clear();
   was_landed_ = true;
   hover_reference_ = {};
   native_publication_us_ = 0;
@@ -495,92 +502,39 @@ bool FullController::initialize_hover(const PositionReference & ref, const Contr
   return true;
 }
 
-bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
+bool FullController::compute_control_law(
+  const InputState & state, const Matrix3dRowMajor & actual_array,
+  const Vector3d & body_omega, std::uint64_t stamp, bool first, double dt,
+  double elapsed, FullControlResult & result) noexcept
 {
-  result.position_pairing = {};
-  result.attitude_pairing = {};
-  result.command = {};
-  result.limits = {};
-  result.failure_fault = FaultControlComputation;
-  result.failure_stage = "sample time or calibration";
-  auto state = sample.state;
-  const auto stamp = state.angular_velocity_timestamp_sample_us;
-  if (!configured_ || stamp <= last_us_) {
-    return false;
-  }
-  const bool first = start_us_ == 0;
-  const double dt = first ? (hover_session_ ?
-    (sample.publication_us > native_publication_us_ ?
-    (sample.publication_us - native_publication_us_) * 1e-6 : 0.0) :
-    config_.attitude.eso.minimum_period_s) :
-    static_cast<double>(stamp - last_us_) * 1e-6;
-  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
-    return false;
-  }
-  if (!align_state(state)) {
-    result.failure_stage = "observer input timing";
-    result.failure_fault |= FaultObserverTiming;
-    return false;
-  }
-  result.failure_stage = "vehicle attitude";
-  const auto & wxyz = state.attitude_wxyz;
-  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
-  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
-    return false;
-  }
-  const Mat rotation = q.normalized().toRotationMatrix();
-  const Vec omega = vec(state.angular_velocity_frd);
-  if (first) {
-    start_us_ = stamp;
-    origin_ = array(vec(state.position_ned));
-    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
-  }
-  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
-  result.reference = hover_session_ ? hover_reference_ :
-    reference(config_, origin_, yaw_origin_, elapsed, stamp);
-  result.reference.timestamp_us = stamp;
-
-  // Contact forces violate the flight model. Start both observers at liftoff.
-  if (sample.landed || was_landed_) {
-    position_eso_.reset();
-    attitude_eso_.reset();
-    position_pairing_ = {};
-    attitude_pairing_ = {};
-  }
-  was_landed_ = sample.landed;
-  result.failure_stage = "observer input timing";
-  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
-  omega_history_.record(state.angular_velocity_frd, stamp);
-  // Ground-only bootstrap: no flight-model integration before the first allocation.
-  if (first && sample.landed && !input_history_.aligned(stamp, config_.input_match_tolerance_us)) {
-    input_history_.record(ControlOutput{}, std::min(stamp, state.local_position_timestamp_sample_us));
-  }
-  if (!update_observers(state, result)) {
-    result.failure_fault |= FaultObserverTiming;
-    return false;
-  }
   const auto & v_estimate = result.position_pairing.estimate;
   const auto & w_estimate = result.attitude_pairing.estimate;
 
   const Vec position_error = vec(state.position_ned) - vec(result.reference.position_ned_m);
   const Vec velocity_error = vec(state.velocity_ned) - vec(result.reference.velocity_ned_m_s);
+  result.position_error = array(position_error);
+  result.velocity_error = array(velocity_error);
   if (first) {
     position_preset_ = {
-      array(position_error), array(velocity_error),
+      result.position_error, result.velocity_error,
       config_.position.envelope.l, config_.position.preset_c};
+    desired_omega_ = {};
+    desired_omega_dot_ = {};
   }
-  Vector3d beta{}, beta_dot{}, beta_ddot{};
+  result.position_beta0 = position_preset_.beta_0;
+  result.position_beta_dot0 = position_preset_.beta_dot_0;
   result.failure_stage = "position envelope";
   if (!preset_and_margin(
-      config_.position, position_preset_, elapsed, array(position_error),
-      beta, beta_dot, beta_ddot, result.position_margin))
+      config_.position, position_preset_, elapsed, result.position_error,
+      result.position_envelope, result.position_beta, result.position_beta_dot,
+      result.position_beta_ddot, result.position_margin))
   {
     return false;
   }
   const auto force = position_force(
-    config_.mass_kg, config_.position, array(position_error), array(velocity_error),
-    beta, beta_dot, beta_ddot, result.reference.acceleration_ned_m_s2,
-    v_estimate.estimate.disturbance_hat);
+    config_.mass_kg, config_.position, result.position_error, result.velocity_error,
+    result.position_beta, result.position_beta_dot, result.position_beta_ddot,
+    result.reference.acceleration_ned_m_s2, v_estimate.estimate.disturbance_hat);
   result.force_ned_n = force.force_ned_n;
   result.position_sliding = force.sliding;
   result.position_disturbance = v_estimate.estimate.disturbance_hat;
@@ -611,22 +565,30 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
       previous_accel + alpha * ((rate - previous_rate) / dt - previous_accel)));
   }
   desired_quaternion_ = {q_desired.w(), q_desired.x(), q_desired.y(), q_desired.z()};
-  const auto actual_array = array(rotation);
+  result.desired_quaternion_wxyz = desired_quaternion_;
+  result.desired_omega = desired_omega_;
+  result.desired_omega_dot = desired_omega_dot_;
+
   const auto desired_array = array(desired);
   result.failure_stage = "attitude error kinematics";
   AttitudeError error{};
-  if (!attitude_error(actual_array, desired_array, array(omega), desired_omega_, error)) {
+  if (!attitude_error(actual_array, desired_array, body_omega, desired_omega_, error)) {
     return false;
   }
+  result.attitude_error_qv = error.quaternion_vector;
+  result.attitude_error_qv_dot = error.quaternion_vector_dot;
   if (first) {
     attitude_preset_ = {
       error.quaternion_vector, error.quaternion_vector_dot,
       config_.attitude.envelope.l, config_.attitude.preset_c};
   }
+  result.attitude_beta0 = attitude_preset_.beta_0;
+  result.attitude_beta_dot0 = attitude_preset_.beta_dot_0;
   result.failure_stage = "attitude envelope";
   if (!preset_and_margin(
-      config_.attitude, attitude_preset_, elapsed, error.quaternion_vector, beta,
-      beta_dot, beta_ddot, result.attitude_margin))
+      config_.attitude, attitude_preset_, elapsed, error.quaternion_vector,
+      result.attitude_envelope, result.attitude_beta, result.attitude_beta_dot,
+      result.attitude_beta_ddot, result.attitude_margin))
   {
     result.failure_fault |= FaultAttitudeEnvelope;
     return false;
@@ -634,17 +596,19 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
   result.failure_stage = "attitude torque solve";
   if (!attitude_torque(
       actual_array, desired_array, config_.inertia_frd_kg_m2, config_.attitude,
-      array(omega), desired_omega_, desired_omega_dot_, beta, beta_dot, beta_ddot,
+      body_omega, desired_omega_, desired_omega_dot_, result.attitude_beta,
+      result.attitude_beta_dot, result.attitude_beta_ddot,
       w_estimate.estimate.disturbance_hat, result.torque_frd_nm))
   {
     result.failure_fault |= FaultTorqueSolve;
     return false;
   }
   for (std::size_t i = 0; i < 3; ++i) {
-    result.attitude_sliding[i] = error.quaternion_vector_dot[i] - beta_dot[i] +
-      config_.attitude.lambda[i] * (error.quaternion_vector[i] - beta[i]);
+    result.attitude_sliding[i] = error.quaternion_vector_dot[i] - result.attitude_beta_dot[i] +
+      config_.attitude.lambda[i] * (error.quaternion_vector[i] - result.attitude_beta[i]);
   }
   result.failure_stage = "normalization";
+  result.previous_command = previous_;
   result.command = normalized_command(
     config_, vec(result.force_ned_n).norm(), result.torque_frd_nm, previous_, dt, &result.limits);
   last_us_ = stamp;
@@ -661,6 +625,154 @@ bool FullController::step(const FullControlSample & sample, FullControlResult & 
     result.failure_fault = FaultNone;
   }
   return result.command.valid;
+}
+
+bool FullController::evaluate_candidate(
+  const InputState & source, const PositionReference & ref,
+  const ObserverPairing & position_obs, const ObserverPairing & attitude_obs,
+  FullControlResult & result) noexcept
+{
+  result = {};
+  result.position_pairing = position_obs;
+  result.attitude_pairing = attitude_obs;
+  result.reference = ref;
+  result.failure_fault = FaultControlComputation;
+  result.failure_stage = "sample time or calibration";
+  if (!configured_) {
+    return false;
+  }
+  if (!position_obs.estimate.valid || !attitude_obs.estimate.valid ||
+    !vec(position_obs.estimate.estimate.disturbance_hat).allFinite() ||
+    !vec(attitude_obs.estimate.estimate.disturbance_hat).allFinite())
+  {
+    result.failure_fault = FaultObserverTiming;
+    result.failure_stage = "observer input timing";
+    reset_tracking();
+    return false;
+  }
+  if (ref.timestamp_us == 0 || !vec(ref.position_ned_m).allFinite() ||
+    !vec(ref.velocity_ned_m_s).allFinite() || !vec(ref.acceleration_ned_m_s2).allFinite() ||
+    !std::isfinite(ref.yaw_ned_rad) || !std::isfinite(ref.yawspeed_ned_rad_s))
+  {
+    result.failure_fault = FaultReference;
+    result.failure_stage = "reference";
+    reset_tracking();
+    return false;
+  }
+  auto state = source;
+  const auto stamp = state.angular_velocity_timestamp_sample_us;
+  if (stamp == 0 || stamp <= last_us_ || !vec(state.angular_velocity_frd).allFinite()) {
+    if (stamp == 0 || !vec(state.angular_velocity_frd).allFinite()) {
+      reset_tracking();
+    }
+    return false;
+  }
+  const bool first = start_us_ == 0;
+  const double dt = first ? config_.attitude.eso.minimum_period_s :
+    static_cast<double>(stamp - last_us_) * 1e-6;
+  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
+    reset_tracking();
+    return false;
+  }
+  if (!align_state(state) || !vec(state.position_ned).allFinite() ||
+    !vec(state.velocity_ned).allFinite())
+  {
+    result.failure_stage = "observer input timing";
+    result.failure_fault |= FaultObserverTiming;
+    reset_tracking();
+    return false;
+  }
+  result.failure_stage = "vehicle attitude";
+  const auto & wxyz = state.attitude_wxyz;
+  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
+  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
+    reset_tracking();
+    return false;
+  }
+  const Mat rotation = q.normalized().toRotationMatrix();
+  const Vec omega = vec(state.angular_velocity_frd);
+  if (first) {
+    start_us_ = stamp;
+    origin_ = array(vec(state.position_ned));
+    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
+  }
+  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
+  result.aligned_state = state;
+  result.dt_s = dt;
+  result.elapsed_s = elapsed;
+  if (!compute_control_law(state, array(rotation), array(omega), stamp, first, dt, elapsed, result)) {
+    reset_tracking();
+    return false;
+  }
+  commit(result.command);
+  return true;
+}
+
+bool FullController::step(const FullControlSample & sample, FullControlResult & result) noexcept
+{
+  result = {};
+  result.failure_fault = FaultControlComputation;
+  result.failure_stage = "sample time or calibration";
+  auto state = sample.state;
+  const auto stamp = state.angular_velocity_timestamp_sample_us;
+  if (!configured_ || stamp <= last_us_) {
+    return false;
+  }
+  const bool first = start_us_ == 0;
+  const double dt = first ? (hover_session_ ?
+    (sample.publication_us > native_publication_us_ ?
+    (sample.publication_us - native_publication_us_) * 1e-6 : 0.0) :
+    config_.attitude.eso.minimum_period_s) :
+    static_cast<double>(stamp - last_us_) * 1e-6;
+  if (dt < config_.attitude.eso.minimum_period_s || dt > config_.attitude.eso.maximum_period_s) {
+    return false;
+  }
+  if (!align_state(state)) {
+    result.failure_stage = "observer input timing";
+    result.failure_fault |= FaultObserverTiming;
+    return false;
+  }
+  result.aligned_state = state;
+  result.dt_s = dt;
+  result.failure_stage = "vehicle attitude";
+  const auto & wxyz = state.attitude_wxyz;
+  Quat q(wxyz[0], wxyz[1], wxyz[2], wxyz[3]);
+  if (!q.coeffs().allFinite() || q.squaredNorm() < 0.81 || q.squaredNorm() > 1.21) {
+    return false;
+  }
+  const Mat rotation = q.normalized().toRotationMatrix();
+  const Vec omega = vec(state.angular_velocity_frd);
+  if (first) {
+    start_us_ = stamp;
+    origin_ = array(vec(state.position_ned));
+    yaw_origin_ = std::atan2(rotation(1, 0), rotation(0, 0));
+  }
+  const double elapsed = static_cast<double>(stamp - start_us_) * 1e-6;
+  result.elapsed_s = elapsed;
+  result.reference = hover_session_ ? hover_reference_ :
+    reference(config_, origin_, yaw_origin_, elapsed, stamp);
+  result.reference.timestamp_us = stamp;
+
+  // Contact forces violate the flight model. Start both observers at liftoff.
+  if (sample.landed || was_landed_) {
+    position_eso_.reset();
+    attitude_eso_.reset();
+    position_pairing_ = {};
+    attitude_pairing_ = {};
+  }
+  was_landed_ = sample.landed;
+  result.failure_stage = "observer input timing";
+  record_attitude(state.attitude_wxyz, state.attitude_timestamp_sample_us);
+  omega_history_.record(state.angular_velocity_frd, stamp);
+  // Ground-only bootstrap: no flight-model integration before the first allocation.
+  if (first && sample.landed && !input_history_.aligned(stamp, config_.input_match_tolerance_us)) {
+    input_history_.record(ControlOutput{}, std::min(stamp, state.local_position_timestamp_sample_us));
+  }
+  if (!update_observers(state, result)) {
+    result.failure_fault |= FaultObserverTiming;
+    return false;
+  }
+  return compute_control_law(state, array(rotation), array(omega), stamp, first, dt, elapsed, result);
 }
 
 }  // namespace pregme

@@ -72,3 +72,9 @@ x500 影子配置哈希覆盖去掉哈希值和水印后的整个 ROS 参数表�
 `full_control.input_match_tolerance_us`：启动期整数参数，默认 60000 μs，范围 `(0, 150000]`。模式 3 的位置测量年龄、姿态历史和分配器已采用输入均须在此窗口内；历史积分区间也检查覆盖与年龄。超窗时以 `FAULT_OBSERVER_TIMING`（bit 27）停止输出并锁存，沿用阶段 3 的降落移交。该阈值约束的是 ESO 输入可用性，不替代独立的 250 ms 分配残差保护。
 
 完整控制配置有效时，新角速度消息到达后触发控制；独立 100 Hz 墙钟定时器保留超时和安全检查，相同控制拍不重发。`status_rate_hz` 仅控制状态诊断发布；边界故障状态立即发布。模式 3 的逐拍 `FullControlPairing` 与 `FullControlLimits` 不受该诊断频率限制。模式 0／1／2 未配置完整控制时保留原调度频率。
+
+## 阶段 5：模式 3 配置哈希与诊断参数补充
+
+- `config/sitl_x500.yaml` 绑定独立夹具身份 `fixture.id=sitl_x500_v1`、`fixture.has_placeholder=true`、规范化 JSON 参数集摘要 `fixture.parameter_set_sha256=42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de` 与水印 `FIXTURE:sitl_x500_v1:42f828ab4137`。其物理质量与对角惯量与 `shadow_x500.yaml`、`bounded_x500.yaml` 完全一致，合并生成 `paired_x500_t13` 时保持配对哈希规则不变。测试脚本派生修改运行配置（如收紧限幅 `limited`、状态频率对照或叠加 `sitl_x500_hover.yaml`）时，由 `tools/profile_hash.py` 自动重算真实 SHA-256 与水印，并在回放时与 `PregmeStatus` 逐帧核对。
+- `diagnostics.sensor_combined_topic`：启动期字符串参数，默认值 `/fmu/out/sensor_combined`，必须为非空绝对 ROS 话题名，运行期禁止热更新。仅用于机载只读比力诊断，不计入八路正式闭环门禁话题。
+- `hover_handover.enabled`：启动期布尔参数，默认值 `false`，运行期禁止热更新；仅在已标定的 x500 SITL 悬停接管专项配置中显式开启。

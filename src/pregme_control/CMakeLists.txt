@@ -49,6 +49,10 @@ if(BUILD_TESTING)
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/check_full_startup.py
       $<TARGET_FILE:pregme_control_node> ${CMAKE_CURRENT_SOURCE_DIR}/../../config/sitl_x500.yaml)
   set_tests_properties(full_control_startup PROPERTIES TIMEOUT 10)
+  add_test(NAME mode3_diagnostics
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/test_mode3_diagnostics.py
+      $<TARGET_FILE:pregme_control_node> ${CMAKE_CURRENT_SOURCE_DIR}/../../config/sitl_x500.yaml)
+  set_tests_properties(mode3_diagnostics PROPERTIES TIMEOUT 25)
   add_test(
     NAME source_contract
     COMMAND ${CMAKE_COMMAND}

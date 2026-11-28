@@ -1,0 +1,48 @@
+{
+  "baseline_commit": "16e150b3ab626b1bd8c9fc255c644a3e62b85bb0",
+  "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "node_binary_sha256": "2bfbcced23a441bd20a0af2fe5daa4a573d96e7c24499169adea2b6bce83df77",
+  "firmware_binary_sha256": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+  "artifacts": {
+    "source.patch": "254ed84c3ab962dca1f5ad9fa4fe705971759d485614df56724459bd0303b688",
+    "firmware.patch": "1c25e4c775a2dab07796feacb4ddea1e7df0e8a6ba7a3597db1c73398a12a50c",
+    "source.tar.gz": "391cd4e9a81d9fea7153d6dadab1bd1eb4478ac46a2208346c14a83d7ca04ea2"
+  },
+  "parameters_changed_in_stage6": false,
+  "validation": {
+    "build": 0,
+    "pytest": {
+      "exit_code": 0,
+      "passed": 139
+    },
+    "colcon": {
+      "exit_code": 0,
+      "passed": 77
+    },
+    "historical_t12": {
+      "exit_code": 0,
+      "flights": 7,
+      "metrics_identical": true
+    },
+    "firmware_build": 0
+  },
+  "runtime_src_config_binaries_identical_to_t12": true,
+  "fixture_source_changes": {
+    "tools/analyze_x500_t13.py": {
+      "before": "35a397a843273d503fe1c6ba5293f5d0064b7245d639fb6a4867824d01d6e133",
+      "after": "cdcf9f0fbd9ecbbd35bc412a5a83dd33ba695337286654851ef9e3323f39bfa3"
+    },
+    "tools/probe_process.py": {
+      "before": null,
+      "after": "ffd6c3ddfa91ab70a6c4d545142b595946e308963074115b2e549a25c0f1139a"
+    },
+    "tools/verify_x500_t13.py": {
+      "before": "2a00137f8d4b3a9384e496cb87b8f15b418db09ed5e13c2cf0125fb3e789a630",
+      "after": "4f85317f18e5a6c27ea267d8019685f742b30d9dc28f4771b60bec3c75a016fa"
+    },
+    "tools/x500_recovery.py": {
+      "before": "0b96d05a02f9d96e2a2091e5f8cae0c68a3cf166c1ef2e4b17af4097834390b0",
+      "after": "06b8adbe5e5a41e86f8279ed00b19cb6155db52a399961f598dfab0fb7c85d72"
+    }
+  }
+}

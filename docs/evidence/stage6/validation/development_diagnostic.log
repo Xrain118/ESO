@@ -1,0 +1,8 @@
+1303 0 []
+1303 1 []
+1303 2 []
+1303 3 ['external_torque_response']
+1304 0 []
+1304 1 []
+1304 2 []
+1304 3 ['fault_class', 'fault_event_recorded', 'remained_upright', 'requested_axis_shortfall']

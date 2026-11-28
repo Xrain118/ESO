@@ -16,6 +16,7 @@ from gz.transport13 import Node as Gazebo
 from px4_msgs.msg import OffboardControlMode, TrajectorySetpoint, VehicleCommand, VehicleStatus
 
 from verify_sitl_x500 import Probe
+from probe_process import run_pumped
 from x500_t13_scenario import AUTHORITY, CASES, FAULT_S, LOADS, reference
 
 
@@ -104,8 +105,10 @@ class Trial(Probe):
 
     def motor_parameter(self, name, value):
         requested = time.monotonic_ns()
-        subprocess.run([self.args.param_cli, "set", name, str(value)], check=True,
-                       stdout=subprocess.DEVNULL)
+        # Four sequential CLI writes used to block the one-sample position relay
+        # long enough to trip the 60 ms causal-input guard before the fault load.
+        run_pumped([self.args.param_cli, "set", name, str(value)],
+                   lambda: rclpy.spin_once(self, timeout_sec=0.001))
         self.evidence.setdefault("parameter_writes", []).append(dict(name=name, value=value,
             request_monotonic_ns=requested, return_monotonic_ns=time.monotonic_ns(),
             last_observed_px4_us=self.clock_us))
