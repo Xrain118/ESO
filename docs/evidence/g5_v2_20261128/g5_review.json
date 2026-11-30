@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-28",
+  "contract": "t13-torque-response-v2.0.0",
+  "contract_sha256": "dff56e744a275f2e860e4ed62763ba72519e491a8cefe3e270abb69dd3fcb3f4",
+  "G5": "PASS_CLOSED",
+  "formal_flights": 20,
+  "legacy_passed": 20,
+  "revised_passed": 20,
+  "archive_verified_flights": 20,
+  "remained_upright": 20,
+  "upright_landing": 20,
+  "torque_edges": 44,
+  "torque_edges_passed": 44,
+  "t12_carried_forward": 18,
+  "validation": {
+    "pytest": 164,
+    "colcon": 77
+  },
+  "failures": [],
+  "errors": [],
+  "legacy_failures": [],
+  "historical_v1_unchanged": true,
+  "HIL_authorized_by_gate": true
+}

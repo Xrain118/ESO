@@ -40,3 +40,13 @@ ESO；`generate_golden_vectors.py` 生成带哈希清单的位置 M2 黄金向�
 T13 的 `probe_process.run_pumped` 在等待参数 CLI 时持续处理 ROS 回调，
 避免测试探针自身阻塞位置转发。完整步骤与结果见
 [阶段 6 报告](../docs/stage6_g5_report.md)。
+
+## 1302／3 力矩撤载专项
+
+`analyze_torque_response.py` 分离冻结 15–90 ms 窗口中的电机反馈与外载响应，避免将闭环净响应小误解释为未撤载。实测采集用 `record_x500_t13.py --wrench-audit <libpregme_wrench_audit.so>`；插件通过 `cmake -S tools/gz_wrench_audit -B build/wrench_audit` 和 `cmake --build build/wrench_audit` 构建。
+
+新增 `external_torque_physics_response` 是附加检查，不覆盖历史 `external_torque_response`。独立执行 `analyze_torque_response.py <flight-directory> --require-physics` 会在缺少实际受力证据或物理验证失败时返回非零。详见 [专项报告](../docs/torque_unload_1302_report.md) 和 [复算说明](../docs/evidence/torque_unload_20261128/README.md)。
+
+## 外部归档管理
+
+`artifacts.py list` 列出历史归档；`artifacts.py verify` 校验仓库外存储。回放前用 `artifacts.py restore --prefix docs/evidence/<目录>` 按需恢复，或显式使用 `--all`。恢复过程验证 SHA-256 并拒绝覆盖不同内容的文件，详见[归档存储与恢复](../docs/artifacts.md)。

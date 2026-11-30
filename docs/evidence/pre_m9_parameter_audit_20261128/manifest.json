@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-28",
+  "kind": "read_only_parameter_audit_no_experiments_rerun",
+  "archives_scanned": 44,
+  "scope": "models, archived profile.yaml/control.yaml and ulog_params.json in experiment archives; source and binary archives excluded; no claim to recover unarchived defaults or omitted model snapshots",
+  "files": [
+    {
+      "file": "baseline_x500_base.sdf",
+      "source_archive": "docs/evidence/t10/x500-t10.tar.gz",
+      "archive_member": "models/x500_base/model.sdf",
+      "sha256": "d97e53de8c50f167b0b3a4f86dc21413236387f7b72cb817549362b63534e83c",
+      "provenance": "archived_simulation_configuration_not_user_hardware_measurement"
+    },
+    {
+      "file": "x500_motors.sdf",
+      "source_archive": "docs/evidence/t10/x500-t10.tar.gz",
+      "archive_member": "models/x500/model.sdf",
+      "sha256": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+      "provenance": "archived_simulation_configuration_not_user_hardware_measurement"
+    },
+    {
+      "file": "t13_x500_base.sdf",
+      "source_archive": "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+      "archive_member": "flights/1302/3/models/x500_base/model.sdf",
+      "sha256": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+      "provenance": "archived_simulation_configuration_not_user_hardware_measurement"
+    },
+    {
+      "file": "px4_allocation_parameters.json",
+      "source_archive": "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+      "archive_member": "flights/1302/3/ulog_params.json",
+      "sha256": "3577dc63ac907f6ee0a257117711e91b84d11fd1f117407818fd5600975d9e67",
+      "provenance": "archived_simulation_configuration_not_user_hardware_measurement"
+    },
+    {
+      "file": "world.sdf",
+      "source_archive": "docs/evidence/stage6/t12_models.tar.gz",
+      "archive_member": "Tools/simulation/gz/worlds/default.sdf",
+      "sha256": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+      "provenance": "archived_simulation_configuration_not_user_hardware_measurement"
+    }
+  ],
+  "inventory_sha256": "7b2a5f9ca6ff514c2773d9d2c03b082eedecbf1bca312e7dcddb7afb97054bfb"
+}

@@ -1,0 +1,332 @@
+[
+  {
+    "path": "src/eso_bringup/CMakeLists.txt",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_bringup/deploy/eso-pregme.service",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_bringup/launch/onboard.launch.py",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_bringup/package.xml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/CMakeLists.txt",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/FullControlLimits.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/FullControlPairing.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/FullControlTrace.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/FullControlTraceV2.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/HoverHandover.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/PregmeAllocation.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/PregmeCorrection.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/PregmeStatus.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/msg/SafetyEvent.msg",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/eso_interfaces/package.xml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/CMakeLists.txt",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/include/pregme_control/runtime_config.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/include/pregme_control/shadow_observer.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/package.xml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/src/pregme_control_node.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/src/runtime_config.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/src/shadow_observer.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/check_full_startup.py",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/config_contract.py",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/source_contract.cmake",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/test_mode3_diagnostics.py",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/test_node_safety.py",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/test_runtime_config.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_control/test/test_shadow_observer.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/CMakeLists.txt",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/algorithm_contract.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/envelope.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/eso.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/full_control.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/hover_admission.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/known_input.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/preset_trajectory.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/safety_gate.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/sample_history.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/simulation_clock_guard.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/timestamp_tracker.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/types.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/include/pregme_core/variable_gain.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/package.xml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/src/eso.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/src/full_control.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/src/known_input.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/src/safety_gate.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/data/attitude_eso_golden.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/data/position_eso_golden.hpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_envelope.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_eso_boundaries.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_eso_golden.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_full_control.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_hover_admission.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_safety_gate.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "src/pregme_core/test/test_variable_gain.cpp",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/bounded_x500.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/m2_fixture.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/m2_fixture_metadata.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/onboard_default.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/paper_default.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/parameter_schema.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/shadow_x500.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/sitl_x500.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  },
+  {
+    "path": "config/sitl_x500_hover.yaml",
+    "byte_identical": true,
+    "lf_normalized_identical": true
+  }
+]

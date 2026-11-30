@@ -1,0 +1,1531 @@
+{
+  "historical": {
+    "seed": 1302,
+    "mode": 3,
+    "window_s": [
+      0.015,
+      0.09
+    ],
+    "evidence": "command_motor_model_estimate_only",
+    "source_sha256": "fed54e57b17fe76daee86ece87a3c67720fb405394ae3443983f3bc33bb4b8eb",
+    "inertia_frd": [
+      [
+        0.02448968010965604,
+        -6.234244772631778e-08,
+        -3.7405468635764647e-06
+      ],
+      [
+        -6.234244772631778e-08,
+        0.024592604920003487,
+        -3.7405468635764647e-06
+      ],
+      [
+        -3.7405468635764647e-06,
+        -3.7405468635764647e-06,
+        0.045200078398899404
+      ]
+    ],
+    "edges": [
+      {
+        "event": "load_2",
+        "request_px4_us": 31828000,
+        "frozen_raw_ratio": 0.8472427247610953,
+        "raw_ratio": 0.847343210029362,
+        "motor_ratio": 0.10649474971516591,
+        "external_residual_ratio": 0.740848460314196
+      },
+      {
+        "event": "load_3",
+        "request_px4_us": 32328000,
+        "frozen_raw_ratio": 0.013773487699492352,
+        "raw_ratio": 0.012963484106879886,
+        "motor_ratio": -1.0714002354162515,
+        "external_residual_ratio": 1.0843637195231313
+      }
+    ],
+    "changes_frozen_acceptance": false
+  },
+  "measured": {
+    "audited_r2": {
+      "diagnosis": {
+        "seed": 1302,
+        "mode": 3,
+        "window_s": [
+          0.015,
+          0.09
+        ],
+        "evidence": "measured_physics",
+        "source_sha256": "d05d42b1f5793b7d4ee1017e2d46be29a2a05d4dabf9c45f4d9493babccc3795",
+        "inertia_frd": [
+          [
+            0.02448968010965604,
+            -6.234244772631778e-08,
+            -3.7405468635764647e-06
+          ],
+          [
+            -6.234244772631778e-08,
+            0.024592604920003487,
+            -3.7405468635764647e-06
+          ],
+          [
+            -3.7405468635764647e-06,
+            -3.7405468635764647e-06,
+            0.045200078398899404
+          ]
+        ],
+        "edges": [
+          {
+            "event": "load_2",
+            "request_px4_us": 31836000,
+            "frozen_raw_ratio": 1.0157221220121821,
+            "raw_ratio": 1.0148684594968502,
+            "motor_ratio": -0.0022673461151586846,
+            "external_residual_ratio": 1.0171358056120088,
+            "actual_step_start_us": 31836000,
+            "actual_step_end_us": 31840000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              0.012,
+              -0.014,
+              0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9999434618616199,
+            "unexplained_ratio": 0.01719234375038888,
+            "force_delta_enu": [
+              0.45,
+              0.2,
+              -0.35
+            ],
+            "physical_load_verified": true
+          },
+          {
+            "event": "load_3",
+            "request_px4_us": 32336000,
+            "frozen_raw_ratio": 0.2460816586613936,
+            "raw_ratio": 0.24584847565071696,
+            "motor_ratio": -0.7827554441501122,
+            "external_residual_ratio": 1.028603919800829,
+            "actual_step_start_us": 32336000,
+            "actual_step_end_us": 32340000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              -0.012,
+              0.014,
+              -0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9996388749070045,
+            "unexplained_ratio": 0.02896504489382447,
+            "force_delta_enu": [
+              -0.45,
+              -0.2,
+              0.35
+            ],
+            "physical_load_verified": true
+          }
+        ],
+        "changes_frozen_acceptance": false
+      },
+      "replay": {
+        "seed": 1302,
+        "mode": 3,
+        "fault": "drop_position",
+        "checks": {
+          "x500_allocator": true,
+          "fixture_hash": true,
+          "disturbance_alignment": true,
+          "reference": true,
+          "position_coverage": true,
+          "attitude_coverage": true,
+          "tracking": true,
+          "ownership": true,
+          "mode_continuity": true,
+          "normalized_output": true,
+          "paired_commands": true,
+          "frd_pair": true,
+          "limit_and_slew": true,
+          "envelope": true,
+          "four_motors": true,
+          "nominal_residual": true,
+          "land_disarm": true,
+          "heartbeat_layer": true,
+          "position_injection": true,
+          "fault_class": true,
+          "fault_event_recorded": true,
+          "latched": true,
+          "paired_stop": true,
+          "full_trace": true,
+          "mode3_status_eso_timestamps": true,
+          "finite_eso": true,
+          "finite_full_trace": true,
+          "remained_upright": true,
+          "upright_landing": true,
+          "physical_initial_state": true,
+          "external_force_response": true,
+          "external_torque_response": true,
+          "motor_reconstruction": true,
+          "actuator_limits_all_phases": true,
+          "external_torque_physics_response": true
+        },
+        "bag_sha256": "2770048f169c525be025b31a489748447b9bfe6048cfdb84ba5bedb561c6aa41",
+        "samples": 837,
+        "rejection_stages": [
+          "observer input timing"
+        ],
+        "motor_reconstruction_samples": 1069,
+        "motor_reconstruction_max_error": 1.1786542597480576e-07,
+        "offboard_loss_s": 0.5,
+        "t0": 15836000,
+        "origin": [
+          0.027537547051906586,
+          -0.00435874005779624,
+          0.010209530591964722,
+          1.675019383430481
+        ],
+        "initial": [
+          0.03226008638739586,
+          0.005147994030267,
+          -0.012638449668884277,
+          1.675073742736838
+        ],
+        "hashes": {
+          "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+          "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+          "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+          "profile": "2c03cfc35c6484ba3cbd0c9212ee6b984e31ca107164566363619bab7f0507c8"
+        },
+        "firmware": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+        "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+        "load_jitter_ms": 0.0,
+        "reference_max_error": 1.0842615072448325e-07,
+        "rms_m": 0.03465538327873552,
+        "peak_m": 0.053082464390494084,
+        "force_step_ratio": [
+          1.0415147874125832,
+          1.099981962949009,
+          1.4620905000524758,
+          0.8763583043197196
+        ],
+        "torque_step_ratio": [
+          1.0157221220121821,
+          0.2460816586613936
+        ],
+        "truth_initial": [
+          1.226437701395966e-11,
+          -1.8469276455435057e-11,
+          0.0130001837387681,
+          0.0,
+          0.0,
+          0.0,
+          0.7071099877357483,
+          8.245655269689678e-10,
+          -1.6647359879495838e-10,
+          0.7071099877357483
+        ],
+        "truth_rms_m": 0.07557581003496616,
+        "upright_tilt_rad": 3.867619280643226e-06,
+        "source_ulg_sha256": "ea05ffe23128fdd847d6b5560f48b88a17e85352b5152497c4d02a6e228cb132",
+        "induced_residual_max": [
+          3.771856427192688e-08,
+          3.5157427191734314e-08,
+          3.101376933045685e-08,
+          0.0,
+          0.0,
+          5.960464477539063e-08
+        ],
+        "motor_shortfall_max": [
+          2.3877964252471017e-08,
+          7.133739584252472e-08,
+          7.9186653103339e-08,
+          7.586003529752208e-08
+        ],
+        "settling_s": 0.0,
+        "fault_motor_rail_samples": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "steady_m": 0.029555922257704027,
+        "rms_yaw_rad": 0.00481498421118679,
+        "rms_axes_m": [
+          0.02820734733251527,
+          0.015832960483492246,
+          0.012436177426648352
+        ],
+        "wrench_max_abs": [
+          0.019735056906938553,
+          0.007780734449625015,
+          0.018711192533373833,
+          0.7458486557006836
+        ],
+        "delta_max_abs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wrench_tv": [
+          0.20290666838991456,
+          0.1486943348281784,
+          0.41697825111879183,
+          0.08060556650161743
+        ],
+        "rail_fraction": 0.0,
+        "residual_peak": 1.4202669262886047e-07,
+        "fault_residual_peak": [
+          0.0015859934501349926,
+          0.0018491445807740092,
+          0.013087266124784946,
+          0.0,
+          0.0,
+          1.1920928955078125e-07
+        ],
+        "residual_over_limit_s": 0.0,
+        "stop_ms": 44.0,
+        "reason": "reentry_required,control_computation,observer_input_timing",
+        "land_ms": 68.0,
+        "cpu_percent": 17.653652711769272,
+        "rss_mib": 29.73828125,
+        "status_max_gap_ms": 20.0,
+        "demand_clipped_samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "limited_output_samples": 35,
+        "position_min_margin_m": [
+          0.18056008219718933,
+          0.20257526636123657,
+          0.2028641253709793
+        ],
+        "attitude_min_margin": [
+          0.08698898553848267,
+          0.09479545056819916,
+          0.09366293251514435
+        ],
+        "peak_fault_tilt_deg": 0.3322024643421173,
+        "first_overturn_s": null,
+        "land_entry_tilt_deg": 0.3089999138298343,
+        "fault_wrench_max_abs_including_handover": [
+          0.008443444035947323,
+          0.005417164880782366,
+          0.013087266124784946,
+          0.7649996280670166
+        ],
+        "native_wrench_over_one_samples_in_fault": 0,
+        "ticks_over_control_timeout": 0,
+        "cpu_peak_percent": 23.091801124379312,
+        "wind_window_eso_increment_m_s2": [
+          -0.01935951520233477,
+          0.022435942622189453,
+          0.03848959590185347
+        ],
+        "wind_window_increment_minus_applied_m_s2": [
+          0.06617961895154063,
+          -0.12012928096760289,
+          -0.05655388649134144
+        ],
+        "phase_rms_m": {
+          "takeoff": 0.03508446218886819,
+          "hover": 0.03724442529754711,
+          "maneuver": 0.038351520784912864,
+          "recovery": 0.028113242420267727
+        },
+        "torque_response_diagnostic": {
+          "seed": 1302,
+          "mode": 3,
+          "window_s": [
+            0.015,
+            0.09
+          ],
+          "evidence": "measured_physics",
+          "source_sha256": "d05d42b1f5793b7d4ee1017e2d46be29a2a05d4dabf9c45f4d9493babccc3795",
+          "inertia_frd": [
+            [
+              0.02448968010965604,
+              -6.234244772631778e-08,
+              -3.7405468635764647e-06
+            ],
+            [
+              -6.234244772631778e-08,
+              0.024592604920003487,
+              -3.7405468635764647e-06
+            ],
+            [
+              -3.7405468635764647e-06,
+              -3.7405468635764647e-06,
+              0.045200078398899404
+            ]
+          ],
+          "edges": [
+            {
+              "event": "load_2",
+              "request_px4_us": 31836000,
+              "frozen_raw_ratio": 1.0157221220121821,
+              "raw_ratio": 1.0148684594968502,
+              "motor_ratio": -0.0022673461151586846,
+              "external_residual_ratio": 1.0171358056120088,
+              "actual_step_start_us": 31836000,
+              "actual_step_end_us": 31840000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                0.012,
+                -0.014,
+                0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9999434618616199,
+              "unexplained_ratio": 0.01719234375038888,
+              "force_delta_enu": [
+                0.45,
+                0.2,
+                -0.35
+              ],
+              "physical_load_verified": true
+            },
+            {
+              "event": "load_3",
+              "request_px4_us": 32336000,
+              "frozen_raw_ratio": 0.2460816586613936,
+              "raw_ratio": 0.24584847565071696,
+              "motor_ratio": -0.7827554441501122,
+              "external_residual_ratio": 1.028603919800829,
+              "actual_step_start_us": 32336000,
+              "actual_step_end_us": 32340000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                -0.012,
+                0.014,
+                -0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9996388749070045,
+              "unexplained_ratio": 0.02896504489382447,
+              "force_delta_enu": [
+                -0.45,
+                -0.2,
+                0.35
+              ],
+              "physical_load_verified": true
+            }
+          ],
+          "changes_frozen_acceptance": false
+        }
+      }
+    },
+    "audited_": {
+      "diagnosis": {
+        "seed": 1302,
+        "mode": 3,
+        "window_s": [
+          0.015,
+          0.09
+        ],
+        "evidence": "measured_physics",
+        "source_sha256": "f0f2f5d8569700a5acc56100d3a32003e50541a83a17e69ea5d0b190e0ce4e98",
+        "inertia_frd": [
+          [
+            0.02448968010965604,
+            -6.234244772631778e-08,
+            -3.7405468635764647e-06
+          ],
+          [
+            -6.234244772631778e-08,
+            0.024592604920003487,
+            -3.7405468635764647e-06
+          ],
+          [
+            -3.7405468635764647e-06,
+            -3.7405468635764647e-06,
+            0.045200078398899404
+          ]
+        ],
+        "edges": [
+          {
+            "event": "load_2",
+            "request_px4_us": 31844000,
+            "frozen_raw_ratio": 0.9765478933249137,
+            "raw_ratio": 0.9762726195622372,
+            "motor_ratio": -0.007825277215502366,
+            "external_residual_ratio": 0.9840978967777395,
+            "actual_step_start_us": 31844000,
+            "actual_step_end_us": 31848000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              0.012,
+              -0.014,
+              0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9998641579023928,
+            "unexplained_ratio": -0.015766261124653316,
+            "force_delta_enu": [
+              0.45,
+              0.2,
+              -0.35
+            ],
+            "physical_load_verified": true
+          },
+          {
+            "event": "load_3",
+            "request_px4_us": 32344000,
+            "frozen_raw_ratio": 0.13481945226875874,
+            "raw_ratio": 0.13386152256640335,
+            "motor_ratio": -0.8601805785648633,
+            "external_residual_ratio": 0.9940421011312665,
+            "actual_step_start_us": 32344000,
+            "actual_step_end_us": 32348000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              -0.012,
+              0.014,
+              -0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9996163425062208,
+            "unexplained_ratio": -0.005574241374954387,
+            "force_delta_enu": [
+              -0.45,
+              -0.2,
+              0.35
+            ],
+            "physical_load_verified": true
+          }
+        ],
+        "changes_frozen_acceptance": false
+      },
+      "replay": {
+        "seed": 1302,
+        "mode": 3,
+        "fault": "drop_position",
+        "checks": {
+          "x500_allocator": true,
+          "fixture_hash": true,
+          "disturbance_alignment": true,
+          "reference": true,
+          "position_coverage": true,
+          "attitude_coverage": true,
+          "tracking": true,
+          "ownership": true,
+          "mode_continuity": true,
+          "normalized_output": true,
+          "paired_commands": true,
+          "frd_pair": true,
+          "limit_and_slew": true,
+          "envelope": true,
+          "four_motors": true,
+          "nominal_residual": true,
+          "land_disarm": true,
+          "heartbeat_layer": true,
+          "position_injection": true,
+          "fault_class": true,
+          "fault_event_recorded": true,
+          "latched": true,
+          "paired_stop": true,
+          "full_trace": true,
+          "mode3_status_eso_timestamps": true,
+          "finite_eso": true,
+          "finite_full_trace": true,
+          "remained_upright": true,
+          "upright_landing": true,
+          "physical_initial_state": true,
+          "external_force_response": true,
+          "external_torque_response": true,
+          "motor_reconstruction": true,
+          "actuator_limits_all_phases": true,
+          "external_torque_physics_response": true
+        },
+        "bag_sha256": "205bcf80a384d9a624691ad71bdfef6279267c0fe2767b20da603f4d5d9f417c",
+        "samples": 828,
+        "rejection_stages": [
+          "observer input timing"
+        ],
+        "motor_reconstruction_samples": 1055,
+        "motor_reconstruction_max_error": 1.1633302487989994e-07,
+        "offboard_loss_s": 0.5,
+        "t0": 15844000,
+        "origin": [
+          -0.0228741355240345,
+          0.011855964548885822,
+          -0.04915478825569153,
+          1.6742792129516602
+        ],
+        "initial": [
+          0.001684180460870266,
+          0.01280598621815443,
+          -0.053924113512039185,
+          1.6748459123813102
+        ],
+        "hashes": {
+          "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+          "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+          "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+          "profile": "2c03cfc35c6484ba3cbd0c9212ee6b984e31ca107164566363619bab7f0507c8"
+        },
+        "firmware": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+        "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+        "load_jitter_ms": 0.0,
+        "reference_max_error": 6.220160297942812e-08,
+        "rms_m": 0.034259285330340505,
+        "peak_m": 0.05853318306597752,
+        "force_step_ratio": [
+          1.410020260549302,
+          1.2147690928446966,
+          1.3958297848995553,
+          0.7968751403081799
+        ],
+        "torque_step_ratio": [
+          0.9765478933249137,
+          0.13481945226875874
+        ],
+        "truth_initial": [
+          1.226437701395966e-11,
+          -1.8469276455435057e-11,
+          0.0130001837387681,
+          0.0,
+          0.0,
+          0.0,
+          0.7071099877357483,
+          8.245655269689678e-10,
+          -1.6647359879495838e-10,
+          0.7071099877357483
+        ],
+        "truth_rms_m": 0.09455133380962075,
+        "upright_tilt_rad": 7.712930854959714e-06,
+        "source_ulg_sha256": "031b87f0a774ebed05bb393e96d4233ced07a5259dace8627f338170bc882c1a",
+        "induced_residual_max": [
+          6.007030606269836e-08,
+          3.818422555923462e-08,
+          4.1059138311538845e-09,
+          0.0,
+          0.0,
+          5.960464477539063e-08
+        ],
+        "motor_shortfall_max": [
+          8.086900019034634e-08,
+          8.412769623210808e-08,
+          1.0270884681129673e-07,
+          9.06096279893567e-08
+        ],
+        "settling_s": 0.0,
+        "fault_motor_rail_samples": [
+          0,
+          1,
+          0,
+          1
+        ],
+        "steady_m": 0.011946715885950735,
+        "rms_yaw_rad": 0.005082434123568629,
+        "rms_axes_m": [
+          0.020479869723015017,
+          0.02458849761484347,
+          0.012234351332165237
+        ],
+        "wrench_max_abs": [
+          0.019835900515317917,
+          0.00738407950848341,
+          0.01710439659655094,
+          0.7464704513549805
+        ],
+        "delta_max_abs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wrench_tv": [
+          0.3034877508180216,
+          0.1894353589959792,
+          0.525929667683863,
+          0.09088683128356934
+        ],
+        "rail_fraction": 0.0,
+        "residual_peak": 1.3131648302078247e-07,
+        "fault_residual_peak": [
+          0.0005702551570720971,
+          0.0009806156158447266,
+          0.013094548135995865,
+          0.0,
+          0.0,
+          1.1920928955078125e-07
+        ],
+        "residual_over_limit_s": 0.0,
+        "stop_ms": 48.0,
+        "reason": "reentry_required,control_computation,observer_input_timing",
+        "land_ms": 68.0,
+        "cpu_percent": 18.19280476698589,
+        "rss_mib": 29.30859375,
+        "status_max_gap_ms": 20.0,
+        "demand_clipped_samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "limited_output_samples": 34,
+        "position_min_margin_m": [
+          0.19581952691078186,
+          0.18208836019039154,
+          0.19853273034095764
+        ],
+        "attitude_min_margin": [
+          0.08678211271762848,
+          0.09535984694957733,
+          0.09433207660913467
+        ],
+        "peak_fault_tilt_deg": 0.2690691649913788,
+        "first_overturn_s": null,
+        "land_entry_tilt_deg": 0.08757328778559575,
+        "fault_wrench_max_abs_including_handover": [
+          0.007782865781337023,
+          0.004768268670886755,
+          0.017427729442715645,
+          0.7654222249984741
+        ],
+        "native_wrench_over_one_samples_in_fault": 0,
+        "ticks_over_control_timeout": 0,
+        "cpu_peak_percent": 23.08385693481381,
+        "wind_window_eso_increment_m_s2": [
+          -0.020294071581297556,
+          0.022425164491897222,
+          0.03752458294827253
+        ],
+        "wind_window_increment_minus_applied_m_s2": [
+          0.06524506257257784,
+          -0.12014005909789513,
+          -0.057518899444922375
+        ],
+        "phase_rms_m": {
+          "takeoff": 0.03493506351027548,
+          "hover": 0.033938740603671975,
+          "maneuver": 0.04210065836603643,
+          "recovery": 0.018140654177418072
+        },
+        "torque_response_diagnostic": {
+          "seed": 1302,
+          "mode": 3,
+          "window_s": [
+            0.015,
+            0.09
+          ],
+          "evidence": "measured_physics",
+          "source_sha256": "f0f2f5d8569700a5acc56100d3a32003e50541a83a17e69ea5d0b190e0ce4e98",
+          "inertia_frd": [
+            [
+              0.02448968010965604,
+              -6.234244772631778e-08,
+              -3.7405468635764647e-06
+            ],
+            [
+              -6.234244772631778e-08,
+              0.024592604920003487,
+              -3.7405468635764647e-06
+            ],
+            [
+              -3.7405468635764647e-06,
+              -3.7405468635764647e-06,
+              0.045200078398899404
+            ]
+          ],
+          "edges": [
+            {
+              "event": "load_2",
+              "request_px4_us": 31844000,
+              "frozen_raw_ratio": 0.9765478933249137,
+              "raw_ratio": 0.9762726195622372,
+              "motor_ratio": -0.007825277215502366,
+              "external_residual_ratio": 0.9840978967777395,
+              "actual_step_start_us": 31844000,
+              "actual_step_end_us": 31848000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                0.012,
+                -0.014,
+                0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9998641579023928,
+              "unexplained_ratio": -0.015766261124653316,
+              "force_delta_enu": [
+                0.45,
+                0.2,
+                -0.35
+              ],
+              "physical_load_verified": true
+            },
+            {
+              "event": "load_3",
+              "request_px4_us": 32344000,
+              "frozen_raw_ratio": 0.13481945226875874,
+              "raw_ratio": 0.13386152256640335,
+              "motor_ratio": -0.8601805785648633,
+              "external_residual_ratio": 0.9940421011312665,
+              "actual_step_start_us": 32344000,
+              "actual_step_end_us": 32348000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                -0.012,
+                0.014,
+                -0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9996163425062208,
+              "unexplained_ratio": -0.005574241374954387,
+              "force_delta_enu": [
+                -0.45,
+                -0.2,
+                0.35
+              ],
+              "physical_load_verified": true
+            }
+          ],
+          "changes_frozen_acceptance": false
+        }
+      }
+    },
+    "audited_r4": {
+      "diagnosis": {
+        "seed": 1302,
+        "mode": 3,
+        "window_s": [
+          0.015,
+          0.09
+        ],
+        "evidence": "measured_physics",
+        "source_sha256": "c589a547c702dd11ac725b682494bb6efe2521924ec9ea8d32aa095b757a64d4",
+        "inertia_frd": [
+          [
+            0.02448968010965604,
+            -6.234244772631778e-08,
+            -3.7405468635764647e-06
+          ],
+          [
+            -6.234244772631778e-08,
+            0.024592604920003487,
+            -3.7405468635764647e-06
+          ],
+          [
+            -3.7405468635764647e-06,
+            -3.7405468635764647e-06,
+            0.045200078398899404
+          ]
+        ],
+        "edges": [
+          {
+            "event": "load_2",
+            "request_px4_us": 31832000,
+            "frozen_raw_ratio": 1.0024802664413563,
+            "raw_ratio": 1.0014367498670824,
+            "motor_ratio": 0.027994044257695305,
+            "external_residual_ratio": 0.9734427056093873,
+            "actual_step_start_us": 31832000,
+            "actual_step_end_us": 31836000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              0.012,
+              -0.014,
+              0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9998589511159217,
+            "unexplained_ratio": -0.02641624550653472,
+            "force_delta_enu": [
+              0.45,
+              0.2,
+              -0.35
+            ],
+            "physical_load_verified": true
+          },
+          {
+            "event": "load_3",
+            "request_px4_us": 32332000,
+            "frozen_raw_ratio": 0.3829451790594676,
+            "raw_ratio": 0.38176451988132587,
+            "motor_ratio": -0.576249518328064,
+            "external_residual_ratio": 0.95801403820939,
+            "actual_step_start_us": 32332000,
+            "actual_step_end_us": 32336000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              -0.012,
+              0.014,
+              -0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 0.9995611290869513,
+            "unexplained_ratio": -0.04154709087756137,
+            "force_delta_enu": [
+              -0.45,
+              -0.2,
+              0.35
+            ],
+            "physical_load_verified": true
+          }
+        ],
+        "changes_frozen_acceptance": false
+      },
+      "replay": {
+        "seed": 1302,
+        "mode": 3,
+        "fault": "drop_position",
+        "checks": {
+          "x500_allocator": true,
+          "fixture_hash": true,
+          "disturbance_alignment": true,
+          "reference": true,
+          "position_coverage": true,
+          "attitude_coverage": true,
+          "tracking": true,
+          "ownership": true,
+          "mode_continuity": true,
+          "normalized_output": true,
+          "paired_commands": true,
+          "frd_pair": true,
+          "limit_and_slew": true,
+          "envelope": true,
+          "four_motors": true,
+          "nominal_residual": true,
+          "land_disarm": true,
+          "heartbeat_layer": true,
+          "position_injection": true,
+          "fault_class": true,
+          "fault_event_recorded": true,
+          "latched": true,
+          "paired_stop": true,
+          "full_trace": true,
+          "mode3_status_eso_timestamps": true,
+          "finite_eso": true,
+          "finite_full_trace": true,
+          "remained_upright": true,
+          "upright_landing": true,
+          "physical_initial_state": true,
+          "external_force_response": true,
+          "external_torque_response": true,
+          "motor_reconstruction": true,
+          "actuator_limits_all_phases": true,
+          "external_torque_physics_response": true
+        },
+        "bag_sha256": "83cb6288c9791f4be20af97e9cf7d2bece79d9e72d5472b4651dc6ca0995aac2",
+        "samples": 800,
+        "rejection_stages": [
+          "observer input timing"
+        ],
+        "motor_reconstruction_samples": 1078,
+        "motor_reconstruction_max_error": 1.1869416560728041e-07,
+        "offboard_loss_s": 0.5,
+        "t0": 15832000,
+        "origin": [
+          -0.010413741692900658,
+          -0.04599319025874138,
+          0.0017472952604293823,
+          1.6754177808761597
+        ],
+        "initial": [
+          -0.02048342116177082,
+          -0.005158445332199335,
+          0.02206021547317505,
+          1.6762254415265043
+        ],
+        "hashes": {
+          "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+          "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+          "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+          "profile": "2c03cfc35c6484ba3cbd0c9212ee6b984e31ca107164566363619bab7f0507c8"
+        },
+        "firmware": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+        "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+        "load_jitter_ms": 0.0,
+        "reference_max_error": 1.1053321813392358e-07,
+        "rms_m": 0.041058035400924266,
+        "peak_m": 0.07808818929106684,
+        "force_step_ratio": [
+          1.2838251103393579,
+          1.307800934081698,
+          1.4924301052758275,
+          1.0307332130739333
+        ],
+        "torque_step_ratio": [
+          1.0024802664413563,
+          0.3829451790594676
+        ],
+        "truth_initial": [
+          1.226437701395966e-11,
+          -1.8469276455435057e-11,
+          0.0130001837387681,
+          0.0,
+          0.0,
+          0.0,
+          0.7071099877357483,
+          8.245655269689678e-10,
+          -1.6647359879495838e-10,
+          0.7071099877357483
+        ],
+        "truth_rms_m": 0.0750130985802518,
+        "upright_tilt_rad": 3.9187220917066695e-06,
+        "source_ulg_sha256": "7db82112d44dbf1f5699a346b82c44f014bc35526c3b61f3102d213f2b47a862",
+        "induced_residual_max": [
+          6.705522537231445e-08,
+          1.5366822481155396e-08,
+          2.019805833697319e-08,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "motor_shortfall_max": [
+          3.952153295579079e-08,
+          4.61003720025453e-08,
+          3.919226070179944e-08,
+          3.358802635087365e-08
+        ],
+        "settling_s": 0.0,
+        "fault_motor_rail_samples": [
+          2,
+          0,
+          1,
+          0
+        ],
+        "steady_m": 0.02972336108379515,
+        "rms_yaw_rad": 0.005884269347355919,
+        "rms_axes_m": [
+          0.021044820628110267,
+          0.03385268548017916,
+          0.009842432702044842
+        ],
+        "wrench_max_abs": [
+          0.019122937694191933,
+          0.007560641970485449,
+          0.017216740176081657,
+          0.7454989552497864
+        ],
+        "delta_max_abs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wrench_tv": [
+          0.2872750356909819,
+          0.18205773187219165,
+          0.4748846908887572,
+          0.0989382266998291
+        ],
+        "rail_fraction": 0.0,
+        "residual_peak": 1.3364478945732117e-07,
+        "fault_residual_peak": [
+          0.0005477038794197142,
+          0.0004306264454498887,
+          0.01199206430464983,
+          0.0,
+          0.0,
+          1.1920928955078125e-07
+        ],
+        "residual_over_limit_s": 0.0,
+        "stop_ms": 56.0,
+        "reason": "reentry_required,control_computation,observer_input_timing",
+        "land_ms": 80.0,
+        "cpu_percent": 16.669686337092617,
+        "rss_mib": 29.62890625,
+        "status_max_gap_ms": 20.0,
+        "demand_clipped_samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "limited_output_samples": 35,
+        "position_min_margin_m": [
+          0.1867370903491974,
+          0.1610872596502304,
+          0.20801782608032227
+        ],
+        "attitude_min_margin": [
+          0.08796478062868118,
+          0.09571945667266846,
+          0.09266434609889984
+        ],
+        "peak_fault_tilt_deg": 0.2365625500679016,
+        "first_overturn_s": null,
+        "land_entry_tilt_deg": 0.055952909680744456,
+        "fault_wrench_max_abs_including_handover": [
+          0.007582651451230049,
+          0.00513816811144352,
+          0.013031568378210068,
+          0.7648380398750305
+        ],
+        "native_wrench_over_one_samples_in_fault": 0,
+        "ticks_over_control_timeout": 0,
+        "cpu_peak_percent": 23.083868213866356,
+        "wind_window_eso_increment_m_s2": [
+          -0.01894352183538427,
+          0.022865577550671628,
+          0.0374512084143321
+        ],
+        "wind_window_increment_minus_applied_m_s2": [
+          0.06659561231849113,
+          -0.11969964603912071,
+          -0.0575922739788628
+        ],
+        "phase_rms_m": {
+          "takeoff": 0.03049984443255846,
+          "hover": 0.034790220258557644,
+          "maneuver": 0.043555251740137135,
+          "recovery": 0.030849505542971594
+        },
+        "torque_response_diagnostic": {
+          "seed": 1302,
+          "mode": 3,
+          "window_s": [
+            0.015,
+            0.09
+          ],
+          "evidence": "measured_physics",
+          "source_sha256": "c589a547c702dd11ac725b682494bb6efe2521924ec9ea8d32aa095b757a64d4",
+          "inertia_frd": [
+            [
+              0.02448968010965604,
+              -6.234244772631778e-08,
+              -3.7405468635764647e-06
+            ],
+            [
+              -6.234244772631778e-08,
+              0.024592604920003487,
+              -3.7405468635764647e-06
+            ],
+            [
+              -3.7405468635764647e-06,
+              -3.7405468635764647e-06,
+              0.045200078398899404
+            ]
+          ],
+          "edges": [
+            {
+              "event": "load_2",
+              "request_px4_us": 31832000,
+              "frozen_raw_ratio": 1.0024802664413563,
+              "raw_ratio": 1.0014367498670824,
+              "motor_ratio": 0.027994044257695305,
+              "external_residual_ratio": 0.9734427056093873,
+              "actual_step_start_us": 31832000,
+              "actual_step_end_us": 31836000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                0.012,
+                -0.014,
+                0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9998589511159217,
+              "unexplained_ratio": -0.02641624550653472,
+              "force_delta_enu": [
+                0.45,
+                0.2,
+                -0.35
+              ],
+              "physical_load_verified": true
+            },
+            {
+              "event": "load_3",
+              "request_px4_us": 32332000,
+              "frozen_raw_ratio": 0.3829451790594676,
+              "raw_ratio": 0.38176451988132587,
+              "motor_ratio": -0.576249518328064,
+              "external_residual_ratio": 0.95801403820939,
+              "actual_step_start_us": 32332000,
+              "actual_step_end_us": 32336000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                -0.012,
+                0.014,
+                -0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 0.9995611290869513,
+              "unexplained_ratio": -0.04154709087756137,
+              "force_delta_enu": [
+                -0.45,
+                -0.2,
+                0.35
+              ],
+              "physical_load_verified": true
+            }
+          ],
+          "changes_frozen_acceptance": false
+        }
+      }
+    },
+    "audited_r5": {
+      "diagnosis": {
+        "seed": 1302,
+        "mode": 3,
+        "window_s": [
+          0.015,
+          0.09
+        ],
+        "evidence": "measured_physics",
+        "source_sha256": "04cdeff853dc72f7a555c3ff0aaf59d1abaec566074c44f331724410072c4add",
+        "inertia_frd": [
+          [
+            0.02448968010965604,
+            -6.234244772631778e-08,
+            -3.7405468635764647e-06
+          ],
+          [
+            -6.234244772631778e-08,
+            0.024592604920003487,
+            -3.7405468635764647e-06
+          ],
+          [
+            -3.7405468635764647e-06,
+            -3.7405468635764647e-06,
+            0.045200078398899404
+          ]
+        ],
+        "edges": [
+          {
+            "event": "load_2",
+            "request_px4_us": 31840000,
+            "frozen_raw_ratio": 0.9076343292204938,
+            "raw_ratio": 0.9077844877148965,
+            "motor_ratio": -0.10632158411912838,
+            "external_residual_ratio": 1.014106071834025,
+            "actual_step_start_us": 31840000,
+            "actual_step_end_us": 31844000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              0.012,
+              -0.014,
+              0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 1.0000098578946897,
+            "unexplained_ratio": 0.014096213939335163,
+            "force_delta_enu": [
+              0.45,
+              0.2,
+              -0.35
+            ],
+            "physical_load_verified": true
+          },
+          {
+            "event": "load_3",
+            "request_px4_us": 32340000,
+            "frozen_raw_ratio": 0.12313784661624459,
+            "raw_ratio": 0.1237153219024741,
+            "motor_ratio": -0.967168186910915,
+            "external_residual_ratio": 1.090883508813389,
+            "actual_step_start_us": 32340000,
+            "actual_step_end_us": 32344000,
+            "request_to_step_start_ms": 0.0,
+            "actual_torque_delta_enu": [
+              -0.012,
+              0.014,
+              -0.01
+            ],
+            "applied_torque_ratio": 1.0,
+            "measured_external_ratio": 1.0000678047334803,
+            "unexplained_ratio": 0.09081570407990866,
+            "force_delta_enu": [
+              -0.45,
+              -0.2,
+              0.35
+            ],
+            "physical_load_verified": true
+          }
+        ],
+        "changes_frozen_acceptance": false
+      },
+      "replay": {
+        "seed": 1302,
+        "mode": 3,
+        "fault": "drop_position",
+        "checks": {
+          "x500_allocator": true,
+          "fixture_hash": true,
+          "disturbance_alignment": true,
+          "reference": true,
+          "position_coverage": true,
+          "attitude_coverage": true,
+          "tracking": true,
+          "ownership": true,
+          "mode_continuity": true,
+          "normalized_output": true,
+          "paired_commands": true,
+          "frd_pair": true,
+          "limit_and_slew": true,
+          "envelope": true,
+          "four_motors": true,
+          "nominal_residual": true,
+          "land_disarm": true,
+          "heartbeat_layer": true,
+          "position_injection": true,
+          "fault_class": true,
+          "fault_event_recorded": true,
+          "latched": true,
+          "paired_stop": true,
+          "full_trace": true,
+          "mode3_status_eso_timestamps": true,
+          "finite_eso": true,
+          "finite_full_trace": true,
+          "remained_upright": true,
+          "upright_landing": true,
+          "physical_initial_state": true,
+          "external_force_response": true,
+          "external_torque_response": true,
+          "motor_reconstruction": true,
+          "actuator_limits_all_phases": true,
+          "external_torque_physics_response": true
+        },
+        "bag_sha256": "21cd783d98777eb124720d76ac8b2443667677535d8554868bdb9caff14da135",
+        "samples": 787,
+        "rejection_stages": [
+          "observer input timing"
+        ],
+        "motor_reconstruction_samples": 1077,
+        "motor_reconstruction_max_error": 1.1842771274750419e-07,
+        "offboard_loss_s": 0.5,
+        "t0": 15840000,
+        "origin": [
+          0.023119116201996803,
+          0.021482182666659355,
+          -0.05113644897937775,
+          1.676653504371643
+        ],
+        "initial": [
+          0.05315650999546051,
+          -2.7262212825007737e-05,
+          -0.04503951966762543,
+          1.6758598325474503
+        ],
+        "hashes": {
+          "world": "457a363a22c437b788a4aaf1e2335aa149efce4e5b988cdc108065663cd879b2",
+          "x500": "76d8668c9c1a10348f9b7011d892203f319e5051dc8c0eb06c62e52db8e6714e",
+          "base": "8a247c829380e1f1a80396979461d91202aeb2b2d189cd065bedcd19126e7d23",
+          "profile": "2c03cfc35c6484ba3cbd0c9212ee6b984e31ca107164566363619bab7f0507c8"
+        },
+        "firmware": "55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db",
+        "px4": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+        "load_jitter_ms": 0.0,
+        "reference_max_error": 7.259625656175217e-08,
+        "rms_m": 0.0427222422596202,
+        "peak_m": 0.06953802054909751,
+        "force_step_ratio": [
+          0.9977356095296089,
+          0.9519562115491336,
+          1.3873337295127723,
+          0.7690174571146623
+        ],
+        "torque_step_ratio": [
+          0.9076343292204938,
+          0.12313784661624459
+        ],
+        "truth_initial": [
+          1.226437701395966e-11,
+          -1.8469276455435057e-11,
+          0.0130001837387681,
+          0.0,
+          0.0,
+          0.0,
+          0.7071099877357483,
+          8.245655269689678e-10,
+          -1.6647359879495838e-10,
+          0.7071099877357483
+        ],
+        "truth_rms_m": 0.08368618951150891,
+        "upright_tilt_rad": 1.53525355602248e-06,
+        "source_ulg_sha256": "f16cefe024fa07963f4890447b5860f4015db03ed13bc135db288506f95e3aa8",
+        "induced_residual_max": [
+          3.4458935260772705e-08,
+          2.6309862732887268e-08,
+          1.798616722226143e-08,
+          0.0,
+          0.0,
+          5.960464477539063e-08
+        ],
+        "motor_shortfall_max": [
+          8.128678124947469e-08,
+          7.225973696696446e-08,
+          9.272157793825665e-08,
+          9.294509316110414e-08
+        ],
+        "settling_s": 1.1500000000000021,
+        "fault_motor_rail_samples": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "steady_m": 0.027221890374170655,
+        "rms_yaw_rad": 0.004801651794408057,
+        "rms_axes_m": [
+          0.03398177432424381,
+          0.021731144440968964,
+          0.014077867691933497
+        ],
+        "wrench_max_abs": [
+          0.0192091166973114,
+          0.007254846394062042,
+          0.016805583611130714,
+          0.7471666932106018
+        ],
+        "delta_max_abs": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "wrench_tv": [
+          0.21822361036902294,
+          0.1492023957252968,
+          0.45740619624777423,
+          0.08851605653762817
+        ],
+        "rail_fraction": 0.0,
+        "residual_peak": 1.417938619852066e-07,
+        "fault_residual_peak": [
+          0.004053507465869188,
+          5.844049155712128e-08,
+          0.025072652846574783,
+          0.0,
+          0.0,
+          1.1920928955078125e-07
+        ],
+        "residual_over_limit_s": 0.0,
+        "stop_ms": 40.0,
+        "reason": "reentry_required,control_computation,observer_input_timing",
+        "land_ms": 60.0,
+        "cpu_percent": 17.127637873865897,
+        "rss_mib": 29.73046875,
+        "status_max_gap_ms": 20.0,
+        "demand_clipped_samples": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "limited_output_samples": 36,
+        "position_min_margin_m": [
+          0.16408199071884155,
+          0.17565882205963135,
+          0.20367230474948883
+        ],
+        "attitude_min_margin": [
+          0.08730129152536392,
+          0.09490148723125458,
+          0.09266360104084015
+        ],
+        "peak_fault_tilt_deg": 0.720364511013031,
+        "first_overturn_s": null,
+        "land_entry_tilt_deg": 0.27536282765702197,
+        "fault_wrench_max_abs_including_handover": [
+          0.009081002324819565,
+          0.004869420081377029,
+          0.023842135444283485,
+          0.7733162045478821
+        ],
+        "native_wrench_over_one_samples_in_fault": 0,
+        "ticks_over_control_timeout": 0,
+        "cpu_peak_percent": 23.1035595261595,
+        "wind_window_eso_increment_m_s2": [
+          -0.021597414368558283,
+          0.02066326093444997,
+          0.0380854734276785
+        ],
+        "wind_window_increment_minus_applied_m_s2": [
+          0.06394171978531712,
+          -0.12190196265534237,
+          -0.05695800896551641
+        ],
+        "phase_rms_m": {
+          "takeoff": 0.03926955400797798,
+          "hover": 0.03235163089363521,
+          "maneuver": 0.04689615162056164,
+          "recovery": 0.039733867112166726
+        },
+        "torque_response_diagnostic": {
+          "seed": 1302,
+          "mode": 3,
+          "window_s": [
+            0.015,
+            0.09
+          ],
+          "evidence": "measured_physics",
+          "source_sha256": "04cdeff853dc72f7a555c3ff0aaf59d1abaec566074c44f331724410072c4add",
+          "inertia_frd": [
+            [
+              0.02448968010965604,
+              -6.234244772631778e-08,
+              -3.7405468635764647e-06
+            ],
+            [
+              -6.234244772631778e-08,
+              0.024592604920003487,
+              -3.7405468635764647e-06
+            ],
+            [
+              -3.7405468635764647e-06,
+              -3.7405468635764647e-06,
+              0.045200078398899404
+            ]
+          ],
+          "edges": [
+            {
+              "event": "load_2",
+              "request_px4_us": 31840000,
+              "frozen_raw_ratio": 0.9076343292204938,
+              "raw_ratio": 0.9077844877148965,
+              "motor_ratio": -0.10632158411912838,
+              "external_residual_ratio": 1.014106071834025,
+              "actual_step_start_us": 31840000,
+              "actual_step_end_us": 31844000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                0.012,
+                -0.014,
+                0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 1.0000098578946897,
+              "unexplained_ratio": 0.014096213939335163,
+              "force_delta_enu": [
+                0.45,
+                0.2,
+                -0.35
+              ],
+              "physical_load_verified": true
+            },
+            {
+              "event": "load_3",
+              "request_px4_us": 32340000,
+              "frozen_raw_ratio": 0.12313784661624459,
+              "raw_ratio": 0.1237153219024741,
+              "motor_ratio": -0.967168186910915,
+              "external_residual_ratio": 1.090883508813389,
+              "actual_step_start_us": 32340000,
+              "actual_step_end_us": 32344000,
+              "request_to_step_start_ms": 0.0,
+              "actual_torque_delta_enu": [
+                -0.012,
+                0.014,
+                -0.01
+              ],
+              "applied_torque_ratio": 1.0,
+              "measured_external_ratio": 1.0000678047334803,
+              "unexplained_ratio": 0.09081570407990866,
+              "force_delta_enu": [
+                -0.45,
+                -0.2,
+                0.35
+              ],
+              "physical_load_verified": true
+            }
+          ],
+          "changes_frozen_acceptance": false
+        }
+      }
+    }
+  },
+  "provenance_check": "All four model/profile and firmware hashes match original; node is rebuilt from byte-identical control source, with one common actual ELF hash. Historical node archive contains a live symlink, not the original ELF."
+}

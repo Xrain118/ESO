@@ -7,3 +7,22 @@ __pycache__/
 *.pyc
 *.bag
 *.ulg
+
+# Experiment archives live outside Git; keep reports, manifests and figures.
+docs/evidence/**/*.tar.gz
+docs/evidence/**/*.tar
+docs/evidence/**/*.tgz
+docs/evidence/**/*.zip
+docs/evidence/**/*.db3
+docs/evidence/**/*.mcap
+docs/evidence/**/*.so
+docs/evidence/**/*.a
+docs/evidence/**/*.bin
+docs/evidence/**/*.elf
+docs/maintenance/**/*.tar.gz
+docs/maintenance/**/*.tar
+docs/maintenance/**/*.tgz
+docs/maintenance/**/*.zip
+
+# Machine-local editor settings.
+.vscode/

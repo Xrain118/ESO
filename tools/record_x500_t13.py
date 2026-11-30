@@ -8,8 +8,10 @@ import argparse
 import json
 import os
 import signal
+import shutil
 import subprocess
 import sys
+import time
 from contextlib import ExitStack
 from pathlib import Path
 
@@ -67,7 +69,17 @@ def stop(child, sig):
             child.wait()
 
 
-def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=()):
+def archived_runtime(directory):
+    """An archive symlink can silently select a newly rebuilt, unrelated node."""
+    directory = directory.resolve()
+    binaries = tuple(directory / name for name in ('px4', 'pregme_control_node'))
+    if any(p.is_symlink() or not p.is_file() for p in binaries):
+        raise ValueError('Archived runtime requires regular ELF files, not symlinks; copy targets explicitly')
+    return binaries
+
+
+def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=(), wrench_audit=None,
+        runtime_binaries=None, acceptance_contract=None):
     directory.mkdir(parents=True)
     env = os.environ.copy()
     env.update(
@@ -89,6 +101,10 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
         ["bash", "-c", 'source "$1"; env -0', "gz-env", build / "rootfs/gz_env.sh"], env=env
     )
     env.update(dict(item.decode().split("=", 1) for item in exported.split(b"\0") if item))
+    if wrench_audit:
+        from wrench_audit import configure_audit
+        audit_config = configure_audit(env['GZ_SIM_SERVER_CONFIG_PATH'], wrench_audit, directory)
+        env['GZ_SIM_SERVER_CONFIG_PATH'] = str(audit_config)
     world = Path(env["PX4_GZ_WORLDS"]) / "default.sdf"
     hashes = prepare(directory, Path(env["PX4_GZ_MODELS"]), world, ROOT)
     env.update(
@@ -98,6 +114,16 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
     work = directory / "px4"
     work.mkdir()
     firmware = build / "bin/px4"
+    node_binary = ROOT / "install/pregme_control/lib/pregme_control/pregme_control_node"
+    if runtime_binaries:
+        firmware, node_binary = archived_runtime(runtime_binaries)
+        env['PATH'] = str(build / 'bin') + os.pathsep + env['PATH']
+    if acceptance_contract:
+        from g5_acceptance import load_contract
+        spec = load_contract(acceptance_contract)
+        if not wrench_audit or not runtime_binaries or offboard_loss_s != .5 or probe_options:
+            raise ValueError('Versioned acceptance requires measured physics, fixed runtime and formal scenario')
+        shutil.copyfile(acceptance_contract, directory / 'acceptance_contract.json')
     manifest = dict(
         seed=seed,
         mode=mode,
@@ -106,16 +132,26 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
         pose_enu=[0] * 6,
         hashes=hashes,
         firmware_sha256=digest(firmware),
-        node_binary_sha256=digest(ROOT / "install/pregme_control/lib/pregme_control/pregme_control_node"),
+        node_binary_sha256=digest(node_binary),
         source_sha256={str(p.relative_to(ROOT)): digest(p)
                        for folder in ("src", "config", "tools")
                        for p in sorted((ROOT / folder).rglob("*"))
-                       if p.is_file() and p.suffix in (".cpp", ".hpp", ".msg", ".yaml", ".py", ".sh", ".txt")},
+                       if p.is_file() and p.suffix in (".cpp", ".hpp", ".msg", ".yaml", ".py", ".sh", ".txt", ".json")},
         baseline_commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         px4_head=subprocess.check_output(
             ["git", "-C", build.parent.parent, "rev-parse", "HEAD"], text=True
         ).strip(),
     )
+    if wrench_audit:
+        manifest['wrench_audit'] = dict(library_sha256=digest(wrench_audit),
+                                      server_config_sha256=digest(audit_config),
+                                      contract='diagnostic-only-v1')
+    if runtime_binaries:
+        manifest['runtime_binaries_override'] = str(runtime_binaries.resolve())
+        manifest['source_hashes_describe'] = 'current workspace; archived binary provenance required separately'
+    if acceptance_contract:
+        manifest['acceptance_contract'] = dict(id=spec['id'], sha256=digest(acceptance_contract))
+        manifest['recording_preflight_unix_ns'] = time.time_ns()
     (directory / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     with ExitStack() as stack:
 
@@ -144,7 +180,7 @@ def run(build, directory, seed, mode, origin, offboard_loss_s, probe_options=())
         node = launch(
             "node",
             [
-                ROOT / "install/pregme_control/lib/pregme_control/pregme_control_node",
+                node_binary,
                 "--ros-args",
                 "--params-file",
                 directory / "profile.yaml",
@@ -206,6 +242,9 @@ def main():
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--seeds", nargs="+", type=int, choices=CASES, default=list(CASES))
+    parser.add_argument("--wrench-audit", type=Path, help="optional read-only Gazebo audit plugin")
+    parser.add_argument("--runtime-binaries", type=Path, help="diagnostic: archived px4 and pregme_control_node")
+    parser.add_argument("--acceptance-contract", type=Path, help="explicit versioned contract, saved before flight")
     parser.add_argument("--modes", nargs="+", type=int, choices=range(4), default=[3, 0, 1, 2])
     parser.add_argument(
         "--offboard-loss-s",
@@ -239,6 +278,9 @@ def main():
                 args.offboard_loss_s,
                 [flag for flag, active in (("--reverse-release", args.reverse_release),
                                            ("--airborne-request", args.airborne_request)) if active],
+                wrench_audit=args.wrench_audit,
+                runtime_binaries=args.runtime_binaries,
+                acceptance_contract=args.acceptance_contract,
             )
 
 

@@ -1,5 +1,7 @@
 # 阶段 4：ESO 输入时间配对验收
 
+> 归档存储更新（2026-11-30）：录包已迁到仓库外。执行本报告的解包或复算命令前，请按[归档索引与恢复方法](artifacts.md)恢复所需文件；历史指标与结论保持不变。
+
 日期：2026-11-27。阶段 1–3 基线为 `5b40c51`；本轮只实施输入配对，不开放悬停接管。阶段 3 指标的 `node_sha256` 是 ELF 可执行文件哈希，原安装／构建节点均匹配，源码差异疑点已澄清，见[源码审计](evidence/stage3/source_audit.json)。
 
 ## 实现与边界
@@ -23,7 +25,7 @@
 
 合计 7,627 个控制拍，未来配对、超窗仍有效和重复积分三项均为零。推力同工况的控制频率相差 0.0000%，状态帧数从 1,453 降到 360。位置断流从探针注入计时；输入窗从最后选中的测量计时，本场从注入计时为 60 ms，两个计时起点不必重合。两种单边断流均保留了注入后另一半指令到达的证据，分配器未混用旧半拍。四场均停发锁存、全窗保持正立，并满足落地高度、速度、倾角门槛。
 
-[完整指标](evidence/stage4/metrics.json) · [最终录包](evidence/stage4/x500-stage4.tar.gz) · [开发迭代原始证据](evidence/stage4/development-runs.tar.gz) · [兼容性收尾前的四场](evidence/stage4/pre_review.tar.gz)
+[完整指标](evidence/stage4/metrics.json) · [最终录包](artifacts.md#artifact-608650709d0d3ef8) · [开发迭代原始证据](artifacts.md#artifact-1a92313e0158920e) · [兼容性收尾前的四场](artifacts.md#artifact-7e2badd1371fb472)
 
 ## 回归与开发中发现的问题
 

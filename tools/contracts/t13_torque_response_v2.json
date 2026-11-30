@@ -1,0 +1,19 @@
+{
+  "id": "t13-torque-response-v2.0.0",
+  "supersedes_check": "external_torque_response",
+  "legacy_comparison": "t13-torque-response-v1-frozen",
+  "scope": "x500 paired SITL, 1301-1305, modes 0-3; pulse on/off and authority fault torque",
+  "requires_measured_physics": true,
+  "window_s": [0.015, 0.09],
+  "physics_step_us": 4000,
+  "minimum_truth_samples_per_side": 3,
+  "maximum_truth_rate_gap_us": 30000,
+  "torque_absolute_tolerance_nm": 1e-8,
+  "application_delay_us_closed": [0, 12000],
+  "external_residual_ratio_open": [0.1, 2.5],
+  "projected_balance_error_abs_lt": 0.15,
+  "raw_ratio_comparison_tolerance": 1e-10,
+  "unchanged_gates": "All other legacy T13 checks, complete 20-flight pairing, stage-6 recovery/ownership/causal-pairing/limits/latch/ULog-integrity review",
+  "no_retrospective_pass": true,
+  "no_retries_or_mixed_campaigns": true
+}

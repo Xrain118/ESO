@@ -1,5 +1,7 @@
 # 阶段 4 悬停接管专项
 
+> 归档存储更新（2026-11-30）：录包已迁到仓库外。执行本报告的解包或复算命令前，请按[归档索引与恢复方法](artifacts.md)恢复所需文件；历史指标与结论保持不变。
+
 本项独立于 `d4f553b` 的 ESO 时间配对。仅用于已校准的 x500 SITL；默认关闭 `hover_handover.enabled`，原配置仍按地面路径准入。测试脚本显式启用该选项。通过本专项不等于关闭完整 T12／T13 或 G5。
 
 ## 接口与准入合同
@@ -33,11 +35,11 @@
 
 colcon 74 项、Python 132 项通过。此结果关闭阶段 4 的独立悬停接管专项；阶段 5、完整 T12／T13 重跑和 G5 仍按原清单推进。
 
-[指标、源码／二进制／配置／录包哈希](evidence/stage4_hover/metrics.json) · [零航向](evidence/stage4_hover/hover.tar.gz) · [偏航](evidence/stage4_hover/yaw.tar.gz) · [拒绝用例](evidence/stage4_hover/reject.tar.gz) · [确认超时](evidence/stage4_hover/timeout.tar.gz) · [地面回归](evidence/stage4_hover/ground.tar.gz)
+[指标、源码／二进制／配置／录包哈希](evidence/stage4_hover/metrics.json) · [零航向](artifacts.md#artifact-d9c6f6ed84cd59e4) · [偏航](artifacts.md#artifact-149e2502abaf5507) · [拒绝用例](artifacts.md#artifact-1ab03433b29ae408) · [确认超时](artifacts.md#artifact-4e2899f495da5437) · [地面回归](artifacts.md#artifact-9201bda48eb2e6d0)
 
 ## 开发与复核记录
 
-开发证据和最终通过组分开保留，见 [记录索引](evidence/stage4_hover/development.json)、[开发场次](evidence/stage4_hover/development.tar.gz)、[末对配对竞态复核场](evidence/stage4_hover/pre_review.tar.gz)。
+开发证据和最终通过组分开保留，见 [记录索引](evidence/stage4_hover/development.json)、[开发场次](artifacts.md#artifact-ce5ee78f64fc69d0)、[末对配对竞态复核场](artifacts.md#artifact-cc1d6f6e94642685)。
 
 - 首场使用 150 ms 所有权新鲜度，短于 PX4 约 500 ms 发布周期，无法累计有效窗口；改为 800 ms，未放宽高频数据 60 ms 时限。
 - 30 秒收敛等待不足以覆盖位置 ESO 起飞瞬态；延长等待，0.05 创新阈值保持不变。最终两场从解锁到就绪分别约 48 秒、66 秒；此等待不等于固定准入延时，仍逐拍检查实际收敛。

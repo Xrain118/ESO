@@ -1,5 +1,9 @@
 # 阶段 6：T12／T13 重跑与 G5 评审
 
+> 归档存储更新（2026-11-30）：录包已迁到仓库外。执行本报告的解包或复算命令前，请按[归档索引与恢复方法](artifacts.md)恢复所需文件；历史指标与结论保持不变。
+
+> 本文及其 19/20、G5 未通过结论是历史记录。后续已按版本化 v2 合同完成全新完整矩阵并关闭 G5，见 [G5 v2 报告](g5_v2_report.md)；本阶段原指标与失败包不改写。
+
 日期：2026-11-27 至 2026-11-28（Asia/Shanghai）。本轮基于 `16e150b` 加阶段 5 工作区改动，使用包含阶段 3 x500 恢复补丁的 PX4 固件。完整源码快照、工作区差异、固件差异及二进制均独立归档，不以 Git HEAD 代替实际运行版本。
 
 **阶段 6 已完成 T12 18/18、定位八场 8/8 和独立正式 T13 二十场重跑；正式 T13 19/20 通过全部检查，G5 未通过，保持未关闭。**
@@ -61,7 +65,7 @@
 
 两场正向悬停各 800 拍 V2 诊断独立重建通过；首拍指令和电机变化分别满足冻结的变化率界及混控上界。拒绝场四项注入均无研究输出；确认超时场仅曾发送准备心跳，无研究推力／力矩。
 
-[逐场指标与文件哈希](evidence/stage6/t12_metrics.json) · [十八场完整归档](evidence/stage6/t12.tar.gz) · [归档独立复算日志](evidence/stage6/validation/t12_archive_replay.log)
+[逐场指标与文件哈希](evidence/stage6/t12_metrics.json) · [十八场完整归档](artifacts.md#artifact-83c46e24cea4e817) · [归档独立复算日志](evidence/stage6/validation/t12_archive_replay.log)
 
 ## 正式 T13 二十场与 G5 结论
 
@@ -94,7 +98,7 @@
 
 [正式四模式统计与曲线](evidence/stage6/t13_report/m8_t13_report.md) · [逐项指标](evidence/stage6/t13_report/evidence/t13/metrics.json) · [机器可读 G5 评审](evidence/stage6/g5_review.json) · [最终源码快照与版本](evidence/stage6/formal_provenance/manifest.json)
 
-正式录包按种子独立归档：[1301](evidence/stage6/t13-1301.tar.gz) · [1302](evidence/stage6/t13-1302.tar.gz) · [1303](evidence/stage6/t13-1303.tar.gz) · [1304](evidence/stage6/t13-1304.tar.gz) · [1305](evidence/stage6/t13-1305.tar.gz)。每份包含 DDS、原始 ULog、参数、模型、固件日志与源码／二进制哈希。
+正式录包按种子独立归档：[1301](artifacts.md#artifact-1030beb04e744d80) · [1302](artifacts.md#artifact-b4e8d87ba9fa6492) · [1303](artifacts.md#artifact-b9a299429bf51ea6) · [1304](artifacts.md#artifact-8e92637fb9b82a78) · [1305](artifacts.md#artifact-570275ed2d9bc823)。每份包含 DDS、原始 ULog、参数、模型、固件日志与源码／二进制哈希。
 
 ### 未关闭项
 
@@ -105,6 +109,8 @@
 力矩响应校验使用边沿前后 15–90 ms 的真值角速度斜率投影，窗口包含闭环反馈。现有证据能证明该既定指标未通过，尚不能仅据此区分“载荷撤除时序异常”和“闭环瞬态抵消”。下一步应记录 Gazebo 实际加／撤载生效时刻及独立实际力矩，定位这两种来源；保留当前原判据，修复后重新执行完整矩阵，再评审 G5。
 
 补充的[窗口敏感性诊断](evidence/stage6/torque_edge_diagnosis.json)显示，4–60 ms 与 8–80 ms 窗口的撤载响应比分别为 0.48674 和 0.30236；更短窗口每侧仅有 1 或 2 个真值样本，不足以拟合。该结果仅用于定位，不能替代冻结的 15–90 ms 验收窗口，也不能据此改判通过。见[撤载边沿曲线](evidence/stage6/torque_edge_diagnosis.png)。
+
+2026-11-28 后续专项已完成[力矩撤载根因排查](torque_unload_1302_report.md)：原包的电机动态重建支持闭环抵消，四场独立实测确认完整撤载，扣除实际电机贡献后响应比为 0.958–1.091。新增物理检查保留原净响应判据，历史矩阵与 G5 结论不变。另发现本目录 `runtime-binaries.tar.gz` 的节点条目实际是构建目录符号链接，不是独立的历史节点 ELF；后续报告明确区分同源重编译节点与原固件，并归档了实际使用的实体二进制。
 
 附加复核已完成全部 20 场，各项新增检查通过；复核程序保留原回放失败，故退出码仍为 1。归档解包复算的 20 场完整指标逐项相同，其退出码 0 仅表示复现一致，飞行验收仍为 19/20。所有阶段 6 证据的大小与 SHA-256 见[证据索引](evidence/stage6/artifact_index.json)。
 
@@ -123,7 +129,7 @@ PYTHONNOUSERSITE=1 python3 docs/evidence/stage6/replay_formal_archive.py
 - 节点 ELF SHA-256：`2bfbcced23a441bd20a0af2fe5daa4a573d96e7c24499169adea2b6bce83df77`。
 - PX4 ELF SHA-256：`55a38970fdeea09602d94c360278b0b0b09a04cdfb1e0d3c75056a60ae4e79db`；使用阶段 3 恢复修复固件，区别于历史 T12／T13 的 `de9b36e7…`。本阶段未再修改固件功能。
 - T12 十八场源码文件哈希表、节点与固件哈希完全一致；T13 每场另外记录相同维度的运行清单。
-- [源码快照](evidence/stage6/source.tar.gz)、[源码差异](evidence/stage6/source.patch)、[固件差异](evidence/stage6/firmware.patch)、[二进制](evidence/stage6/runtime-binaries.tar.gz)、[T12 模型清单](evidence/stage6/t12_model_manifest.json)及[模型快照](evidence/stage6/t12_models.tar.gz)已保存。
+- [源码快照](artifacts.md#artifact-bcffbf31e493bc37)、[源码差异](evidence/stage6/source.patch)、[固件差异](evidence/stage6/firmware.patch)、[二进制](artifacts.md#artifact-ecd1e496ee4181b1)、[T12 模型清单](evidence/stage6/t12_model_manifest.json)及[模型快照](artifacts.md#artifact-ebc91760c30a1547)已保存。
 
 ## 执行环境修正
 
@@ -131,7 +137,7 @@ PYTHONNOUSERSITE=1 python3 docs/evidence/stage6/replay_formal_archive.py
 
 ## T13 首轮定位与探针修正
 
-首轮 1303／1304 八场均完成采集，原回放为 6/8。1303／3 的撤力矩边沿响应投影比为 −0.111，未满足原 0.1–2.5 判据；其全窗正立、落地与其余检查通过。1304／3 提前发生观测器输入时序保护，后续故障窗峰值倾角 104.483°，违反 ≤90° 门槛，故障分类、事件时刻和预期轴余量不足检查也失败。所有失败保留，见[逐场原判据结果](evidence/stage6/development_diagnostic_metrics.json)、[1303 原始证据](evidence/stage6/development-diagnostic-1303.tar.gz)与[1304 原始证据](evidence/stage6/development-diagnostic-1304.tar.gz)。
+首轮 1303／1304 八场均完成采集，原回放为 6/8。1303／3 的撤力矩边沿响应投影比为 −0.111，未满足原 0.1–2.5 判据；其全窗正立、落地与其余检查通过。1304／3 提前发生观测器输入时序保护，后续故障窗峰值倾角 104.483°，违反 ≤90° 门槛，故障分类、事件时刻和预期轴余量不足检查也失败。所有失败保留，见[逐场原判据结果](evidence/stage6/development_diagnostic_metrics.json)、[1303 原始证据](artifacts.md#artifact-fa2fec9bd19f5095)与[1304 原始证据](artifacts.md#artifact-86d6a54b47a91829)。
 
 1304／3 在仿真 36.832 s 开始连续同步写四路参数，四次 CLI 调用期间探针的 `last_observed_px4_us` 不变；研究节点在 36.872 s 因 `observer_input_timing` 锁存，早于 38.832 s 的预定故障加力。[录包到达间隔复核](evidence/stage6/development_relay_gaps.json)显示原始位置流最大间隔 15.956 ms，探针转发流为 57.568 ms；转发消息自带旧采样时刻，单看采样时间序列会把堵塞后的突发补发误认为连续输入。
 
@@ -148,11 +154,11 @@ PYTHONNOUSERSITE=1 python3 docs/evidence/stage6/replay_formal_archive.py
 
 两场模式 3 均在故障后 336 ms 停发。1303／3 撤力矩响应比为 0.11137，1304／3 为 0.19296，均按未变的 0.1–2.5 判据评审；首轮负值仍作为失败保留，不能仅凭本轮通过宣称该测量对所有运行都稳健。八场不计入正式二十场。
 
-[逐场原判据指标](evidence/stage6/diagnostic_metrics.json) · [附加复核](evidence/stage6/diagnostic_review.json) · [1303 归档](evidence/stage6/diagnostic-1303.tar.gz) · [1304 归档](evidence/stage6/diagnostic-1304.tar.gz) · [修正后源码及版本清单](evidence/stage6/t13_provenance/manifest.json)
+[逐场原判据指标](evidence/stage6/diagnostic_metrics.json) · [附加复核](evidence/stage6/diagnostic_review.json) · [1303 归档](artifacts.md#artifact-7f6dbb9db1613d9d) · [1304 归档](artifacts.md#artifact-bbdbaf3b99b1fbe8) · [修正后源码及版本清单](evidence/stage6/t13_provenance/manifest.json)
 
 ### 中断与离线故障分类兼容
 
-11 月 27 日启动的正式矩阵在第六场（1302／0）落地过程中中断：五场有完整 `flight.json`，第六场缺少完整结束证据。后续检查确认没有残留仿真实例，节点和固件 ELF 哈希保持不变。该矩阵整体排除出正式二十场，11 月 28 日使用新目录从 1301／3 重新完整录制。中断数据及原分析器结果见[归档](evidence/stage6/interrupted-formal.tar.gz)和[逐场指标](evidence/stage6/interrupted_formal_metrics.json)。
+11 月 27 日启动的正式矩阵在第六场（1302／0）落地过程中中断：五场有完整 `flight.json`，第六场缺少完整结束证据。后续检查确认没有残留仿真实例，节点和固件 ELF 哈希保持不变。该矩阵整体排除出正式二十场，11 月 28 日使用新目录从 1301／3 重新完整录制。中断数据及原分析器结果见[归档](artifacts.md#artifact-eb38fca26b06c6ef)和[逐场指标](evidence/stage6/interrupted_formal_metrics.json)。
 
 中断数据的 1302／3 位置断流由阶段 4 的因果输入窗提前捕获。记录中最后有效配对的输入年龄为 60 ms，下一拍为 64 ms，并产生 `observer_input_timing`、`control_computation` 与锁存标志；旧 T13 分析器只接受旧位置看门狗标志，因此误报 `fault_class`。离线分类现在必须同时满足专用故障位、预定断流之后的锁存、最后有效配对仍在配置窗内及紧随其后的无效拒绝配对。缺任一证据、仍在窗口内或提前退出均不可通过。新增 `test_causal_position_expiry_requires_the_recorded_boundary` 验证正反路径。
 

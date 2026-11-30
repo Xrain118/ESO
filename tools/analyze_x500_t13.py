@@ -312,7 +312,9 @@ def load_response(truth, flight):
     """Project the observed acceleration step onto the known applied wrench.
 
     Fit velocity on each side of an edge. These short-window estimates include
-    closed-loop feedback; their sign and size independently detect an unapplied load.
+    closed-loop feedback and can approach zero for a correctly applied load when
+    motor feedback cancels the external step. Keep this legacy metric frozen;
+    analyze_torque_response.py separates those contributions using physics evidence.
     """
 
     def slope(key, values, stamp):
@@ -472,7 +474,7 @@ def check_motor_authority(directory, f, fault_rows, land, latch, test):
     return hardware, actual_axis, motor_deficit
 
 
-def replay(directory):
+def replay(directory, include_torque_diagnostic=True):
     f = json.loads((directory / "flight.json").read_text())
     manifest = json.loads((directory / "manifest.json").read_text())
     bag = next((directory / "dds").glob("*.db3"))
@@ -837,6 +839,15 @@ def replay(directory):
         ("recovery", (GRID >= 16.5) & (GRID < 21)),
     ):
         stats.setdefault("phase_rms_m", {})[name] = float(np.sqrt(np.mean(e[mask] ** 2)))
+    if include_torque_diagnostic and "wrench_audit" in manifest:
+        from analyze_torque_response import analyze as analyze_torque
+        if not (directory / "wrench_audit.csv").is_file():
+            raise ValueError("Manifest requires missing physics wrench evidence")
+        diagnostic = analyze_torque(directory)
+        stats["torque_response_diagnostic"] = diagnostic
+        test("external_torque_physics_response",
+             all(row["physical_load_verified"] for row in diagnostic["edges"]))
+        # A supplementary positive result must never erase the frozen raw failure.
     return stats, curves
 
 

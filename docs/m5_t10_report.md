@@ -1,12 +1,14 @@
 # M5／T10 x500 DDS 与控制作用验收
 
+> 归档存储更新（2026-11-30）：录包已迁到仓库外。执行本报告的解包或复算命令前，请按[归档索引与恢复方法](artifacts.md)恢复所需文件；历史指标与结论保持不变。
+
 ## 范围与证据
 
 使用 PX4 v1.16.2 本地工作树（`54f0455ffc`）、Gazebo Sim 8、ROS 2 Humble 和 `FIXTURE:shadow_x500_v1:84fdfb1ada13`。PX4 与 ROS 共用仿真时钟，`UXRCE_DDS_SYNCT=0`。全程由 PX4 原生位置、姿态和角速度控制驱动标准分配器。模式 1 只读。影子节点记录实际匹配到的三个源样本时间戳，便于区分最近收到的消息和实际参与计算的消息。
 
 本次录制 160.85 s，共 192,437 条 ROS 消息，含 IMU、估计状态、原生推力／力矩、分配残差、四路电机、时钟和 PreGME 状态。Gazebo 位姿、转子关节速度和电机目标速度另存 CSV，仅供离线分析。关闭位姿、关节真值订阅后，两个 ESO 在 5 s 内继续积分 996 次。录包中模式 2 请求和 PreGME 控制输出均为 0。
 
-原始录包、模型快照与配置清单已归档于 [docs/evidence/t10/x500-t10.tar.gz](evidence/t10/x500-t10.tar.gz)（归档 SHA-256：`25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1`），离线指标与哈希索引分别为 [docs/evidence/t10/metrics.json](evidence/t10/metrics.json) 与 [docs/evidence/t10/manifest.json](evidence/t10/manifest.json)。SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。干净检出无需依赖外部 `/home/ubuntu/PX4-Autopilot` 即可解压重算全部指标。
+原始录包、模型快照与配置清单已归档于 [docs/evidence/t10/x500-t10.tar.gz](artifacts.md#artifact-25620e98c88599e4)（归档 SHA-256：`25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1`），离线指标与哈希索引分别为 [docs/evidence/t10/metrics.json](evidence/t10/metrics.json) 与 [docs/evidence/t10/manifest.json](evidence/t10/manifest.json)。SQLite 数据文件 SHA-256 为 `b7bab418d8972fcb0b363235186bd5bdfd1acbfc32887b36c7a94f11508d4eea`。干净检出无需依赖外部 `/home/ubuntu/PX4-Autopilot` 即可解压重算全部指标。
 
 ## DDS 时序与坐标
 

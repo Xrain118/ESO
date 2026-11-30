@@ -1,0 +1,3863 @@
+{
+  "archives": {
+    "docs/evidence/g5_v2_20261128/flights-1301.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/g5_v2_20261128/flights-1302.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/g5_v2_20261128/flights-1303.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/g5_v2_20261128/flights-1304.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/g5_v2_20261128/flights-1305.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage2/x500-stage2.tar.gz": {
+      "sdf": 0,
+      "geometry": 0,
+      "profile": 3
+    },
+    "docs/evidence/stage3/before_firmware_change.tar.gz": {
+      "sdf": 0,
+      "geometry": 3,
+      "profile": 3
+    },
+    "docs/evidence/stage3/qualified.tar.gz": {
+      "sdf": 0,
+      "geometry": 3,
+      "profile": 3
+    },
+    "docs/evidence/stage3/reverse-release.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage3/t12-recovery.tar.gz": {
+      "sdf": 0,
+      "geometry": 5,
+      "profile": 5
+    },
+    "docs/evidence/stage4/development-runs.tar.gz": {
+      "sdf": 0,
+      "geometry": 2,
+      "profile": 6
+    },
+    "docs/evidence/stage4/pre_review.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage4/x500-stage4.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage4_hover/development.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 5
+    },
+    "docs/evidence/stage4_hover/ground.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage4_hover/hover.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage4_hover/pre_review.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage4_hover/reject.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage4_hover/timeout.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage4_hover/yaw.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/stage6/development-diagnostic-1303.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/development-diagnostic-1304.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/diagnostic-1303.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/diagnostic-1304.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/interrupted-formal.tar.gz": {
+      "sdf": 12,
+      "geometry": 5,
+      "profile": 6
+    },
+    "docs/evidence/stage6/t12.tar.gz": {
+      "sdf": 0,
+      "geometry": 18,
+      "profile": 18
+    },
+    "docs/evidence/stage6/t12_models.tar.gz": {
+      "sdf": 2,
+      "geometry": 0,
+      "profile": 0
+    },
+    "docs/evidence/stage6/t13-1301.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/t13-1302.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/t13-1303.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/t13-1304.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/stage6/t13-1305.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t10/x500-t10.tar.gz": {
+      "sdf": 2,
+      "geometry": 0,
+      "profile": 0
+    },
+    "docs/evidence/t11/x500-t11-mass-bias.tar.gz": {
+      "sdf": 0,
+      "geometry": 0,
+      "profile": 0
+    },
+    "docs/evidence/t11/x500-t11-nominal.tar.gz": {
+      "sdf": 0,
+      "geometry": 0,
+      "profile": 0
+    },
+    "docs/evidence/t12/x500-dds.tar.gz": {
+      "sdf": 0,
+      "geometry": 0,
+      "profile": 7
+    },
+    "docs/evidence/t13/x500-1301.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t13/x500-1302.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t13/x500-1303.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t13/x500-1304.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t13/x500-1305.tar.gz": {
+      "sdf": 0,
+      "geometry": 4,
+      "profile": 4
+    },
+    "docs/evidence/t13/x500-fixture-pilot-1304.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/t13/x500-short-loss-1303.tar.gz": {
+      "sdf": 0,
+      "geometry": 1,
+      "profile": 1
+    },
+    "docs/evidence/torque_unload_20261128/flights.tar.gz": {
+      "sdf": 8,
+      "geometry": 4,
+      "profile": 4
+    }
+  },
+  "unique_base": {
+    "fd1c91e35c4d": {
+      "values": {
+        "base_link": {
+          "pose": null,
+          "inertial": "<inertial>\n        <mass>2.04</mass>\n        <inertia>\n          <ixx>0.022316666666666672</ixx>\n          <ixy>0</ixy>\n          <ixz>0</ixz>\n          <iyy>0.022316666666666672</iyy>\n          <iyz>0</iyz>\n          <izz>0.04120000000000001</izz>\n        </inertia>\n      <pose>0.001 -0.001 0 0 0 0</pose></inertial>\n      ",
+          "sensors": [
+            "<sensor name=\"air_pressure_sensor\" type=\"air_pressure\">\n        <always_on>1</always_on>\n        <update_rate>50</update_rate>\n        <air_pressure>\n          \n          <pressure>\n            <noise type=\"gaussian\">\n              <mean>0</mean>\n              <stddev>3</stddev>\n            </noise>\n          </pressure>\n        </air_pressure>\n      </sensor>\n      ",
+            "<sensor name=\"magnetometer_sensor\" type=\"magnetometer\">\n        <always_on>1</always_on>\n        <update_rate>100</update_rate>\n        <magnetometer>\n          \n          \n          \n          \n          <x>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </x>\n          <y>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </y>\n          <z>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </z>\n        </magnetometer>\n      </sensor>\n      ",
+            "<sensor name=\"imu_sensor\" type=\"imu\">\n        <always_on>1</always_on>\n        <update_rate>250</update_rate>\n        <imu>\n          <angular_velocity>\n            \n            \n            <x>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0009599310600000001</stddev>\n              </noise>\n            </x>\n            <y>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0009599310600000001</stddev>\n              </noise>\n            </y>\n            <z>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0009599310600000001</stddev>\n              </noise>\n            </z>\n          </angular_velocity>\n          <linear_acceleration>\n            \n            \n            <x>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.007007</stddev>\n              </noise>\n            </x>\n            <y>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.007007</stddev>\n              </noise>\n            </y>\n            \n            <z>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.007546000000000001</stddev>\n              </noise>\n            </z>\n          </linear_acceleration>\n        </imu>\n      </sensor>\n      ",
+            "<sensor name=\"navsat_sensor\" type=\"navsat\">\n        <always_on>1</always_on>\n        <update_rate>30</update_rate>\n      </sensor>\n    "
+          ]
+        },
+        "rotor_0": {
+          "pose": "0.174 -0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_1": {
+          "pose": "-0.174 0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_2": {
+          "pose": "0.174 0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_3": {
+          "pose": "-0.174 -0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/0/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/1/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/3/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r2/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r4/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r5/models/x500_base/model.sdf"
+        ]
+      ]
+    },
+    "707b27a7ad42": {
+      "values": {
+        "base_link": {
+          "pose": null,
+          "inertial": "<inertial>\n        <mass>2.0</mass>\n        <inertia>\n          <ixx>0.02166666666666667</ixx>\n          <ixy>0</ixy>\n          <ixz>0</ixz>\n          <iyy>0.02166666666666667</iyy>\n          <iyz>0</iyz>\n          <izz>0.04000000000000001</izz>\n        </inertia>\n      </inertial>\n      ",
+          "sensors": [
+            "<sensor name=\"air_pressure_sensor\" type=\"air_pressure\">\n        <always_on>1</always_on>\n        <update_rate>50</update_rate>\n        <air_pressure>\n          \n          <pressure>\n            <noise type=\"gaussian\">\n              <mean>0</mean>\n              <stddev>3</stddev>\n            </noise>\n          </pressure>\n        </air_pressure>\n      </sensor>\n      ",
+            "<sensor name=\"magnetometer_sensor\" type=\"magnetometer\">\n        <always_on>1</always_on>\n        <update_rate>100</update_rate>\n        <magnetometer>\n          \n          \n          \n          \n          <x>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </x>\n          <y>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </y>\n          <z>\n            <noise type=\"gaussian\">\n              <stddev>0.0001</stddev>\n            </noise>\n          </z>\n        </magnetometer>\n      </sensor>\n      ",
+            "<sensor name=\"imu_sensor\" type=\"imu\">\n        <always_on>1</always_on>\n        <update_rate>250</update_rate>\n        <imu>\n          <angular_velocity>\n            \n            \n            <x>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0008726646</stddev>\n              </noise>\n            </x>\n            <y>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0008726646</stddev>\n              </noise>\n            </y>\n            <z>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.0008726646</stddev>\n              </noise>\n            </z>\n          </angular_velocity>\n          <linear_acceleration>\n            \n            \n            <x>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.00637</stddev>\n              </noise>\n            </x>\n            <y>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.00637</stddev>\n              </noise>\n            </y>\n            \n            <z>\n              <noise type=\"gaussian\">\n                <mean>0.0</mean>\n                <stddev>0.00686</stddev>\n              </noise>\n            </z>\n          </linear_acceleration>\n        </imu>\n      </sensor>\n      ",
+            "<sensor name=\"navsat_sensor\" type=\"navsat\">\n        <always_on>1</always_on>\n        <update_rate>30</update_rate>\n      </sensor>\n    "
+          ]
+        },
+        "rotor_0": {
+          "pose": "0.174 -0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_1": {
+          "pose": "-0.174 0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_2": {
+          "pose": "0.174 0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        },
+        "rotor_3": {
+          "pose": "-0.174 -0.174 0.06 0 0 0",
+          "inertial": "<inertial>\n          <mass>0.016076923076923075</mass>\n          <inertia>\n            <ixx>3.8464910483993325e-07</ixx>\n            <iyy>2.6115851691700804e-05</iyy>\n            <izz>2.649858234714004e-05</izz>\n          </inertia>\n        </inertial>\n      ",
+          "sensors": []
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage6/t12_models.tar.gz",
+          "Tools/simulation/gz/models/x500_base/model.sdf"
+        ],
+        [
+          "docs/evidence/t10/x500-t10.tar.gz",
+          "models/x500_base/model.sdf"
+        ]
+      ]
+    }
+  },
+  "unique_motor": {
+    "ab34f459adbb": {
+      "values": [
+        {
+          "jointName": "rotor_0_joint",
+          "linkName": "rotor_0",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1000.0",
+          "motorConstant": "8.54858e-06",
+          "momentConstant": "0.016",
+          "commandSubTopic": "command/motor_speed",
+          "motorNumber": "0",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        },
+        {
+          "jointName": "rotor_1_joint",
+          "linkName": "rotor_1",
+          "turningDirection": "ccw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1000.0",
+          "motorConstant": "8.54858e-06",
+          "momentConstant": "0.016",
+          "commandSubTopic": "command/motor_speed",
+          "motorNumber": "1",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        },
+        {
+          "jointName": "rotor_2_joint",
+          "linkName": "rotor_2",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1000.0",
+          "motorConstant": "8.54858e-06",
+          "momentConstant": "0.016",
+          "commandSubTopic": "command/motor_speed",
+          "motorNumber": "2",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        },
+        {
+          "jointName": "rotor_3_joint",
+          "linkName": "rotor_3",
+          "turningDirection": "cw",
+          "timeConstantUp": "0.0125",
+          "timeConstantDown": "0.025",
+          "maxRotVelocity": "1000.0",
+          "motorConstant": "8.54858e-06",
+          "momentConstant": "0.016",
+          "commandSubTopic": "command/motor_speed",
+          "motorNumber": "3",
+          "rotorDragCoefficient": "8.06428e-05",
+          "rollingMomentCoefficient": "1e-06",
+          "rotorVelocitySlowdownSim": "10",
+          "motorType": "velocity"
+        }
+      ],
+      "occurrences": [
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t12_models.tar.gz",
+          "Tools/simulation/gz/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/0/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/1/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/3/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/t10/x500-t10.tar.gz",
+          "models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r2/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r4/models/x500/model.sdf"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r5/models/x500/model.sdf"
+        ]
+      ]
+    }
+  },
+  "geometries": {
+    "87193b214ce0": {
+      "values": {
+        "CA_ROTOR0_PX": 0.12999999523162842,
+        "CA_ROTOR0_PY": 0.2199999988079071,
+        "CA_ROTOR0_KM": 0.05000000074505806,
+        "CA_ROTOR0_CT": 6.5,
+        "CA_ROTOR1_PX": -0.12999999523162842,
+        "CA_ROTOR1_PY": -0.20000000298023224,
+        "CA_ROTOR1_KM": 0.05000000074505806,
+        "CA_ROTOR1_CT": 6.5,
+        "CA_ROTOR2_PX": 0.12999999523162842,
+        "CA_ROTOR2_PY": -0.2199999988079071,
+        "CA_ROTOR2_KM": -0.05000000074505806,
+        "CA_ROTOR2_CT": 6.5,
+        "CA_ROTOR3_PX": -0.12999999523162842,
+        "CA_ROTOR3_PY": 0.20000000298023224,
+        "CA_ROTOR3_KM": -0.05000000074505806,
+        "CA_ROTOR3_CT": 6.5
+      },
+      "occurrences": [
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/reverse-release.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "held/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "drop/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "reject/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "late/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "before/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "final_torque20/drop_torque/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "thrust_v2/drop_thrust/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "thrust100/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "torque20/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "thrust20/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "position100/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "thrust100/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "torque20/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "thrust20/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "position100/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev05/hover/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/ground.tar.gz",
+          "ground/drop_thrust/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/hover.tar.gz",
+          "hover/hover/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/pre_review.tar.gz",
+          "hover/hover/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/reject.tar.gz",
+          "reject/reject/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/timeout.tar.gz",
+          "timeout/timeout/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage4_hover/yaw.tar.gz",
+          "yaw/yaw/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "actuator_limit/actuator_limit/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_position/drop_position/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_thrust/drop_thrust/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_thrust20/drop_thrust/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_torque/drop_torque/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_torque20/drop_torque/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "envelope/envelope/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_drop/drop_position/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_late/drop_position/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_reject/drop_position/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "held_thrust_authority/held_thrust_authority/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_hover/hover/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_reject/reject/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_timeout/timeout/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_yaw/yaw/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "limited/limited/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "reset_position/reset_position/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "saturation/saturation/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/0/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/1/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-fixture-pilot-1304.tar.gz",
+          "fixture-pilot/1304/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/t13/x500-short-loss-1303.tar.gz",
+          "short-loss/1303/3/ulog_params.json"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r2/ulog_params.json"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_/ulog_params.json"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r4/ulog_params.json"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r5/ulog_params.json"
+        ]
+      ]
+    }
+  },
+  "profiles": {
+    "0242a9883a45": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "bounded": {
+              "enabled": true,
+              "gain": 0.35
+            },
+            "enable_control_output": false,
+            "fixture": {
+              "arm_mass_kg": 0.0,
+              "body_mass_kg": 2.0643,
+              "desired_attitude_derivative_cutoff_hz": 3.0,
+              "expected_attitude_period_s": 0.01,
+              "expected_position_period_s": 0.02,
+              "has_placeholder": true,
+              "id": "paired_x500_t13",
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "maximum_period_s": 0.15,
+              "minimum_period_s": 0.001,
+              "parameter_set_sha256": "16e6247dee2db4f761d8cde680daeb82e442a2fd3cadfbf9280f8351e6aad192",
+              "watermark": "FIXTURE:paired_x500_t13:16e6247dee2d",
+              "wheelbase_m": 0.4921
+            },
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "input_match_tolerance_us": 60000,
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.89,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.32,
+                0.2,
+                -0.12
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "shadow": {
+              "attitude": {
+                "alpha": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "epsilon": [
+                  0.25,
+                  0.25,
+                  0.25
+                ]
+              },
+              "enabled": true,
+              "eso": {
+                "d": 5.0,
+                "w": 0.5
+              },
+              "input_timeout_ms": 150,
+              "match_tolerance_ms": 60,
+              "position": {
+                "alpha": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "epsilon": [
+                  0.5,
+                  0.5,
+                  0.5
+                ]
+              },
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ]
+            },
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1301.tar.gz",
+          "flights/1301/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1302.tar.gz",
+          "flights/1302/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1303.tar.gz",
+          "flights/1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1304.tar.gz",
+          "flights/1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/g5_v2_20261128/flights-1305.tar.gz",
+          "flights/1305/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1303.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/development-diagnostic-1304.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1303.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/diagnostic-1304.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1301/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/interrupted-formal.tar.gz",
+          "t13/flights/1302/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1301.tar.gz",
+          "1301/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1302.tar.gz",
+          "1302/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1303.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1304.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t13-1305.tar.gz",
+          "1305/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r2/profile.yaml"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_/profile.yaml"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r4/profile.yaml"
+        ],
+        [
+          "docs/evidence/torque_unload_20261128/flights.tar.gz",
+          "audited_r5/profile.yaml"
+        ]
+      ]
+    },
+    "39e739d6f42c": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "enable_control_output": false,
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.734,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.002,
+                0.002,
+                0.003
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage2/x500-stage2.tar.gz",
+          "limited/profile.yaml"
+        ]
+      ]
+    },
+    "41d0fe254d64": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 100.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage2/x500-stage2.tar.gz",
+          "drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage2/x500-stage2.tar.gz",
+          "actuator_limit/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "held/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "drop/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "reject/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "late/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/t12-recovery.tar.gz",
+          "before/profile.yaml"
+        ]
+      ]
+    },
+    "a1b967960110": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "bounded": {
+              "enabled": true,
+              "gain": 0.35
+            },
+            "enable_control_output": false,
+            "fixture": {
+              "arm_mass_kg": 0.0,
+              "body_mass_kg": 2.0643,
+              "desired_attitude_derivative_cutoff_hz": 3.0,
+              "expected_attitude_period_s": 0.01,
+              "expected_position_period_s": 0.02,
+              "has_placeholder": true,
+              "id": "paired_x500_t13",
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "maximum_period_s": 0.15,
+              "minimum_period_s": 0.001,
+              "parameter_set_sha256": "f2146b3ef3d96c5554b7dcc68d46439330a23f4a86a6df180624a1e05036e027",
+              "watermark": "FIXTURE:paired_x500_t13:f2146b3ef3d9",
+              "wheelbase_m": 0.4921
+            },
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.89,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.32,
+                0.2,
+                -0.12
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "shadow": {
+              "attitude": {
+                "alpha": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "epsilon": [
+                  0.25,
+                  0.25,
+                  0.25
+                ]
+              },
+              "enabled": true,
+              "eso": {
+                "d": 5.0,
+                "w": 0.5
+              },
+              "input_timeout_ms": 150,
+              "match_tolerance_ms": 60,
+              "position": {
+                "alpha": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "epsilon": [
+                  0.5,
+                  0.5,
+                  0.5
+                ]
+              },
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ]
+            },
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/before_firmware_change.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/qualified.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage3/reverse-release.tar.gz",
+          "1304/0/profile.yaml"
+        ]
+      ]
+    },
+    "899074849a16": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 100.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "input_match_tolerance_us": 60000,
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "event_thrust100/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "final_thrust100/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "pilot_thrust/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "thrust_v2/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "thrust100/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "position100/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "thrust100/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "position100/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/ground.tar.gz",
+          "ground/drop_thrust/profile.yaml"
+        ]
+      ]
+    },
+    "5afffadac5f7": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 20.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "input_match_tolerance_us": 60000,
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "final_torque20/drop_torque/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "torque20/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/pre_review.tar.gz",
+          "thrust20/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "torque20/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4/x500-stage4.tar.gz",
+          "thrust20/profile.yaml"
+        ]
+      ]
+    },
+    "f8c0f7ccc89a": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 20,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "input_match_tolerance_us": 60000,
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage4/development-runs.tar.gz",
+          "torque_status20/drop_torque/profile.yaml"
+        ]
+      ]
+    },
+    "a9ff509408b2": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "enable_control_output": false,
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "input_match_tolerance_us": 60000,
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.89,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "hover_handover": {
+              "enabled": true
+            },
+            "mode": 0,
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev01/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev02/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev03/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev04/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/development.tar.gz",
+          "hover_dev05/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/hover.tar.gz",
+          "hover/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/pre_review.tar.gz",
+          "hover/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/reject.tar.gz",
+          "reject/reject/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/timeout.tar.gz",
+          "timeout/timeout/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage4_hover/yaw.tar.gz",
+          "yaw/yaw/profile.yaml"
+        ]
+      ]
+    },
+    "769da533bc83": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 100.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "fixture": {
+              "has_placeholder": true,
+              "id": "sitl_x500_v1",
+              "parameter_set_sha256": "42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de",
+              "watermark": "FIXTURE:sitl_x500_v1:42f828ab4137",
+              "body_mass_kg": 2.0643,
+              "arm_mass_kg": 0.0,
+              "wheelbase_m": 0.4921,
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "expected_position_period_s": 0.02,
+              "expected_attitude_period_s": 0.01,
+              "minimum_period_s": 0.001,
+              "maximum_period_s": 0.15,
+              "desired_attitude_derivative_cutoff_hz": 3.0
+            },
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "input_match_tolerance_us": 60000,
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "actuator_limit/actuator_limit/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_position/drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_thrust/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_torque/drop_torque/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "envelope/envelope/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_drop/drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_late/drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "handover_reject/drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "held_thrust_authority/held_thrust_authority/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "reset_position/reset_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "saturation/saturation/profile.yaml"
+        ]
+      ]
+    },
+    "606f683181fe": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 20.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "fixture": {
+              "has_placeholder": true,
+              "id": "sitl_x500_v1",
+              "parameter_set_sha256": "3b82d3c3f25268b0c3f4e6bf1481b3288a95bf61bf818c95c6f718121b99b9c6",
+              "watermark": "FIXTURE:sitl_x500_v1:3b82d3c3f252",
+              "body_mass_kg": 2.0643,
+              "arm_mass_kg": 0.0,
+              "wheelbase_m": 0.4921,
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "expected_position_period_s": 0.02,
+              "expected_attitude_period_s": 0.01,
+              "minimum_period_s": 0.001,
+              "maximum_period_s": 0.15,
+              "desired_attitude_derivative_cutoff_hz": 3.0
+            },
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "input_match_tolerance_us": 60000,
+              "clip_duration_ms": 500,
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_thrust20/drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "drop_torque20/drop_torque/profile.yaml"
+        ]
+      ]
+    },
+    "735cb7de661e": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "enable_control_output": false,
+            "fixture": {
+              "arm_mass_kg": 0.0,
+              "body_mass_kg": 2.0643,
+              "desired_attitude_derivative_cutoff_hz": 3.0,
+              "expected_attitude_period_s": 0.01,
+              "expected_position_period_s": 0.02,
+              "has_placeholder": true,
+              "id": "sitl_x500_hover",
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "maximum_period_s": 0.15,
+              "minimum_period_s": 0.001,
+              "parameter_set_sha256": "0938039a14c89839d7a108a029a1502f9af6ed8bc01bcd5ba2cb34382024525d",
+              "watermark": "FIXTURE:sitl_x500_hover:0938039a14c8",
+              "wheelbase_m": 0.4921
+            },
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "input_match_tolerance_us": 60000,
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.89,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "hover_handover": {
+              "enabled": true
+            },
+            "mode": 0,
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_hover/hover/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_reject/reject/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_timeout/timeout/profile.yaml"
+        ],
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "hover_yaw/yaw/profile.yaml"
+        ]
+      ]
+    },
+    "a47da14582fa": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "enable_control_output": false,
+            "fixture": {
+              "arm_mass_kg": 0.0,
+              "body_mass_kg": 2.0643,
+              "desired_attitude_derivative_cutoff_hz": 3.0,
+              "expected_attitude_period_s": 0.01,
+              "expected_position_period_s": 0.02,
+              "has_placeholder": true,
+              "id": "sitl_x500_limited",
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "maximum_period_s": 0.15,
+              "minimum_period_s": 0.001,
+              "parameter_set_sha256": "3a796a730e6547103c9db9f57dc8a41e237eeae448c4114fbf64a72b3e129d71",
+              "watermark": "FIXTURE:sitl_x500_limited:3a796a730e65",
+              "wheelbase_m": 0.4921
+            },
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "clip_duration_ms": 500,
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "input_match_tolerance_us": 60000,
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.734,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.002,
+                0.002,
+                0.003
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/stage6/t12.tar.gz",
+          "limited/limited/profile.yaml"
+        ]
+      ]
+    },
+    "a829eeaae831": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "mode": 0,
+            "enable_control_output": false,
+            "use_sim_time": true,
+            "allow_placeholder_in_sitl": true,
+            "status_rate_hz": 100.0,
+            "state_timeout_ms": 800,
+            "allocator_timeout_ms": 350,
+            "simulation_clock_timeout_ms": 800,
+            "full_control": {
+              "mass_kg": 2.0643,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "thrust_limit": 0.89,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "thrust_rate_per_s": 1.6,
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "maximum_period_s": 0.15,
+              "derivative_cutoff_hz": 3.0,
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "hover_time_s": 4.0,
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25,
+              "maneuver_time_s": 5.0,
+              "position": {
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ]
+              },
+              "attitude": {
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ]
+              }
+            }
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "actuator_limit/profile.yaml"
+        ],
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "drop_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "drop_thrust/profile.yaml"
+        ],
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "envelope/profile.yaml"
+        ],
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "reset_position/profile.yaml"
+        ],
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "saturation/profile.yaml"
+        ]
+      ]
+    },
+    "e33934aa77a9": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "enable_control_output": false,
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.734,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.002,
+                0.002,
+                0.003
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.35,
+                0.0,
+                0.0
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/t12/x500-dds.tar.gz",
+          "limited/profile.yaml"
+        ]
+      ]
+    },
+    "ffc240df9f7f": {
+      "values": {
+        "pregme_control": {
+          "ros__parameters": {
+            "allocator_timeout_ms": 350,
+            "allow_placeholder_in_sitl": true,
+            "bounded": {
+              "enabled": true,
+              "gain": 0.35
+            },
+            "enable_control_output": false,
+            "fixture": {
+              "arm_mass_kg": 0.0,
+              "body_mass_kg": 2.0643,
+              "desired_attitude_derivative_cutoff_hz": 3.0,
+              "expected_attitude_period_s": 0.01,
+              "expected_position_period_s": 0.02,
+              "has_placeholder": true,
+              "id": "paired_x500_t13",
+              "inertia_xx_kg_m2": 0.0239,
+              "inertia_yy_kg_m2": 0.0238,
+              "inertia_zz_kg_m2": 0.044,
+              "maximum_period_s": 0.15,
+              "minimum_period_s": 0.001,
+              "parameter_set_sha256": "9cd3bfb7ba471b9989ccd7923daae4f89bf5819cade58917d425ea6f99255275",
+              "watermark": "FIXTURE:paired_x500_t13:9cd3bfb7ba47",
+              "wheelbase_m": 0.4921
+            },
+            "full_control": {
+              "attitude": {
+                "gain": [
+                  7.0,
+                  7.0,
+                  5.0
+                ],
+                "l": [
+                  0.5,
+                  0.5,
+                  0.5
+                ],
+                "lambda": [
+                  6.0,
+                  6.0,
+                  4.0
+                ],
+                "rho_inf": [
+                  0.1,
+                  0.1,
+                  0.1
+                ]
+              },
+              "derivative_cutoff_hz": 3.0,
+              "hover_time_s": 4.0,
+              "inertia_diagonal_kg_m2": [
+                0.0239,
+                0.0238,
+                0.044
+              ],
+              "maneuver_time_s": 5.0,
+              "mass_kg": 2.0643,
+              "maximum_period_s": 0.15,
+              "position": {
+                "gain": [
+                  1.4,
+                  1.4,
+                  3.0
+                ],
+                "l": [
+                  0.4,
+                  0.4,
+                  0.4
+                ],
+                "lambda": [
+                  1.8,
+                  1.8,
+                  3.0
+                ],
+                "rho_inf": [
+                  0.22,
+                  0.22,
+                  0.22
+                ]
+              },
+              "takeoff_height_m": 1.0,
+              "takeoff_time_s": 6.0,
+              "thrust_limit": 0.89,
+              "thrust_n_per_unit": 27.8,
+              "thrust_rate_per_s": 1.6,
+              "torque_limit": [
+                0.06,
+                0.06,
+                0.035
+              ],
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ],
+              "torque_rate_per_s": [
+                3.0,
+                3.0,
+                1.0
+              ],
+              "translation_ned_m": [
+                0.32,
+                0.2,
+                -0.12
+              ],
+              "yaw_change_rad": 0.25
+            },
+            "mode": 0,
+            "shadow": {
+              "attitude": {
+                "alpha": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "epsilon": [
+                  0.25,
+                  0.25,
+                  0.25
+                ]
+              },
+              "enabled": true,
+              "eso": {
+                "d": 5.0,
+                "w": 0.5
+              },
+              "input_timeout_ms": 150,
+              "match_tolerance_ms": 60,
+              "position": {
+                "alpha": [
+                  0.1,
+                  0.1,
+                  0.1
+                ],
+                "epsilon": [
+                  0.5,
+                  0.5,
+                  0.5
+                ]
+              },
+              "thrust_n_per_unit": 27.8,
+              "torque_nm_per_unit": [
+                5.5,
+                5.5,
+                0.72
+              ]
+            },
+            "simulation_clock_timeout_ms": 800,
+            "state_timeout_ms": 800,
+            "status_rate_hz": 100.0,
+            "use_sim_time": true
+          }
+        }
+      },
+      "occurrences": [
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1301.tar.gz",
+          "1301/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1302.tar.gz",
+          "1302/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1303.tar.gz",
+          "1303/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1304.tar.gz",
+          "1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/0/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/1/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/2/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-1305.tar.gz",
+          "1305/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-fixture-pilot-1304.tar.gz",
+          "fixture-pilot/1304/3/profile.yaml"
+        ],
+        [
+          "docs/evidence/t13/x500-short-loss-1303.tar.gz",
+          "short-loss/1303/3/profile.yaml"
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(pregme_wrench_audit)
+find_package(gz-sim8 REQUIRED)
+add_library(pregme_wrench_audit SHARED wrench_audit.cpp)
+target_compile_features(pregme_wrench_audit PRIVATE cxx_std_17)
+target_link_libraries(pregme_wrench_audit PRIVATE gz-sim8::gz-sim8)
+target_compile_options(pregme_wrench_audit PRIVATE -Wall -Wextra -Wpedantic)

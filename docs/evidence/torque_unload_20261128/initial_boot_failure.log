@@ -1,0 +1,13 @@
+
+______  __   __    ___ 
+| ___ \ \ \ / /   /   |
+| |_/ /  \ V /   / /| |
+|  __/   /   \  / /_| |
+| |     / /^\ \ \___  |
+\_|     \/   \/     |_/
+
+px4 starting.
+
+INFO  [px4] startup script: /bin/sh etc/init.d-posix/rcS 0
+etc/init.d-posix/rcS: 11: .: px4-alias.sh: not found
+ERROR [px4] Startup script returned with return value: 512

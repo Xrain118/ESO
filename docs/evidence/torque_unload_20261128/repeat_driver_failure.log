@@ -1,0 +1,11 @@
+Starting seed 1302 mode 3
+Traceback (most recent call last):
+  File "/home/ubuntu/ESO-simple-quadcopter/tools/record_x500_t13.py", line 267, in <module>
+    main()
+  File "/home/ubuntu/ESO-simple-quadcopter/tools/record_x500_t13.py", line 252, in main
+    run(
+  File "/home/ubuntu/ESO-simple-quadcopter/tools/record_x500_t13.py", line 72, in run
+    directory.mkdir(parents=True)
+  File "/usr/lib/python3.10/pathlib.py", line 1175, in mkdir
+    self._accessor.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/home/ubuntu/ESO-simple-quadcopter/log/torque_unload/audited_/1302/3'
