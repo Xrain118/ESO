@@ -1,0 +1,10 @@
+uint64 timestamp
+uint64 timestamp_sample
+uint64 session
+float32[3] native_torque
+float32 native_thrust_z
+float32[3] final_torque
+float32 final_thrust_z
+float32 blend
+bool eligible
+bool accepting
