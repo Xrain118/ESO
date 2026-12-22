@@ -63,6 +63,21 @@
 namespace pregme_control
 {
 
+// Versioned names follow PX4 generate_topic_name(). Reject stale CMake caches.
+#ifdef PREGME_V118_READONLY
+static_assert(px4_msgs::msg::VehicleLocalPosition::MESSAGE_VERSION == 1 &&
+  px4_msgs::msg::VehicleStatus::MESSAGE_VERSION == 4);
+constexpr auto kLocalPosition = "/fmu/out/vehicle_local_position_v1";
+constexpr auto kVehicleStatus = "/fmu/out/vehicle_status_v4";
+constexpr std::int64_t kNativeStatusTimeoutNs = 750000000;  // 2 Hz Commander + jitter
+#else
+static_assert(px4_msgs::msg::VehicleLocalPosition::MESSAGE_VERSION == 0 &&
+  px4_msgs::msg::VehicleStatus::MESSAGE_VERSION == 1);
+constexpr auto kLocalPosition = "/fmu/out/vehicle_local_position";
+constexpr auto kVehicleStatus = "/fmu/out/vehicle_status_v1";
+constexpr std::int64_t kNativeStatusTimeoutNs = 0;  // inherit state_timeout
+#endif
+
 class PregmeControlNode final : public rclcpp::Node
 {
 public:
@@ -83,6 +98,17 @@ public:
     requested_mode_.store(config_.mode);
     enable_control_output_.store(config_.enable_control_output);
     use_sim_time_ = get_parameter("use_sim_time").as_bool();
+    if (config_.local_position_topic != kLocalPosition || config_.vehicle_status_topic != kVehicleStatus) {
+      throw std::invalid_argument("PX4 topic versions do not match the compiled px4_msgs");
+    }
+#ifdef PREGME_V118_READONLY
+    if (config_.mode != 0 || config_.enable_control_output || config_.allow_placeholder_in_sitl ||
+      config_.has_placeholder || use_sim_time_)
+    {
+      throw std::invalid_argument("PX4 v1.18 C1 requires read-only mode 0 without SITL overrides");
+    }
+    RCLCPP_INFO(get_logger(), "PX4 v1.18 C1 read-only, control publishers disabled");
+#endif
     declare_shadow_parameters();
     bounded_enabled_ = declare_parameter<bool>("bounded.enabled", false);
     bounded_gain_ = declare_parameter<double>("bounded.gain", 0.35);
@@ -96,6 +122,11 @@ public:
         "/fmu/in/pregme_correction", 1);
     }
     const auto full_config = declare_full_control_parameters();
+#ifdef PREGME_V118_READONLY
+    if (full_config.mass_kg != 0.0) {
+      throw std::invalid_argument("PX4 v1.18 C1 does not accept an active controller profile");
+    }
+#endif
     full_ready_ = pregme::algorithm_ready(full_config);
     if (full_ready_) {
       controller_.emplace(full_config);
@@ -149,13 +180,12 @@ public:
     status_message_.fixture_id = config_.fixture_id;
     status_message_.parameter_set_sha256 = config_.parameter_set_sha256;
     status_message_.fixture_watermark = config_.fixture_watermark;
-    // 安全门配置：基础状态/参考/原生控制通道共用 state_timeout；
-    // 只有控制分配器状态使用独立的 allocator_timeout。毫秒在这里转成纳秒。
+    // v1.18 只读模式单独适配 Commander 的 500 ms 稳态发布周期。
     gate_ = pregme::SafetyGate(pregme::SafetyConfig{
         config_.state_timeout_ms * 1000000LL,
         config_.allocator_timeout_ms * 1000000LL,
         config_.state_timeout_ms * 1000000LL,
-        config_.state_timeout_ms * 1000000LL});
+        config_.state_timeout_ms * 1000000LL, kNativeStatusTimeoutNs});
 
     // 参数回调负责运行期热更新（只允许 mode 与 enable_control_output）。
     // 必须在创建订阅之前安装，确保任何后续参数变更都经过安全校验。
@@ -193,6 +223,7 @@ public:
       diagnostics_sensor_combined_topic_, sensor_qos,
       std::bind(&PregmeControlNode::on_sensor_combined, this, std::placeholders::_1));
 
+#ifndef PREGME_V118_READONLY
     control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
       "/fmu/out/vehicle_control_mode", sensor_qos,
       [this](const px4_msgs::msg::VehicleControlMode & message) {
@@ -221,6 +252,7 @@ public:
         landed_ = message.landed && !message.freefall;
       });
 
+#endif
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
     hover_pub_ = create_publisher<eso_interfaces::msg::HoverHandover>("/eso/pregme/hover_handover", 10);
     pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
@@ -231,6 +263,7 @@ public:
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
 
+#ifndef PREGME_V118_READONLY
     land_request_pub_ = create_publisher<px4_msgs::msg::VehicleCommand>("/fmu/in/vehicle_command", 10);
     offboard_mode_pub_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
       "/fmu/in/offboard_control_mode", 10);
@@ -239,6 +272,7 @@ public:
     torque_pub_ = create_publisher<px4_msgs::msg::VehicleTorqueSetpoint>(
       "/fmu/in/vehicle_torque_setpoint", 10);
 
+#endif
     // The timer is a safety watchdog. Full-control samples are consumed in the gyro callback.
     // status_rate_hz only throttles diagnostics, independently of simulator speed.
     timer_ = create_wall_timer(
@@ -323,11 +357,11 @@ private:
     declare_parameter<double>("fixture.maximum_period_s", 0.0);
     declare_parameter<double>("fixture.desired_attitude_derivative_cutoff_hz", 0.0);
     // PX4 话题契约：默认值即冻结的接口约定，不允许在运行期修改。
-    declare_parameter<std::string>("topics.local_position", "/fmu/out/vehicle_local_position");
+    declare_parameter<std::string>("topics.local_position", kLocalPosition);
     declare_parameter<std::string>("topics.attitude", "/fmu/out/vehicle_attitude");
     declare_parameter<std::string>(
       "topics.angular_velocity", "/fmu/out/vehicle_angular_velocity");
-    declare_parameter<std::string>("topics.vehicle_status", "/fmu/out/vehicle_status_v1");
+    declare_parameter<std::string>("topics.vehicle_status", kVehicleStatus);
     declare_parameter<std::string>(
       "topics.allocator_status", "/fmu/out/control_allocator_status");
     declare_parameter<std::string>(
@@ -550,6 +584,12 @@ private:
       }
     }
 
+#ifdef PREGME_V118_READONLY
+    if (mode != 0 || enable) {
+      result.reason = "PX4 v1.18 C1 is read-only";
+      return result;
+    }
+#endif
     // 全部校验通过后一次性提交到原子变量。
     if (mode != requested_mode_.load()) {
       if (shadow_) {
@@ -904,6 +944,10 @@ private:
     unallocated_torque_ = unallocated_torque;
     allocator_finite_ = finite3(unallocated_thrust) && finite3(unallocated_torque);
     allocator_hardware_valid_ = allocator_finite_ && message->handled_motor_failure_mask == 0U;
+#ifdef PREGME_V118_READONLY
+    allocator_hardware_valid_ = allocator_hardware_valid_ && message->motor_stop_mask == 0U &&
+      !message->actuator_group_preflight_check_active;
+#endif
     allocator_status_valid_ = allocator_hardware_valid_ && message->torque_setpoint_achieved &&
       message->thrust_setpoint_achieved;
     constexpr float residual_limit = 0.05F;
