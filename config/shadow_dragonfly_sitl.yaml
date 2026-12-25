@@ -1,0 +1,10 @@
+# 仅适用于 DF_EN=1、CA_METHOD=3 的仿真分配器，要求仿真时钟。
+pregme_control:
+  ros__parameters:
+    mode: 1
+    enable_control_output: false
+    use_sim_time: true
+    allow_placeholder_in_sitl: false
+    shadow:
+      profile: dragonfly_sitl_frd_v1
+      parameter_set_sha256: 627979178f58992970dd8ee580814d0e71bc28a7838cbfeaeb3008671c9961ab

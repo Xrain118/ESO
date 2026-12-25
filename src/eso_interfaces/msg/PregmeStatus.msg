@@ -33,6 +33,13 @@ uint32 FAULT_NOT_ARMED = 131072
 uint32 FAULT_NOT_OFFBOARD = 262144
 uint32 FAULT_FAILSAFE = 524288
 uint32 FAULT_REENTRY_REQUIRED = 1048576
+uint32 FAULT_CONTROL_COMPUTATION = 2097152
+uint32 FAULT_SUSTAINED_CONTROL_CLIPPING = 4194304
+uint32 FAULT_ATTITUDE_ENVELOPE = 8388608
+uint32 FAULT_TORQUE_SOLVE = 16777216
+uint32 FAULT_GROUND_ADMISSION = 67108864
+uint32 FAULT_OBSERVER_TIMING=134217728
+uint32 FAULT_SUSTAINED_ALLOCATION_RESIDUAL = 33554432
 
 uint64 timestamp
 uint64 timestamp_sample
@@ -72,3 +79,34 @@ float32[3] native_thrust_setpoint_frd
 float32[3] native_torque_setpoint_frd
 float32[3] thrust_setpoint_frd
 float32[3] torque_setpoint_frd
+bool offboard_preparing
+float32[3] position_envelope_margin_m
+float32[3] attitude_envelope_margin
+float32[3] thrust_demand_ned_n
+float32[3] torque_demand_frd_nm
+float32[3] unallocated_thrust_frd
+float32[3] unallocated_torque_frd
+
+# Observer estimates for modes 1 and 2. Physical scales are identified by fixture_watermark.
+float32[3] position_eso_h_v_ned_m_s
+float32[3] position_eso_innovation_ned_m_s
+float32[3] position_eso_disturbance_hat_ned_m_s2
+uint8 position_eso_status
+uint64 position_eso_timestamp_sample
+float64 position_eso_dt_s
+
+float32[3] attitude_eso_h_omega_frd_rad_s
+float32[3] attitude_eso_innovation_frd_rad_s
+float32[3] attitude_eso_disturbance_hat_frd_rad_s2
+uint8 attitude_eso_status
+uint64 attitude_eso_timestamp_sample
+float64 attitude_eso_dt_s
+
+uint32 eso_update_count
+uint32 eso_fault_count
+uint64 shadow_status_interval_ns
+
+# PX4 samples matched to the latest valid observer updates, in microseconds.
+uint64 position_eso_thrust_timestamp_sample
+uint64 position_eso_attitude_timestamp_sample
+uint64 attitude_eso_torque_timestamp_sample

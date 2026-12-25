@@ -36,6 +36,13 @@ enum Fault : std::uint32_t {
   FaultNotOffboard = 1U << 18,
   FaultFailsafe = 1U << 19,
   FaultReentryRequired = 1U << 20,
+  FaultControlComputation = 1U << 21,
+  FaultSustainedControlClipping = 1U << 22,
+  FaultAttitudeEnvelope = 1U << 23,
+  FaultTorqueSolve = 1U << 24,
+  FaultGroundAdmission = 1U << 26,
+  FaultObserverTiming = 1U << 27,
+  FaultSustainedAllocationResidual = 1U << 25,
 };
 
 enum ResetReason : std::uint32_t {
@@ -76,8 +83,7 @@ struct ControlOutput {
   bool valid{false};
 };
 
-// The paper equations are intentionally not approximated here. This turns true only
-// after formula traceability and golden-vector validation are implemented.
+// 观测与只读候选不授予飞行输出。Dragonfly 实际分配反馈和仲裁尚未验收。
 constexpr bool algorithm_ready() noexcept {return false;}
 
 }  // namespace pregme

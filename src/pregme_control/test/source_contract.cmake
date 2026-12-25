@@ -1,6 +1,8 @@
 file(GLOB_RECURSE PRODUCTION_SOURCES
   "${SOURCE_ROOT}/src/*.cpp"
-  "${SOURCE_ROOT}/include/*.hpp")
+  "${SOURCE_ROOT}/include/*.hpp"
+  "${SOURCE_ROOT}/../pregme_core/src/*.cpp"
+  "${SOURCE_ROOT}/../pregme_core/include/*.hpp")
 set(SOURCE_TEXT "")
 foreach(SOURCE IN LISTS PRODUCTION_SOURCES)
   file(READ "${SOURCE}" CONTENT)

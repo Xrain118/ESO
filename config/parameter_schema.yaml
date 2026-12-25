@@ -1,4 +1,4 @@
-schema_version: 2
+schema_version: 3
 
 runtime:
   mode:
@@ -107,3 +107,14 @@ topics:
     - reference
     - native_thrust
     - native_torque
+
+shadow:
+  mutable: false
+  profile:
+    type: string
+    allowed: [none, dragonfly_sitl_frd_v1]
+    default: none
+  parameter_set_sha256:
+    type: string
+    format: lowercase_sha256_or_none
+    default: none

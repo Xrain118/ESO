@@ -1,5 +1,11 @@
 # ESO 与 PX4 接口契约
 
+## 版本范围
+
+下表沿用 Dragonfly 仿真基线 PX4 v1.16.2。机载分支 `f744eb5` 的 PX4 v1.18.0 C1 将位置和飞行状态分别替换为 `/fmu/out/vehicle_local_position_v1` 与 `/fmu/out/vehicle_status_v4`。另外六路名称相同，`ControlAllocatorStatus` 还需检查 `motor_stop_mask` 和 `actuator_group_preflight_check_active`。八份消息定义必须整套匹配。C1 只运行模式 0，编译时去掉全部飞控输入发布器。以下主动输出条目描述未来允许的边界。
+
+模式 0 检查五路基本输入，额外三路有效位单独回显。指定 Dragonfly 仿真配置的影子模式要求八路全有效。飞行状态的独立 750 ms 超时仅适用于 v1.18 C1 模式 0 和 v1.16.2 指定模型的模式 1。位置、姿态、角速度、参考和原生设定值默认 200 ms，分配状态 250 ms。影子时钟随位置样本配对，重复的仿真时刻不延长有效期。[版本和回放](dragonfly_migration.md)记录限制及依据。
+
 ## 输入
 
 | PX4 主题 | 用途 | 必要检查 |

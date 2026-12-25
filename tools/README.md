@@ -27,3 +27,22 @@ T06 合成闭环的两份 1601 样本时序和图形在测试临时目录内重�
 PYTHONNOUSERSITE=1 /usr/bin/python3 -m tools.pregme_reference.generate_closed_loop_vectors
 PYTHONNOUSERSITE=1 /usr/bin/python3 -m tools.pregme_reference.plot_reproduction
 ```
+
+## Dragonfly 专用离线检查
+
+[分配校验脚本](verify_dragonfly_allocation.py)从理想力矩平衡和桌面倾转片段出发，比较伪逆解、静态限幅与六维残差。运行 `python3 tools/verify_dragonfly_allocation.py --case all`，符号和算例见[控制分配推导](../docs/dragonfly_allocation.md)。
+
+[影子回放工具](replay_dragonfly_ulog.py)需要 pyulog、系统 NumPy、PyYAML 和[根目录说明](../README.md)中的 v1.16.2 安装空间。它在本机回环、域 151 创建独立节点，仅读取八种 PX4 数据集与日志元数据，按原发布时间生成测试时钟。不向飞控发送指令，发现额外节点或控制发布者时终止。请使用空闲测试域，不要同时打开另一个该域的回放。
+
+```bash
+cd /home/ubuntu/ESO
+source /opt/ros/humble/setup.bash
+source /home/ubuntu/px4_ros2_ws/install/setup.bash
+source install/local_setup.bash
+export PYTHONNOUSERSITE=1
+u=../Dragonfly/log/drawing_native_acceptance_20261009_2/px4/log/2026-10-09/12_29_48.ulg
+python3 tools/replay_dragonfly_ulog.py "$u" --start-s 72.232 --duration-s 8
+python3 tools/replay_dragonfly_ulog.py "$u" --start-s 0 --duration-s 152.464
+```
+
+仅接受指定 v1.16.2 SITL 提交和匹配的模型参数。输出记录输入数量、双路累计积分、首个有效状态前后的无效帧、连续有效区间、调度延迟及控制输出计数。在观测区间内没有任何有效帧或任一路未积分时脚本返回非零。中途失效需要结合 `invalid_after_first_valid` 和故障计数独立判读。ULog 可能经过降采样，各主题顺序由回放重建，结果不能代表实际 DDS 时延。

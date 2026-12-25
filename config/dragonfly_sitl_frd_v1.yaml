@@ -1,0 +1,19 @@
+# Dragonfly drawing_native_acceptance_20261009_2，原生 PX4 仿真模型。
+# 只供模式 1 影子观测。禁止用于桌面原版分配器、HIL 或实机。
+profile: dragonfly_sitl_frd_v1
+px4_parameters_sha256: 29174d38c8205d080ffaa681653b9662f10d5699ea63178b7b30839d29ab577b
+DF_MASS: 5.415
+DF_ACC: 19.62
+DF_RATE: 26.666666666666668
+# 原始 DF_I* 为 FLU 质心惯量，加载时转换为 FRD。
+DF_IXX: 0.6213697632519137
+DF_IYY: 0.5968909537340759
+DF_IZZ: 0.6286599555266905
+DF_IXY: -6.505213034913027e-17
+DF_IXZ: 0.010449667230747067
+DF_IYZ: -3.9898639947466563e-17
+# 从四旋翼影子测试继承的观测窗口，仅供联调，非飞行判据。
+minimum_period_s: 0.001
+maximum_period_s: 0.15
+match_tolerance_ms: 60
+input_timeout_ms: 150

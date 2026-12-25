@@ -43,8 +43,14 @@ SafetyDecision SafetyGate::evaluate(
   {
     decision.fault_flags |= FaultAngularVelocity;
   }
+  auto status_timeout = config_.state_timeout_ns;
+  if (decision.requested_mode == Mode::Native && config_.native_vehicle_status_timeout_ns > 0) {
+    status_timeout = config_.native_vehicle_status_timeout_ns;
+  } else if (decision.requested_mode == Mode::Shadow && config_.shadow_vehicle_status_timeout_ns > 0) {
+    status_timeout = config_.shadow_vehicle_status_timeout_ns;
+  }
   if (!inputs.vehicle_status_valid ||
-    !fresh(inputs.now_ns, inputs.vehicle_status_received_ns, config_.state_timeout_ns))
+    !fresh(inputs.now_ns, inputs.vehicle_status_received_ns, status_timeout))
   {
     decision.fault_flags |= FaultVehicleStatus;
   }

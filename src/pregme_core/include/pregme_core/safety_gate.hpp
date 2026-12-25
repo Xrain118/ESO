@@ -43,6 +43,10 @@ struct SafetyConfig {
   std::int64_t allocator_timeout_ns{250000000};
   std::int64_t reference_timeout_ns{200000000};
   std::int64_t native_control_timeout_ns{200000000};
+  // 只对模式 0 的 VehicleStatus 生效，零表示继承通用超时。
+  std::int64_t native_vehicle_status_timeout_ns{0};
+  // 只有明确选用只读仿真模型的模式 1 需要单独处理低频飞行状态。
+  std::int64_t shadow_vehicle_status_timeout_ns{0};
 };
 
 struct SafetyDecision {

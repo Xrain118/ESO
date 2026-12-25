@@ -62,6 +62,21 @@ def main():
     }
     require(onboard["topics"] == expected_topics, "onboard PX4 topic contract drifted")
 
+    readonly = load_yaml(root / "config/px4_v118_readonly.yaml")["pregme_control"]["ros__parameters"]
+    require(readonly["mode"] == 0 and not any(readonly[key] for key in (
+        "enable_control_output", "use_sim_time", "allow_placeholder_in_sitl")), "unsafe C1 config")
+    require(readonly["topics"] == dict(expected_topics,
+            local_position="/fmu/out/vehicle_local_position_v1",
+            vehicle_status="/fmu/out/vehicle_status_v4"), "C1 input topic mismatch")
+    shadow = load_yaml(root / "config/shadow_dragonfly_sitl.yaml")["pregme_control"]["ros__parameters"]
+    require(shadow["mode"] == 1 and shadow["use_sim_time"] and not shadow["enable_control_output"]
+            and not shadow["allow_placeholder_in_sitl"], "unsafe shadow profile")
+    model = root / "config/dragonfly_sitl_frd_v1.yaml"
+    require(load_yaml(model)["profile"] == shadow["shadow"]["profile"] == model.stem,
+            "unexpected simulation profile")
+    expected = hashlib.sha256(model.read_bytes() + (root / "config/paper_default.yaml").read_bytes())
+    require(shadow["shadow"]["parameter_set_sha256"] == expected.hexdigest(), "stale model digest")
+
     paper = load_yaml(root / "config/paper_default.yaml")
     require(paper["paper"]["formulas_frozen"] is True, "M1 formulas must be frozen")
     require(paper["paper"]["params_complete"] is True, "reported paper parameters must be marked complete")
@@ -126,6 +141,13 @@ def main():
         "FaultNotArmed": "FAULT_NOT_ARMED",
         "FaultNotOffboard": "FAULT_NOT_OFFBOARD",
         "FaultFailsafe": "FAULT_FAILSAFE",
+        "FaultControlComputation": "FAULT_CONTROL_COMPUTATION",
+        "FaultSustainedControlClipping": "FAULT_SUSTAINED_CONTROL_CLIPPING",
+        "FaultAttitudeEnvelope": "FAULT_ATTITUDE_ENVELOPE",
+        "FaultTorqueSolve": "FAULT_TORQUE_SOLVE",
+        "FaultSustainedAllocationResidual": "FAULT_SUSTAINED_ALLOCATION_RESIDUAL",
+        "FaultGroundAdmission": "FAULT_GROUND_ADMISSION",
+        "FaultObserverTiming": "FAULT_OBSERVER_TIMING",
         "FaultReentryRequired": "FAULT_REENTRY_REQUIRED",
     }
     require(set(core_faults) == set(name_map), "unexpected core fault enum set")

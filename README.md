@@ -18,28 +18,59 @@ Gazebo、URDF/Xacro、PX4 SITL、仿真场景和仿真验收位于 `/home/ubuntu
 
 生产控制只允许发布 PX4 合力和力矩设定值。ESO 不创建 `actuator_motors` 或 `actuator_servos` 发布者，六电机六倾转分配继续由 PX4 的 `ControlAllocationDragonfly` 完成。
 
-## 当前实现状态
+## 版本和运行边界
 
-M0 基线和 M1 公式/接口已经冻结：论文式 (1)～(24)、勘误、字段级缺参、PX4 八路输入、时间戳/重置语义、参数热更新和占位参数门禁均有可执行契约。PreGME 数学控制律仍未实现，`pregme::algorithm_ready()` 保持 `false`，`enable_control_output` 默认保持 `false`。原生模式和影子模式可用于数据链验证；有限补偿和完整控制模式仍会被安全门控拒绝，不会发布飞行控制量。
+迁移以远端四个提交为依据，详见[版本、日志回放和待核验项](docs/dragonfly_migration.md)。
 
-位置通道将在 M2 按论文参数完成数值参考实现；姿态通道因论文未给惯量，先使用带强制水印的合成夹具做结构、符号和量纲验证。占位参数默认禁止进入模式 2/3，仅在显式许可且仿真时钟证明成立的 SITL 中保留未来放行路径。
+| 用途 | 远端版本 | 本地行为 |
+|---|---|---|
+| 机载默认分支 | [ESO codex/onboard · f744eb5](https://github.com/Xrain118/ESO/tree/f744eb535e03939c9b10f5535e569be70004ec6f) | PX4 v1.18.0 C1，仅模式 0。禁止控制输出、仿真时钟和占位参数，不创建飞控输入发布器 |
+| 四旋翼研究基线 | [ESO codex/simple-quadcopter · a74384f](https://github.com/Xrain118/ESO/tree/a74384fab908635cebf168765cf49620a139f316) | 迁入参考、黄金向量、C++ 变增益 ESO 与连续控制律。保留 v2 姿态参考运动学 |
+| Dragonfly 接口基线 | [ESO main · 4b746d0](https://github.com/Xrain118/ESO/tree/4b746d03440f21df300fb151b7161780aada6186) | 在 M1 已冻结的公式与接口上开发。保留输入有效性、时序和控制输出门控 |
+| 三组双轴倾转仿真 | [Dragonfly main · 8a272e6](https://github.com/Xrain118/Dragonfly/tree/8a272e61b05e95f82e57468e46fb77cfe6c01432) | PX4 v1.16.2，默认模式 0。显式选择仿真配置才运行模式 1 双路 ESO。远端原矢量补丁需[补齐角速度导出](patches/README.md) |
 
-## 构建
+[六轴控制候选](docs/dragonfly_direct_control.md)按独立姿态参考计算机体三轴力和质心力矩，保留横向分量。有限补偿和六轴候选仅供离线计算。节点中的 `pregme::algorithm_ready()` 保持 `false`，模式 2、3 不能取得控制权。详见[分配方程及限幅回代](docs/dragonfly_allocation.md)与[样机数据](docs/hardware_platform.md)。
+
+## WSL 构建与测试
+
+需要 ROS 2 Humble、Eigen3、yaml-cpp、OpenSSL、colcon 及对应版本的 px4_msgs。每段使用独立的干净 Bash 终端，工作区不交叉加载。消息版本由八个输入文件的 SHA-256 联合识别。启动文件再次校验加载的消息包。
+
+### PX4 v1.18.0 C1 只读
+
+使用[机载分支准备的消息包](https://github.com/Xrain118/ESO/blob/f744eb535e03939c9b10f5535e569be70004ec6f/README.md)，在独立目录构建。启动参数应指向 `px4_v118_readonly.yaml`。
 
 ```bash
 cd /home/ubuntu/ESO
+export PYTHONNOUSERSITE=1 ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=149
 source /opt/ros/humble/setup.bash
-source /home/ubuntu/px4_ros2_ws/install/setup.bash
-colcon build --symlink-install
-colcon test --event-handlers console_direct+
-colcon test-result --verbose
+source /home/ubuntu/px4_ros2_ws_v118/install/local_setup.bash
+colcon --log-base log/v118 build --base-paths src --build-base build/v118 --install-base build/v118_install --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+source build/v118_install/local_setup.bash
+ros2 launch eso_bringup onboard.launch.py --show-args
+colcon --log-base log/v118 test --base-paths src --build-base build/v118 --install-base build/v118_install --return-code-on-test-failure
+colcon test-result --test-result-base build/v118 --verbose
 ```
 
-## 机载启动
+### PX4 v1.16.2 Dragonfly 仿真
 
 ```bash
-source /home/ubuntu/ESO/install/setup.bash
-ros2 launch eso_bringup onboard.launch.py
+cd /home/ubuntu/ESO
+export PYTHONNOUSERSITE=1 ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=148
+source /opt/ros/humble/setup.bash
+source /home/ubuntu/px4_ros2_ws/install/setup.bash
+colcon build --base-paths src --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/local_setup.bash
+ros2 launch eso_bringup onboard.launch.py --show-args
+colcon test --base-paths src --return-code-on-test-failure
+for pkg in pregme_control pregme_core; do colcon test-result --test-result-base "build/$pkg" --verbose; done
+PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /usr/bin/python3 -m pytest -q test
+python3 tools/verify_dragonfly_allocation.py --case all
 ```
 
-默认参数是模式 0（PX4 原生）和控制输出关闭。启动前应阅读 [软件架构](软件架构.md)、[公式追踪](docs/formula_traceability.md)、[uORB/DDS 契约](docs/uorb_contract.md)、[参数字典](docs/parameter_dictionary.md)和[硬件平台说明](docs/hardware_platform.md)。
+默认使用 `onboard_default.yaml`。仅当同一测试域已有匹配的 Dragonfly 仿真、八路 PX4 输入和仿真时钟时，显式启动影子模式。日志回放工具自行启动节点，无需同时启动下方命令。
+
+```bash
+ros2 launch eso_bringup onboard.launch.py config:="$PWD/config/shadow_dragonfly_sitl.yaml"
+```
+
+[公式追踪](docs/formula_traceability.md) · [uORB/DDS 契约](docs/uorb_contract.md) · [参数字典](docs/parameter_dictionary.md) · [测试矩阵](docs/test_matrix.md) · [离线工具](tools/README.md)

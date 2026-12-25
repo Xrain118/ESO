@@ -1,0 +1,69 @@
+{
+  "px4_version": "v1.16.2",
+  "px4_commit": "54f0455ffcd755534539a7cf33a09a20bf71d29d",
+  "checked_parameters": {
+    "CA_METHOD": 3,
+    "CA_ROTOR_COUNT": 6,
+    "DF_EN": 1,
+    "DF_MASS": 5.414999961853027,
+    "DF_ACC": 19.6200008392334,
+    "DF_RATE": 26.66666603088379,
+    "DF_IXX": 0.6213697791099548,
+    "DF_IYY": 0.596890926361084,
+    "DF_IZZ": 0.6286599636077881,
+    "DF_IXY": -6.505213034913027e-17,
+    "DF_IXZ": 0.01044966746121645,
+    "DF_IYZ": -3.9898639947466563e-17
+  },
+  "profile_sha256": "627979178f58992970dd8ee580814d0e71bc28a7838cbfeaeb3008671c9961ab",
+  "node_sha256": "7ce5a8e469e1275f7c4696e87461d4bea84628715aa467feadde70979f8f8ba2",
+  "start_s": 0.0,
+  "duration_s": 152.464,
+  "ulog_sha256": "d39b236f14f1a4c2f77f0193fe06d0568358d9378eded202b11c56acdce06f5b",
+  "inputs": {
+    "vehicle_status": 308,
+    "control_allocator_status": 763,
+    "vehicle_local_position_setpoint": 1525,
+    "vehicle_thrust_setpoint": 7624,
+    "vehicle_torque_setpoint": 7624,
+    "vehicle_attitude": 38084,
+    "vehicle_local_position": 19058,
+    "vehicle_angular_velocity": 15247
+  },
+  "outputs": {
+    "offboard_control_mode": 0,
+    "vehicle_thrust_setpoint": 0,
+    "vehicle_torque_setpoint": 0,
+    "vehicle_command": 0
+  },
+  "worst_publish_lag_ms": 3.665,
+  "status_count": 7623,
+  "valid_count": 7232,
+  "before_first_valid": 391,
+  "invalid_after_first_valid": 0,
+  "max_status_gap_ms": 24.0,
+  "valid_intervals_s": [
+    {
+      "first": 7.836,
+      "last": 152.456,
+      "samples": 7232
+    }
+  ],
+  "longest_valid_s": 144.62,
+  "fault_status_counts": {
+    "local_position": 62,
+    "attitude": 6,
+    "vehicle_status": 15,
+    "non_finite": 390,
+    "reference": 390,
+    "estimator_reset": 4,
+    "allocator_status": 10,
+    "observer_timing": 1
+  },
+  "eso_updates_total": 32541,
+  "eso_faults_total": 0,
+  "observed_integrations": {
+    "position": 7232,
+    "attitude": 7232
+  }
+}

@@ -6,6 +6,10 @@
   <maintainer email="maintainer@example.com">Dragonfly ESO</maintainer>
   <license>Apache-2.0</license>
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>ament_index_cpp</depend>
+  <depend>yaml-cpp</depend>
+  <depend>openssl</depend>
+  <test_depend>rosgraph_msgs</test_depend>
   <depend>rclcpp</depend>
   <depend>px4_msgs</depend>
   <depend>eso_interfaces</depend>

@@ -10,5 +10,6 @@
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>pregme_control</exec_depend>
+  <exec_depend>px4_msgs</exec_depend>
   <export><build_type>ament_cmake</build_type></export>
 </package>

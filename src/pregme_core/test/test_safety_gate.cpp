@@ -40,6 +40,51 @@ TEST(SafetyGate, NativeAndShadowNeverPublishControl)
   EXPECT_FALSE(gate.evaluate(1, true, true, valid_inputs()).publish_control);
 }
 
+TEST(SafetyGate, NativeStatusWindowIsIsolatedFromOtherModesAndSensors)
+{
+  pregme::SafetyConfig config{};
+  config.native_vehicle_status_timeout_ns = 750000000;
+  pregme::SafetyGate gate(config);
+  auto inputs = valid_inputs();
+  inputs.vehicle_status_received_ns = inputs.now_ns - 750000000;
+  EXPECT_TRUE(gate.evaluate(0, false, false, inputs).inputs_valid);
+  for (int mode : {1, 2, 3}) {
+    EXPECT_NE(gate.evaluate(mode, true, true, inputs).fault_flags & pregme::FaultVehicleStatus, 0U);
+  }
+  --inputs.vehicle_status_received_ns;
+  EXPECT_NE(gate.evaluate(0, false, false, inputs).fault_flags & pregme::FaultVehicleStatus, 0U);
+  inputs.angular_velocity_received_ns = inputs.now_ns - 200000001;
+  EXPECT_NE(gate.evaluate(0, false, false, inputs).fault_flags & pregme::FaultAngularVelocity, 0U);
+}
+
+TEST(SafetyGate, SlowShadowStatusDoesNotChangeActiveModesOrOtherSensors)
+{
+  pregme::SafetyConfig config{};
+  config.shadow_vehicle_status_timeout_ns = 750000000;
+  pregme::SafetyGate gate(config);
+  auto inputs = valid_inputs();
+  inputs.vehicle_status_received_ns = inputs.now_ns - 500000000;
+  EXPECT_TRUE(gate.evaluate(1, false, false, inputs).inputs_valid);
+  for (int mode : {0, 2, 3}) {
+    EXPECT_NE(gate.evaluate(mode, true, true, inputs).fault_flags & pregme::FaultVehicleStatus, 0U);
+  }
+  inputs.local_position_received_ns = inputs.now_ns - 200000001;
+  EXPECT_NE(gate.evaluate(1, false, false, inputs).fault_flags & pregme::FaultLocalPosition, 0U);
+}
+
+TEST(SimulationClockGuard, SharedTicksCannotRenewTimeOrBypassPermission)
+{
+  pregme::SimulationClockGuard guard;
+  EXPECT_TRUE(guard.observe(1000000000, 1000000, 100, 100000000, true));
+  EXPECT_TRUE(guard.observe(1000000000, 1008000, 201, 100000000, true));
+  EXPECT_FALSE(guard.aligned(201, 100, true));
+  EXPECT_FALSE(guard.valid(201, 200, true, false));
+  EXPECT_FALSE(guard.observe(1000000000, 1110000, 202, 100000000, true));
+  EXPECT_FALSE(guard.aligned(202, 200, true));
+  EXPECT_TRUE(guard.observe(1111000000, 1111000, 203, 100000000, true));
+  EXPECT_FALSE(guard.observe(1112000000, UINT64_MAX, 204, 100000000, true));
+}
+
 TEST(SafetyGate, ActiveModesRequireBothHardGates)
 {
   pregme::SafetyGate gate;

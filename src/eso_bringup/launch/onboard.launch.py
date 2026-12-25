@@ -3,14 +3,27 @@ from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from ament_index_python.packages import get_package_share_directory
+from hashlib import sha256
 from pathlib import Path
 
 
 def generate_launch_description():
+    # 启动前再次核对当前 ROS 环境，禁止两版消息工作区混用。
+    inputs = Path(get_package_share_directory("pregme_control")) / "px4_inputs.sha256"
+    schemas = Path(get_package_share_directory("px4_msgs")) / "msg"
+    lines = inputs.read_text().splitlines()
+    if len(lines) != 8:
+        raise RuntimeError("Incomplete PX4 input manifest")
+    for line in lines:
+        digest, filename = line.split()
+        if sha256((schemas / filename).read_bytes()).hexdigest() != digest:
+            raise RuntimeError(f"px4_msgs overlay differs from the ESO build: {filename}")
+    from px4_msgs.msg import VehicleStatus
+    profile = {1: "onboard_default.yaml", 4: "px4_v118_readonly.yaml"}[VehicleStatus.MESSAGE_VERSION]
     default_config = str(
         Path(get_package_share_directory("eso_bringup"))
         / "config"
-        / "onboard_default.yaml"
+        / profile
     )
     config = LaunchConfiguration("config")
     return LaunchDescription(
