@@ -1,0 +1,203 @@
+{
+  "attitude": {
+    "case_count": 3,
+    "columns": [
+      "case_id",
+      "rotation_0",
+      "rotation_1",
+      "rotation_2",
+      "rotation_3",
+      "rotation_4",
+      "rotation_5",
+      "rotation_6",
+      "rotation_7",
+      "rotation_8",
+      "desired_rotation_0",
+      "desired_rotation_1",
+      "desired_rotation_2",
+      "desired_rotation_3",
+      "desired_rotation_4",
+      "desired_rotation_5",
+      "desired_rotation_6",
+      "desired_rotation_7",
+      "desired_rotation_8",
+      "inertia_0",
+      "inertia_1",
+      "inertia_2",
+      "inertia_3",
+      "inertia_4",
+      "inertia_5",
+      "inertia_6",
+      "inertia_7",
+      "inertia_8",
+      "omega_0",
+      "omega_1",
+      "omega_2",
+      "omega_d_0",
+      "omega_d_1",
+      "omega_d_2",
+      "omega_d_dot_0",
+      "omega_d_dot_1",
+      "omega_d_dot_2",
+      "beta_0",
+      "beta_1",
+      "beta_2",
+      "beta_dot_0",
+      "beta_dot_1",
+      "beta_dot_2",
+      "beta_ddot_0",
+      "beta_ddot_1",
+      "beta_ddot_2",
+      "disturbance_hat_0",
+      "disturbance_hat_1",
+      "disturbance_hat_2",
+      "qv_dot_0",
+      "qv_dot_1",
+      "qv_dot_2",
+      "torque_0",
+      "torque_1",
+      "torque_2"
+    ],
+    "csv_sha256": "e8de1f17696c5102250c0e9d5ddb701b73f6398f957f6698d9f5f5a65d9d3ef1",
+    "inertia_failure_consequence": "blocks torque magnitude and saturation claims, not symbolic tracking-curve checks",
+    "inertia_kg_m2": [
+      [
+        0.48,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.48,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.7
+      ]
+    ],
+    "inertia_replacement_condition": "replace with measured Dragonfly body inertia before HIL or hardware control",
+    "inertia_source": "synthetic dimensional fixture constrained by reported mass and wheelbase",
+    "inertia_status": "placeholder",
+    "k": [
+      12.0,
+      12.0,
+      10.0
+    ],
+    "lambda": [
+      14.0,
+      14.0,
+      10.0
+    ]
+  },
+  "dataset_id": "pregme_control_reference_v2",
+  "desired_attitude_derivatives": "omega_d and omega_d_dot are explicit caller inputs",
+  "fixture": {
+    "file_sha256": "b8c4f7dd8c08aff5ebaf7834415c214408deea6a0a858f08f22fe81251b03373",
+    "id": "m2_fixture_v1",
+    "metadata_sha256": "8fb8eae32c8c8b4f0763a15e43a9d9f264841887f485aaffc4e51827a2d4b4b2",
+    "parameter_set_sha256": "964ca70ac47dc572d8a0214801d45b119d2dd1e9f55dd77f9ee107537368554b",
+    "watermark": "FIXTURE:m2_fixture_v1:964ca70ac47d"
+  },
+  "formula": [
+    "(6)",
+    "(8)",
+    "(9)",
+    "(15)",
+    "(16)",
+    "(17)",
+    "(18)",
+    "(19)",
+    "(20)",
+    "(21)"
+  ],
+  "frames": {
+    "attitude": "FRD body with rotations FRD-to-NED",
+    "position": "NED"
+  },
+  "implementation_baseline_commit": "a74384fab908635cebf168765cf49620a139f316",
+  "numpy": "2.2.6",
+  "paper": {
+    "identifier": "arXiv:2512.22957",
+    "paper_default_sha256": "94e7b5f652d2a213a1756dad0d5513d9e047f2a97a4a06927ea2c67df31e1be7",
+    "source_sha256": "790069c4f56680fa0b937d67854beaff2057f74de847f159d3a825d2b63aa4a9"
+  },
+  "position": {
+    "case_count": 3,
+    "columns": [
+      "case_id",
+      "position_ned_m_x",
+      "position_ned_m_y",
+      "position_ned_m_z",
+      "velocity_ned_m_s_x",
+      "velocity_ned_m_s_y",
+      "velocity_ned_m_s_z",
+      "desired_position_ned_m_x",
+      "desired_position_ned_m_y",
+      "desired_position_ned_m_z",
+      "desired_velocity_ned_m_s_x",
+      "desired_velocity_ned_m_s_y",
+      "desired_velocity_ned_m_s_z",
+      "desired_acceleration_ned_m_s2_x",
+      "desired_acceleration_ned_m_s2_y",
+      "desired_acceleration_ned_m_s2_z",
+      "beta_ned_m_x",
+      "beta_ned_m_y",
+      "beta_ned_m_z",
+      "beta_dot_ned_m_s_x",
+      "beta_dot_ned_m_s_y",
+      "beta_dot_ned_m_s_z",
+      "beta_ddot_ned_m_s2_x",
+      "beta_ddot_ned_m_s2_y",
+      "beta_ddot_ned_m_s2_z",
+      "disturbance_hat_ned_m_s2_x",
+      "disturbance_hat_ned_m_s2_y",
+      "disturbance_hat_ned_m_s2_z",
+      "tracking_error_ned_m_x",
+      "tracking_error_ned_m_y",
+      "tracking_error_ned_m_z",
+      "z_ned_m_x",
+      "z_ned_m_y",
+      "z_ned_m_z",
+      "z_dot_ned_m_s_x",
+      "z_dot_ned_m_s_y",
+      "z_dot_ned_m_s_z",
+      "sliding_ned_m_s_x",
+      "sliding_ned_m_s_y",
+      "sliding_ned_m_s_z",
+      "force_ned_n_x",
+      "force_ned_n_y",
+      "force_ned_n_z",
+      "known_acceleration_ned_m_s2_x",
+      "known_acceleration_ned_m_s2_y",
+      "known_acceleration_ned_m_s2_z"
+    ],
+    "csv_sha256": "9b65638bef0180b28dacd707eff9b2b2bc1394c27c65a85bf1c5318a325579b7",
+    "k": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "lambda": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "total_mass_kg": 7.720000000000001
+  },
+  "python": "3.10.12",
+  "randomness": "none",
+  "saturation": "disabled",
+  "schema_version": 1,
+  "source_sha256": {
+    "attitude": "263d51ab8e38cd9ae2c65f52d8af12b770f806328d5fe832fda08af79592725e",
+    "control": "25cf3e06d711630ff6db8c8cf662281e9a1b2b8dd0eb460dcb477f855b13c73e",
+    "envelope": "f3bb5196757f893cfeab1cde7481397b8cba042fd4ce517fe38351cdf4fa2def",
+    "generator": "1cde8157c8a84fa2ed7aae666e6a46e6f0976bff88fa39eeec4590b19d9af302"
+  },
+  "units": {
+    "attitude": "rad/s,rad/s^2,N*m,kg*m^2",
+    "position": "m,m/s,m/s^2,N"
+  }
+}

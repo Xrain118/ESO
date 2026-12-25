@@ -3,3 +3,27 @@
 本目录只保存公式参考实现、黄金向量生成、rosbag/ULog 分析和绘图工具。工具不得被 `pregme_control` 链接或在控制回调中调用。
 
 在论文版本、公式编号、单位、坐标系和离散方法完成冻结之前，不在此处推测或补写 PreGME 公式。
+
+## M2 离线参考与回归
+
+[公式追踪表](../docs/formula_traceability.md)定义了论文版本、坐标系和勘误。这里从四旋翼研发提交 `a74384f` 复用数学参考和算例，按本仓冻结参数重新生成清单。论文标称质量与合成惯量只用于公式测试，水印为 `FIXTURE:m2_fixture_v1:964ca70ac47d`。这些结果不能用于确认 Dragonfly 的控制余量、台架性能或实飞安全性。
+
+- `pregme_reference/equations.py` 读取论文参数并校验冻结标志。`envelope.py` 给出包络、预设误差轨迹及解析导数。
+- `eso.py` 和 `attitude.py` 共用变增益 ESO 内核。积分时保持前一帧测量与已知输入，再用当前测量求创新。测试从两份各含 1201 个样本的 CSV 再生 C++ 黄金头文件，并与入库版本逐字节比对。
+- `control.py` 中的位置控制输出是论文定义的 NED 向量 `T_vec`。式 (15) 仅用于核对论文的固定轴参考姿态，不能据此丢弃倾转平台的横向力。姿态采用四旋翼研发分支的 v2 运动学。给定 `E = R_d^T R`，用 `E^T omega_d` 将期望角速度转入实际 FRD，导数项同步变换。动态参考场景使用 SO(3) 中心差分交叉检查。
+- 参考层输出不含 PX4 归一化、分配或饱和限制。期望角速度和角加速度由调用方提供。
+
+在 WSL 仓库根目录执行以下命令。系统 Python 可隔离用户目录中的 NumPy 和系统 Matplotlib 版本冲突。依赖版本见 [requirements.txt](pregme_reference/requirements.txt)。
+
+```bash
+PYTHONNOUSERSITE=1 /usr/bin/python3 -m pytest -q test/pregme
+```
+
+[测试数据目录](../test/pregme/data)保留两份 ESO 向量、位置控制 v1、姿态控制 v2 和校验清单。四份 CSV 均与 `a74384f` 逐字节一致。姿态控制 v2 原始字节可用 NumPy 2.2.6 再生。使用系统 NumPy 1.21.5 时，动态参考场景的 `qv_dot_2` 相差一个浮点间距（1 ULP）。测试分别核对两版摘要、夹具与数值，不覆盖原始向量。
+
+T06 合成闭环的两份 1601 样本时序和图形在测试临时目录内重建，核对清单、哈希和水印。若需保留曲线，用以下命令将结果写到 `build/m2/`。生成器均作为 Python 模块运行，默认不改动已跟踪的基准文件。
+
+```bash
+PYTHONNOUSERSITE=1 /usr/bin/python3 -m tools.pregme_reference.generate_closed_loop_vectors
+PYTHONNOUSERSITE=1 /usr/bin/python3 -m tools.pregme_reference.plot_reproduction
+```
