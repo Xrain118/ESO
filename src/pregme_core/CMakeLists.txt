@@ -9,7 +9,9 @@ find_package(ament_cmake REQUIRED)
 find_package(Eigen3 REQUIRED NO_MODULE)
 
 add_library(${PROJECT_NAME}
+  src/direct_control.cpp
   src/eso.cpp
+  src/known_input.cpp
   src/safety_gate.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -37,6 +39,10 @@ if(BUILD_TESTING)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic)
   endfunction()
 
+  add_pregme_gtest(test_direct_control test/test_direct_control.cpp)
+  target_link_libraries(test_direct_control Eigen3::Eigen)
+  target_compile_definitions(test_direct_control PRIVATE
+    PREGME_CONTROL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../../test/pregme/data")
   add_pregme_gtest(test_safety_gate test/test_safety_gate.cpp)
   add_pregme_gtest(test_variable_gain test/test_variable_gain.cpp)
   add_pregme_gtest(test_eso_golden test/test_eso_golden.cpp)
