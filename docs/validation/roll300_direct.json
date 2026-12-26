@@ -1,0 +1,267 @@
+{
+  "roll300_shadow_01": {
+    "frames": 5022,
+    "max_reference_age_ms": 52.0,
+    "relative_attitude_peak_deg": 7.13407619153135,
+    "relative_attitude_rms_deg": 3.733528347435272,
+    "position_min_margin_m": -0.0124333620071411,
+    "position_outside_frames": 115,
+    "attitude_min_margin": -0.00219821537939071,
+    "attitude_outside_frames": 51,
+    "normalized_max_abs": {
+      "u_fx": 0.0149162207039067,
+      "u_fy": 0.498247445666061,
+      "u_fz": 0.502965111959167,
+      "u_tx": 0.790181891351858,
+      "u_ty": 0.0907119425230827,
+      "u_tz": 0.022122827821615
+    },
+    "normalized_max_abs_time_s": {
+      "u_fx": 6.988,
+      "u_fy": 35.776,
+      "u_fz": 96.136,
+      "u_tx": 35.616,
+      "u_ty": 1.64,
+      "u_tz": 59.01
+    },
+    "normalized_max_abs_inside_envelopes": {
+      "u_fx": 0.0149162207039067,
+      "u_fy": 0.498204375474604,
+      "u_fz": 0.502965111959167,
+      "u_tx": 0.76544032783181,
+      "u_ty": 0.0907119425230827,
+      "u_tz": 0.022122827821615
+    },
+    "outside_unit_frames": 0,
+    "diagnostic_only_frames": 166,
+    "roll_start_us": 61660000,
+    "max_status_skew_ms": 20.0,
+    "profile": "dragonfly_roll300_frd_v1",
+    "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+    "sdlog_profile": 131,
+    "derivative_cutoff_hz": 20.0,
+    "qd_average_hz": 19.999603772089703,
+    "qd_max_gap_ms": 56.0,
+    "qd_undersampled": true,
+    "qd_gaps_at_or_above_nyquist_limit": 2019,
+    "input_sha256": {
+      "ulog": "39d5934b519099d32fa4f0849905113c7e64e7455db52d20d0f6b86782e44ad4",
+      "bag": "d76dcb811419053e4a88cdcbefda1c552889c3b682ec3d66709560e4702d1042"
+    },
+    "csv_sha256": "b1c63e1d1525f58e1bc29a1ea9856b222b8cac716d303cbf0cd13c50976c7a72",
+    "offline_only": true,
+    "control_enabled": false
+  },
+  "roll300_shadow_03": {
+    "frames": 5035,
+    "max_reference_age_ms": 52.0,
+    "relative_attitude_peak_deg": 7.12292114654373,
+    "relative_attitude_rms_deg": 3.7342095223320975,
+    "position_min_margin_m": -0.00749043449759483,
+    "position_outside_frames": 41,
+    "attitude_min_margin": -0.00209572870270288,
+    "attitude_outside_frames": 48,
+    "normalized_max_abs": {
+      "u_fx": 0.0168150512455819,
+      "u_fy": 0.49756678403151,
+      "u_fz": 0.502558215503715,
+      "u_tx": 0.794134143917614,
+      "u_ty": 0.0850609030844569,
+      "u_tz": 0.0277981527332838
+    },
+    "normalized_max_abs_time_s": {
+      "u_fx": 20.434,
+      "u_fy": 35.518,
+      "u_fz": 92.088,
+      "u_tx": 35.358,
+      "u_ty": 1.76,
+      "u_tz": 61.764
+    },
+    "normalized_max_abs_inside_envelopes": {
+      "u_fx": 0.0168150512455819,
+      "u_fy": 0.497541185223027,
+      "u_fz": 0.502558215503715,
+      "u_tx": 0.780008572119023,
+      "u_ty": 0.0850609030844569,
+      "u_tz": 0.0277981527332838
+    },
+    "outside_unit_frames": 0,
+    "diagnostic_only_frames": 89,
+    "roll_start_us": 58840000,
+    "max_status_skew_ms": 20.0,
+    "profile": "dragonfly_roll300_frd_v1",
+    "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+    "sdlog_profile": 131,
+    "derivative_cutoff_hz": 20.0,
+    "qd_average_hz": 19.999603772089703,
+    "qd_max_gap_ms": 58.0,
+    "qd_undersampled": true,
+    "qd_gaps_at_or_above_nyquist_limit": 2019,
+    "input_sha256": {
+      "ulog": "6c560809245048713cc9066242ac7ebaec5e1da152f59439ba5017839555e734",
+      "bag": "8fb057fbab65df28b0a45e650a8f20638ec7377bf591819daebeab87d0c512dd"
+    },
+    "csv_sha256": "e2614f688d027deedbbf27048450cb3d59cdf96ca3b28f9e8ca6fc4aa6dbf5de",
+    "offline_only": true,
+    "control_enabled": false
+  },
+  "roll300_probe_reference_02": {
+    "frames": 5008,
+    "max_reference_age_ms": 8.0,
+    "relative_attitude_peak_deg": 7.16126582118176,
+    "relative_attitude_rms_deg": 3.891566768568057,
+    "position_min_margin_m": -0.000989270210266111,
+    "position_outside_frames": 29,
+    "attitude_min_margin": -0.00242811312594457,
+    "attitude_outside_frames": 159,
+    "normalized_max_abs": {
+      "u_fx": 0.0163567068698716,
+      "u_fy": 0.495908909119653,
+      "u_fz": 0.502139671070161,
+      "u_tx": 0.915490644279703,
+      "u_ty": 0.083806724605756,
+      "u_tz": 0.0292738400985805
+    },
+    "normalized_max_abs_time_s": {
+      "u_fx": 1.924,
+      "u_fy": 36.164,
+      "u_fz": 1.484,
+      "u_tx": 33.842,
+      "u_ty": 2.484,
+      "u_tz": 59.62
+    },
+    "normalized_max_abs_inside_envelopes": {
+      "u_fx": 0.0163567068698716,
+      "u_fy": 0.49328638335864,
+      "u_fz": 0.502139671070161,
+      "u_tx": 0.915490644279703,
+      "u_ty": 0.083806724605756,
+      "u_tz": 0.0292738400985805
+    },
+    "outside_unit_frames": 0,
+    "diagnostic_only_frames": 188,
+    "roll_start_us": 61590000,
+    "max_status_skew_ms": 32.0,
+    "profile": "dragonfly_roll300_frd_v1",
+    "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+    "sdlog_profile": 147,
+    "derivative_cutoff_hz": 20.0,
+    "qd_average_hz": 124.99999999999997,
+    "qd_max_gap_ms": 10.0,
+    "qd_undersampled": false,
+    "qd_gaps_at_or_above_nyquist_limit": 0,
+    "input_sha256": {
+      "ulog": "bb8e7b6b6e0d2cc03d5e5a4ac9b8d5b138eba55e0da1b939a23a474645f61489",
+      "bag": "e08f44c496db7940cd1b3784d6b707a60c9b9eb60a1c16d2bf572965e0c28171"
+    },
+    "csv_sha256": "e1760140612dddbbe65930a78a508bc3af3e3854a9508c2bc861065aacddb563",
+    "offline_only": true,
+    "control_enabled": false
+  },
+  "roll300_probe_positive_02": {
+    "frames": 5005,
+    "max_reference_age_ms": 8.0,
+    "relative_attitude_peak_deg": 7.15607791819098,
+    "relative_attitude_rms_deg": 3.8906542948974168,
+    "position_min_margin_m": -0.0257502093911171,
+    "position_outside_frames": 442,
+    "attitude_min_margin": -0.00238612694164295,
+    "attitude_outside_frames": 261,
+    "normalized_max_abs": {
+      "u_fx": 0.0201728542415584,
+      "u_fy": 0.49486310896515,
+      "u_fz": 0.502359229046296,
+      "u_tx": 0.976169471100604,
+      "u_ty": 0.0940136097600344,
+      "u_tz": 0.0216616540743403
+    },
+    "normalized_max_abs_time_s": {
+      "u_fx": 1.792,
+      "u_fy": 35.75,
+      "u_fz": 28.668,
+      "u_tx": 36.338,
+      "u_ty": 1.852,
+      "u_tz": 58.848
+    },
+    "normalized_max_abs_inside_envelopes": {
+      "u_fx": 0.0201728542415584,
+      "u_fy": 0.493320899565625,
+      "u_fz": 0.502298782753981,
+      "u_tx": 0.930737301682075,
+      "u_ty": 0.0940136097600344,
+      "u_tz": 0.0216616540743403
+    },
+    "outside_unit_frames": 0,
+    "diagnostic_only_frames": 703,
+    "roll_start_us": 62030000,
+    "max_status_skew_ms": 20.0,
+    "profile": "dragonfly_roll300_frd_v1",
+    "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+    "sdlog_profile": 147,
+    "derivative_cutoff_hz": 20.0,
+    "qd_average_hz": 124.98514675010888,
+    "qd_max_gap_ms": 14.0,
+    "qd_undersampled": false,
+    "qd_gaps_at_or_above_nyquist_limit": 0,
+    "input_sha256": {
+      "ulog": "7babfa70ac301901df76804d4f3b0bd8437ac9ab9b38c5dca6db21743253bee0",
+      "bag": "026cf5e6c5f3462cffeb6249781d967f4194596ce3215899981ebce4a86746f8"
+    },
+    "csv_sha256": "e94bdfbfdfe145b938f241c0fb4c52c486884f69341ebd10cd5505692b030af7",
+    "offline_only": true,
+    "control_enabled": false
+  },
+  "roll300_probe_negative_01": {
+    "frames": 5003,
+    "max_reference_age_ms": 8.0,
+    "relative_attitude_peak_deg": 7.15395240808474,
+    "relative_attitude_rms_deg": 3.895169179949193,
+    "position_min_margin_m": -0.0441634800883729,
+    "position_outside_frames": 523,
+    "attitude_min_margin": -0.00237792170520861,
+    "attitude_outside_frames": 186,
+    "normalized_max_abs": {
+      "u_fx": 0.0181449950436669,
+      "u_fy": 0.495386169082137,
+      "u_fz": 0.502644909086445,
+      "u_tx": 0.913719807805357,
+      "u_ty": 0.0849441086843416,
+      "u_tz": 0.0193302723111314
+    },
+    "normalized_max_abs_time_s": {
+      "u_fx": 15.356,
+      "u_fy": 80.192,
+      "u_fz": 98.092,
+      "u_tx": 30.936,
+      "u_ty": 2.678,
+      "u_tz": 57.856
+    },
+    "normalized_max_abs_inside_envelopes": {
+      "u_fx": 0.0181449950436669,
+      "u_fy": 0.495386169082137,
+      "u_fz": 0.502644909086445,
+      "u_tx": 0.912364966835466,
+      "u_ty": 0.0849441086843416,
+      "u_tz": 0.0193302723111314
+    },
+    "outside_unit_frames": 0,
+    "diagnostic_only_frames": 709,
+    "roll_start_us": 62840000,
+    "max_status_skew_ms": 18.0,
+    "profile": "dragonfly_roll300_frd_v1",
+    "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+    "sdlog_profile": 147,
+    "derivative_cutoff_hz": 20.0,
+    "qd_average_hz": 124.99999999999997,
+    "qd_max_gap_ms": 10.0,
+    "qd_undersampled": false,
+    "qd_gaps_at_or_above_nyquist_limit": 0,
+    "input_sha256": {
+      "ulog": "249329dc48a406ab6120f972d0ec4ed423aa5e2e78ddf1eb51ba1b18d3f1c720",
+      "bag": "5ac1f12759f59d94aa9c03c0b03f8ce89f39790bee59a20277e861575c193853"
+    },
+    "csv_sha256": "fe4d82a8ae032f0b5fdbe3e42ca9adc3935642c1c437c6e2911b565c9d54da73",
+    "offline_only": true,
+    "control_enabled": false
+  }
+}
