@@ -16,7 +16,7 @@ Gazebo、URDF/Xacro、PX4 SITL、仿真场景和仿真验收位于 `/home/ubuntu
 | `tools` | 公式参考、黄金数据、日志分析和绘图；不参与闭环 |
 | `docs` | 架构、PX4 接口、硬件事实和推进规划 |
 
-生产控制只允许发布 PX4 合力和力矩设定值。ESO 不创建 `actuator_motors` 或 `actuator_servos` 发布者，六电机六倾转分配继续由 PX4 的 `ControlAllocationDragonfly` 完成。
+生产控制只允许发布 PX4 合力和力矩设定值。ESO 不创建 `actuator_motors` 或 `actuator_servos` 发布者，六电机六倾转分配由 PX4 负责。远端仿真使用 `ControlAllocationDragonfly`，实飞固件的具体实现待核对。
 
 ## 版本和运行边界
 
@@ -30,6 +30,8 @@ Gazebo、URDF/Xacro、PX4 SITL、仿真场景和仿真验收位于 `/home/ubuntu
 | 三组双轴倾转仿真 | [Dragonfly main · 8a272e6](https://github.com/Xrain118/Dragonfly/tree/8a272e61b05e95f82e57468e46fb77cfe6c01432) | PX4 v1.16.2，默认模式 0。显式选择仿真配置才运行模式 1 双路 ESO。远端原矢量补丁需[补齐角速度导出](patches/README.md) |
 
 [六轴控制候选](docs/dragonfly_direct_control.md)按独立姿态参考计算机体三轴力和质心力矩，保留横向分量。有限补偿和六轴候选仅供离线计算。节点中的 `pregme::algorithm_ready()` 保持 `false`，模式 2、3 不能取得控制权。详见[分配方程及限幅回代](docs/dragonfly_allocation.md)与[样机数据](docs/hardware_platform.md)。
+
+**大横滚能力按构型区分。** 报告样机实飞记录了 301.46° 的连续展开横滚跨度，桌面原版的静态解能覆盖该区间。远端 v1.16.2 仿真采用另一套倾转几何和姿态参考，无法复现其中的倒飞支撑。详见[大横滚核对](docs/dragonfly_allocation.md#33-大横滚的支撑方向)与[实飞版本核验顺序](docs/dragonfly_migration.md#进入下一阶段)。
 
 ## WSL 构建与测试
 

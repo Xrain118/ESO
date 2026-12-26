@@ -159,6 +159,37 @@ TEST(DirectControl, RelativeQuaternionKinematicsWithMovingReference)
   }
 }
 
+TEST(DirectControl, TrackedRollCanCrossInvertedAttitude)
+{
+  // 仅使用报告的角度区间构造等速参考，未回放实飞时序。测试惯量为单位阵。
+  const auto config = test_config();
+  const double deg = std::acos(-1.0) / 180.0;
+  const double weight = config.calibration.mass_kg * 9.80665;
+  auto sample = hover();
+  sample.omega_frd_rad_s = {deg, 0.0, 0.0};
+  sample.desired_omega_rad_s = sample.omega_frd_rad_s;
+  for (int i = -23972; i <= 6174; ++i) {
+    const double roll = i * deg / 100.0;
+    sample.rotation_ned_from_frd = flatten(rotation({1.0, 0.0, 0.0}, roll));
+    sample.desired_rotation_ned_from_frd = sample.rotation_ned_from_frd;
+    const auto result = pregme::evaluate_direct_control(config, sample);
+    ASSERT_TRUE(result) << i;
+    EXPECT_NEAR(result->force_frd_n[0], 0.0, 1e-12);
+    EXPECT_NEAR(result->force_frd_n[1], -weight * std::sin(roll), 1e-12);
+    EXPECT_NEAR(result->force_frd_n[2], -weight * std::cos(roll), 1e-12);
+    for (double torque : result->torque_frd_nm) {
+      EXPECT_NEAR(torque, 0.0, 1e-12);
+    }
+  }
+}
+
+TEST(DirectControl, InvertedAttitudeWithLevelReferenceRejectsHalfTurnError)
+{
+  auto sample = hover();
+  sample.rotation_ned_from_frd = flatten(rotation({1.0, 0.0, 0.0}, std::acos(-1.0)));
+  EXPECT_FALSE(pregme::evaluate_direct_control(test_config(), sample));
+}
+
 TEST(DirectControl, IndependentReferenceAndLateralForceRoundTrip)
 {
   const auto config = test_config();

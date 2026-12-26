@@ -24,6 +24,50 @@ def test_hover_third_mount_is_reversed_but_physical_force_is_not():
     assert not result["low_thrust"]
 
 
+def _vertical_support(roll_deg, roll_torque_nm=0.):
+    # 给定世界系向上的支撑需求，按桌面片段的 8 kg 和测试用 9.81 m/s² 转至 FRD。
+    roll = math.radians(roll_deg)
+    weight = 8. * 9.81
+    force = (0., -weight * math.sin(roll), -weight * math.cos(roll))
+    attitude = (math.cos(roll / 2), math.sin(roll / 2), 0., 0.)
+    return analyze(force, (roll_torque_nm, 0., 0.), attitude_wxyz=attitude)
+
+
+def test_unwrapped_roll_covers_report_and_desktop_aux_range():
+    # 连续展开的机身横滚。实飞区间包含在两路 AUX 独立满量程的理论区间内。
+    angles = []
+    for n in range(-26560, 8441):
+        result = _vertical_support(n / 100)
+        assert not result["low_thrust"], n
+        for flag in ("alpha_limited", "beta_limited", "thrust_limited", "singular"):
+            assert not any(result[flag]), (n, flag)
+        assert max(map(abs, result["residual_frd"])) < 1e-10, n
+        angles.append(result["installed_alpha_rad"])
+    alpha = np.rad2deg(angles)
+    assert alpha.shape == (35001, 3)
+    np.testing.assert_allclose(np.diff(alpha, axis=0), np.tile([-.01, -.01, .01], (35000, 1)),
+                               atol=1e-10, rtol=0.)
+    # 报告表 7 的两端及倒飞位。第 3 组安装相反。
+    for n, expected in [(-26560, 175.6), (-23972, 149.72), (-18000, 90.),
+                        (-9000, 0.), (0, -90.), (6174, -151.74), (8440, -174.4)]:
+        np.testing.assert_allclose(alpha[n + 26560], [expected, expected, -expected], atol=1e-10)
+
+
+def test_positive_90_branch_is_outside_reported_roll_interval():
+    before, after = _vertical_support(89.9), _vertical_support(90.1)
+    assert all(before["alpha_limited"]) and all(after["alpha_limited"])
+    jump = after["installed_alpha_rad"][0] - before["installed_alpha_rad"][0]
+    assert math.degrees(jump) == pytest.approx(358., abs=.001)
+
+
+def test_moment_can_saturate_one_group_within_reported_roll_interval():
+    # 合成反例。+60° 时令第 2 组的 z 分力恰好为零，y 为负，触发 α 限幅。
+    result = _vertical_support(60., -8. * 9.81 * .81 / 4)
+    assert result["alpha_limited"] == [False, True, False]
+    assert abs(result["residual_frd"][2]) > .39
+    assert abs(result["residual_frd"][3]) > .31
+
+
 def test_torque_basis_signs_and_center_translation():
     # 独立对照片段的九个系数，先从质心把力矩平移至几何中心。
     force = np.array([6., -9., -72.])

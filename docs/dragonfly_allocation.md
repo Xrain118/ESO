@@ -6,6 +6,8 @@
 
 [报告样机与证据](hardware_platform.md)对应用户提供的实物设计。桌面目录“为测试倾转涵道HTE保存三元矢量原版代码”中的 `PositionControl.cpp` 和 `ControlAllocationSequentialDesaturation.cpp` 用于核对原始算法，文件 SHA-256 分别为 `e77454b097b3ead58a9cc370371c9741f7f0d1f84549f36b36bf29760a04c222` 和 `cdea39dc8101d1121e66386be6da6dd5d93aaa082b5f51c8497e4fa0d9d9dad9`。
 
+桌面 5 份源码均与[远端首次接入清单](https://github.com/Xrain118/Dragonfly/blob/8a272e61b05e95f82e57468e46fb77cfe6c01432/src/dragonfly_flight/config/px4_vector/manifest.json)的 `source_sha256` 一致。该目录缺少完整 PX4 工程、对应分配器头文件及实飞构建记录。哈希只能认定存档内容一致，无法确认作者最新版本或实飞所用固件。
+
 仿真实现按 [Dragonfly 8a272e6 中的矢量控制补丁](https://github.com/Xrain118/Dragonfly/blob/8a272e61b05e95f82e57468e46fb77cfe6c01432/src/dragonfly_flight/config/px4_vector/px4_v1.16.2_vector.patch)核对。文中 WSL 分配器行号对应该版本的 PX4 v1.16.2 实现。机载 [ESO f744eb5](https://github.com/Xrain118/ESO/tree/f744eb535e03939c9b10f5535e569be70004ec6f) 的 v1.18.0 C1 规定只读，不能由此推断 v1.18.0 已含同一分配器。
 
 本文使用世界系 NED（北、东、下）、机体系 FRD（前、右、下），$R$ 把 FRD 向量旋转到 NED。位移用 m，力用 N，力矩用 N·m。脚本的六维量顺序统一为 $[F_x,F_y,F_z,\tau_x,\tau_y,\tau_z]$，力矩默认绕质心。PX4 内部 `_control_sp` 的前三项是力矩，后三项才是推力。
@@ -148,6 +150,37 @@ $$
 
 第一项反映正 NED $z$ 保护造成的误差，第二项反映锁定、角度或推力截断。力和力矩的量纲不同，应分轴或分组检查，不宜将六项直接求一个无权重的总范数。这里的 $\hat w_C$ 是模型预计值，没有测量倾转跟随误差或旋翼推力。
 
+### 3.3 大横滚的支撑方向
+
+报告正文第 11–14 页表 6、7、9 给出一次室外飞行。解锁后第 14–60 s，按时间连续展开的**机身横滚估计值**从最低 −239.72° 到最高 +61.74°，峰峰值 301.46°。同期 α、β **指令**约为 −155° 至 +152°、−7.5° 至 +11.1°。这三项分别描述机身姿态和两类舵机指令，不能互相替代。
+
+桌面 `PositionControl.cpp` 第 104–133、300–315 行将两路 AUX 目标分别低通滤波后相加，并用横滚、零俯仰和期望偏航生成四元数。注释写的是 60° 与 240°，实际系数为 70°、280°，另有 14.4° 偏置。若两路独立取满量程并等待滤波稳定，
+
+$$
+\rho_d = 35^\circ u_1 + 140^\circ u_2 - 90.6^\circ,\quad
+u_1,u_2\in[-1,1],\quad
+\rho_d\in[-265.6^\circ,84.4^\circ].
+$$
+
+350° 是代码的理论指令跨度。遥控器混控、实际端点及当次固件均待核对。对纯横滚 $\rho$、竖直支撑、零附加力矩和居中质心，代入第 1.1 与 3.1 节，
+
+$$
+F_B = -mg(0,\sin\rho,\cos\rho)^T,\qquad
+\alpha_1=\alpha_2=\operatorname{wrap}_{[-180^\circ,180^\circ]}(-90^\circ-\rho),\quad
+\alpha_3=-\alpha_1,\quad \beta_i=0.
+$$
+
+这里的 $\alpha_i$ 按舵机安装方向表示。$\rho=-180^\circ$ 时目标沿 FRD 正 $z$，三组 α 依次为 +90°、+90°、−90°。此工况下角度分支在 +90° 或等价的 −270°，均在实飞区间之外。对 +89.9° 与 +90.1° 的测试能复现第一组约 358° 的指令差，不能据此推断该次飞行出现跳变。
+
+按桌面常量 8 kg、测试重力 9.81 m/s²，以 0.01° 步长含端点检查。原 `allocate()` 函数的隔离测试与仓库内[静态回归](../test/test_dragonfly_allocation.py)均未发现此工况下的截断或分支跳变。隔离测试使用合成姿态代替飞控订阅。以下点数是计算网格大小，实飞日志没有逐点参与计算。
+
+| 机身横滚区间 | 点数 | 第 1、2 组 α 范围 |
+|---|---:|---:|
+| 报告估计值 −239.72° 至 +61.74° | 30,147 | −151.74° 至 +149.72° |
+| AUX 理论目标 −265.6° 至 +84.4° | 35,001 | −174.4° 至 +175.6° |
+
+**机动时仍须检查各组余量。** 例如在 +60° 的合成算例中，另加 $T_x=-mgd/4=-15.8922$ N·m，第二组 $z$ 分力变为零而 $y$ 为负，α 触限。裁剪产生约 0.395 N 的 $z$ 力残差和 −0.320 N·m 的横滚力矩残差。此例只说明力矩会改变单组可达方向，不能当作当次实飞机动数据或操作限值。
+
 ## 4. WSL 中的非线性有界分配
 
 以下依据 [M0 基线](baseline_manifest.md) 中的外部 PX4 v1.16.2 和 Dragonfly 共用补丁。`src/modules/mc_pos_control/PositionControl/PositionControl.cpp` 第 209–217、283–286 行已在矢量模式下完成重力和尺度换算及 NED→FRD 旋转。`src/lib/control_allocation/control_allocation/ControlAllocationDragonfly.cpp` 第 47–68、78–86 行读入模型参数并转为 FLU（前、左、上）。
@@ -180,6 +213,8 @@ $$
 $$
 
 因此仅知道组力之和无法还原所有力矩。WSL 的组方位、局部轴序和零位也不同，不能只变换 FRD/FLU 的符号就复用桌面片段的舵角。
+
+[远端仿真基线](https://github.com/Xrain118/Dragonfly/blob/8a272e61b05e95f82e57468e46fb77cfe6c01432/src/dragonfly_flight/config/px4_vector/README.md)将位置环的期望横滚、俯仰固定为零，移除了桌面版 AUX 横滚映射。其两轴限位均为 ±90°，所以每个桨在 FLU 的竖直分量 $u_{k,z}=\cos\theta_k\cos\phi_k\ge0$。各桨推力非负，故合力在 FRD 中满足 $F_z\le0$，无法提供倒飞悬停需要的 $F_z>0$。这是该仿真构型的必要方向条件，不能用于否定第 3.3 节的原版构型。即使满足此条件，也须再检查力矩、幅值和速率。
 
 ### 4.2 动态约束与反馈
 
