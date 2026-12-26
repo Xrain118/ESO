@@ -1,0 +1,10 @@
+# 仅适用于 DF_R300=1、DF_EN=1、CA_METHOD=3 的大横滚仿真，要求仿真时钟。
+pregme_control:
+  ros__parameters:
+    mode: 1
+    enable_control_output: false
+    use_sim_time: true
+    allow_placeholder_in_sitl: false
+    shadow:
+      profile: dragonfly_roll300_frd_v1
+      parameter_set_sha256: 409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b

@@ -68,14 +68,19 @@ def main():
     require(readonly["topics"] == dict(expected_topics,
             local_position="/fmu/out/vehicle_local_position_v1",
             vehicle_status="/fmu/out/vehicle_status_v4"), "C1 input topic mismatch")
-    shadow = load_yaml(root / "config/shadow_dragonfly_sitl.yaml")["pregme_control"]["ros__parameters"]
-    require(shadow["mode"] == 1 and shadow["use_sim_time"] and not shadow["enable_control_output"]
-            and not shadow["allow_placeholder_in_sitl"], "unsafe shadow profile")
-    model = root / "config/dragonfly_sitl_frd_v1.yaml"
-    require(load_yaml(model)["profile"] == shadow["shadow"]["profile"] == model.stem,
-            "unexpected simulation profile")
-    expected = hashlib.sha256(model.read_bytes() + (root / "config/paper_default.yaml").read_bytes())
-    require(shadow["shadow"]["parameter_set_sha256"] == expected.hexdigest(), "stale model digest")
+    for scenario in ("sitl", "roll300"):
+        path = root / f"config/shadow_dragonfly_{scenario}.yaml"
+        shadow = load_yaml(path)["pregme_control"]["ros__parameters"]
+        require(shadow["mode"] == 1 and shadow["use_sim_time"] and not shadow["enable_control_output"]
+                and not shadow["allow_placeholder_in_sitl"], f"unsafe shadow profile: {scenario}")
+        model = root / f"config/dragonfly_{scenario}_frd_v1.yaml"
+        calibration = load_yaml(model)
+        require(calibration["profile"] == shadow["shadow"]["profile"] == model.stem,
+                "unexpected simulation profile")
+        require(calibration.get("DF_R300", 0) == int(scenario == "roll300"),
+                "wrong roll300 configuration")
+        expected = hashlib.sha256(model.read_bytes() + (root / "config/paper_default.yaml").read_bytes())
+        require(shadow["shadow"]["parameter_set_sha256"] == expected.hexdigest(), "stale model digest")
 
     paper = load_yaml(root / "config/paper_default.yaml")
     require(paper["paper"]["formulas_frozen"] is True, "M1 formulas must be frozen")

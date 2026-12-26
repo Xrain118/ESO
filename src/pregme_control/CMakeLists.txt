@@ -59,7 +59,8 @@ ament_target_dependencies(pregme_control_node
   rclcpp ament_index_cpp px4_msgs eso_interfaces pregme_core)
 target_link_libraries(pregme_control_node pregme_runtime_config pregme_shadow)
 
-install(FILES ../../config/dragonfly_sitl_frd_v1.yaml ../../config/paper_default.yaml
+install(FILES ../../config/dragonfly_sitl_frd_v1.yaml ../../config/dragonfly_roll300_frd_v1.yaml
+  ../../config/paper_default.yaml
   DESTINATION share/${PROJECT_NAME}/config)
 install(DIRECTORY include/ DESTINATION include)
 install(TARGETS pregme_runtime_config pregme_shadow pregme_control_node
@@ -84,6 +85,9 @@ if(BUILD_TESTING)
   else()
     add_launch_test(test/test_node_safety.py TARGET test_node_safety TIMEOUT 30)
     add_launch_test(test/test_shadow_dragonfly.py TARGET test_shadow_dragonfly TIMEOUT 40)
+    add_launch_test(test/test_shadow_dragonfly.py TARGET test_shadow_roll300 TIMEOUT 40)
+    set_tests_properties(test_shadow_roll300 PROPERTIES RUN_SERIAL TRUE
+      ENVIRONMENT "ROS_LOCALHOST_ONLY=1;ROS_DOMAIN_ID=148;PREGME_TEST_SCENARIO=roll300")
     set_tests_properties(test_node_safety test_shadow_dragonfly PROPERTIES
       RUN_SERIAL TRUE ENVIRONMENT "ROS_LOCALHOST_ONLY=1;ROS_DOMAIN_ID=148")
   endif()

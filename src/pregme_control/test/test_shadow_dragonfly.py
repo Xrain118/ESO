@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """以合成 PX4 消息检查 Dragonfly 双路影子观测及输出隔离。"""
 
+import hashlib
 import importlib.util
+import os
 from pathlib import Path
 import time
 import unittest
@@ -14,7 +16,9 @@ from rosgraph_msgs.msg import Clock
 
 
 HERE = Path(__file__).resolve().parent
-CONFIG = HERE.parents[2] / "config" / "shadow_dragonfly_sitl.yaml"
+SCENARIO = os.environ.get("PREGME_TEST_SCENARIO", "sitl")
+CONFIG = HERE.parents[2] / "config" / f"shadow_dragonfly_{SCENARIO}.yaml"
+PROFILE = f"dragonfly_{SCENARIO}_frd_v1"
 
 
 def generate_test_description():
@@ -98,7 +102,7 @@ class TestDragonflyShadow(unittest.TestCase):
 
         check_graph()
         waiting = self._feed_until(lambda s: s.validity_flags == 255, use_clock=False)
-        self.assertTrue(waiting.fixture_id == "dragonfly_sitl_frd_v1")
+        self.assertEqual(waiting.fixture_id, PROFILE)
         self.assertTrue(waiting.fault_flags & PregmeStatus.FAULT_SIMULATION_CONTEXT)
         self.assertFalse(waiting.position_eso_timestamp_sample or waiting.attitude_eso_timestamp_sample)
         self.assertEqual(waiting.eso_update_count, 0)
@@ -112,7 +116,13 @@ class TestDragonflyShadow(unittest.TestCase):
         self.assertEqual(active.active_mode, PregmeStatus.MODE_SHADOW)
         self.assertEqual(active.fault_flags, 0)
         self.assertTrue(active.has_placeholder)
-        self.assertEqual(active.fixture_id, "dragonfly_sitl_frd_v1")
+        self.assertEqual(active.fixture_id, PROFILE)
+        digest = hashlib.sha256(
+            (CONFIG.parent / f"{PROFILE}.yaml").read_bytes()
+            + (CONFIG.parent / "paper_default.yaml").read_bytes()
+        ).hexdigest()
+        self.assertEqual(active.parameter_set_sha256, digest)
+        self.assertEqual(active.fixture_watermark, f"FIXTURE:{PROFILE}:{digest[:12]}")
         self.assertGreaterEqual(active.eso_update_count, 2)
         self.assertEqual(active.position_eso_timestamp_sample, active.local_position_timestamp_sample)
         self.assertEqual(active.attitude_eso_timestamp_sample, active.angular_velocity_timestamp_sample)

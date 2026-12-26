@@ -1,0 +1,20 @@
+# Dragonfly roll300_t05 原生 PX4 v1.16.2 大横滚仿真模型。
+# 仅供 DF_R300=1 的模式 1 影子观测。禁止用于 HIL 或实机。
+profile: dragonfly_roll300_frd_v1
+px4_parameters_sha256: e24de4bd55ddc327fa8d71d35f616996a23e860174fe7b0ce784611b9888a40b
+DF_R300: 1
+DF_MASS: 5.415
+DF_ACC: 19.62
+DF_RATE: 26.666666666666668
+# 原始 DF_I* 为 FLU 质心惯量，加载时转换为 FRD。
+DF_IXX: 0.8073348483569516
+DF_IYY: 0.7059903957783384
+DF_IZZ: 0.9058158397603415
+DF_IXY: 0.017548957569091167
+DF_IXZ: 0.019990146683707227
+DF_IYZ: -2.4204722392714983e-07
+# 从四旋翼影子测试继承的观测窗口，仅供联调，非飞行判据。
+minimum_period_s: 0.001
+maximum_period_s: 0.15
+match_tolerance_ms: 60
+input_timeout_ms: 150

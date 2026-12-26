@@ -1,0 +1,320 @@
+{
+  "roll300_shadow_01": {
+    "manifest": {
+      "profile": "dragonfly_roll300_frd_v1",
+      "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+      "eso_sha256": "7154b35e3c068ba1189f6789ffab5b2e7ec9537ac0ecf565a82a668d41827df6",
+      "px4_sha256": "1a930e232434192c2afe505b1a91bc1c37e0ce624dde07af36409fd88493d8bc",
+      "params_sha256": "e24de4bd55ddc327fa8d71d35f616996a23e860174fe7b0ce784611b9888a40b"
+    },
+    "files_sha256": {
+      "shadow_bag/shadow_bag_0.db3": "d76dcb811419053e4a88cdcbefda1c552889c3b682ec3d66709560e4702d1042",
+      "px4/log/2026-12-26/06_12_42.ulg": "39d5934b519099d32fa4f0849905113c7e64e7455db52d20d0f6b86782e44ad4",
+      "flight.csv": "c2964c335e53f8dea3cfd786055401482369d867391df4b723fc2d289974b415",
+      "shadow_graph.jsonl": "5656a77715517ae8577aa6ae6373825f580bc1c4a426a1072e113a1ddbe8ab11",
+      "events.json": "57fa97077b0f6f9a3791d7b7916c552f3936758fd588ab65b9fc209b854f8ae0",
+      "shadow_metrics.json": "bac380a188e8e9e3262cadac138a4cb13eb895362dce7a618d2e736a7462b183",
+      "metrics.json": "9d5c7855e1e96b332e363579f464e82e684e0622959aaf3cd9e4cb8420bb19d2",
+      "ulog_roll300.json": "4ec201089c69fa0804734cf65fdeeddb6780a56df0674ada2d6f7495f9ac8a0b"
+    },
+    "results": {
+      "checks": {
+        "native_flight": true,
+        "identity": true,
+        "read_only_graph": true,
+        "no_direct_commands": true,
+        "dds": true,
+        "whole_flight_recorded": true,
+        "continuous_observers": true,
+        "no_roll_reset": true
+      },
+      "flight_start_us": 12050000,
+      "roll_start_us": 61660000,
+      "duration_s": 100.0,
+      "first_integrated_s_from_flight": 1.26,
+      "pre_roll_invalid_reasons": {
+        "non_finite,reference": 51,
+        "allocator_status": 10,
+        "observer_timing": 1
+      },
+      "roll_status": {
+        "samples": 5022,
+        "monotonic": true,
+        "max_gap_ms": 22.0
+      },
+      "roll_updates": 19998,
+      "roll_observer_faults": 0,
+      "invalid_roll_statuses": 0,
+      "output_enabled_frames": 0,
+      "eso_publishers": [
+        "/eso/pregme/safety_event",
+        "/eso/pregme/status",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "inputs": {
+        "/fmu/out/vehicle_local_position": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_attitude": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 16.0
+        },
+        "/fmu/out/vehicle_angular_velocity": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 14.0
+        },
+        "/fmu/out/vehicle_status_v1": {
+          "samples": 200,
+          "monotonic": true,
+          "max_gap_ms": 502.0
+        },
+        "/fmu/out/control_allocator_status": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_local_position_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_thrust_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 14.0
+        },
+        "/fmu/out/vehicle_torque_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 14.0
+        }
+      },
+      "roll_estimates": {
+        "position_eso_disturbance_hat_ned_m_s2": {
+          "axis_rms": [
+            0.013396981314365206,
+            0.021934921997330284,
+            0.007042402391145523
+          ],
+          "peak_norm": 0.04002510045354388
+        },
+        "attitude_eso_disturbance_hat_frd_rad_s2": {
+          "axis_rms": [
+            0.0865749966549752,
+            0.02315120729628586,
+            0.011130479798592018
+          ],
+          "peak_norm": 0.1549141339658755
+        },
+        "position_eso_innovation_ned_m_s": {
+          "axis_rms": [
+            0.195594437820748,
+            0.31570956918316734,
+            0.10510923551727334
+          ],
+          "peak_norm": 0.5664310629652693
+        },
+        "attitude_eso_innovation_frd_rad_s": {
+          "axis_rms": [
+            0.06475965437005667,
+            0.01735624924350016,
+            0.008346976085554804
+          ],
+          "peak_norm": 0.11557448107593286
+        }
+      }
+    },
+    "native": {
+      "truth_hold_span_deg": 301.68638301847403,
+      "ekf_hold_span_deg": 301.72169144241803,
+      "position_rms_m": 0.08242306672876143,
+      "roll_tracking_rms_deg": 5.616771867358035,
+      "saturated_samples": 0,
+      "actual_tilt_margin_deg": [
+        14.968250466668627,
+        43.866275051774046,
+        3.495376130389203,
+        43.80557276103692,
+        14.945440212854344,
+        43.827136707183016
+      ]
+    },
+    "ulog_checks": {
+      "profile": true,
+      "roll": true,
+      "armed_offboard": true,
+      "control_chain": true,
+      "airborne": true,
+      "failure_detector": true,
+      "escs": true,
+      "estimator": true,
+      "no_abort": true,
+      "shadow_parameters": true,
+      "fixed_calibration": true
+    }
+  },
+  "roll300_shadow_03": {
+    "manifest": {
+      "profile": "dragonfly_roll300_frd_v1",
+      "parameter_set_sha256": "409d359bd19b04cb85cf4639784d66ae0dcb297ad5183f951a37fc5c73002f5b",
+      "eso_sha256": "7154b35e3c068ba1189f6789ffab5b2e7ec9537ac0ecf565a82a668d41827df6",
+      "px4_sha256": "1a930e232434192c2afe505b1a91bc1c37e0ce624dde07af36409fd88493d8bc",
+      "params_sha256": "e24de4bd55ddc327fa8d71d35f616996a23e860174fe7b0ce784611b9888a40b"
+    },
+    "files_sha256": {
+      "shadow_bag/shadow_bag_0.db3": "8fb057fbab65df28b0a45e650a8f20638ec7377bf591819daebeab87d0c512dd",
+      "px4/log/2026-12-26/06_17_13.ulg": "6c560809245048713cc9066242ac7ebaec5e1da152f59439ba5017839555e734",
+      "flight.csv": "dafe874bf71193eb004ee1b090d3f2e1cd52ed207def5e55b1c6798628519a21",
+      "shadow_graph.jsonl": "43e3528104cc955003a9bd65f5fac0015171649e11fca1fdfce107ac5b06ee82",
+      "events.json": "460fd8f0c87d34f1f1a6ae5dab037916a8abca2187ac198062c44b939e2c76b7",
+      "shadow_metrics.json": "5d7a9350132ef02f4a32513ac5a2f39dc21ed507023266cb2c548cf68cba4dba",
+      "metrics.json": "93a3ea38fd5d11351f3a5d209bbf042a07d893c532424760a6b0831f5ec8159f",
+      "ulog_roll300.json": "27149cb5c307eb99cda443903d49729fadcb186c7e6ff2abfd7a00e482be79da"
+    },
+    "results": {
+      "checks": {
+        "native_flight": true,
+        "identity": true,
+        "read_only_graph": true,
+        "no_direct_commands": true,
+        "dds": true,
+        "whole_flight_recorded": true,
+        "continuous_observers": true,
+        "no_roll_reset": true
+      },
+      "flight_start_us": 11100000,
+      "roll_start_us": 58840000,
+      "duration_s": 100.0,
+      "first_integrated_s_from_flight": 1.226,
+      "pre_roll_invalid_reasons": {
+        "non_finite,reference": 51,
+        "allocator_status": 9,
+        "observer_timing": 1
+      },
+      "roll_status": {
+        "samples": 5035,
+        "monotonic": true,
+        "max_gap_ms": 24.0
+      },
+      "roll_updates": 19994,
+      "roll_observer_faults": 0,
+      "invalid_roll_statuses": 0,
+      "output_enabled_frames": 0,
+      "eso_publishers": [
+        "/eso/pregme/safety_event",
+        "/eso/pregme/status",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "inputs": {
+        "/fmu/out/vehicle_local_position": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_attitude": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 16.0
+        },
+        "/fmu/out/vehicle_angular_velocity": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 14.0
+        },
+        "/fmu/out/vehicle_status_v1": {
+          "samples": 200,
+          "monotonic": true,
+          "max_gap_ms": 500.0
+        },
+        "/fmu/out/control_allocator_status": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_local_position_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 18.0
+        },
+        "/fmu/out/vehicle_thrust_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 16.0
+        },
+        "/fmu/out/vehicle_torque_setpoint": {
+          "samples": 10000,
+          "monotonic": true,
+          "max_gap_ms": 16.0
+        }
+      },
+      "roll_estimates": {
+        "position_eso_disturbance_hat_ned_m_s2": {
+          "axis_rms": [
+            0.013746335797317575,
+            0.02367636363179108,
+            0.006938288661130111
+          ],
+          "peak_norm": 0.03973718307795487
+        },
+        "attitude_eso_disturbance_hat_frd_rad_s2": {
+          "axis_rms": [
+            0.08529764362421177,
+            0.02240539870839038,
+            0.012455555367072923
+          ],
+          "peak_norm": 0.15119276243313223
+        },
+        "position_eso_innovation_ned_m_s": {
+          "axis_rms": [
+            0.20032502177773262,
+            0.33874117104858736,
+            0.10356577474039995
+          ],
+          "peak_norm": 0.5628514828692459
+        },
+        "attitude_eso_innovation_frd_rad_s": {
+          "axis_rms": [
+            0.06381303413876642,
+            0.01679744667542021,
+            0.009340521394052972
+          ],
+          "peak_norm": 0.11283829736203159
+        }
+      }
+    },
+    "native": {
+      "truth_hold_span_deg": 301.68900089447527,
+      "ekf_hold_span_deg": 301.7074177136611,
+      "position_rms_m": 0.08627863955298817,
+      "roll_tracking_rms_deg": 5.6095019254218785,
+      "saturated_samples": 0,
+      "actual_tilt_margin_deg": [
+        14.947906436877684,
+        43.731965057807706,
+        3.4878321431584856,
+        43.7308427692397,
+        14.942375617250642,
+        43.698589054749185
+      ]
+    },
+    "ulog_checks": {
+      "profile": true,
+      "roll": true,
+      "armed_offboard": true,
+      "control_chain": true,
+      "airborne": true,
+      "failure_detector": true,
+      "escs": true,
+      "estimator": true,
+      "no_abort": true,
+      "shadow_parameters": true,
+      "fixed_calibration": true
+    }
+  }
+}

@@ -39,7 +39,7 @@ std::string sha256(const std::string & data)
 ShadowConfig load_shadow_profile(
   const std::string & directory, const std::string & profile, const std::string & expected_sha256)
 {
-  if (profile != "dragonfly_sitl_frd_v1") {
+  if (profile != "dragonfly_sitl_frd_v1" && profile != "dragonfly_roll300_frd_v1") {
     throw std::invalid_argument("unknown shadow profile");
   }
   const auto model_text = contents(directory + "/" + profile + ".yaml");
