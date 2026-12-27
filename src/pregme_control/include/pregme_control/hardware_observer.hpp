@@ -1,5 +1,8 @@
 #pragma once
 
+#ifdef PREGME_D41_TRACE
+#include "trace.hpp"
+#endif
 #include <cmath>
 #include <limits>
 #include "pregme_control/shadow_observer.hpp"
@@ -28,6 +31,9 @@ class HardwareObserver
     ShadowEstimate result{};
     SourceSampleTime measurement{}, wrench{}, rotation{};
 
+#ifdef PREGME_D41_TRACE
+    d41::Vec held_known{};
+#endif
     bool current(ObservationClock now) const
     {
       return !result.update.valid || (now.current(measurement) && now.current(wrench) &&
@@ -39,7 +45,19 @@ class HardwareObserver
       SourceSampleTime sample, SourceSampleTime actuation, SourceSampleTime orientation = {})
     {
       if (!input) {return false;}
+#ifdef PREGME_D41_TRACE
+      auto & step = d41::event.step;
+      step.known = *input;
+      step.computed = true;
+#endif
       const auto u = eso.update({y[0], y[1], y[2]}, *input, sample.stamp);
+#ifdef PREGME_D41_TRACE
+      step.status = uint8_t(u.status);
+      step.integrated = u.integrated;
+      step.after = u.estimate.h;
+      step.innovation = u.estimate.innovation;
+      step.disturbance = u.estimate.disturbance_hat;
+#endif
       if (!u.valid) {return false;}
       for (const auto & vector : {u.estimate.h, u.estimate.innovation, u.estimate.disturbance_hat}) {
         for (double x : vector) {
@@ -48,6 +66,10 @@ class HardwareObserver
       }
       result = {u, sample.stamp, u.integrated ? (sample.stamp - measurement.stamp) * 1e-6 : 0,
         actuation.stamp, orientation.stamp};
+#ifdef PREGME_D41_TRACE
+      step.dt = result.dt_s;
+      held_known = *input;
+#endif
       measurement = sample;
       wrench = actuation;
       rotation = orientation;
@@ -86,6 +108,11 @@ public:
   {
     auto q = rotation_.aligned(t.stamp, config_.match_tolerance_us);
     auto f = thrust_.aligned(t.stamp, config_.match_tolerance_us);
+#ifdef PREGME_D41_TRACE
+    trace_attempt(position_, t);
+    if (f) {d41::event.step.samples[1].set(f->value.time);}
+    if (q) {d41::event.step.samples[2].set(q->value.time);}
+#endif
     return current(now) && now.current(t) && q && f && now.current(q->value.time) &&
            now.current(f->value.time) && position_.update(y, pregme::position_known_input(
       config_.calibration, q->value.payload, f->value.payload), t, f->value.time, q->value.time);
@@ -94,12 +121,30 @@ public:
   bool omega(Vec y, SourceSampleTime t, ObservationClock now)
   {
     auto tau = torque_.aligned(t.stamp, config_.match_tolerance_us);
+#ifdef PREGME_D41_TRACE
+    trace_attempt(attitude_, t);
+    if (tau) {d41::event.step.samples[1].set(tau->value.time);}
+#endif
     return current(now) && now.current(t) && tau && now.current(tau->value.time) &&
            attitude_.update(y, pregme::attitude_known_input(
       config_.calibration, y, tau->value.payload), t, tau->value.time);
   }
 
 private:
+#ifdef PREGME_D41_TRACE
+  static void trace_attempt(const Channel & ch, SourceSampleTime t)
+  {
+    d41::event.attempted = true;
+    auto & step = d41::event.step;
+    step.samples[0].set(t);
+    step.samples[3].set(ch.measurement);
+    step.samples[4].set(ch.wrench);
+    step.samples[5].set(ch.rotation);
+    step.before = ch.result.update.estimate.h;
+    step.held_known = ch.held_known;
+  }
+
+#endif
   ShadowConfig config_;
   Channel position_, attitude_;
   History<Quat> rotation_;

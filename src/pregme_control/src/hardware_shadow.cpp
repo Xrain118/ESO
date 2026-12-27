@@ -18,6 +18,11 @@
 #include <px4_msgs/msg/vehicle_thrust_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_torque_setpoint.hpp>
 
+#ifdef PREGME_D41_TRACE
+namespace d41 {
+#include "copy.inc"
+}
+#endif
 namespace pregme_control
 {
 namespace
@@ -66,8 +71,21 @@ public:
     profile_ = read_hardware_profile(*this, synthetic_only);
     if (profile_.calibrated) {observer_.emplace(profile_.shadow);}
     if (!allowed(mode_)) {throw std::invalid_argument("requires mode 0 or calibrated mode 1");}
+#ifdef PREGME_D41_TRACE
+    recorder_.emplace(std::getenv("D41_FILE"), profile_.digest, mode_, d41::layout_hash);
+#endif
     changes_ = add_on_set_parameters_callback(
       [this](const std::vector<rclcpp::Parameter> & params) {
+#ifdef PREGME_D41_TRACE
+        const auto t = clocks();
+        auto trace = begin_trace(10, t, d41::Rejected);
+        if (!params.empty() && params[0].get_name() == "mode" &&
+          params[0].get_type() == rclcpp::ParameterType::PARAMETER_INTEGER)
+        {
+          d41::event.request_present = true;
+          d41::event.request = params[0].as_int();
+        }
+#endif
         rcl_interfaces::msg::SetParametersResult result;
         // No partial state change on rejected batches or duplicate keys.
         result.successful = params.size() == 1 && params[0].get_name() == "mode" &&
@@ -77,9 +95,15 @@ public:
           result.reason = "only a single mode 0 or calibrated mode 1 request is allowed";
         } else if (mode_ != params[0].as_int()) {
           mode_ = params[0].as_int();
+#ifdef PREGME_D41_TRACE
+          d41::event.clear = d41::Switch;
+#endif
           restart(clocks());
           for (auto & input : inputs_) {input.valid = false;}
         }
+#ifdef PREGME_D41_TRACE
+        if (result.successful) {d41::event.decision = d41::Mode;}
+#endif
         return result;
       });
     listen<Position, px::VehicleLocalPosition>("vehicle_local_position_v1");
@@ -93,6 +117,10 @@ public:
     subscriptions_.push_back(create_subscription<Sync>(fixed("/fmu/out/timesync_status"),
       rclcpp::SensorDataQoS(), [this](const Sync & m) {
         const auto t = clocks();
+#ifdef PREGME_D41_TRACE
+        auto trace = begin_trace(8, t, d41::SyncRejected);
+        d41::copy(d41::event.raw, m);
+#endif
         if (m.source_protocol == Sync::SOURCE_PROTOCOL_DDS) {
           clock_.observe(t.wall, t.steady, m.timestamp, m.remote_timestamp,
             m.observed_offset, m.estimated_offset, m.round_trip_time);
@@ -100,12 +128,56 @@ public:
           clock_.reset();
         }
         evaluate(t);
+#ifdef PREGME_D41_TRACE
+        if (trusted_) {d41::event.decision = d41::Trusted;}
+        else if (clock_.trace_floor()) {d41::event.decision = d41::Pending;}
+#endif
       }));
     status_ = create_publisher<Status>(fixed("/eso/pregme/status"), 10);
     timer_ = create_wall_timer(std::chrono::milliseconds(20), [this]() {publish_status();});
   }
 
 private:
+#ifdef PREGME_D41_TRACE
+  std::optional<d41::Recorder> recorder_;
+  uint64_t seq_{}, epoch_id_{}, clear_id_{};
+  struct Finish {
+    HardwareShadow * node;
+    ~Finish() noexcept {node->finish_trace();}
+  };
+
+  Finish begin_trace(uint8_t topic, ObservationClock t, d41::Decision decision) noexcept
+  {
+    auto & e = d41::event;
+    e = {};
+    e.seq = ++seq_;
+    e.topic = topic;
+    e.decision = decision;
+    e.wall = t.wall;
+    e.steady = t.steady;
+    if (topic < inputs_.size()) {e.high = inputs_[topic].high.high_water_us();}
+    return {this};
+  }
+
+  void finish_trace() noexcept
+  {
+    auto & e = d41::event;
+    e.mode = mode_;
+    e.epoch = epoch_id_;
+    e.epoch_floor = clock_.trace_floor();
+    e.trusted = trusted_;
+    e.floor = floor_;
+    e.clear_id = clear_id_;
+    e.mask = e.gated ? mask_ : 0;
+    e.running = running_;
+    e.history = history_;
+    e.resets = resets_;
+    e.faults = faults_;
+    e.updates = updates_;
+    recorder_->push(e);
+  }
+
+#endif
   bool allowed(int64_t mode) const {return mode == 0 || (mode == 1 && observer_);}
 
   std::string fixed(const std::string & name)
@@ -118,6 +190,14 @@ private:
 
   void restart(ObservationClock t)
   {
+#ifdef PREGME_D41_TRACE
+    if (d41::event.clear == d41::Switch) {
+      // A switch uses restart's actual clocks, as in the uninstrumented path.
+      d41::event.wall = t.wall;
+      d41::event.steady = t.steady;
+    }
+    ++clear_id_;
+#endif
     if (observer_) {observer_->reset();}
     floor_ = t.wall;
     history_ = 0;
@@ -126,6 +206,9 @@ private:
 
   void epoch(ObservationClock t)
   {
+#ifdef PREGME_D41_TRACE
+    d41::event.clear = d41::Lost;
+#endif
     restart(t);
     inputs_ = {};
     data_ = Status{};
@@ -141,6 +224,9 @@ private:
   {
     const bool trusted = clock_.trusted(t.wall, t.steady);
     if (trusted_ && !trusted) {epoch(t);}
+#ifdef PREGME_D41_TRACE
+    if (trusted && !trusted_) {++epoch_id_;}
+#endif
     trusted_ = trusted;
     pregme::SafetyInputs s;
     s.now_ns = t.steady * 1000;
@@ -174,7 +260,15 @@ private:
     set(Thrust, s.native_thrust_valid, s.native_thrust_received_ns);
     set(Torque, s.native_torque_valid, s.native_torque_received_ns);
     auto d = gate_.evaluate(mode_, false, false, s);
+#ifdef PREGME_D41_TRACE
+    d41::event.gated = true;
+    d41::event.reset_flags = reset_flags_;
+    d41::event.flags = d.fault_flags;
+#endif
     if (running_ && (!d.inputs_valid || !observer_->current(t))) {
+#ifdef PREGME_D41_TRACE
+      d41::event.clear = d.inputs_valid ? d41::Expired : d41::Gate;
+#endif
       if (d.inputs_valid) {timing_fault_ = true;}
       ++faults_;
       restart(t);
@@ -188,6 +282,11 @@ private:
     subscriptions_.push_back(create_subscription<Message>(fixed("/fmu/out/" + suffix),
       rclcpp::SensorDataQoS(), [this](const Message & m) {
         const auto t = clocks();
+#ifdef PREGME_D41_TRACE
+        auto trace = begin_trace(id, t, d41::Untrusted);
+        auto & e = d41::event;
+        d41::copy(e.raw, m);
+#endif
         evaluate(t);  // Expire old histories BEFORE a fresh message can mask a gap.
         if (!trusted_) {return;}
         auto stamp = m.timestamp;
@@ -195,15 +294,26 @@ private:
           stamp = m.timestamp_sample;
         }
         auto & in = inputs_[id];
+#ifdef PREGME_D41_TRACE
+        e.decision = stamp && stamp == in.high.high_water_us() ? d41::Duplicate : d41::Regression;
+#endif
         if (stamp && stamp == in.high.high_water_us()) {return;}
         int64_t limit = id == Commander ? 750000 : id == Allocator ? 250000 : 200000;
         if (mode_ && id != Commander && id != Allocator && id != Reference) {
           limit = profile_.shadow.input_timeout_ns / 1000;
         }
         if (!clock_.in_epoch(stamp) || !SourceTimeGuard::fresh(stamp, m.timestamp, t.wall, limit)) {
+#ifdef PREGME_D41_TRACE
+          e.decision = !stamp ? d41::Zero : !clock_.in_epoch(stamp) ? d41::Epoch :
+            stamp > m.timestamp ? d41::AfterPublication :
+            m.timestamp > uint64_t(t.wall) ? d41::Future : d41::Old;
+#endif
           timestamp_event_ = true;
           in.time.rejected = true;
         } else if (pregme::timestamp_is_new(in.high.observe(stamp))) {
+#ifdef PREGME_D41_TRACE
+          e.decision = d41::Accepted;
+#endif
           in.time.accept(stamp, t.wall, t.steady, limit);
           in.valid = ingest(m);
         } else if (id == Commander) {
@@ -230,6 +340,11 @@ private:
     if ((history_ & required) != required || (id != Position && id != Gyro)) {return;}
     const bool ok = id == Position ? obs.velocity(data_.velocity_ned, time, now) :
       obs.omega(data_.angular_velocity_frd, time, now);
+#ifdef PREGME_D41_TRACE
+    d41::event.decision = !ok ? d41::Failed :
+      d41::event.step.integrated ? d41::Integrated : d41::Initialized;
+    if (!ok) {d41::event.clear = d41::Observation;}
+#endif
     if (!ok) {
       ++faults_;
       timing_fault_ = true;
@@ -309,6 +424,9 @@ private:
   void publish_status()
   {
     const auto t = clocks();
+#ifdef PREGME_D41_TRACE
+    auto trace = begin_trace(9, t, d41::Tick);
+#endif
     const auto decision = evaluate(t);
     Status m = data_;  // data_ only contains PX4 input echoes, never old estimates.
     m.timestamp = t.wall;
@@ -357,6 +475,9 @@ private:
       m.attitude_eso_dt_s = a.dt_s;
       m.attitude_eso_torque_timestamp_sample = a.actuation_sample_us;
     }
+#ifdef PREGME_D41_TRACE
+    d41::copy(d41::event.raw, m);
+#endif
     status_->publish(m);
     reset_flags_ = 0;
     timing_fault_ = timestamp_event_ = false;

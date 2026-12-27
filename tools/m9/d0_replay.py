@@ -27,7 +27,9 @@ from rcl_interfaces.srv import SetParametersAtomically
 install = Path(sys.argv[1])
 build = install.parent / 'build/pregme_control'
 hw = install / 'pregme_control/lib/pregme_control/pregme_hardware_shadow'
-exe = build / 'd0_synthetic_only'
+trace = sys.argv[3] if len(sys.argv) == 4 else None
+assert trace in (None, 'normal', 'faults', 'disabled')
+exe = build / ('d41_synthetic_only' if trace and trace != 'disabled' else 'd0_synthetic_only')
 template = install / 'eso_bringup/share/eso_bringup/config/px4_v118_shadow.yaml'
 assert list(template.parent.glob('*.yaml')) == [template]
 assert not any(install.rglob('d0_synthetic_only'))
@@ -280,11 +282,41 @@ def exercise():
     healthy('after_epoch', .86)
 
 
+def trace_exercise():
+    if trace == 'faults':
+        exercise()
+        # Pair candidates are fresh but the preceding measurement is over 50 ms old.
+        pump('dt_gap', .075, (0, 2))
+        recovery = pump('dt_recovery', .4)
+        assert any(m.fault_flags & 134217728 for m in recovery)
+        healthy('after_dt')
+        # A current torque replaces the last held torque. No gyro refresh until
+        # the held input expires, while the latest gyro itself is still fresh.
+        pump('lag_torque', .045, (7,))
+        held = pump('held_expires', .125, (2,))
+        assert any(m.fault_flags & 134217728 for m in held)
+        healthy('after_held')
+    else:
+        assert client.wait_for_service(timeout_sec=5)
+        pump('cold_native', 1.2)
+        change(True, mode=1)
+        pos.vx, pos.vy, pos.vz = .23, -.1, .13
+        gyro.xyz = [.06, -.04, .03]
+        att.q = [.996, .045, -.06, .018]
+        torque.xyz = [.04, -.07, .08]
+        healthy('normal', 5.)
+    # End with a timer sample spanning the last update, not an inferred endpoint.
+    pump('drain', .055, (0, 2))
+
+
+if trace:
+    env.update(LD_PRELOAD=str(build/'libd41_lifecycle.so'),
+               D41_LIFE=str(Path('life.csv').resolve()), D41_FILE=str(Path('events.bin').resolve()))
 graph()
 with open('node.log', 'w') as log:
     proc = subprocess.Popen(command(exe, synthetic), env=env, stdout=log, stderr=log)
     try:
-        exercise()
+        trace_exercise() if trace else exercise()
     finally:
         if proc.poll() is None:
             proc.send_signal(signal.SIGINT)
@@ -314,7 +346,7 @@ for m in frames:
     assert m.parameter_set_sha256 == hardware_digest(profile)
     assert all(map(math.isfinite, (*m.position_eso_h_v_ned_m_s, *m.attitude_eso_h_omega_frd_rad_s)))
 result = dict(scope='offline synthetic only', stages=len(cases), startup_rejected=len(rejections),
-              runtime_rejected=7, graph_checks=len(checks), status_sent=len(lines)-1,
+              runtime_rejected=7 if trace in (None, 'faults') else 0, graph_checks=len(checks), status_sent=len(lines)-1,
               status_received=len(frames), commands=len(commands), control_publishers=0,
               position_integrated=len({x.position_eso_timestamp_sample for x in frames if x.position_eso_dt_s}),
               attitude_integrated=len({x.attitude_eso_timestamp_sample for x in frames if x.attitude_eso_dt_s}),

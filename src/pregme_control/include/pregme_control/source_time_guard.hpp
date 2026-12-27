@@ -73,6 +73,10 @@ public:
     return ready_ && stamp_us >= epoch_floor_;
   }
 
+#ifdef PREGME_D41_TRACE
+  std::uint64_t trace_floor() const noexcept {return epoch_floor_;}
+#endif
+
   void reset() noexcept {*this = SourceTimeGuard{};}
 
 private:
