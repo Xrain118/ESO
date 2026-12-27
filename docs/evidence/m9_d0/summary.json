@@ -1,0 +1,577 @@
+{
+  "scope": "WSL2 offline, synthetic Mode 1 only",
+  "source": "3ef94745398645804a37b516422350abd9ef549d",
+  "root": "/home/ubuntu/m9-d0-runs/final",
+  "builds": {
+    "sitl": [
+      "Summary: 4 packages finished [57.0s]",
+      "Summary: 4 packages finished [32.1s]",
+      "Summary: 79 tests, 0 errors, 0 failures, 0 skipped"
+    ],
+    "c2j": [
+      "Summary: 4 packages finished [54.8s]",
+      "Summary: 4 packages finished [16.6s]",
+      "Summary: 86 tests, 0 errors, 0 failures, 0 skipped"
+    ],
+    "shadow": [
+      "Summary: 4 packages finished [53.9s]",
+      "Summary: 4 packages finished [16.5s]",
+      "Summary: 90 tests, 0 errors, 0 failures, 0 skipped"
+    ],
+    "clean": [
+      "Summary: 4 packages finished [45.8s]"
+    ]
+  },
+  "launch": {
+    "sitl": {
+      "profile": "sitl",
+      "writers": [
+        "/eso/pregme/full_limits",
+        "/eso/pregme/full_pairing",
+        "/eso/pregme/full_trace",
+        "/eso/pregme/full_trace_v2",
+        "/eso/pregme/hover_handover",
+        "/eso/pregme/safety_event",
+        "/eso/pregme/status",
+        "/fmu/in/offboard_control_mode",
+        "/fmu/in/vehicle_command",
+        "/fmu/in/vehicle_thrust_setpoint",
+        "/fmu/in/vehicle_torque_setpoint",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "frames": 20,
+      "schemas": 8,
+      "rejected_manifests": 3,
+      "target": "pregme_control_node"
+    },
+    "c2j": {
+      "profile": "c2j",
+      "writers": [
+        "/eso/pregme/full_limits",
+        "/eso/pregme/full_pairing",
+        "/eso/pregme/full_trace",
+        "/eso/pregme/full_trace_v2",
+        "/eso/pregme/hover_handover",
+        "/eso/pregme/safety_event",
+        "/eso/pregme/status",
+        "/parameter_events",
+        "/rosout"
+      ],
+      "frames": 20,
+      "schemas": 9,
+      "rejected_manifests": 3,
+      "target": "pregme_control_node"
+    },
+    "shadow": {
+      "profile": "shadow",
+      "writers": [
+        "/eso/pregme/status"
+      ],
+      "frames": 20,
+      "schemas": 9,
+      "rejected_manifests": 3,
+      "target": "pregme_hardware_shadow"
+    },
+    "clean": {
+      "profile": "shadow",
+      "writers": [
+        "/eso/pregme/status"
+      ],
+      "frames": 20,
+      "schemas": 9,
+      "rejected_manifests": 3,
+      "target": "pregme_hardware_shadow"
+    }
+  },
+  "trials": {
+    "trial1": {
+      "scope": "offline synthetic only",
+      "stages": 55,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 400,
+      "status_sent": 958,
+      "status_received": 958,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 542,
+      "attitude_integrated": 555,
+      "updates": 1679,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "af082aaedf3e44c96e3ee81152272847b0d7eaafbab4a827702ea07c432684ad"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351129828523,
+        "att": 1798351129828523
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532261]",
+          "ipc": "ipc:[4026532240]",
+          "shm": "83"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    },
+    "trial2": {
+      "scope": "offline synthetic only",
+      "stages": 55,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 400,
+      "status_sent": 958,
+      "status_received": 958,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 543,
+      "attitude_integrated": 557,
+      "updates": 1684,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "4aba0e1c9aa25cf5738d3f86efb3869f063b468dd571195942e93ddef84868b3"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351129828996,
+        "att": 1798351129828996
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532348]",
+          "ipc": "ipc:[4026532347]",
+          "shm": "84"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    },
+    "trial3": {
+      "scope": "offline synthetic only",
+      "stages": 55,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 400,
+      "status_sent": 958,
+      "status_received": 958,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 542,
+      "attitude_integrated": 556,
+      "updates": 1681,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "78ac3ce797c1b2597ea0383387a0ad84be31ddfb9c029349ab2be4f90a0925cf"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351129828610,
+        "att": 1798351129828610
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532412]",
+          "ipc": "ipc:[4026532411]",
+          "shm": "85"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    },
+    "trial4": {
+      "scope": "offline synthetic only",
+      "stages": 59,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 404,
+      "status_sent": 967,
+      "status_received": 965,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 555,
+      "attitude_integrated": 571,
+      "updates": 1712,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "ebaf27023582b9adbfce87b23a0c6cb09b1685ec0627faeee521a716c51fd954"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351259925506,
+        "att": 1798351259925506
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532383]",
+          "ipc": "ipc:[4026532362]",
+          "shm": "85"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    },
+    "trial5": {
+      "scope": "offline synthetic only",
+      "stages": 59,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 404,
+      "status_sent": 968,
+      "status_received": 967,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 560,
+      "attitude_integrated": 574,
+      "updates": 1723,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "c6822b56c1925e8f75bccc1a63a268b9e36b5265669a291c6ce2d70955b8dea7"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351259926000,
+        "att": 1798351259926000
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532349]",
+          "ipc": "ipc:[4026532346]",
+          "shm": "84"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    },
+    "trial6": {
+      "scope": "offline synthetic only",
+      "stages": 59,
+      "startup_rejected": 30,
+      "runtime_rejected": 7,
+      "graph_checks": 404,
+      "status_sent": 968,
+      "status_received": 967,
+      "commands": 0,
+      "control_publishers": 0,
+      "position_integrated": 557,
+      "attitude_integrated": 573,
+      "updates": 1718,
+      "profile_sha256": "47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c",
+      "sha256": {
+        "d0_synthetic_only": "8914410bbedaf93f2e786445ea491104a69106fa5dc2e413bed8b395323df6d2",
+        "pregme_hardware_shadow": "2ca2e055288a342fc3582c366177b93483825e9d3c6b418006666579cf677b77",
+        "publishers.log": "958b486fcc1df0f498e7b9807277ac393ed9915992ac51fc4fea6d5e4a8ac407"
+      },
+      "healthy_2Hz": {
+        "case": "disarmed_2Hz",
+        "frames": 83,
+        "valid": 83,
+        "end_fault": 0,
+        "mask": 255,
+        "count": 243,
+        "pos": 1798351259925513,
+        "att": 1798351259925513
+      },
+      "isolation": {
+        "domain": 93,
+        "interfaces": [
+          "lo"
+        ],
+        "current": {
+          "net": "net:[4026532285]",
+          "ipc": "ipc:[4026532284]",
+          "shm": "83"
+        },
+        "parent": {
+          "net": "net:[4026531833]",
+          "ipc": "ipc:[4026532206]",
+          "shm": "65"
+        }
+      }
+    }
+  },
+  "python": "164 passed in 23.68s",
+  "C2J": {
+    "baseline": {
+      "frames": 1944,
+      "injections": 17783,
+      "graphs": 177,
+      "events": 37,
+      "cold_frames": 18,
+      "cold_valid": 18,
+      "shots": {
+        "H_invalid": {
+          "age_us": 6945242,
+          "frames": 21,
+          "echoes": 21,
+          "valid": 0
+        },
+        "H_toggle_only": {
+          "age_us": 6945781,
+          "frames": 21,
+          "echoes": 21,
+          "valid": 13
+        },
+        "valid_zero_residual_a": {
+          "age_us": 6945440,
+          "frames": 21,
+          "echoes": 21,
+          "valid": 13
+        },
+        "valid_zero_residual_b": {
+          "age_us": 6945511,
+          "frames": 21,
+          "echoes": 21,
+          "valid": 13
+        }
+      },
+      "false_valid": 57,
+      "nonzero_mode_or_output": 0
+    },
+    "repaired": [
+      {
+        "frames": 2865,
+        "injections": 26268,
+        "graphs": 272,
+        "events": 80,
+        "cold_frames": 18,
+        "cold_valid": 0,
+        "shots": {
+          "H_invalid": {
+            "age_us": 6945373,
+            "frames": 21,
+            "echoes": 0,
+            "valid": 0
+          },
+          "H_toggle_only": {
+            "age_us": 6945588,
+            "frames": 21,
+            "echoes": 0,
+            "valid": 0
+          },
+          "valid_zero_residual_a": {
+            "age_us": 6945429,
+            "frames": 21,
+            "echoes": 0,
+            "valid": 0
+          },
+          "valid_zero_residual_b": {
+            "age_us": 6945377,
+            "frames": 21,
+            "echoes": 0,
+            "valid": 0
+          }
+        },
+        "false_valid": 0,
+        "nonzero_mode_or_output": 0,
+        "positive_bit_max_age_us": [
+          188812,
+          188697,
+          198730,
+          748818,
+          248532,
+          188612,
+          198649,
+          198580
+        ],
+        "pre_epoch_status_age_us": 621544,
+        "fresh_controls": 110,
+        "cases": 100
+      }
+    ]
+  },
+  "C2K": {
+    "issues": [
+      "sync"
+    ],
+    "sha256": "c28027deb1cc67609a058268fb374fd2a4c0b99096181046ba74db270c4cf559",
+    "sync": {
+      "protocols": {
+        "2": 30
+      },
+      "reasons": {
+        "first": 2,
+        "trusted": 27,
+        "rtt": 1
+      },
+      "first_trusted_s": 2.039263246,
+      "transitions": [
+        [
+          1187,
+          2.039263246,
+          true,
+          "trusted"
+        ],
+        [
+          16924,
+          28.146029245,
+          false,
+          "rtt"
+        ],
+        [
+          17529,
+          29.14502997,
+          true,
+          "trusted"
+        ]
+      ],
+      "trusted_fraction": 0.8987321217046402,
+      "rtt_us": {
+        "n": 30,
+        "min": 1058,
+        "median": 2390.5,
+        "p99": 10304,
+        "max": 10304
+      },
+      "residual_us": {
+        "n": 30,
+        "min": 43,
+        "median": 633.5,
+        "p99": 3926,
+        "max": 3926
+      },
+      "skew_us": {
+        "n": 30,
+        "min": 1107,
+        "median": 1228.0,
+        "p99": 2345,
+        "max": 2345
+      },
+      "stamp_age_us": {
+        "n": 30,
+        "min": 593,
+        "median": 3236.0,
+        "p99": 13668,
+        "max": 13668
+      },
+      "remote_age_us": {
+        "n": 30,
+        "min": 1793,
+        "median": 4675.0,
+        "p99": 14905,
+        "max": 14905
+      },
+      "estimate_step_us": {
+        "n": 29,
+        "min": 0,
+        "median": 21,
+        "p99": 29,
+        "max": 29
+      },
+      "qualified": false
+    },
+    "replay_c2j": {
+      "ticks": 1500,
+      "tick_gap_ms": {
+        "n": 1499,
+        "min": 17.487752,
+        "median": 20.000168,
+        "p99": 20.129377,
+        "max": 22.516085
+      },
+      "faults": {
+        "382": 101,
+        "318": 1,
+        "50": 20,
+        "34": 1327,
+        "162": 1,
+        "254": 1,
+        "126": 49
+      },
+      "masks": {
+        "0": 152,
+        "198": 20,
+        "206": 1328
+      },
+      "time_faults": 151,
+      "valid": 0
+    },
+    "audit": {
+      "checks": {
+        "trusted": 18047,
+        "validity": 1500,
+        "faults": 1500,
+        "input_valid": 1500,
+        "admit": 15016,
+        "watermark": 15016,
+        "rejected": 15016,
+        "latched": 15016
+      },
+      "mismatches": {},
+      "false_accept": 0,
+      "false_reject": 0
+    }
+  }
+}

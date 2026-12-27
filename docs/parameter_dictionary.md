@@ -78,3 +78,44 @@ x500 影子配置哈希覆盖去掉哈希值和水印后的整个 ROS 参数表�
 - `config/sitl_x500.yaml` 绑定独立夹具身份 `fixture.id=sitl_x500_v1`、`fixture.has_placeholder=true`、规范化 JSON 参数集摘要 `fixture.parameter_set_sha256=42f828ab4137969844eb4d7c7c1bb9afc7d2e2ab90afccd0a12fb49171d0c0de` 与水印 `FIXTURE:sitl_x500_v1:42f828ab4137`。其物理质量与对角惯量与 `shadow_x500.yaml`、`bounded_x500.yaml` 完全一致，合并生成 `paired_x500_t13` 时保持配对哈希规则不变。测试脚本派生修改运行配置（如收紧限幅 `limited`、状态频率对照或叠加 `sitl_x500_hover.yaml`）时，由 `tools/profile_hash.py` 自动重算真实 SHA-256 与水印，并在回放时与 `PregmeStatus` 逐帧核对。
 - `diagnostics.sensor_combined_topic`：启动期字符串参数，默认值 `/fmu/out/sensor_combined`，必须为非空绝对 ROS 话题名，运行期禁止热更新。仅用于机载只读比力诊断，不计入八路正式闭环门禁话题。
 - `hover_handover.enabled`：启动期布尔参数，默认值 `false`，运行期禁止热更新；仅在已标定的 x500 SITL 悬停接管专项配置中显式开启。
+
+## M9-D0 / P1 硬件接口 v1
+
+本节只适用于独立目标 `pregme_hardware_shadow`。入口为 [px4_v118_shadow.yaml](../config/px4_v118_shadow.yaml) 的 `pregme_control.ros__parameters`。保留 [原配置](../config/px4_v118_readonly.yaml) 和 SITL 参数语义。名义约 1.7 kg、0.45 m 只描述研究对象。模板数值 0 表示未提供，不能当作实测结果。没有机械臂质量项或 x500 回填。
+
+| 顶层键 | 类型和约束 | 变更 |
+|---|---|---|
+| `mode` | int64，默认 0。仅完整有效标定可选 1 | 只允许一次提交这个键，切换后清空估计和历史 |
+| `enable_control_output`、`use_sim_time` | bool，必须为 false | 只读 |
+| `hardware` | 以下固定键映射，禁止未知键、缺项和运行期覆盖 | 启动时一次性读取 |
+
+硬件表各键都位于 `hardware.` 下。浮点量必须写为 ROS double（如 `1.0`），同类数组写为一维 double[]。向量均按 x、y、z 排列。所有数值必须有限。
+
+| 键 | 类型、单位与校验 |
+|---|---|
+| `schema` | int64，固定 1。字段、单位、坐标或规范化规则不兼容时须升版 |
+| `identity` | string。原样模板为 `unverified`，只允许 Mode 0。P1 完整实测集为 `measured_frd`。硬件入口拒绝 `synthetic_test_only` |
+| `version` | string，非空、非 unset 的 P1 标定版本，建议带机体编号和测量日期 |
+| `source` | string，`measurement:` 加可追溯测量记录标识。P1 应保存原始记录和设备、工况、拟合范围、处理方法 |
+| `accuracy` | string，非空、非 unset。记录各组数值的不确定度、单位和置信水平，或给出对应精度表的稳定标识 |
+| `parameter_set_sha256` | string，64 位小写十六进制。只允许原样未标定模板使用 unset |
+| `mass_kg`、`diagonal_m` | 两个正 double。装齐任务载荷的整机质量、对置电机轴心间距 |
+| `cg_frd_m` | 3 个 double。原点为四个桨轴在电机安装平面内的几何中心，前右下为正，指向整机质心 |
+| `inertia_cg_frd_kg_m2` | 9 个 double，质心处 FRD 惯量矩阵按行展开，含实际矩阵非对角元素。严格对称、正定，最大主惯量不得超过另两项之和，不使用夹具回转半径范围 |
+| `thrust_n_per_unit` | 正 double，N/归一化单位。作用于原生 FRD 推力，向上为负 z |
+| `torque_nm_per_unit` | 3 个正 double，N·m/归一化单位，滚转、俯仰、偏航顺序。力矩须已折算到上述质心 |
+| `position_alpha`、`attitude_alpha` | 各 3 个正 double，s⁻¹ |
+| `position_epsilon`、`attitude_epsilon` | 各 3 个 double，严格在 (0,1) 内 |
+| `w`、`d` | 共享变增益参数，double，w > 0、d ≥ 0，沿用原 ESO 定义 |
+| `match_tolerance_us` | int64，测量端点减配对源戳的最大微秒差，默认 60000，正且不大于 input_timeout_us |
+| `input_timeout_us` | int64，默认 150000，最大 200000。Mode 1 位置、姿态、角速度、推力、力矩和各自历史的总时龄上限 |
+| `min_dt_us`、`max_dt_us` | int64，默认 2000、50000。0 < min < max ≤ input_timeout_us。两通道分别按自身采样差积分，边界包含在内 |
+
+四个分母用于从 PX4 归一化量反算物理量。轴距、质心用于描述标定基准，不在论文公式内另加力臂项。P1 应先把惯量和力矩变换到同一质心与 FRD 坐标系。程序验证配置结构、数值和摘要，无法证明测量质量、数据来源真实性或分母适用的转速、电压范围。
+
+### P1 摘要与诊断
+
+1. 复制模板到新的 P1 工作文件，保留 Mode 0 和两个 false。完整填写硬件表，记录标定版本、来源和精度。禁止把测试样例改名作为实测值。
+2. 对 `hardware` 映射去掉 `parameter_set_sha256`。各 double 及数组元素转 IEEE 754 binary64 大端字节的 16 位小写十六进制字符串，整数和字符串保持类型。对键排序后以紧凑 UTF-8 JSON 编码，不转义非 ASCII，计算 SHA-256。模式是独立的运行状态，固定安全开关由程序强制检查。可用 `python3 -B tools/profile_hash.py --hardware P1.yaml` 只读打印摘要。此命令不验证标定质量，也不写文件。
+3. 在 P1 文件内填入摘要。C++ 从 ROS 最终生效值独立复算，任何有效数值或元数据变化都要求重新计算。读取时检查 `fixture_id`、`parameter_set_sha256` 及 `fixture_watermark`（身份、版本、摘要前 12 位，以冒号连接）。硬件实测身份要求 `has_placeholder=false`。
+4. `input_valid` 表示输入门控状态。读取 ESO 还要同时满足 Mode 1、零故障、相应 `*_eso_timestamp_sample` 非零和状态 0 或 1。0 表示初始化，dt 为零。只有状态 1 且 dt 正才证明有积分。状态 7 或零采样戳一律无效。控制算法就绪位从不置位。测试身份和无标定模板不能形成实机观测证据。

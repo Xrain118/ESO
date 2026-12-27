@@ -98,3 +98,11 @@ x500 SITL 补丁订阅 `/fmu/in/pregme_correction`。请求的 `timestamp` 取�
 - **坐标系、单位与重力符号**：`accelerometer_m_s2` 为校准后的机体系 FRD 比力 $f_{\text{FRD}} = R^\top (\dot{v}_{\text{NED}} - g e_3)$，单位 $\text{m/s}^2$。机体水平静止或稳态悬停（$\dot{v}_{\text{NED}} \approx 0, R \approx I$）时，地面支撑力或旋翼推力沿机体 $-Z$（向上），理论读数为 $[0, 0, -g] \approx [0, 0, -9.80665]\,\text{m/s}^2$（Z 分量为负）。
 - **采样时刻与滤波/积分延迟**：加速度样本时刻由 `int64(timestamp) + int64(accelerometer_timestamp_relative)` 给出；当 `accelerometer_timestamp_relative == RELATIVE_TIMESTAMP_INVALID`（`2147483647`）、计算结果非正、样本时间戳不单调或数值非有限时，拒收该帧。`accelerometer_integral_dt`（μs，x500 SITL 典型值 `4000` μs 即 4 ms 预积分窗）表征传感器采样积分窗口，链路延迟另含 PX4 抗混叠/低通滤波与 DDS 发布相位（T10 实测 `clock - timestamp` p99 为 4 ms）。
 - **断流与异常预期影响**：该话题不属于八路 `SafetyGate` 门禁输入。断流、超时、时间戳异常或非有限值仅使诊断快照中的 `imu_valid=false`（`imu_sample=0`、比力清零），**对两路 ESO 状态/扰动估计、`PregmeStatus.fault_flags`、活动模式及飞控输出均无任何影响**。
+
+## M9-D0 独立 v1.18 硬件影子目标
+
+仅适用于 `PREGME_D0_SHADOW=ON`。固定八路业务话题沿用 [C1 表](m9_c1_a.md)，外加 `/fmu/out/timesync_status`，全部使用 SensorDataQoS。拒绝重映射。唯一业务发布是 50 Hz 的 `/eso/pregme/status`，使用既有 PregmeStatus 布局。关闭 rosout 和参数事件发布，保留模式参数服务。无控制候选、比力订阅或接管接口。
+
+Mode 0 基础五路由位置、姿态、角速度、飞控状态、分配器组成。Mode 1 另需原生推力和力矩。参考仅回显，缺失或非有限清除其有效位，时间异常仍触发统一保护。飞控状态上限 750 ms，分配器 250 ms，参考 200 ms，其他通道 Mode 0 为 200 ms、Mode 1 取硬件时龄上限（不超过 200 ms）。继承 C2-J 的 DDS 建信、时间段下界和双时钟剩余预算。有效期内飞控状态戳回退时重新等待两条合格对时。
+
+仅在门控有效时写观察历史。位置取不晚于速度样本的最新姿态和推力，角速度取不晚于它的最新力矩。对已选历史和上拍保持的测量、已知输入分别复核年龄。诊断配对戳指向当前端点选择，RK4 沿用上拍保持值。输入失效、失信、EKF 重置、配对或积分失败时两路同时清空。输出诊断不携带旧估计。切换模式还撤销所有输入有效位，保留时间高水位以防重复。字段解释见 [P1 参数字典](parameter_dictionary.md) 和 [D0 报告](m9_d0_shadow_report.md)。
