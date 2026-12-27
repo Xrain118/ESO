@@ -59,6 +59,25 @@ TEST(SafetyGate, SlowCommanderTimeoutIsNativeOnly)
   EXPECT_FALSE(gate.evaluate(0, false, false, inputs).inputs_valid);
 }
 
+TEST(SafetyGate, ShadowCommanderOverrideIsIndependent)
+{
+  pregme::SafetyConfig config{};
+  config.shadow_vehicle_status_timeout_ns = 750000000;
+  pregme::SafetyGate gate(config);
+  auto in = valid_inputs();
+  in.armed = in.offboard = false;
+  in.vehicle_status_received_ns = in.now_ns - 750000000;
+  EXPECT_TRUE(gate.evaluate(1, false, false, in).inputs_valid);
+  for (int mode : {0, 2, 3}) {
+    EXPECT_NE(gate.evaluate(mode, true, true, in).fault_flags & pregme::FaultVehicleStatus, 0U);
+  }
+  --in.vehicle_status_received_ns;
+  EXPECT_FALSE(gate.evaluate(1, false, false, in).inputs_valid);
+  ++in.vehicle_status_received_ns;
+  in.angular_velocity_received_ns = in.now_ns - 200000001;
+  EXPECT_FALSE(gate.evaluate(1, false, false, in).inputs_valid);
+}
+
 TEST(SafetyGate, NativeAndShadowNeverPublishControl)
 {
   pregme::SafetyGate gate;

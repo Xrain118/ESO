@@ -65,6 +65,8 @@ struct SafetyConfig {
   std::int64_t native_control_timeout_ns{200000000};
   // Zero inherits the previous timeout. Never applied to shadow or active modes.
   std::int64_t native_vehicle_status_timeout_ns{0};
+  // Separate opt-in for v1.18 passive observation only.
+  std::int64_t shadow_vehicle_status_timeout_ns{0};
 };
 
 // 一次裁决的结果：

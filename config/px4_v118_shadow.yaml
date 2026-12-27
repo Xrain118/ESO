@@ -1,0 +1,29 @@
+# P1 schema 1. Uncalibrated template only. Zero placeholders are NOT measurements.
+pregme_control:
+  ros__parameters:
+    mode: 0
+    enable_control_output: false
+    use_sim_time: false
+    hardware:
+      schema: 1
+      identity: "unverified"
+      version: "unset"
+      source: "unset"
+      accuracy: "unset"
+      parameter_set_sha256: "unset"
+      mass_kg: 0.0
+      diagonal_m: 0.0
+      cg_frd_m: [0.0, 0.0, 0.0]
+      inertia_cg_frd_kg_m2: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+      thrust_n_per_unit: 0.0
+      torque_nm_per_unit: [0.0, 0.0, 0.0]
+      position_alpha: [0.0, 0.0, 0.0]
+      position_epsilon: [0.0, 0.0, 0.0]
+      attitude_alpha: [0.0, 0.0, 0.0]
+      attitude_epsilon: [0.0, 0.0, 0.0]
+      w: 0.0
+      d: 0.0
+      match_tolerance_us: 60000
+      input_timeout_us: 150000
+      min_dt_us: 2000
+      max_dt_us: 50000

@@ -35,8 +35,32 @@ def rehash_profile_file(path: Path, fixture_id: str | None = None) -> tuple[str,
     return digest, watermark
 
 
+def hardware_digest(hardware: dict) -> str:
+    """P1 schema 1. Encode binary64 exactly across Python and C++ JSON writers."""
+    import struct
+
+    def canonical(value):
+        if isinstance(value, list):
+            return [canonical(x) for x in value]
+        if isinstance(value, float):
+            return struct.pack(">d", value).hex()
+        return value
+
+    payload = {k: canonical(v) for k, v in hardware.items() if k != "parameter_set_sha256"}
+    return hashlib.sha256(json.dumps(payload, ensure_ascii=False, allow_nan=False,
+                                    sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 if __name__ == "__main__":
-    target = Path(sys.argv[1])
-    fid = sys.argv[2] if len(sys.argv) > 2 else None
-    sha, mark = rehash_profile_file(target, fid)
-    print(f"{sha} {mark}")
+    if sys.argv[1] == "--hardware":
+        # Read only. A measured identity and traceable source come from P1.
+        doc = yaml.safe_load(Path(sys.argv[2]).read_text(encoding="utf-8"))
+        h = doc["pregme_control"]["ros__parameters"]["hardware"]
+        if h["identity"] != "measured_frd" or not h["source"].startswith("measurement:"):
+            raise SystemExit("Expected a P1 measurement record")
+        print(hardware_digest(h))
+    else:
+        target = Path(sys.argv[1])
+        fid = sys.argv[2] if len(sys.argv) > 2 else None
+        sha, mark = rehash_profile_file(target, fid)
+        print(f"{sha} {mark}")
