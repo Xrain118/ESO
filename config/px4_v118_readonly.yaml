@@ -1,0 +1,18 @@
+# M9-C1, native PX4 only. Timeouts are development values in ms.
+pregme_control:
+  ros__parameters:
+    mode: 0
+    enable_control_output: false
+    use_sim_time: false
+    allow_placeholder_in_sitl: false
+    state_timeout_ms: 200
+    allocator_timeout_ms: 250
+    topics:
+      local_position: /fmu/out/vehicle_local_position_v1
+      attitude: /fmu/out/vehicle_attitude
+      angular_velocity: /fmu/out/vehicle_angular_velocity
+      vehicle_status: /fmu/out/vehicle_status_v4
+      allocator_status: /fmu/out/control_allocator_status
+      reference: /fmu/out/vehicle_local_position_setpoint
+      native_thrust: /fmu/out/vehicle_thrust_setpoint
+      native_torque: /fmu/out/vehicle_torque_setpoint

@@ -42,7 +42,23 @@ pregme::SafetyInputs valid_inputs()
   return inputs;
 }
 
-// 即使输入完全健康、算法就绪、输出开关打开，Native/Shadow 也不得写控制。
+// 慢速飞控状态的超时覆盖只适用于原生模式。
+TEST(SafetyGate, SlowCommanderTimeoutIsNativeOnly)
+{
+  pregme::SafetyConfig config{};
+  config.native_vehicle_status_timeout_ns = 750000000;
+  pregme::SafetyGate gate(config);
+  auto inputs = valid_inputs();
+  inputs.vehicle_status_received_ns = inputs.now_ns - 750000000;
+  EXPECT_TRUE(gate.evaluate(0, false, false, inputs).inputs_valid);
+  EXPECT_FALSE(pregme::SafetyGate{}.evaluate(0, false, false, inputs).inputs_valid);
+  for (int mode : {1, 2, 3}) {
+    EXPECT_NE(gate.evaluate(mode, true, true, inputs).fault_flags & pregme::FaultVehicleStatus, 0U);
+  }
+  --inputs.vehicle_status_received_ns;
+  EXPECT_FALSE(gate.evaluate(0, false, false, inputs).inputs_valid);
+}
+
 TEST(SafetyGate, NativeAndShadowNeverPublishControl)
 {
   pregme::SafetyGate gate;

@@ -22,7 +22,7 @@ python3 tools/export_onboard.py /home/ubuntu/ESO-onboard --revision HEAD --updat
 
 在部署目录检查差异，使用独立 build/install/log 路径编译验证，通过后提交并普通推送 `codex/onboard`。同时推送对应研发提交，以便来源链接可以访问。不要把研发分支整体 merge 到部署分支，也不要强推覆盖历史。
 
-导出范围固定在 `tools/export_onboard.py`：只包含四个包的生产源码、头文件、消息、启动与服务文件，以及 `onboard_default.yaml`。导出时默认关闭测试构建，安装配置只保留机载默认文件；研发构建逻辑和控制算法保持原样。增加机载包或硬件配置时，须同时更新导出白名单、部署 `.gitignore` 模板及安装规则，并验证干净检出构建。
+导出范围固定在 `tools/export_onboard.py`：只包含四个包的生产源码、头文件、消息、启动与服务文件，以及 `onboard_default.yaml` 和 `px4_v118_readonly.yaml`（M9-C1 研发版本起）。导出时默认关闭测试构建，安装配置只保留机载默认文件；研发构建逻辑和控制算法保持原样。增加机载包或硬件配置时，须同时更新导出白名单、部署 `.gitignore` 模板及安装规则，并验证干净检出构建。
 
 研发日志中的 `docs/evidence/` 文本记录、指标和图表可以提交；展开的 `log/`、构建产物和大型归档仍忽略。不要使用强制添加绕过大文件或部署白名单规则。
 

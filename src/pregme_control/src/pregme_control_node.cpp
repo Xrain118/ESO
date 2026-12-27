@@ -60,8 +60,28 @@
 #include <px4_msgs/msg/vehicle_thrust_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_torque_setpoint.hpp>
 
+#ifdef PREGME_V118_READONLY
+#include <pregme_control/source_time_guard.hpp>
+#include <px4_msgs/msg/timesync_status.hpp>
+#endif
+
 namespace pregme_control
 {
+
+// Versioned names follow PX4 generate_topic_name(). Reject stale CMake caches.
+#ifdef PREGME_V118_READONLY
+static_assert(px4_msgs::msg::VehicleLocalPosition::MESSAGE_VERSION == 1 &&
+  px4_msgs::msg::VehicleStatus::MESSAGE_VERSION == 4);
+constexpr auto kLocalPosition = "/fmu/out/vehicle_local_position_v1";
+constexpr auto kVehicleStatus = "/fmu/out/vehicle_status_v4";
+constexpr std::int64_t kNativeStatusTimeoutNs = 750000000;  // 2 Hz Commander + jitter
+#else
+static_assert(px4_msgs::msg::VehicleLocalPosition::MESSAGE_VERSION == 0 &&
+  px4_msgs::msg::VehicleStatus::MESSAGE_VERSION == 1);
+constexpr auto kLocalPosition = "/fmu/out/vehicle_local_position";
+constexpr auto kVehicleStatus = "/fmu/out/vehicle_status_v1";
+constexpr std::int64_t kNativeStatusTimeoutNs = 0;  // inherit state_timeout
+#endif
 
 class PregmeControlNode final : public rclcpp::Node
 {
@@ -83,6 +103,17 @@ public:
     requested_mode_.store(config_.mode);
     enable_control_output_.store(config_.enable_control_output);
     use_sim_time_ = get_parameter("use_sim_time").as_bool();
+    if (config_.local_position_topic != kLocalPosition || config_.vehicle_status_topic != kVehicleStatus) {
+      throw std::invalid_argument("PX4 topic versions do not match the compiled px4_msgs");
+    }
+#ifdef PREGME_V118_READONLY
+    if (config_.mode != 0 || config_.enable_control_output || config_.allow_placeholder_in_sitl ||
+      config_.has_placeholder || use_sim_time_)
+    {
+      throw std::invalid_argument("PX4 v1.18 C1 requires read-only mode 0 without SITL overrides");
+    }
+    RCLCPP_INFO(get_logger(), "PX4 v1.18 C1 read-only, control publishers disabled");
+#endif
     declare_shadow_parameters();
     bounded_enabled_ = declare_parameter<bool>("bounded.enabled", false);
     bounded_gain_ = declare_parameter<double>("bounded.gain", 0.35);
@@ -96,6 +127,11 @@ public:
         "/fmu/in/pregme_correction", 1);
     }
     const auto full_config = declare_full_control_parameters();
+#ifdef PREGME_V118_READONLY
+    if (full_config.mass_kg != 0.0) {
+      throw std::invalid_argument("PX4 v1.18 C1 does not accept an active controller profile");
+    }
+#endif
     full_ready_ = pregme::algorithm_ready(full_config);
     if (full_ready_) {
       controller_.emplace(full_config);
@@ -149,13 +185,12 @@ public:
     status_message_.fixture_id = config_.fixture_id;
     status_message_.parameter_set_sha256 = config_.parameter_set_sha256;
     status_message_.fixture_watermark = config_.fixture_watermark;
-    // 安全门配置：基础状态/参考/原生控制通道共用 state_timeout；
-    // 只有控制分配器状态使用独立的 allocator_timeout。毫秒在这里转成纳秒。
+    // v1.18 只读模式单独适配 Commander 的 500 ms 稳态发布周期。
     gate_ = pregme::SafetyGate(pregme::SafetyConfig{
         config_.state_timeout_ms * 1000000LL,
         config_.allocator_timeout_ms * 1000000LL,
         config_.state_timeout_ms * 1000000LL,
-        config_.state_timeout_ms * 1000000LL});
+        config_.state_timeout_ms * 1000000LL, kNativeStatusTimeoutNs});
 
     // 参数回调负责运行期热更新（只允许 mode 与 enable_control_output）。
     // 必须在创建订阅之前安装，确保任何后续参数变更都经过安全校验。
@@ -165,6 +200,11 @@ public:
     // 输入话题统一使用 SensorDataQoS（best-effort、小队列）：与 PX4 的
     // uXRCE-DDS 发布习惯一致，也避免过期数据在队列中堆积。
     const auto sensor_qos = rclcpp::SensorDataQoS();
+#ifdef PREGME_V118_READONLY
+    sync_sub_ = create_subscription<px4_msgs::msg::TimesyncStatus>(
+      "/fmu/out/timesync_status", sensor_qos,
+      std::bind(&PregmeControlNode::on_timesync, this, std::placeholders::_1));
+#endif
     local_position_sub_ = create_subscription<px4_msgs::msg::VehicleLocalPosition>(
       config_.local_position_topic, sensor_qos,
       std::bind(&PregmeControlNode::on_local_position, this, std::placeholders::_1));
@@ -193,6 +233,7 @@ public:
       diagnostics_sensor_combined_topic_, sensor_qos,
       std::bind(&PregmeControlNode::on_sensor_combined, this, std::placeholders::_1));
 
+#ifndef PREGME_V118_READONLY
     control_mode_sub_ = create_subscription<px4_msgs::msg::VehicleControlMode>(
       "/fmu/out/vehicle_control_mode", sensor_qos,
       [this](const px4_msgs::msg::VehicleControlMode & message) {
@@ -221,6 +262,7 @@ public:
         landed_ = message.landed && !message.freefall;
       });
 
+#endif
     // ESO 自身诊断输出：状态按固定频率发布，事件只在边界变化时发布。
     hover_pub_ = create_publisher<eso_interfaces::msg::HoverHandover>("/eso/pregme/hover_handover", 10);
     pairing_pub_ = create_publisher<eso_interfaces::msg::FullControlPairing>("/eso/pregme/full_pairing", 10);
@@ -231,6 +273,7 @@ public:
     event_pub_ = create_publisher<eso_interfaces::msg::SafetyEvent>(
       "/eso/pregme/safety_event", 10);
 
+#ifndef PREGME_V118_READONLY
     land_request_pub_ = create_publisher<px4_msgs::msg::VehicleCommand>("/fmu/in/vehicle_command", 10);
     offboard_mode_pub_ = create_publisher<px4_msgs::msg::OffboardControlMode>(
       "/fmu/in/offboard_control_mode", 10);
@@ -239,6 +282,7 @@ public:
     torque_pub_ = create_publisher<px4_msgs::msg::VehicleTorqueSetpoint>(
       "/fmu/in/vehicle_torque_setpoint", 10);
 
+#endif
     // The timer is a safety watchdog. Full-control samples are consumed in the gyro callback.
     // status_rate_hz only throttles diagnostics, independently of simulator speed.
     timer_ = create_wall_timer(
@@ -323,11 +367,11 @@ private:
     declare_parameter<double>("fixture.maximum_period_s", 0.0);
     declare_parameter<double>("fixture.desired_attitude_derivative_cutoff_hz", 0.0);
     // PX4 话题契约：默认值即冻结的接口约定，不允许在运行期修改。
-    declare_parameter<std::string>("topics.local_position", "/fmu/out/vehicle_local_position");
+    declare_parameter<std::string>("topics.local_position", kLocalPosition);
     declare_parameter<std::string>("topics.attitude", "/fmu/out/vehicle_attitude");
     declare_parameter<std::string>(
       "topics.angular_velocity", "/fmu/out/vehicle_angular_velocity");
-    declare_parameter<std::string>("topics.vehicle_status", "/fmu/out/vehicle_status_v1");
+    declare_parameter<std::string>("topics.vehicle_status", kVehicleStatus);
     declare_parameter<std::string>(
       "topics.allocator_status", "/fmu/out/control_allocator_status");
     declare_parameter<std::string>(
@@ -550,6 +594,12 @@ private:
       }
     }
 
+#ifdef PREGME_V118_READONLY
+    if (mode != 0 || enable) {
+      result.reason = "PX4 v1.18 C1 is read-only";
+      return result;
+    }
+#endif
     // 全部校验通过后一次性提交到原子变量。
     if (mode != requested_mode_.load()) {
       if (shadow_) {
@@ -575,6 +625,93 @@ private:
     return result;
   }
 
+#ifdef PREGME_V118_READONLY
+  static std::int64_t wall_now_us() noexcept
+  {
+    return std::chrono::duration_cast<std::chrono::microseconds>(
+      std::chrono::system_clock::now().time_since_epoch()).count();
+  }
+
+  bool check_clock(std::int64_t wall, std::int64_t steady)
+  {
+    const bool ok = source_clock_.trusted(wall, steady);
+    if (!ok && clock_ready_) {
+      // No old sample or watermark may survive a lost time base.
+      start_new_px4_time_epoch(0);
+      pending_event_source_ = EventSource::Gate;
+    }
+    clock_ready_ = ok;
+    return ok;
+  }
+
+  void on_timesync(const px4_msgs::msg::TimesyncStatus & msg)
+  {
+    const auto steady = steady_now_ns() / 1000;
+    const auto wall = wall_now_us();
+    if (msg.source_protocol == px4_msgs::msg::TimesyncStatus::SOURCE_PROTOCOL_DDS) {
+      source_clock_.observe(wall, steady, msg.timestamp, msg.remote_timestamp,
+        msg.observed_offset, msg.estimated_offset, msg.round_trip_time);
+    } else {
+      source_clock_.reset();
+    }
+    check_clock(wall, steady);
+  }
+
+  SourceSampleTime & sample_time(EventSource source)
+  {
+    return source_times_[static_cast<std::size_t>(source)];
+  }
+
+  // Run before high-water tracking, especially before interpreting a status
+  // regression as a new PX4 epoch. A duplicate can never renew the age budget.
+  bool admit_source(
+    const pregme::TimestampTracker & tracker, std::uint64_t stamp,
+    std::uint64_t publication, EventSource source)
+  {
+    const auto steady = steady_now_ns() / 1000;
+    const auto wall = wall_now_us();
+    if (!check_clock(wall, steady) ||
+      (stamp != 0 && stamp == tracker.high_water_us()))
+    {
+      return false;
+    }
+    const auto limit = source == EventSource::VehicleStatus ? kNativeStatusTimeoutNs / 1000 :
+      1000 * (source == EventSource::AllocatorStatus ?
+      config_.allocator_timeout_ms : config_.state_timeout_ms);
+    auto & sample = sample_time(source);
+    if (!source_clock_.in_epoch(stamp) || !SourceTimeGuard::fresh(stamp, publication, wall, limit)) {
+      if (!sample.rejected) {
+        pending_timestamp_event_ = true;
+        pending_event_source_ = source;
+      }
+      sample.rejected = true;
+      return false;
+    }
+    // Normal out-of-order samples go to the existing regression latch.
+    if (stamp > tracker.high_water_us() || source == EventSource::VehicleStatus) {
+      sample.accept(stamp, wall, steady, limit);
+    }
+    return true;
+  }
+
+  void expire_source_times(std::int64_t wall, std::int64_t steady)
+  {
+    check_clock(wall, steady);
+    // Once a validity bit is cleared only an accepted callback can set it again.
+    const auto current = [&](EventSource src, const pregme::TimestampTracker & tracker) {
+        return clock_ready_ && !tracker.fault_latched() && sample_time(src).current(wall, steady);
+      };
+    local_valid_ &= current(EventSource::LocalPosition, local_timestamp_);
+    attitude_valid_ &= current(EventSource::Attitude, attitude_timestamp_);
+    angular_velocity_valid_ &= current(EventSource::AngularVelocity, angular_velocity_timestamp_);
+    vehicle_status_valid_ &= current(EventSource::VehicleStatus, vehicle_status_timestamp_);
+    allocator_status_valid_ &= current(EventSource::AllocatorStatus, allocator_timestamp_);
+    reference_valid_ &= current(EventSource::Reference, reference_timestamp_);
+    native_thrust_valid_ &= current(EventSource::NativeThrust, native_thrust_timestamp_);
+    native_torque_valid_ &= current(EventSource::NativeTorque, native_torque_timestamp_);
+  }
+#endif
+
   // 所有消息共用的时间戳闸门：
   //   - InvalidZero / Regression：异常时间戳，锁存 reentry 并登记事件来源，
   //     本帧消息被丢弃；
@@ -582,8 +719,13 @@ private:
   //   - Duplicate：重复时间戳，返回 false，不刷新状态（避免陈旧数据续命）。
   bool accept_timestamp(
     pregme::TimestampTracker & tracker, const std::uint64_t timestamp_us,
-    const EventSource source)
+    const EventSource source, [[maybe_unused]] const std::uint64_t publication_us)
   {
+#ifdef PREGME_V118_READONLY
+    if (!admit_source(tracker, timestamp_us, publication_us, source)) {
+      return false;
+    }
+#endif
     const auto result = tracker.observe(timestamp_us);
     if (result == pregme::TimestampResult::InvalidZero ||
       result == pregme::TimestampResult::Regression)
@@ -692,7 +834,21 @@ private:
     attitude_reset_counter_ = 0;
 
     // 用当前帧重新建立该通道基线，并登记一次 ResetPx4TimeEpoch 事件。
-    vehicle_status_timestamp_.observe(vehicle_status_timestamp_us);
+#ifdef PREGME_V118_READONLY
+    // A fresh status rollback already passed admit_source(). Preserve just that
+    // budget for the new epoch. Clock loss has no seed.
+    const auto status_time = sample_time(EventSource::VehicleStatus);
+    source_times_ = {};
+    state_ = {};
+    unallocated_thrust_ = {};
+    unallocated_torque_ = {};
+    if (vehicle_status_timestamp_us != 0) {
+      sample_time(EventSource::VehicleStatus) = status_time;
+    }
+#endif
+    if (vehicle_status_timestamp_us != 0) {
+      vehicle_status_timestamp_.observe(vehicle_status_timestamp_us);
+    }
     pending_timestamp_event_ = true;
     pending_event_source_ = EventSource::VehicleStatus;
     pending_reset_reason_flags_ |= pregme::ResetPx4TimeEpoch;
@@ -706,7 +862,7 @@ private:
   void on_local_position(const px4_msgs::msg::VehicleLocalPosition::SharedPtr message)
   {
     if (!accept_timestamp(
-        local_timestamp_, message->timestamp_sample, EventSource::LocalPosition))
+        local_timestamp_, message->timestamp_sample, EventSource::LocalPosition, message->timestamp))
     {
       return;
     }
@@ -772,7 +928,9 @@ private:
   // 明显未归一化或损坏的四元数。
   void on_attitude(const px4_msgs::msg::VehicleAttitude::SharedPtr message)
   {
-    if (!accept_timestamp(attitude_timestamp_, message->timestamp_sample, EventSource::Attitude)) {
+    if (!accept_timestamp(
+        attitude_timestamp_, message->timestamp_sample, EventSource::Attitude, message->timestamp))
+    {
       return;
     }
     attitude_received_ns_ = steady_now_ns();
@@ -821,7 +979,7 @@ private:
   void on_angular_velocity(const px4_msgs::msg::VehicleAngularVelocity::SharedPtr message)
   {
     if (!accept_timestamp(
-        angular_velocity_timestamp_, message->timestamp_sample, EventSource::AngularVelocity))
+        angular_velocity_timestamp_, message->timestamp_sample, EventSource::AngularVelocity, message->timestamp))
     {
       return;
     }
@@ -850,6 +1008,13 @@ private:
   // 该通道的时间戳回退被解释为「PX4 时间纪元切换」，会触发全量重置。
   void on_vehicle_status(const px4_msgs::msg::VehicleStatus::SharedPtr message)
   {
+#ifdef PREGME_V118_READONLY
+    if (!admit_source(vehicle_status_timestamp_, message->timestamp, message->timestamp,
+      EventSource::VehicleStatus))
+    {
+      return;
+    }
+#endif
     const auto timestamp_result = vehicle_status_timestamp_.observe(message->timestamp);
     if (timestamp_result == pregme::TimestampResult::Regression) {
       start_new_px4_time_epoch(message->timestamp);
@@ -887,7 +1052,9 @@ private:
   // valid 要求：残差有限、推力/力矩设定点均已达成、无电机故障被置位。
   void on_allocator_status(const px4_msgs::msg::ControlAllocatorStatus::SharedPtr message)
   {
-    if (!accept_timestamp(allocator_timestamp_, message->timestamp, EventSource::AllocatorStatus)) {
+    if (!accept_timestamp(
+        allocator_timestamp_, message->timestamp, EventSource::AllocatorStatus, message->timestamp))
+    {
       return;
     }
     allocator_status_received_ns_ = steady_now_ns();
@@ -904,6 +1071,10 @@ private:
     unallocated_torque_ = unallocated_torque;
     allocator_finite_ = finite3(unallocated_thrust) && finite3(unallocated_torque);
     allocator_hardware_valid_ = allocator_finite_ && message->handled_motor_failure_mask == 0U;
+#ifdef PREGME_V118_READONLY
+    allocator_hardware_valid_ = allocator_hardware_valid_ && message->motor_stop_mask == 0U &&
+      !message->actuator_group_preflight_check_active;
+#endif
     allocator_status_valid_ = allocator_hardware_valid_ && message->torque_setpoint_achieved &&
       message->thrust_setpoint_achieved;
     constexpr float residual_limit = 0.05F;
@@ -927,7 +1098,9 @@ private:
   // yaw 角速度。Shadow 及以上模式用它与 ESO 期望轨迹做对比。
   void on_reference(const px4_msgs::msg::VehicleLocalPositionSetpoint::SharedPtr message)
   {
-    if (!accept_timestamp(reference_timestamp_, message->timestamp, EventSource::Reference)) {
+    if (!accept_timestamp(
+        reference_timestamp_, message->timestamp, EventSource::Reference, message->timestamp))
+    {
       return;
     }
     reference_received_ns_ = steady_now_ns();
@@ -950,7 +1123,7 @@ private:
   void on_native_thrust(const px4_msgs::msg::VehicleThrustSetpoint::SharedPtr message)
   {
     if (!accept_timestamp(
-        native_thrust_timestamp_, message->timestamp_sample, EventSource::NativeThrust))
+        native_thrust_timestamp_, message->timestamp_sample, EventSource::NativeThrust, message->timestamp))
     {
       return;
     }
@@ -978,7 +1151,7 @@ private:
   void on_native_torque(const px4_msgs::msg::VehicleTorqueSetpoint::SharedPtr message)
   {
     if (!accept_timestamp(
-        native_torque_timestamp_, message->timestamp_sample, EventSource::NativeTorque))
+        native_torque_timestamp_, message->timestamp_sample, EventSource::NativeTorque, message->timestamp))
     {
       return;
     }
@@ -1126,6 +1299,9 @@ private:
     const bool uses_native_inputs = requested_mode != 0 && !full_requested;
     const bool shadow_requested = requested_mode == static_cast<int>(pregme::Mode::Shadow);
     const auto now_ns = steady_now_ns();
+#ifdef PREGME_V118_READONLY
+    expire_source_times(wall_now_us(), now_ns / 1000);
+#endif
     const bool bounded_requested = requested_mode == 2;
     if (shadow_ && (shadow_requested || bounded_requested)) {
       if (allocation_only_) {
@@ -1196,6 +1372,11 @@ private:
     inputs.native_torque_valid = native_torque_valid_;
     inputs.timestamp_monotonic = !pending_timestamp_event_ &&
       !any_timestamp_fault(!full_requested, !full_requested && !shadow_requested);
+#ifdef PREGME_V118_READONLY
+    inputs.timestamp_monotonic = inputs.timestamp_monotonic && clock_ready_ &&
+      std::none_of(source_times_.begin(), source_times_.end(),
+        [](const SourceSampleTime & t) {return t.rejected;});
+#endif
     inputs.estimator_reset = pending_reset_reason_flags_ != pregme::ResetNone;
     inputs.values_finite = local_finite_ && attitude_finite_ && angular_velocity_finite_ &&
       allocator_finite_ && (!uses_native_inputs ||
@@ -1253,6 +1434,15 @@ private:
 
     publish_hover();
     describe_faults(decision.fault_flags, fault_reason_);
+#ifdef PREGME_V118_READONLY
+    if (!clock_ready_) {
+      fault_reason_.append(",dds_time_untrusted");
+    } else if (std::any_of(source_times_.begin(), source_times_.end(),
+      [](const SourceSampleTime & t) {return t.rejected;}))
+    {
+      fault_reason_.append(",source_time_rejected");
+    }
+#endif
     if (!full_ready_ || last_status_ns_ == 0 || now_ns - last_status_ns_ >= 1e9 / config_.status_rate_hz ||
       decision.fault_flags != previous_fault_flags_ || decision.active_mode != previous_active_mode_)
     {
@@ -2152,6 +2342,12 @@ private:
   rclcpp::Publisher<eso_interfaces::msg::PregmeCorrection>::SharedPtr correction_pub_;
   rclcpp::Subscription<eso_interfaces::msg::PregmeAllocation>::SharedPtr allocation_sub_;
 
+#ifdef PREGME_V118_READONLY
+  rclcpp::Subscription<px4_msgs::msg::TimesyncStatus>::SharedPtr sync_sub_;
+  SourceTimeGuard source_clock_{};
+  bool clock_ready_{false};
+  std::array<SourceSampleTime, static_cast<std::size_t>(EventSource::NativeTorque) + 1> source_times_{};
+#endif
   RuntimeConfig config_{};                 // 启动期校验后的完整配置
   pregme::SafetyGate gate_{};              // 无状态安全门
   pregme::InputState state_{};             // 最近一帧各通道数据快照
