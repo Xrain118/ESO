@@ -1,0 +1,53 @@
+﻿test,detected,reason
+缺尾,True,尾部或摘要
+截断一字节,True,尾部或摘要
+空记录,True,截断
+载荷翻转,True,尾部或摘要
+错误版本,True,头部
+空会话,True,头部
+未知模式,True,头部
+错误帧长,True,帧长度
+跳号,True,序号 1
+重复,True,序号 2
+伪造尾计数,True,数量
+伪造峰值,True,数量
+回调 high_us,True,seq=706 high_us observed=0 expected=1798375105071150
+回调 gate_flags,True,seq=706 gate_flags observed=1 expected=0
+回调 gate_mask,True,seq=706 gate_mask observed=0 expected=255
+回调 history,True,seq=706 history observed=0 expected=247
+回调 mode,True,seq=706 mode observed=0 expected=1
+回调 epoch,True,seq=706 epoch observed=0 expected=1
+回调 trusted,True,seq=706 trusted observed=False expected=True
+回调 clear_id,True,seq=706 clear_id observed=0 expected=1
+回调 clear_code,True,seq=706 clear_code observed=2 expected=0
+回调 running,True,seq=706 running observed=False expected=True
+回调 update_count,True,seq=706 update_count observed=0 expected=2
+回调 attempted,True,seq=706 attempted observed=False expected=True
+回调 integrated,True,seq=706 integrated observed=False expected=True
+回调 samples,True,"seq=706 samples observed=[] expected=[[1798375105091031, 37563257189, 148717, 150000], [1798375105081142, 37563247196, 148821, 150000], [1798375105071150, 37563237224, 148801, 150000], [1798375105071150, 37563237264, 148761, 150000], [1798375105071150, 37563237240, 148785, 150000], [1798375105071150, 37563237224, 148801, 150000]]"
+回调 decision,True,seq=706 decision observed=duplicate expected=integrated
+状态 output_enabled,True,seq=1 output_enabled observed=True expected=False
+状态 offboard_preparing,True,seq=1 offboard_preparing observed=True expected=False
+状态 thrust_setpoint_frd,True,"seq=1 thrust_setpoint_frd observed=[1, 0, 0] expected=[0, 0, 0]"
+状态 torque_setpoint_frd,True,"seq=1 torque_setpoint_frd observed=[0, 0, 1] expected=[0, 0, 0]"
+状态 fixture_id,True,seq=1 fixture_id observed=measured_frd expected=synthetic_test_only
+状态 parameter_set_sha256,True,seq=1 parameter_set_sha256 observed=0000000000000000000000000000000000000000000000000000000000000000 expected=47dc5cc52777d20ef7cba6ff1ccc5f23427c8a1e3d63a47ba3b7a2dc21f97e0c
+状态 fixture_watermark,True,seq=1 fixture_watermark observed= expected=synthetic_test_only:test-1:47dc5cc52777
+状态 shadow_status_interval_ns,True,seq=1 shadow_status_interval_ns observed=1 expected=0
+逐拍 known,True,D4 check_trace FAIL
+逐拍 held_known,True,D4 check_trace FAIL
+逐拍 h_before,True,D4 check_trace FAIL
+逐拍 h_after,True,D4 check_trace FAIL
+逐拍 innovation,True,D4 check_trace FAIL
+逐拍 disturbance,True,D4 check_trace FAIL
+逐拍 used_us,True,D4 check_trace FAIL
+逐拍 held_us,True,D4 check_trace FAIL
+逐拍 budget_us,True,D4 check_trace FAIL
+逐拍 dt_s,True,D4 check_trace FAIL
+写端缺尾,True,生命周期首尾
+写端跨进程,True,生命周期首尾
+异常控制写端,True,写端或发送错误
+异常返回,True,写端或发送错误
+发送路径变化,True,写端或发送错误
+P1 质量篡改,True,P1 摘要不符
+消息布局篡改,True,字段布局

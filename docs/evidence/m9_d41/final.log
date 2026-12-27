@@ -1,0 +1,11 @@
+original status and HEADs identical
+991 /home/ubuntu/m9-d4-1-runs/baseline/original.sha256
+OK
+2 output/m9-d4/baseline/contract.sha256
+OK
+9113 output/m9-d4/baseline/original.sha256
+OK
+926 output/m9-d4/SHA256SUMS.txt
+OK
+132 /home/ubuntu/ESO-m9-d0/docs/evidence/m9_d0/SHA256SUMS.txt
+D0_OK

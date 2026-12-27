@@ -1,0 +1,42 @@
+{
+  "paced": {
+    "seconds": 5.00615,
+    "hz": 3995.09,
+    "cpu_s": 0.084879,
+    "rss_KiB": 14940.0,
+    "p50_ns": 160.0,
+    "p99_ns": 602.0,
+    "max_ns": 59904.0,
+    "session": "e6251b84b60408e9e1e40c9529ba3144",
+    "identity": "synthetic_test_only",
+    "pid": 6725,
+    "initial_mode": 0,
+    "profile_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "last_seq": 20000,
+    "written": 20000,
+    "lost": 0,
+    "peak": 40,
+    "bytes": 22000263,
+    "bytes_per_s": 4394647.183963724
+  },
+  "stall": {
+    "seconds": 0.0127006,
+    "hz": 787364.0,
+    "cpu_s": 0.012431,
+    "rss_KiB": 14940.0,
+    "p50_ns": 20.0,
+    "p99_ns": 350.0,
+    "max_ns": 601.0,
+    "session": "f7b3f16091a55d457224c9e335b2af8f",
+    "identity": "synthetic_test_only",
+    "pid": 7188,
+    "initial_mode": 0,
+    "profile_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+    "last_seq": 10000,
+    "written": 4096,
+    "lost": 5904,
+    "peak": 4096,
+    "bytes": 4505863,
+    "bytes_per_s": 354775601.15270144
+  }
+}
