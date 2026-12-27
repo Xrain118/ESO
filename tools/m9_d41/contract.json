@@ -1,0 +1,16 @@
+{
+  "version":"M9-D4.1/1.0.0",
+  "d0":"c67955ef4fae35e909608113d8edeaacb18e23c7",
+  "d4_sha256":"c80c294f5218a0c64b7535eddaeed3233d4b7f24beb62a23b2b99538221b2041",
+  "scope":"synthetic_test_only",
+  "wire":"D41LE001",
+  "capacity":4096,
+  "clock":["steady_us","wall_us"],
+  "topics":["vehicle_local_position_v1","vehicle_attitude","vehicle_angular_velocity","vehicle_status_v4","control_allocator_status","vehicle_local_position_setpoint","vehicle_thrust_setpoint","vehicle_torque_setpoint","timesync_status","status","mode"],
+  "decisions":["untrusted","duplicate","zero","epoch","sample_after_pub","future","old","regression","accepted","pending","trusted","sync_rejected","initialized","integrated","pair_or_dt","tick","mode","mode_rejected"],
+  "clear":["none","mode","epoch","gate","held_expired","observation_failed"],
+  "samples":["measurement","wrench","orientation","previous_measurement","previous_wrench","previous_orientation"],
+  "double_abs":1e-9,"double_rel":1e-11,"float_abs":1e-6,"float_rel":2.4e-7,"dt_abs_s":1e-12,
+  "coverage":1,"min_integrations_per_channel":100,"min_window_s":2,"stress_min_hz":1106,
+  "hardware_acceptance":"INSUFFICIENT_EVIDENCE","calibration_status":"INCOMPLETE"
+}
