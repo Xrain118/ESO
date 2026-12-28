@@ -1,0 +1,9 @@
+window,topic,limit_us,n,min_us,p50_us,p95_us,p99_us,max_us,over,future,invalid
+S1,vehicle_local_position_v1,200000,9004,5203,9816,14346,16515,83128,0,0,0
+S1,vehicle_attitude,200000,9004,1679,6864,10458,12873,83230,0,0,0
+S1,vehicle_angular_velocity,200000,17999,1396,3033,4050,7138,46316,0,0,0
+S1,vehicle_status_v4,750000,354,1419,3425,7651,9598,15074,0,0,0
+S1,control_allocator_status,250000,9004,1039,7712,11584,14574,85707,0,0,0
+S1,vehicle_local_position_setpoint,200000,9004,3297,9029,13722,16262,82227,0,0,0
+S1,vehicle_thrust_setpoint,200000,17999,1045,3173,5167,9232,45845,0,0,0
+S1,vehicle_torque_setpoint,200000,17999,1145,3438,5538,10109,46758,0,0,0

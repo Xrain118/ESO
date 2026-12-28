@@ -1,0 +1,183 @@
+﻿根目录或单个文件,普通文件数,字节,MiB,图片数,盘点说明
+/home/ubuntu/px4-hil-artifacts/2026-11-30,27,50174371,47.85,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-B5-G-20261223.zip,1,229394734,218.768,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-B5-G-20261223.zip.sha256,1,88,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-B5-H-20261223.zip,1,247835987,236.355,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-B5-H-20261223.zip.sha256,1,88,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-B5-I-20261223.zip,1,255498622,243.662,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-A-20261223-152746.zip,1,151253,0.144,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-A-20261223-152746.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-B-20261223-154148.zip,1,343482,0.328,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-B-20261223-154148.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-C-20261223-155756.zip,1,13118896,12.511,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-C-20261223-155756.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-D-20261223-163100.zip,1,18417056,17.564,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-D-20261223-163100.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-E-20261223-165500.zip,1,19015841,18.135,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-E-20261223-165500.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-F-20261223-174215.zip,1,56665880,54.041,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-F-20261223-174215.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-G-20261223-181846.zip,1,38593100,36.805,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-G-20261223-181846.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-H-20261223-195320.zip,1,5897653,5.624,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-H-20261223-195320.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-I-20261223-211300.zip,1,21229101,20.246,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-I-20261223-211300.zip.sha256,1,98,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-J-20261224.zip,1,2485099,2.37,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-J-20261224.zip.sha256,1,91,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-20261224-1955.zip,1,6623145,6.316,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-20261224-1955.zip.sha256,1,96,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-link-20261224-2123.zip,1,26859161,25.615,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-link-20261224-2123.zip.sha256,1,101,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-offline-20261224-2042.zip,1,11576794,11.04,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-offline-20261224-2042.zip.sha256,1,104,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-b1-native-20261216-2001,58,24956230,23.8,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-a-20261213,5139,223369736,213.022,6,含构建树，摘要排除 px4、host、v116、v118 构建子树
+/home/ubuntu/px4-hil-artifacts/m9-c1-b-20261222,940,1727290,1.647,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b-readonly-20261222-173548,8,96960,0.092,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b1-20261216-1956,16,782684,0.746,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b2-20261222-184709,10,23103,0.022,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b3-20261222-185114,16,212537,0.203,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b4-20261222-185723,11,35960,0.034,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5a-20261222-190720,28,11952251,11.399,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5b-20261222-192232,61,17768238,16.945,1,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5c-20261222-195219,19,2704160,2.579,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5d-20261222-201024,70,115421869,110.075,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5e-20261222-203445,126,269359839,256.882,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5f-20261222-205904,78,354399815,337.982,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5g-20261223-115627,302,598549767,570.822,4,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5g-offline-20261222,5,261083,0.249,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5h-20261223-125244,290,654310720,623.999,10,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-b5i-20261223-134545,379,737989613,703.802,11,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c1-dds-build-20261216,45533,1924882428,1835.711,1662,含构建树，摘要排除 px4、host、v116、v118 构建子树
+/home/ubuntu/px4-hil-artifacts/m9-c1-dds-regression-20261216-2028,96,40516383,38.639,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-a-20261223-152746,40,1541712,1.47,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-b-20261223-154148,54,2474897,2.36,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-c-20261223-155756,101,28644533,27.318,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-d-20261223-163100,80,45507607,43.399,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-e-20261223-165500,108,45237419,43.142,3,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-f-20261223-171000,123,138625109,132.203,3,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-g-20261223-181200,135,101798060,97.082,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-h-20261223-195320,193,14968347,14.275,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-i-20261223-211300,447,69651206,66.425,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-j-20261224,105,13959971,13.313,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-20261224-1955,395,26859430,25.615,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-link-20261224-2123,520,87815033,83.747,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-offline-20261224-2042,956,62528802,59.632,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-lubancat-check-20261222,34,109325,0.104,0,逐文件摘要
+/home/ubuntu/ESO-artifacts/branch-split-20261130,1,669,0.001,0,逐文件摘要
+/home/ubuntu/ESO-artifacts/migration-20261130,45,419482,0.4,0,逐文件摘要
+/home/ubuntu/ESO-artifacts/sim-cleanup-20261223,9,492016,0.469,0,逐文件摘要
+/home/ubuntu/ESO-artifacts/simple-quadcopter-20261130,56,2011746562,1918.551,0,历史归档及清单
+/home/ubuntu/ESO-simple-quadcopter/docs,235,13952644,13.306,31,逐文件摘要，排除本索引及其快捷方式
+/home/ubuntu/ESO-simple-quadcopter/log,1192,367266156,350.252,348,逐文件摘要
+/home/ubuntu/ESO-simple-quadcopter/test/pregme/data,11,4451970,4.246,0,公式复现与控制律对照数据，含后续 v2
+/home/ubuntu/ESO-simple-quadcopter/src/pregme_core/test/data,2,748734,0.714,0,M3 数学核心对照数据
+/mnt/e/subjects/ESO-Archive/M9-HIL/CUAV-V6X-DDS-HIL-20261216,3,23804455,22.702,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-B5-G-20261223,266,185766289,177.161,4,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-B5-H-20261223,213,165716796,158.04,10,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-B5-I-20261223,335,347524744,331.425,11,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-B5-I-20261223.zip,1,255498622,243.662,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-B5-I-20261223.zip.sha256,1,88,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-C2-handheld-guide.html,1,6249,0.006,0,C2-E 手持动作卡，仅作参考
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-A-20261223-152746,40,1541712,1.47,0,Windows 完整展开副本
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-A-20261223-152746.zip,1,151253,0.144,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-A-20261223-152746.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-B-20261223-154148,54,2474897,2.36,0,Windows 完整展开副本
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-B-20261223-154148.zip,1,343482,0.328,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-B-20261223-154148.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-C-20261223-155756,78,17634333,16.817,2,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-C-20261223-155756.zip,1,13118896,12.511,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-C-20261223-155756.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-D-20261223-163100,71,36466726,34.777,0,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-D-20261223-163100.zip,1,18417056,17.564,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-D-20261223-163100.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-E-20261223-165500,78,12443813,11.867,3,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-E-20261223-165500.zip,1,19015841,18.135,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-E-20261223-165500.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-F-20261223-174215,79,31615917,30.151,3,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-F-20261223-174215.zip,1,56665880,54.041,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-F-20261223-174215.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-G-20261223-181846,80,21405809,20.414,2,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-G-20261223-181846.zip,1,38593100,36.805,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-G-20261223-181846.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-H-20261223-195320,65,7298680,6.961,2,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-H-20261223-195320.zip,1,5897653,5.624,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-H-20261223-195320.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-I-20261223-211300,286,17243083,16.444,2,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-I-20261223-211300.zip,1,21229101,20.246,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-I-20261223-211300.zip.sha256,1,98,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-J-20261224,82,591447,0.564,0,Windows 浏览副本，恢复路径见完整数据位置.txt
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-J-20261224.zip,1,2485099,2.37,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-J-20261224.zip.sha256,1,91,0.0,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/ESO-M9-C2-K-plan-20261224,2,24204,0.023,0,C2-K 早期方案与空白检查表，未计为实验
+/mnt/e/subjects/ESO-Archive/M9-HIL/PX4-v1.18-HIL-20261130,17,2033377,1.939,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/m9-c1-b5i-20261223-134545,23,75216900,71.732,0,逐文件摘要
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5c-195219/B5-C.html,1,102577,0.098,0,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5c-195219/view.png,1,161984,0.154,1,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5d-201024/B5-D.html,1,53556,0.051,0,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5d-201024/view.png,1,128168,0.122,1,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5e-203445/B5-E.html,1,86344,0.082,0,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5e-203445/view.png,1,131466,0.125,1,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5f-205904/B5-F.html,1,30007,0.029,0,临时预览，仅计本文件
+/mnt/e/subjects/ESO-Archive/M9-HIL/Previews/m9-b5f-205904/view.png,1,124306,0.119,1,临时预览，仅计本文件
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-ram-20261225-1916,147,2233003,2.13,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-RAM-20261225-1916.zip,1,841384,0.802,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-RAM-20261225-1916.zip.sha256,1,106,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uboot-recheck-20261225-1832,104,1194280,1.139,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UBOOT-RECHECK-20261225-1832.zip,1,353977,0.338,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UBOOT-RECHECK-20261225-1832.zip.sha256,1,110,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uboot-ro-20261225-1623,127,1066317,1.017,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UBOOT-RO-20261225-1623.zip,1,340538,0.325,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UBOOT-RO-20261225-1623.zip.sha256,1,105,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-dtbo-host-20261225-1556,63,632563,0.603,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DTBO-HOST-20261225-1556.zip,1,261360,0.249,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DTBO-HOST-20261225-1556.zip.sha256,1,112,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-dma-ro-20261225-1451,111,1646119,1.57,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.zip,1,497867,0.475,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.zip.sha256,1,109,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-1500-quiet-20261225-1402,1212,39546702,37.715,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-1500-quiet-20261225-1402.zip,1,10020918,9.557,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-1500-quiet-20261225-1402.zip.sha256,1,107,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-baud-aba-20261225-1301,785,29826389,28.445,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-baud-aba-20261225-1301.zip,1,8167276,7.789,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-baud-aba-20261225-1301.zip.sha256,1,105,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-baud-preflight-20261225-1241,468,4262439,4.065,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-baud-preflight-20261225-1241.zip,1,1136532,1.084,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-baud-preflight-20261225-1241.zip.sha256,1,111,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-bandwidth-20261225-1140,360,2925538,2.79,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-bandwidth-20261225-1140.zip,1,760524,0.725,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-bandwidth-20261225-1140.zip.sha256,1,106,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-wire-20261225-1110,52,485269,0.463,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-wire-20261225-1110.zip,1,206328,0.197,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-wire-20261225-1110.zip.sha256,1,101,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-boot-20261225-1051,90,851143,0.812,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-boot-20261225-1051.zip,1,305522,0.291,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-boot-20261225-1051.zip.sha256,1,101,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-QUIET-20261225-2005.zip,1,1639280,1.563,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-QUIET-20261225-2005.zip.sha256,1,112,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-dma-quiet-20261225-2005,192,4192588,3.998,1,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-1500-QUIET-20261225-2102.zip,1,3167877,3.021,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-1500-QUIET-20261225-2102.zip.sha256,1,117,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-dma-1500-quiet-20261225-2102,274,8283508,7.9,1,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.zip,1,9516694,9.076,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.zip.sha256,1,118,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-uart0-dma-1500-steady-20261226-1044,406,35764727,34.108,2,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.zip,1,10946238,10.439,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.zip.sha256,1,112,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-usb-ttl-offline-20261226-1217,127,15265850,14.559,1,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip,1,7235410,6.9,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip.sha256,1,109,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-timesync-v6x-20261226-1422,164907,5734054574,5468.421,6648,清理后容量含构建与运行环境，仅正式 ZIP 对应的 410 个文件逐项入索引
+/home/ubuntu/px4-hil-artifacts/M9-C2-K-Timesync-Design-20261226-1408.html,1,24999,0.024,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-Recovery-V6X-20261226.zip,1,169637998,161.779,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-clock-diagnosis-20261226-1326,15,851793,0.812,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-M0-SEAL-20261227-1206.zip,1,7067161,6.74,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-M0-SEAL-20261227-1206.zip.sha256,1,104,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-m0-seal-20261227-1206,139,10922959,10.417,0,仅计入原包对应文件，另有一份包内生成的清单收录于索引 M0 目录
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-M0-20261227-1026.zip,1,16999826,16.212,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M9-C2-K-M0-20261227-1026.zip.sha256,1,99,0.0,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/m9-c2-k-m0-20261227-1026,175,25451821,24.273,0,仅计入原包对应文件，另有一份包内生成的清单收录于索引 M0 目录
+/home/ubuntu/px4-hil-artifacts/ESO-M0-M9-C2-20261227.zip,1,304565290,290.456,0,逐文件摘要
+/home/ubuntu/px4-hil-artifacts/ESO-M0-M9-C2-20261227.zip.sha256,1,92,0.0,0,逐文件摘要
+/home/ubuntu/ESO-simple-quadcopter/docs/实验数据索引/M0,25,386502,0.369,0,封板报告、清单与两轮数据表副本

@@ -1,0 +1,3 @@
+test,first_non34_s,first_untrusted_s,first_sync_s,trust_again_s,fault34_again_s,non34_duration_s,late_after_trust,abnormal_after34,status_after34,status_total,graph_writers,bad_output_or_control
+fc,3.955769,5.694291,20.151466,22.174482,22.635076,18.679307,0,0,1119,2369,0,0
+agent,0.207139,2.366504,11.639812,13.66669,13.74669,13.539551,0,0,1063,1868,0,0

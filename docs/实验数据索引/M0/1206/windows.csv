@@ -1,0 +1,2 @@
+window,formal,passed,mono_start_ns,mono_stop_ns,sync,rtt_max_us,res_abs_max_us,step_abs_max_us,replay_lost,replay_rejected,eso_status,non34,untrusted,source_rejected,mode_or_output,unsafe,graph,writer_hits,tx,rx,oe,fe,pe,brk,bo
+S1,1,1,969053058048,1149053058048,179,6083,1536,72,0,0,9004,0,0,0,0,0,719,0,14874,11486725,0,0,0,0,0
