@@ -77,7 +77,7 @@ def _configure_style() -> None:
 def _new_figure(title: str) -> Tuple[plt.Figure, np.ndarray]:
     figure, axes = plt.subplots(2, 3, figsize=FIGSIZE_INCH, dpi=DPI, sharex=True)
     figure.suptitle(title, fontsize=12.0)
-    figure.subplots_adjust(left=0.065, right=0.985, top=0.90, bottom=0.13, hspace=0.30)
+    figure.subplots_adjust(left=0.080, right=0.985, top=0.90, bottom=0.14, hspace=0.32, wspace=0.39)
     return figure, axes
 
 
@@ -266,9 +266,9 @@ def _plot_control(
             position["time_s"],
             position[f"force_ned_n_{axis_name}"],
             color=COLORS[0],
-            label="force command",
+            label="paper T_vec",
         )
-        top.set_title(f"NED force {axis_name.upper()}")
+        top.set_title(f"NED T_vec {axis_name.upper()}")
         top.set_ylabel("Force [N]")
 
         bottom = axes[1, index]
@@ -285,7 +285,7 @@ def _plot_control(
     return _save_figure(figure, output_dir, "m2_control_inputs")
 
 
-def generate_reproduction_plots(data_dir: Path, output_dir: Path) -> Path:
+def generate_reproduction_plots(data_dir: Path, output_dir: Path, context: str = "") -> Path:
     """从版本化闭环向量生成四组 PNG/SVG 图及确定性哈希清单。"""
 
     manifest_path = data_dir / "closed_loop_v1_manifest.json"
@@ -306,6 +306,8 @@ def generate_reproduction_plots(data_dir: Path, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     _configure_style()
     fixture_watermark = manifest["fixture"]["watermark"]
+    if context:
+        fixture_watermark += "  |  " + context
     assets: List[Path] = []
     assets.extend(_plot_tracking(position, attitude, fixture_watermark, output_dir))
     assets.extend(_plot_eso(position, attitude, fixture_watermark, output_dir))

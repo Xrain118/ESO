@@ -1,0 +1,1703 @@
+{
+  "acceleration_scale_m_s2": 24.5,
+  "allocator_mass_kg": 8.0,
+  "fixture": "FIXTURE:m2_fixture_v1:964ca70ac47d",
+  "outside_order": [
+    "thrust_n",
+    "thrust_e",
+    "thrust_d",
+    "roll",
+    "pitch",
+    "yaw"
+  ],
+  "paper_sha256": "94e7b5f652d2a213a1756dad0d5513d9e047f2a97a4a06927ea2c67df31e1be7",
+  "px4_base": "6ea3539157ca358c70a515878b77077af7d4611d",
+  "schema": 1,
+  "segments": [
+    {
+      "event": "locked",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          0.1,
+          -0.1,
+          -1.0
+        ],
+        "timestamp_us": 998000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          0,
+          0,
+          -1
+        ],
+        "stamp": 1000000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.0,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "initialized",
+      "values": {
+        "beta_ddot_m_s2": [
+          0.6000000000000001,
+          -0.04000000000000001,
+          -0.28
+        ],
+        "beta_dot_m_s": [
+          0.0,
+          -0.08,
+          0.04
+        ],
+        "beta_m": [
+          -0.1,
+          0.1,
+          0.0
+        ],
+        "disturbance_hat_ned_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "elapsed_s": 0.0,
+        "error_m": [
+          -0.1,
+          0.1,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.0,
+          -0.08,
+          0.04
+        ],
+        "innovation_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "sliding_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t_vec_ned_n": [
+          -6.176000000000001,
+          1.0808000000000002,
+          77.868938
+        ],
+        "z_dot_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "z_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "event": "hold",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          0.1,
+          -0.1,
+          -1.0
+        ],
+        "timestamp_us": 1008000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          0,
+          0,
+          -1
+        ],
+        "stamp": 1010000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.02,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "integrated",
+      "values": {
+        "beta_ddot_m_s2": [
+          0.559264484130759,
+          -0.03264891012621836,
+          -0.2633077870022703
+        ],
+        "beta_dot_m_s": [
+          0.005794236019790317,
+          -0.08036283390389151,
+          0.0372842989420506
+        ],
+        "beta_m": [
+          -0.0999706893782152,
+          0.0991981245755765,
+          0.00038628240131935475
+        ],
+        "disturbance_hat_ned_m_s2": [
+          -0.0007076860186092976,
+          0.0010205927471651055,
+          0.0016287618676005984
+        ],
+        "elapsed_s": 0.01,
+        "error_m": [
+          -0.1,
+          0.1,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.030614791942044094,
+          -0.09530739671830817,
+          0.015574643702421863
+        ],
+        "innovation_ned_m_s": [
+          -0.010614791942044094,
+          0.015307396718308164,
+          0.024425356297578138
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          2.970647009560046,
+          2.970647009560046,
+          2.970647009560046
+        ],
+        "sliding_m_s": [
+          0.014117832114855258,
+          0.0027684601771620215,
+          0.001556853853991339
+        ],
+        "t_vec_ned_n": [
+          -5.21101066799142,
+          1.10444933309972,
+          77.85160052903595
+        ],
+        "z_dot_m_s": [
+          0.014205763980209684,
+          0.00036283390389151016,
+          0.002715701057949403
+        ],
+        "z_m": [
+          -2.931062178480881e-05,
+          0.0008018754244235038,
+          -0.00038628240131935475
+        ]
+      }
+    },
+    {
+      "event": "move",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "NaN",
+          "NaN",
+          -1.0
+        ],
+        "timestamp_us": 1018000,
+        "velocity_ned_m_s": [
+          0.25,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          0,
+          0,
+          -1
+        ],
+        "stamp": 1020000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.04,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "HorizontalPositionUnset",
+      "values": null
+    },
+    {
+      "event": "reverse",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "NaN",
+          "NaN",
+          -1.0
+        ],
+        "timestamp_us": 1028000,
+        "velocity_ned_m_s": [
+          -0.25,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          0,
+          0,
+          -1
+        ],
+        "stamp": 1030000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.06,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "HorizontalPositionUnset",
+      "values": null
+    },
+    {
+      "event": "brake",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "NaN",
+          "NaN",
+          -1.0
+        ],
+        "timestamp_us": 1038000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          0,
+          0,
+          -1
+        ],
+        "stamp": 1040000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.08,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "HorizontalPositionUnset",
+      "values": null
+    },
+    {
+      "event": "relock",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1048000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1050000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.1,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "initialized",
+      "values": {
+        "beta_ddot_m_s2": [
+          -0.7000000000000001,
+          0.56,
+          -0.28
+        ],
+        "beta_dot_m_s": [
+          0.1,
+          -0.08,
+          0.04
+        ],
+        "beta_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disturbance_hat_ned_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "elapsed_s": 0.0,
+        "error_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.1,
+          -0.08,
+          0.04
+        ],
+        "innovation_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "sliding_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t_vec_ned_n": [
+          3.8600000000000003,
+          -3.551200000000001,
+          77.868938
+        ],
+        "z_dot_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "z_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "event": "integrate",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1058000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1060000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.12,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "integrated",
+      "values": {
+        "beta_ddot_m_s2": [
+          -0.6582694675056758,
+          0.5266155740045406,
+          -0.2633077870022703
+        ],
+        "beta_dot_m_s": [
+          0.0932107473551265,
+          -0.0745685978841012,
+          0.0372842989420506
+        ],
+        "beta_m": [
+          0.000965706003298387,
+          -0.0007725648026387095,
+          0.00038628240131935475
+        ],
+        "disturbance_hat_ned_m_s2": [
+          -0.0007076860186092976,
+          0.0010205927471651055,
+          0.0016287618676005984
+        ],
+        "elapsed_s": 0.01,
+        "error_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.1306147919420441,
+          -0.09530739671830817,
+          0.015574643702421863
+        ],
+        "innovation_ned_m_s": [
+          -0.010614791942044094,
+          0.015307396718308164,
+          0.024425356297578138
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          2.970647009560046,
+          2.970647009560046,
+          2.970647009560046
+        ],
+        "sliding_m_s": [
+          0.02389213463497834,
+          -0.003113707707982678,
+          0.001556853853991339
+        ],
+        "t_vec_ned_n": [
+          4.706157882481522,
+          -3.483497998828034,
+          77.85160052903595
+        ],
+        "z_dot_m_s": [
+          0.0267892526448735,
+          -0.005431402115898806,
+          0.002715701057949403
+        ],
+        "z_m": [
+          -0.000965706003298387,
+          0.0007725648026387095,
+          -0.00038628240131935475
+        ]
+      }
+    },
+    {
+      "event": "one_missing",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "NaN",
+          0.0,
+          -1.0
+        ],
+        "timestamp_us": 1068000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1070000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.14,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "Invalid",
+      "values": null
+    },
+    {
+      "event": "mixed",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "Inf",
+          "NaN",
+          -1.0
+        ],
+        "timestamp_us": 1078000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1080000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.16,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "Invalid",
+      "values": null
+    },
+    {
+      "event": "bad_v",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          "NaN",
+          "NaN",
+          -1.0
+        ],
+        "timestamp_us": 1088000,
+        "velocity_ned_m_s": [
+          "-Inf",
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1090000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.18,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "Invalid",
+      "values": null
+    },
+    {
+      "event": "recover",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1098000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1100000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.2,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "initialized",
+      "values": {
+        "beta_ddot_m_s2": [
+          -1.4000000000000001,
+          0.56,
+          -0.28
+        ],
+        "beta_dot_m_s": [
+          0.2,
+          -0.08,
+          0.04
+        ],
+        "beta_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disturbance_hat_ned_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "elapsed_s": 0.0,
+        "error_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.2,
+          -0.08,
+          0.04
+        ],
+        "innovation_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "sliding_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t_vec_ned_n": [
+          9.264000000000003,
+          -3.551200000000001,
+          77.868938
+        ],
+        "z_dot_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "z_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "event": "duplicate",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "timestamp_us": 1098000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1100000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.22,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "duplicate",
+      "values": null
+    },
+    {
+      "event": "continue",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1108000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1110000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.24,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "integrated",
+      "values": {
+        "beta_ddot_m_s2": [
+          -1.3165389350113517,
+          0.5266155740045406,
+          -0.2633077870022703
+        ],
+        "beta_dot_m_s": [
+          0.186421494710253,
+          -0.0745685978841012,
+          0.0372842989420506
+        ],
+        "beta_m": [
+          0.001931412006596774,
+          -0.0007725648026387095,
+          0.00038628240131935475
+        ],
+        "disturbance_hat_ned_m_s2": [
+          0.0006257035002281415,
+          0.0010205927471651055,
+          0.0016287618676005984
+        ],
+        "elapsed_s": 0.01,
+        "error_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.2306147919420441,
+          -0.09530739671830817,
+          0.015574643702421863
+        ],
+        "innovation_ned_m_s": [
+          0.009385208057955896,
+          0.015307396718308164,
+          0.024425356297578138
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          2.970647009560046,
+          2.970647009560046,
+          2.970647009560046
+        ],
+        "sliding_m_s": [
+          0.04778426926995668,
+          -0.003113707707982678,
+          0.001556853853991339
+        ],
+        "t_vec_ned_n": [
+          10.972072868112134,
+          -3.483497998828034,
+          77.85160052903595
+        ],
+        "z_dot_m_s": [
+          0.053578505289747,
+          -0.005431402115898806,
+          0.002715701057949403
+        ],
+        "z_m": [
+          -0.001931412006596774,
+          0.0007725648026387095,
+          -0.00038628240131935475
+        ]
+      }
+    },
+    {
+      "event": "bad_thrust",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1118000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1120000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          1.01
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.26,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "invalid_input",
+      "values": null
+    },
+    {
+      "event": "touch",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          5.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1128000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1130000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.28,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "outside_envelope",
+      "values": null
+    },
+    {
+      "event": "restart",
+      "reference": {
+        "acceleration_ned_m_s2": [
+          0.2,
+          -0.1,
+          0.0
+        ],
+        "position_ned_m": [
+          2.4,
+          -3.2,
+          -1.0
+        ],
+        "timestamp_us": 1138000,
+        "velocity_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "yaw_rad": 0.4,
+        "yawspeed_rad_s": 0.0
+      },
+      "sample": {
+        "position": [
+          2.4,
+          -3.2,
+          -1
+        ],
+        "stamp": 1140000,
+        "thrust_ned": [
+          0.125,
+          -0.0625,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "velocity": [
+          0.3,
+          -0.08,
+          0.04
+        ]
+      },
+      "status": "initialized",
+      "values": {
+        "beta_ddot_m_s2": [
+          -2.1,
+          0.56,
+          -0.28
+        ],
+        "beta_dot_m_s": [
+          0.3,
+          -0.08,
+          0.04
+        ],
+        "beta_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "disturbance_hat_ned_m_s2": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "elapsed_s": 0.0,
+        "error_m": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "h_ned_m_s": [
+          0.3,
+          -0.08,
+          0.04
+        ],
+        "innovation_ned_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "known_ned_m_s2": [
+          3.0625,
+          -1.53125,
+          -2.4433500000000006
+        ],
+        "native_torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ],
+        "rho_m": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "sliding_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "t_vec_ned_n": [
+          14.668000000000003,
+          -3.551200000000001,
+          77.868938
+        ],
+        "z_dot_m_s": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "z_m": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ],
+  "torque_scale_frd_nm": [
+    38.0,
+    38.0,
+    25.0
+  ],
+  "tri_workspace_sha256": {
+    "ControlAllocationTriVector.cpp": "c469b6093b289fc157158fcbdc1324959a97d71f3a8efe241bbd09c21c3f08a5",
+    "ControlAllocator.cpp": "03a400dd9137313c043284d0d8da81a29d6f7f1a698f0ba7433b58e3cf751b5e",
+    "MulticopterRateControl.cpp": "f7f565c15310b27d6e3fb0dd8ee0e37f2c8ede3e6f231fb9279bb4a8e75f5fea",
+    "PositionControl.cpp": "2cad85b8fa3052ede8f30249439022444d9b2408bdf59fe0ac374d32b73cc1b2",
+    "StickAccelerationXY.cpp": "5ef9b3e3df4a823ea954ee34d6a8544880e9b5abbef7993738d16626f5977520",
+    "TriVectorConfig.hpp": "770b305c68d70475fc110d41c104c8790e3dcc1f4d7712ed66bf5656dee2208f",
+    "mc_att_control_main.cpp": "df68433f51bd619f5714cd752a476e721b4c7b1f2011e1c2fda26632033ba861"
+  },
+  "wrenches": [
+    {
+      "candidate": {
+        "force_frd_n": [
+          24.5,
+          -49.0,
+          -98.0
+        ],
+        "outside_unit_range": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_down": false,
+        "thrust_ned": [
+          0.125,
+          -0.25,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ]
+      },
+      "case": "level",
+      "known": {
+        "acceleration_ned_m_s2": [
+          3.0625,
+          -6.125,
+          -2.4433500000000006
+        ],
+        "torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ]
+      },
+      "rotation_ned_from_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "t_vec_ned_n": [
+        -24.5,
+        49,
+        98
+      ],
+      "torque_frd_nm": [
+        4.75,
+        -9.5,
+        12.5
+      ]
+    },
+    {
+      "candidate": {
+        "force_frd_n": [
+          -49.0,
+          -24.5,
+          -98.0
+        ],
+        "outside_unit_range": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_down": false,
+        "thrust_ned": [
+          0.125,
+          -0.25,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ]
+      },
+      "case": "yaw90",
+      "known": {
+        "acceleration_ned_m_s2": [
+          3.0625,
+          -6.125,
+          -2.4433500000000006
+        ],
+        "torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ]
+      },
+      "rotation_ned_from_frd": [
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "t_vec_ned_n": [
+        -24.5,
+        49,
+        98
+      ],
+      "torque_frd_nm": [
+        4.75,
+        -9.5,
+        12.5
+      ]
+    },
+    {
+      "candidate": {
+        "force_frd_n": [
+          24.5,
+          49.0,
+          98.0
+        ],
+        "outside_unit_range": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_down": false,
+        "thrust_ned": [
+          0.125,
+          -0.25,
+          -0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ]
+      },
+      "case": "inverted",
+      "known": {
+        "acceleration_ned_m_s2": [
+          3.0625,
+          -6.125,
+          -2.4433500000000006
+        ],
+        "torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ]
+      },
+      "rotation_ned_from_frd": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ],
+      "t_vec_ned_n": [
+        -24.5,
+        49,
+        98
+      ],
+      "torque_frd_nm": [
+        4.75,
+        -9.5,
+        12.5
+      ]
+    },
+    {
+      "candidate": {
+        "force_frd_n": [
+          24.5,
+          -49.0,
+          98.0
+        ],
+        "outside_unit_range": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_down": true,
+        "thrust_ned": [
+          0.125,
+          -0.25,
+          0.5
+        ],
+        "torque_frd": [
+          0.125,
+          -0.25,
+          0.5
+        ]
+      },
+      "case": "positive_down",
+      "known": {
+        "acceleration_ned_m_s2": [
+          3.0625,
+          -6.125,
+          9.80665
+        ],
+        "torque_frd_nm": [
+          4.75,
+          -9.5,
+          12.5
+        ]
+      },
+      "rotation_ned_from_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "t_vec_ned_n": [
+        -24.5,
+        49,
+        -98
+      ],
+      "torque_frd_nm": [
+        4.75,
+        -9.5,
+        12.5
+      ]
+    },
+    {
+      "candidate": {
+        "force_frd_n": [
+          196.0,
+          -196.0,
+          0.0
+        ],
+        "outside_unit_range": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "positive_down": false,
+        "thrust_ned": [
+          1.0,
+          -1.0,
+          -0.0
+        ],
+        "torque_frd": [
+          1.0,
+          -1.0,
+          1.0
+        ]
+      },
+      "case": "unit",
+      "known": {
+        "acceleration_ned_m_s2": [
+          24.5,
+          -24.5,
+          9.80665
+        ],
+        "torque_frd_nm": [
+          38.0,
+          -38.0,
+          25.0
+        ]
+      },
+      "rotation_ned_from_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "t_vec_ned_n": [
+        -196,
+        196,
+        0
+      ],
+      "torque_frd_nm": [
+        38,
+        -38,
+        25
+      ]
+    },
+    {
+      "candidate": {
+        "force_frd_n": [
+          197.0,
+          -196.0,
+          198.0
+        ],
+        "outside_unit_range": [
+          true,
+          false,
+          true,
+          false,
+          true,
+          true
+        ],
+        "positive_down": true,
+        "thrust_ned": [
+          1.0051020408163265,
+          -1.0,
+          1.010204081632653
+        ],
+        "torque_frd": [
+          1.0,
+          -1.0263157894736843,
+          1.04
+        ]
+      },
+      "case": "outside",
+      "known": null,
+      "rotation_ned_from_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "t_vec_ned_n": [
+        -197,
+        196,
+        -198
+      ],
+      "torque_frd_nm": [
+        38,
+        -39,
+        26
+      ]
+    }
+  ]
+}
