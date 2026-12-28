@@ -1,0 +1,420 @@
+{
+  "kind": "synthetic_test_only",
+  "source": "人工解析 X 架，仅测试",
+  "error_si": 0,
+  "estimated": false,
+  "mass_kg": 1.6,
+  "hover": 0.5,
+  "curve": {
+    "source": "解析二次函数，纯合成",
+    "kind": "synthetic_test_only",
+    "domain": "signal",
+    "low": 1000,
+    "idle": 1100,
+    "high": 1900
+  },
+  "points": [
+    {
+      "record": "generated/16/0",
+      "drive": 1100.0,
+      "thrust": 0.2,
+      "voltage": 16,
+      "reaction": 0.0036,
+      "omega": 50.0,
+      "current": 0.2
+    },
+    {
+      "record": "generated/16/1",
+      "drive": 1200.0,
+      "thrust": 0.9561653125,
+      "voltage": 16,
+      "reaction": 0.017210975625,
+      "omega": 125.0,
+      "current": 1.45
+    },
+    {
+      "record": "generated/16/2",
+      "drive": 1300.0,
+      "thrust": 1.8286637499999998,
+      "voltage": 16,
+      "reaction": 0.032915947499999994,
+      "omega": 200.0,
+      "current": 2.7
+    },
+    {
+      "record": "generated/16/3",
+      "drive": 1400.0,
+      "thrust": 2.8174953125,
+      "voltage": 16,
+      "reaction": 0.050714915625,
+      "omega": 275.0,
+      "current": 3.95
+    },
+    {
+      "record": "generated/16/4",
+      "drive": 1500.0,
+      "thrust": 3.92266,
+      "voltage": 16,
+      "reaction": 0.07060788,
+      "omega": 350.0,
+      "current": 5.2
+    },
+    {
+      "record": "generated/16/5",
+      "drive": 1600.0,
+      "thrust": 5.1441578125,
+      "voltage": 16,
+      "reaction": 0.09259484062499998,
+      "omega": 425.0,
+      "current": 6.45
+    },
+    {
+      "record": "generated/16/6",
+      "drive": 1700.0,
+      "thrust": 6.48198875,
+      "voltage": 16,
+      "reaction": 0.1166757975,
+      "omega": 500.0,
+      "current": 7.7
+    },
+    {
+      "record": "generated/16/7",
+      "drive": 1800.0,
+      "thrust": 7.9361528125000005,
+      "voltage": 16,
+      "reaction": 0.142850750625,
+      "omega": 575.0,
+      "current": 8.95
+    },
+    {
+      "record": "generated/16/8",
+      "drive": 1900.0,
+      "thrust": 9.506649999999999,
+      "voltage": 16,
+      "reaction": 0.17111969999999996,
+      "omega": 650.0,
+      "current": 10.2
+    },
+    {
+      "record": "generated/14/0",
+      "drive": 1100.0,
+      "thrust": 0.2,
+      "voltage": 14,
+      "reaction": 0.0036,
+      "omega": 50.0,
+      "current": 0.2
+    },
+    {
+      "record": "generated/14/1",
+      "drive": 1200.0,
+      "thrust": 0.7789390673828125,
+      "voltage": 14,
+      "reaction": 0.014020903212890623,
+      "omega": 125.0,
+      "current": 1.45
+    },
+    {
+      "record": "generated/14/2",
+      "drive": 1300.0,
+      "thrust": 1.4469456835937498,
+      "voltage": 14,
+      "reaction": 0.026045022304687495,
+      "omega": 200.0,
+      "current": 2.7
+    },
+    {
+      "record": "generated/14/3",
+      "drive": 1400.0,
+      "thrust": 2.2040198486328126,
+      "voltage": 14,
+      "reaction": 0.039672357275390625,
+      "omega": 275.0,
+      "current": 3.95
+    },
+    {
+      "record": "generated/14/4",
+      "drive": 1500.0,
+      "thrust": 3.0501615625,
+      "voltage": 14,
+      "reaction": 0.054902908125,
+      "omega": 350.0,
+      "current": 5.2
+    },
+    {
+      "record": "generated/14/5",
+      "drive": 1600.0,
+      "thrust": 3.985370825195312,
+      "voltage": 14,
+      "reaction": 0.07173667485351562,
+      "omega": 425.0,
+      "current": 6.45
+    },
+    {
+      "record": "generated/14/6",
+      "drive": 1700.0,
+      "thrust": 5.00964763671875,
+      "voltage": 14,
+      "reaction": 0.09017365746093749,
+      "omega": 500.0,
+      "current": 7.7
+    },
+    {
+      "record": "generated/14/7",
+      "drive": 1800.0,
+      "thrust": 6.122991997070313,
+      "voltage": 14,
+      "reaction": 0.11021385594726563,
+      "omega": 575.0,
+      "current": 8.95
+    },
+    {
+      "record": "generated/14/8",
+      "drive": 1900.0,
+      "thrust": 7.32540390625,
+      "voltage": 14,
+      "reaction": 0.1318572703125,
+      "omega": 650.0,
+      "current": 10.2
+    }
+  ],
+  "motors": [
+    {
+      "motor": 1,
+      "rotor": 0,
+      "spin": "CCW",
+      "pos": [
+        0.1697056274847714,
+        0.1697056274847714,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "motor": 2,
+      "rotor": 1,
+      "spin": "CCW",
+      "pos": [
+        -0.1697056274847714,
+        -0.1697056274847714,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "motor": 3,
+      "rotor": 2,
+      "spin": "CW",
+      "pos": [
+        0.1697056274847714,
+        -0.1697056274847714,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "motor": 4,
+      "rotor": 3,
+      "spin": "CW",
+      "pos": [
+        -0.1697056274847714,
+        0.1697056274847714,
+        0
+      ],
+      "axis": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "mass": 0.4,
+      "position": [
+        0.1697056274847714,
+        0.1697056274847714,
+        0
+      ],
+      "shape": "box",
+      "dimensions": [
+        0.04,
+        0.05,
+        0.03
+      ],
+      "to_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bounds": {
+        "mass": 0.001,
+        "position": [
+          0.001,
+          0.001,
+          0.001
+        ],
+        "dimensions": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      }
+    },
+    {
+      "mass": 0.4,
+      "position": [
+        -0.1697056274847714,
+        -0.1697056274847714,
+        0
+      ],
+      "shape": "box",
+      "dimensions": [
+        0.04,
+        0.05,
+        0.03
+      ],
+      "to_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bounds": {
+        "mass": 0.001,
+        "position": [
+          0.001,
+          0.001,
+          0.001
+        ],
+        "dimensions": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      }
+    },
+    {
+      "mass": 0.4,
+      "position": [
+        0.1697056274847714,
+        -0.1697056274847714,
+        0
+      ],
+      "shape": "box",
+      "dimensions": [
+        0.04,
+        0.05,
+        0.03
+      ],
+      "to_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bounds": {
+        "mass": 0.001,
+        "position": [
+          0.001,
+          0.001,
+          0.001
+        ],
+        "dimensions": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      }
+    },
+    {
+      "mass": 0.4,
+      "position": [
+        -0.1697056274847714,
+        0.1697056274847714,
+        0
+      ],
+      "shape": "box",
+      "dimensions": [
+        0.04,
+        0.05,
+        0.03
+      ],
+      "to_frd": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "bounds": {
+        "mass": 0.001,
+        "position": [
+          0.001,
+          0.001,
+          0.001
+        ],
+        "dimensions": [
+          0.001,
+          0.001,
+          0.001
+        ]
+      }
+    }
+  ]
+}

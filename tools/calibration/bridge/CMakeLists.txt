@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.16)
+project(d1_probe)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(OpenSSL REQUIRED)
+set(core "$ENV{REPO}/src/pregme_core")
+set(control "$ENV{REPO}/src/pregme_control")
+add_executable(probe main.cpp
+  ${core}/src/known_input.cpp ${core}/src/eso.cpp
+  ${control}/src/hardware_profile.cpp ${control}/src/shadow_observer.cpp)
+target_compile_features(probe PRIVATE cxx_std_17)
+target_include_directories(probe PRIVATE ${core}/include ${control}/include)
+target_link_libraries(probe Eigen3::Eigen OpenSSL::Crypto)
+ament_target_dependencies(probe rclcpp)

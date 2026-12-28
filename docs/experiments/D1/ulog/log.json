@@ -1,0 +1,75 @@
+{
+  "counts": {
+    "battery_status": 218,
+    "actuator_motors": 435,
+    "control_allocator_status": 218,
+    "vehicle_attitude": 10817,
+    "vehicle_thrust_setpoint": 2168,
+    "vehicle_torque_setpoint": 2168,
+    "vehicle_angular_velocity": 4332,
+    "vehicle_local_position": 5412
+  },
+  "issues": {
+    "位置无效": 122,
+    "缺少因果配对或配对超龄": 51,
+    "估计器复位": 4
+  },
+  "pairs": 9571,
+  "status_comparisons": 0,
+  "pair_mismatches": null,
+  "hover_n": 0,
+  "hover_h": null,
+  "thrust_n_per_unit": null,
+  "saturation_frames": 11,
+  "correlation": {
+    "V_h": -0.46661221395494806,
+    "V_disturbance": -0.6878108598209731,
+    "h_disturbance": 0.8238182340882712
+  },
+  "spectra": {
+    "vehicle_local_position": {
+      "samples": 5288,
+      "dt_s": 0.007999999999999119,
+      "peak_delay": [
+        null,
+        {
+          "peak_r": 0.38940766520962417,
+          "lag_s": 0.1679999999999815,
+          "minus_filter_s": null
+        },
+        null
+      ]
+    },
+    "vehicle_angular_velocity": {
+      "samples": 4231,
+      "dt_s": 0.00999999999999801,
+      "peak_delay": [
+        {
+          "peak_r": 0.5822086057030119,
+          "lag_s": 0.00999999999999801,
+          "minus_filter_s": null
+        },
+        {
+          "peak_r": 0.45022904876866576,
+          "lag_s": 0.00999999999999801,
+          "minus_filter_s": null
+        },
+        {
+          "peak_r": 0.3270312462035464,
+          "lag_s": 0.04999999999999005,
+          "minus_filter_s": null
+        }
+      ]
+    }
+  },
+  "filter_s": null,
+  "motor_tau_s": [
+    0.0125,
+    0.025
+  ],
+  "residual_rms_N": [
+    0.4049541130283271,
+    0.22121386748651228,
+    12.198984787881393
+  ]
+}

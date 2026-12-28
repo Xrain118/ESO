@@ -1,0 +1,245 @@
+{
+  "kind": "synthetic_test_only",
+  "values": {
+    "mass_kg": {
+      "value": 1.6,
+      "unit": "kg",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": false,
+      "error_si": null,
+      "record": "analysis_input.json#mass_kg"
+    },
+    "hover": {
+      "value": 0.5,
+      "unit": "1",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": false,
+      "error_si": null,
+      "record": "analysis_input.json#hover"
+    },
+    "thrust_n_per_unit": {
+      "value": 31.38128,
+      "unit": "N/unit",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "mass_kg,hover"
+    },
+    "components.component_mass_kg": {
+      "value": 1.6,
+      "unit": "kg",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis_input.json#parts or component_models + si.json",
+      "uniform_95_interval_si": [
+        [
+          1.5977915628526385
+        ],
+        [
+          1.6021649076076707
+        ]
+      ]
+    },
+    "components.centroid_from_reference_m": {
+      "value": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "unit": "m",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis_input.json#parts or component_models + si.json",
+      "uniform_95_interval_si": [
+        [
+          -0.0006859946615606651,
+          -0.0006350030730019995,
+          -0.0005986791865060007
+        ],
+        [
+          0.000627212484115196,
+          0.0006563024807992113,
+          0.0005259160583576184
+        ]
+      ]
+    },
+    "components.inertia_cg_frd_kg_m2": {
+      "value": [
+        0.04653333333333332,
+        0.0,
+        0.0,
+        0.0,
+        0.04641333333333332,
+        0.0,
+        0.0,
+        0.0,
+        0.09270666666666665
+      ],
+      "unit": "kg·m²",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis_input.json#parts or component_models + si.json",
+      "uniform_95_interval_si": [
+        [
+          0.04622933803589682,
+          -0.00021657222782115506,
+          -0.00014901726878012604,
+          -0.00021657222782115506,
+          0.04612380943208946,
+          -0.00015453511094666228,
+          -0.00014901726878012604,
+          -0.00015453511094666228,
+          0.09228137429122571
+        ],
+        [
+          0.04683784011819405,
+          0.00023395361733057572,
+          0.00015840412880258,
+          0.00023395361733057572,
+          0.04672317440252737,
+          0.0001492109815995784,
+          0.00015840412880258,
+          0.0001492109815995784,
+          0.09314913171139552
+        ]
+      ]
+    },
+    "components.principal_kg_m2": {
+      "value": [
+        0.04641333333333332,
+        0.04653333333333332,
+        0.09270666666666665
+      ],
+      "unit": "kg·m²",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis_input.json#parts or component_models + si.json"
+    },
+    "fits.0.factor": {
+      "value": 0.39999999999999986,
+      "unit": "1",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/0/evidence",
+      "conditional_95_interval": [
+        0.3999999999999996,
+        0.4000000000000001
+      ]
+    },
+    "fits.0.idle_N": {
+      "value": 0.2,
+      "unit": "N",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/0/evidence"
+    },
+    "fits.0.full_N": {
+      "value": 9.506649999999999,
+      "unit": "N",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/0/evidence"
+    },
+    "fits.0.q_coeff_Nm": {
+      "value": [
+        0.003599999999999992,
+        0.1005118200000001,
+        0.0670078800000001
+      ],
+      "unit": "N·m",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/0/evidence"
+    },
+    "fits.1.factor": {
+      "value": 0.4000000000000001,
+      "unit": "1",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/1/evidence",
+      "conditional_95_interval": [
+        0.3999999999999999,
+        0.40000000000000024
+      ]
+    },
+    "fits.1.idle_N": {
+      "value": 0.2,
+      "unit": "N",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/1/evidence"
+    },
+    "fits.1.full_N": {
+      "value": 7.32540390625,
+      "unit": "N",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/1/evidence"
+    },
+    "fits.1.q_coeff_Nm": {
+      "value": [
+        0.00360000000000002,
+        0.0769543621875,
+        0.05130290812500011
+      ],
+      "unit": "N·m",
+      "source": "解析二次函数，纯合成",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#fits/1/evidence"
+    },
+    "operating_points.0.thrust_n_per_unit": {
+      "value": 31.38128,
+      "unit": "N/unit",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#operating_points/0 + fits + audit.json#mix + A18/A19 or motors"
+    },
+    "operating_points.0.torque_nm_per_unit": {
+      "value": [
+        3.4201937339704247,
+        3.4201937339704247,
+        0.5130290381555583
+      ],
+      "unit": "N·m/unit",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#operating_points/0 + fits + audit.json#mix + A18/A19 or motors"
+    },
+    "operating_points.1.thrust_n_per_unit": {
+      "value": 31.38128,
+      "unit": "N/unit",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#operating_points/1 + fits + audit.json#mix + A18/A19 or motors"
+    },
+    "operating_points.1.torque_nm_per_unit": {
+      "value": [
+        4.467191815798105,
+        4.467191815798105,
+        0.6700787437133826
+      ],
+      "unit": "N·m/unit",
+      "source": "人工解析 X 架，仅测试",
+      "estimated": true,
+      "error_si": null,
+      "record": "analysis.json#operating_points/1 + fits + audit.json#mix + A18/A19 or motors"
+    }
+  },
+  "input_sha256": "f9de0b9985d215311a9e4394fcd4582ed7fc630288176a9d9a1f91ba8c71368b",
+  "notes": "null 表示未知。部件质心相对输入参考，不能直接用作 D0 几何中心偏移。"
+}

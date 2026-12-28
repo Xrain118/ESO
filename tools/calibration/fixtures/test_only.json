@@ -1,0 +1,57 @@
+{
+  "accuracy": "synthetic only",
+  "attitude_alpha": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "attitude_epsilon": [
+    0.4,
+    0.4,
+    0.4
+  ],
+  "cg_frd_m": [
+    0.001,
+    -0.002,
+    0.003
+  ],
+  "d": 2.0,
+  "diagonal_m": 0.45,
+  "identity": "synthetic_test_only",
+  "inertia_cg_frd_kg_m2": [
+    0.012,
+    0.001,
+    0.0,
+    0.001,
+    0.014,
+    0.0,
+    0.0,
+    0.0,
+    0.022
+  ],
+  "input_timeout_us": 150000,
+  "mass_kg": 1.7,
+  "match_tolerance_us": 60000,
+  "max_dt_us": 50000,
+  "min_dt_us": 2000,
+  "position_alpha": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "position_epsilon": [
+    0.5,
+    0.5,
+    0.5
+  ],
+  "schema": 1,
+  "source": "D0 host test",
+  "thrust_n_per_unit": 34.0,
+  "torque_nm_per_unit": [
+    1.0,
+    1.0,
+    0.4
+  ],
+  "version": "test-1",
+  "w": 0.5
+}

@@ -1,0 +1,13 @@
+{
+  "ids": 112,
+  "groups": {
+    "A": 44,
+    "P": 12,
+    "B": 38,
+    "C": 18
+  },
+  "values": 0,
+  "missing": 346,
+  "errors": [],
+  "provenance_pending": 0
+}
