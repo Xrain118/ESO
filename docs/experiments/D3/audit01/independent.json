@@ -1,0 +1,170 @@
+{
+  "identity": "synthetic_test_only",
+  "plans": 1898,
+  "runs": 1888,
+  "verified_integrations": 6684351,
+  "group_rows": 10,
+  "terminal_checks": [
+    {
+      "name": "fixed_cgx_-20",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.0085344459064,
+      "time_s": 13.092
+    },
+    {
+      "name": "fixed_cgx_-10",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.01503696921992,
+      "time_s": 20.549
+    },
+    {
+      "name": "fixed_cgx_-5",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00616377062408,
+      "time_s": 20.633
+    },
+    {
+      "name": "fixed_cgx_-3",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00354777258912,
+      "time_s": 20.723
+    },
+    {
+      "name": "fixed_cgx_-1",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.01165574220644,
+      "time_s": 21.021
+    },
+    {
+      "name": "fixed_cgx_1",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00654801244596,
+      "time_s": 21.05
+    },
+    {
+      "name": "fixed_cgx_3",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00315434085064,
+      "time_s": 20.723
+    },
+    {
+      "name": "fixed_cgx_5",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00879885915506,
+      "time_s": 20.634999999999998
+    },
+    {
+      "name": "fixed_cgx_10",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00973683466268,
+      "time_s": 20.55
+    },
+    {
+      "name": "fixed_cgx_20",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.00417420363206,
+      "time_s": 13.082
+    },
+    {
+      "name": "fixed_cgy_-20",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.00702980588676,
+      "time_s": 5.624
+    },
+    {
+      "name": "fixed_cgy_-10",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.0103290798931,
+      "time_s": 11.186
+    },
+    {
+      "name": "fixed_cgy_-5",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00130852261378,
+      "time_s": 20.62
+    },
+    {
+      "name": "fixed_cgy_-3",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.01417892651764,
+      "time_s": 20.716
+    },
+    {
+      "name": "fixed_cgy_-1",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.01852061783825,
+      "time_s": 21.034000000000002
+    },
+    {
+      "name": "fixed_cgy_1",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00678975767508,
+      "time_s": 21.034000000000002
+    },
+    {
+      "name": "fixed_cgy_3",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00907712204847,
+      "time_s": 20.716
+    },
+    {
+      "name": "fixed_cgy_5",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00061080891342,
+      "time_s": 20.629
+    },
+    {
+      "name": "fixed_cgy_10",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.01021080982036,
+      "time_s": 11.196
+    },
+    {
+      "name": "fixed_cgy_20",
+      "stop": "angular_rad_s",
+      "limit": 150,
+      "value": 150.00702980588687,
+      "time_s": 5.624
+    },
+    {
+      "name": "physical100",
+      "stop": "tilt_deg",
+      "limit": 60,
+      "value": 60.1047128880252,
+      "time_s": 8.73
+    },
+    {
+      "name": "stress",
+      "stop": "tilt_deg",
+      "limit": 60,
+      "value": 60.632730370585826,
+      "time_s": 6.137
+    },
+    {
+      "name": "low",
+      "stop": "speed_m_s",
+      "limit": 200,
+      "value": 200.00491572395174,
+      "time_s": 22.32
+    }
+  ]
+}
