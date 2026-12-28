@@ -43,6 +43,7 @@ if(BUILD_TESTING)
   target_link_libraries(test_direct_control Eigen3::Eigen)
   target_compile_definitions(test_direct_control PRIVATE
     PREGME_CONTROL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../../test/pregme/data")
+  add_pregme_gtest(test_tri_contract test/test_tri_contract.cpp)
   add_pregme_gtest(test_safety_gate test/test_safety_gate.cpp)
   add_pregme_gtest(test_variable_gain test/test_variable_gain.cpp)
   add_pregme_gtest(test_eso_golden test/test_eso_golden.cpp)
