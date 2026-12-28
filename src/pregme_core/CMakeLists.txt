@@ -11,6 +11,7 @@ find_package(Eigen3 REQUIRED NO_MODULE)
 add_library(${PROJECT_NAME}
   src/direct_control.cpp
   src/eso.cpp
+  src/tri_math.cpp
   src/known_input.cpp
   src/safety_gate.cpp)
 target_include_directories(${PROJECT_NAME} PUBLIC
@@ -43,6 +44,15 @@ if(BUILD_TESTING)
   target_link_libraries(test_direct_control Eigen3::Eigen)
   target_compile_definitions(test_direct_control PRIVATE
     PREGME_CONTROL_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/../../test/pregme/data")
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_executable(m3_replay test/m3_replay.cpp)
+  target_link_libraries(m3_replay PRIVATE ${PROJECT_NAME})
+  target_compile_options(m3_replay PRIVATE -Wall -Wextra -Wpedantic)
+  add_test(NAME tri_m3_golden COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/test/verify_m3.py $<TARGET_FILE:m3_replay>)
+  set_tests_properties(tri_m3_golden PROPERTIES TIMEOUT 120 ENVIRONMENT "PYTHONNOUSERSITE=1")
+
+  add_pregme_gtest(test_tri_math test/test_tri_math.cpp)
   add_pregme_gtest(test_tri_contract test/test_tri_contract.cpp)
   add_pregme_gtest(test_safety_gate test/test_safety_gate.cpp)
   add_pregme_gtest(test_variable_gain test/test_variable_gain.cpp)

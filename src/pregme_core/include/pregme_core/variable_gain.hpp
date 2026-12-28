@@ -8,6 +8,8 @@ namespace pregme
 // 仅使用负指数计算 sech，避免论文式 (4) 在大误差下计算 exp(+e) 溢出。
 [[nodiscard]] inline double sech_from_negative_exp(const double error) noexcept
 {
+  // exp(-746) 已小于最小双精度次正规数的一半，避免极大创新触发下溢标志。
+  if (std::abs(error) >= 746.0) {return 0.0;}
   const double exp_negative = std::exp(-std::abs(error));
   return 2.0 * exp_negative / (1.0 + exp_negative * exp_negative);
 }
