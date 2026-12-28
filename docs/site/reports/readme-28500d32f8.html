@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　UART0 DMA 只读证据包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　UART0 DMA 只读证据包</h1>
+<p>先读 <a href="../hil/m9-c2-k-uart0-dma-ro-20261225-1451/M9-C2-K-UART0-DMA.html">中文评估报告</a> 和 <a href="../hil/m9-c2-k-uart0-dma-ro-20261225-1451/evidence.html">技术附录</a>。Markdown 原稿 <a href="m9-c2-k-uart0-dma-02a3e40786.html">报告</a>、<a href="evidence-575489237c.html">附录</a> 同时保留。2026-12-25 主机 UTC+8。本次没有改动台架配置、打开第二个 UART0 读者、启动新的采集窗、写入设备树、创建可部署插件或改变控制状态。</p>
+<p><strong>封存结论</strong>　上轮 1.5M 的 B10 静默窗发生接收溢出并中止，已恢复 921600。当前仍为原速 PIO。初始对时状态点 10.517 ms 不满足严格的 RTT 门限。本次只读核对期间额外观察到一次窗外接收溢出。评估有条件可试，不能证明 DMA 已启用、故障消除或可进入 K1。</p>
+<h2>离线复核</h2>
+<p>完整解压后进入含本文件的目录。使用 Python 3.10 以上，标准库即可，无需管理员权限、ROS、串口、网络或开发板。不要在包内添加文件、改变换行或另存 CSV。</p>
+<pre><code class="language-sh">python3 -B verify.py
+python3 -B test_verify.py
+</code></pre>
+<p>封存清单独立检查可在 Ubuntu 执行 <code>sha256sum --quiet -c SHA256SUMS.txt</code>。校验程序比对清单及文件集合，复算所有结果，再逐字节核对 <code>results/</code>。它不启动现场查询、不调用系统命令、不重新运行设备。在内存中构造的 11 例异常加 1 例正常回归均须通过。<span class="offline-ref">测试回执<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>目录或文件</th>
+  <th>如何使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="../metrics/summary-b3f935afdb.html">results/summary.json</a></td>
+  <td>机读结论，<code>null</code> 表示当前证据不能确定。保护状态跃迁次数未估计</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/b10-boundaries.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>以 B10 START 为零点，外侧采样边界与实录 END 形成包含关系</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/uart-audit.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>当前 16 条零散驱动读回，按主机请求和响应标时。它们只为核对状态，不能当作静默短窗</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/status-points.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>仅两条离散 COM5 状态，RTT 为微秒。比较只针对单样本数值</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/safety.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>Agent、ESO、图与进程摘要。五次通过的系统持口检查另列。首次未认证查询见 <span class="offline-ref">初始记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/boot-hashes.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>启动与安装件摘要。<code>both-DTB-copies</code> 表示两个磁盘位置相同。交接与运行树比对的是关键属性</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">raw/ubuntuEnv.txt.original<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>当前有效环境未经转换的主机原件。不得把旧版 pre-uart0 备份当作同一配置。操作前另需核对当时实际版本</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/dma-owners.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>按 DMA 控制器、逻辑号、客户数和所有者分别记录。手册方向来自 <span class="offline-ref">本地查表记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/boot-script-readonly.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>从板端应答提取的引导逻辑。与原 boot.cmd 摘要一致，供审阅</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/image-evidence.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>本机安装镜像的限定符号、相对偏移、调用和分支读回。<code>@</code> 后面的数值为相对函数入口的十六进制偏移。没有打包整个镜像或原始 FDT</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">reference/vendor-source.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>公开参考版本、固定提交和 14 个 Git blob。三份头文件额外核对 SHA-256。官方手册、SDK 和厂商源码均未再分发</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/read-log.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>按主机应答时间、文件和 1 起算行号定位 COM9 查询。JSONL 末项是返回文本。<code>raw/fc*.jsonl</code> 为独立 COM5 记录</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/read-queries.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>仅解码并核验板端内存查询源码，便于审阅。<code>scripts/*.py.txt</code> 是本轮只读检查的原始程序文本，非离线执行入口</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">on-site.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>用户现场确认的范围。软件观测不能替代物理隔离确认</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">checks/repo.before<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> 与 <span class="offline-ref">checks/repo.after<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></td>
+  <td>共享开发仓工作树状态前后快照，未改动该工作树。所有新增文件均放在实验归档区</td>
+</tr>
+</tbody>
+</table>
+<p><code>baseline/</code> 收录上轮封存目录中直接相关的 47 份原件、上轮清单和整包摘要。上一轮 Markdown 内部链接保留原样，其中未摘录的路径应在上轮完整包中打开。完整包为同级 <code>ESO-M9-C2-K-1500-quiet-20261225-1402.zip</code>，SHA-256 为 <code>074d87672b8458b18803fdb492d3379a1428126041b7385954a2712ae532d334</code>。已在原包所在主机校验整包摘要、1,212 个 ZIP 条目的 CRC 以及清单内 1,211 项 SHA-256，并直接比对 47 份摘录原件。<span class="offline-ref">完整性回执<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span>保留这些检查结果。另从上轮封存目录执行 <code>bash verify.sh --replay</code>，复现停止并逐字节比对原版 C2-J 六份结果。<span class="offline-ref">执行回执<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p>本包验证器独立解析 B10 事件头及驱动原行，并读取上述已复核的原版结果。它不代替原版 C2-J 可执行复算环境。<code>render.py</code> 仅用于生成 HTML，制作环境为 Ubuntu、Mistune 3 和 Beautiful Soup 4，封存后禁止原地生成。原始文件含本机路径、设备标识与运行配置，限项目内部使用。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 118　M9-C2 · WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz</li></ul></aside></body></html>

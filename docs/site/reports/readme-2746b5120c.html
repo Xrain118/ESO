@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 双端重启复核</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 双端重启复核</h1>
+<p>先看<a href="../hil/m9-c2-k-boot-20261225-1051/M9-C2-K-boot.html">只读基线</a>与<a href="../hil/m9-c2-k-boot-20261225-1051/M9-C2-K-wire-plan.html">下一轮实验单</a>。2026-12-25 主机北京时间。K1 尚未通过。台架上锁，独立 IO 安全开关保护禁用，继续保持无桨、动力与执行器物理断开、Mode 0、输出关闭。</p>
+<h2>离线复核</h2>
+<p>在解压后的目录，使用 Python 3.10 或以上及 GNU coreutils 运行以下命令。复核不依赖设备、网络或 ROS。</p>
+<pre><code class="language-bash">sha256sum -c --quiet SHA256SUMS.txt
+python3 -IB verify.py
+</code></pre>
+<p>其余台架脚本只作审计，请勿再次运行。不要复用旧端口、PID 或现场确认。本目录包含设备标识、参数、系统日志及源码，请按实验资料管理。</p>
+<h2>文件说明</h2>
+<ul>
+<li><code>scope.txt</code>、<code>on-site.txt</code>、<code>owner-onsite.txt</code> 和 <code>passive1.json</code> 记录范围、现场确认、串口交接和设备映射。</li>
+<li><code>board1.jsonl</code> 至 <code>board3.jsonl</code> 是同一次重启后的服务、独占、可执行文件、控制配置、消息摘要和日志。第一轮非交互式授权不可用，现场核实后又做系统级复核。<code>fc1.jsonl</code>、<code>fc2.jsonl</code> 为两次参数和状态快照，<code>detail1.jsonl</code>、<code>detail2.jsonl</code> 为传感器、飞控及校准计数。</li>
+<li><code>inspect1-fc.jsonl</code>、<code>inspect1-serial.jsonl</code> 和 <code>inspect1.json</code> 分别是短窗的飞控监护、带摘要的原始控制台传输和解码结果。<code>counts</code> 的四列依次为数量、首次与末次回调的单调纳秒、最大间隔纳秒。序号与 <code>topics</code> 对齐。<code>hist</code> 中 0 表示本地位置，3 表示飞控，4 表示分配器，9 表示 ESO。字段见 <code>inspect_ros.py</code>。本次仅保存八路统计和完整的对时字段。</li>
+<li><code>sync.csv</code> 依板端回调原序列出微秒时间值、残差、匹配飞控快照数量及单独检查对时的结果。<code>wall</code> 属于板端系统时钟，<code>steady</code> 属于板端单调时钟，禁止跨域直接相减。<code>summary.json</code> 和 <code>checked.txt</code> 为独立核对结果。<code>c2k_oracle.py</code> 仅在主机离线使用。</li>
+<li><code>before</code> 是上一批对照，<code>before-status.json</code> 给出上轮五窗按安全开关状态、开关可用、解锁状态、导航状态、HIL 与飞前检查六字段汇总的历史计数。<code>history.json</code> 记录早期参数快照的文件摘要和选取字段。旧批次未与本次合并。</li>
+<li><code>source</code> 保存相关文档、离线工具及匹配构建的源文件选段。历史报告中的完整项目链接需在原仓库查看。<code>render.py</code> 用 Mistune 与 Beautiful Soup 排版，若需重排请在副本运行。</li>
+</ul>
+</body></html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>B5-H 实验归档使用说明</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>B5-H 实验归档使用说明</h1>
+<p>打开 B5-H.html 查看包含实验图表的中文报告。B5-H.md 是可编辑版本。证据文件以归档目录为相对路径基准，板端证据位于 ~/m9-c1-b-evidence/m9-c1-b5h-20261223-125244。板端日期滞后，ULog 的原有文件名保留，主机时间 2026-12-23 UTC+8。</p>
+<h2>仅离线复算</h2>
+<p>先在归档根目录运行 sha256sum -c checksums.sha256。保留原始归档，在独立副本中复算以免分析文件的修改时间和格式改变。使用本机 WSL 环境 ~/.venvs/px4-v1.18-hil/bin/python，依赖 NumPy、Pandas、PyULog 和 Matplotlib。绘图默认使用 Windows 微软雅黑字体文件。跨机器复制时按当地路径调整字体与 Python 路径。离线处理不访问硬件。</p>
+<ol>
+<li>如需重建 ULog 与主机派生表，在 run 下执行 Python 脚本 analyze.py 和 ../usb_analysis.py，然后回到归档根目录执行 review.py。该组脚本从 B5-F 归档复用。comparison 是历史参考和判据源码，独立于本轮原始记录。</li>
+<li>执行 bash offline.sh，从 joint-transfer/joint 原始记录重建主窗口匹配表、异常窗口与图。同一脚本随后执行 compare_h.py、verify.py、compare_plot.py、link_events.py，分别进行前后对照、独立核验、比较绘图、第 80 秒异常分析。结果参见 compared.txt、verified.txt、joint-analysis 和 link.log。publish.py 从中文 Markdown 和实验图表生成 HTML。</li>
+<li>checksums.sha256 覆盖交付文件，清单不含自身。compact-transfer/cache 是传输包，SHA-256 记录于 compact-transfer/parts 首行。归档有压缩中间副本和还原的原始记录，pack.py 按字段字节转置与差分，无精度损失。原始文件的板端哈希见 joint-transfer/joint/files.json。</li>
+</ol>
+<h2>数据字典</h2>
+<ul>
+<li>run/ 包括 ULog、ground.tlog、ground.jsonl、nsh.txt、ground-tx.log、JVM JFR、safepoint 日志、events.bin、USB 固定头元数据和双主机时钟探针。start.json 与 end.json 包含 Unix 时间和主机单调秒。板端与主机同步原始记录 joint-sync.csv 的列为主机发送 Unix ns、板端读取与应答单调 ns、主机收到 Unix ns。</li>
+<li>joint-transfer/joint/ 中 A.rx 含通道编号、回调进入 ns、源时间与样本时间 µs、回调内墙钟与线程 CPU 耗时 ns。B.light 含通道编号、进入 ns、源时间和 ESO 分配器回显 µs。编号 0 至 9 按 schema.py 的 names 顺序，对应位置、姿态、角速度、飞控状态、分配器、位置设定、推力设定、力矩设定、IMU、ESO。二进制为小端定宽，详见 schema.py 和 timing.py。</li>
+<li>A.ca、A.status、A.sp、A.vehicle 为额外字段。A.spin 含开始单调 ns、开始线程 CPU ns、两种持续时间 ns。A.span 含事件类型、开始与结束单调 ns、开始与结束线程 CPU ns、计数。0、1、2 对应 GC 代数，计数为回收对象数，3 对应图查询，计数为控制发布话题数。资源 JSONL 按行存单调 ns、板端 Unix ns、/proc/stat、meminfo、进程及线程信息、Agent 日志长度、采集结束 ns。进程依次存 RSS、交换、主动和非主动切换累计值，线程使用 schedstat 三元组。resource-stats.csv 为分位数。</li>
+<li>joint-analysis/ 中 s 为主窗口相对秒，ns 是板端单调纳秒，src 与 ref 为原始微秒整数。match.csv 是按 ESO 状态计的主窗口，all-match.csv 包含两端，exceptions.csv 仅含主窗口异常行。窗口按各自回调进入时刻裁切，匹配时保留另一侧窗口外样本。pairs.json 对共同帧以 A 的回调时刻归窗。window-000/ 存九路事件前后各两秒，峰值及近邻区间见 coincidence.csv、host-context.csv。完整分配器和设定点可按 ns 在 allocator.csv、setpoint.csv 中取任意窗口。</li>
+<li>comparison/G/ 全部来自 B5-G，作为历史对照。原服务和 v118.conf 保持上轮配置。文件 准备记录.md 是冷启动之前的阶段记录，最终结果以 B5-H.md 为准。</li>
+</ul>
+<h2>单变量变更</h2>
+<p>history.diff 比较变更前后源码，buffer_test.py 使用 B5-G 原始归档目录作为唯一命令行参数进行历史可逆性验证，结果见 buffer-test.txt。A 的固定缓冲区每条为小端 BdQ，即话题编号、相对首条 IMU 的秒数和源时间微秒，共 17 字节。容量 1,050,000 条。原历史列表没有单独导出，H 同样不重复写盘，A.rx 的单调纳秒与源微秒整数和 A.json 的 imu 字段可以恢复全部内容。history 数组依次为使用条数、溢出次数、总字节数。</p>
+<p>G 和 H 共享 Agent 进程，板端 agent.log 路径指向同一运行日志。transfer.py 仅在采集停止后打包，按实际文件内容归档。B5-H 的 compact-transfer/agent.log 包含前序会话，研究主窗口请结合 resources.csv 中 agent_bytes 和日志时间。原脚本保留 G 的若干文件名、节点名和 G5 串口标识，以避免影响运行对照。没有跨轮复用启动文件或原始记录。</p>
+<h2>现场脚本</h2>
+<p>start.sh、run/ground_g.py、post.sh、fc.py、bridge.py、retrieve.py、console_g.py 等为本轮现场使用记录，包含设备访问和一次性运行标志。不得直接重放。实验结束时 HIL 已停止，禁止热接入。将来若获授权，应另建新目录、重新核对现场、安全状态、设备和运行环境并等待新的物理冷启动确认。</p>
+</body></html>

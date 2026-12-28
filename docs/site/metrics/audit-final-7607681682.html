@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit-final.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit-final.json</h1><p>m9-c2-k-20261224-1955</p><pre>{
+  "baseline": {
+    "parameters": 1830,
+    "sha256": "0a03064924ebc47a245ee9b7a86c6c06e7a6f83bf1c8559bcdcc46fd2e3beb84",
+    "ros_readbacks": [
+      201,
+      200
+    ],
+    "schemas": 11
+  },
+  "flight": {
+    "heartbeats": 33,
+    "max_heartbeat_gap_s": 1.053,
+    "xrce_checks": 29,
+    "tx_bps": {
+      "n": 29,
+      "min": 52033,
+      "median": 52269,
+      "p99": 52888,
+      "max": 52888
+    },
+    "rx_bps": {
+      "n": 29,
+      "min": 0,
+      "median": 0,
+      "p99": 0,
+      "max": 0
+    },
+    "actuator_checks": 12,
+    "commander_checks": 12,
+    "uorb_snapshots": 8,
+    "uorb_exact_matches": [
+      1791,
+      4818,
+      7844,
+      10870,
+      13893,
+      16934
+    ],
+    "live_polls": 111,
+    "crc_retries": 0
+  },
+  "board": {
+    "checks": 16,
+    "tasks": {
+      "agent": {
+        "samples": 16,
+        "span_s": 30.356418592,
+        "one_core_pct": 9.487285172563086,
+        "peak_rss_mib": 22.80859375
+      },
+      "eso": {
+        "samples": 16,
+        "span_s": 30.356418592,
+        "one_core_pct": 8.334316488397434,
+        "peak_rss_mib": 23.984375
+      },
+      "probe": {
+        "samples": 14,
+        "span_s": 26.68553014,
+        "one_core_pct": 7.5321718903651504,
+        "peak_rss_mib": 21.515625
+      }
+    },
+    "all_cpu_busy_pct": 6.740867818737184,
+    "minimum_available_mib": 7321.01953125,
+    "journal_lines_delta": 0,
+    "journal_same": true,
+    "restarts": [
+      0,
+      0
+    ],
+    "owner": "1048"
+  },
+  "transitions": [
+    [
+      1187,
+      2.039263246,
+      true
+    ],
+    [
+      16924,
+      28.146029245,
+      false
+    ],
+    [
+      17529,
+      29.14502997,
+      true
+    ]
+  ],
+  "channels": {
+    "vehicle_local_position_v1": {
+      "total": 1496,
+      "accepted": 1348,
+      "initial": 98,
+      "reacquisition": 50,
+      "fraction": 0.9010695187165776
+    },
+    "vehicle_attitude": {
+      "total": 1496,
+      "accepted": 1348,
+      "initial": 98,
+      "reacquisition": 50,
+      "fraction": 0.9010695187165776
+    },
+    "vehicle_angular_velocity": {
+      "total": 2991,
+      "accepted": 2694,
+      "initial": 196,
+      "reacquisition": 101,
+      "fraction": 0.9007021063189569
+    },
+    "vehicle_status_v4": {
+      "total": 59,
+      "accepted": 53,
+      "initial": 4,
+      "reacquisition": 2,
+      "fraction": 0.8983050847457628
+    },
+    "control_allocator_status": {
+      "total": 1496,
+      "accepted": 1348,
+      "initial": 98,
+      "reacquisition": 50,
+      "fraction": 0.9010695187165776
+    },
+    "vehicle_local_position_setpoint": {
+      "total": 1496,
+      "accepted": 1348,
+      "initial": 98,
+      "reacquisition": 50,
+      "fraction": 0.9010695187165776
+    },
+    "vehicle_thrust_setpoint": {
+      "total": 2991,
+      "accepted": 2695,
+      "initial": 196,
+      "reacquisition": 100,
+      "fraction": 0.9010364426613173
+    },
+    "vehicle_torque_setpoint": {
+      "total": 2991,
+      "accepted": 2695,
+      "initial": 196,
+      "reacquisition": 100,
+      "fraction": 0.9010364426613173
+    }
+  },
+  "bad_sync": [
+    {
+      "order": 16924,
+      "elapsed_s": 28.146029245,
+      "reason": "rtt",
+      "rtt_us": 10304,
+      "publication": 13242,
+      "rmw_write_to_callback_us": 64.75,
+      "rmw_receive_to_callback_us": 22.75
+    }
+  ],
+  "epochs": [
+    {
+      "trusted_at_s": 2.039263246,
+      "first_by_channel_s": {
+        "2": 2.051757664,
+        "0": 2.051853331,
+        "1": 2.051859164,
+        "4": 2.051863539,
+        "5": 2.051868206,
+        "6": 2.051872581,
+        "7": 2.051876956,
+        "3": 2.328915984
+      },
+      "first_baseline_tick_s": 2.340072527,
+      "lost_at_s": 28.146029245
+    },
+    {
+      "trusted_at_s": 29.14502997,
+      "first_by_channel_s": {
+        "6": 29.145159178,
+        "7": 29.145172595,
+        "4": 29.149608845,
+        "5": 29.149622554,
+        "1": 29.149710345,
+        "0": 29.149815637,
+        "2": 29.155874138,
+        "3": 29.277573233
+      },
+      "first_baseline_tick_s": 29.280114234
+    }
+  ],
+  "px4_dds_diagnostic_us": [
+    {
+      "order": 584,
+      "origin_us": 13365424680,
+      "processed_us": 13365425738,
+      "rtt_us": 1058,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": null,
+      "start_after_previous_us": null
+    },
+    {
+      "order": 1187,
+      "origin_us": 13366425787,
+      "processed_us": 13366429456,
+      "rtt_us": 3669,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1001107,
+      "start_after_previous_us": 1000049
+    },
+    {
+      "order": 1791,
+      "origin_us": 13367431408,
+      "processed_us": 13367433229,
+      "rtt_us": 1821,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1005621,
+      "start_after_previous_us": 1001952
+    },
+    {
+      "order": 2395,
+      "origin_us": 13368434224,
+      "processed_us": 13368435335,
+      "rtt_us": 1111,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002816,
+      "start_after_previous_us": 1000995
+    },
+    {
+      "order": 3005,
+      "origin_us": 13369436051,
+      "processed_us": 13369442988,
+      "rtt_us": 6937,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1001827,
+      "start_after_previous_us": 1000716
+    },
+    {
+      "order": 3611,
+      "origin_us": 13370443744,
+      "processed_us": 13370445586,
+      "rtt_us": 1842,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1007693,
+      "start_after_previous_us": 1000756
+    },
+    {
+      "order": 4214,
+      "origin_us": 13371445738,
+      "processed_us": 13371449944,
+      "rtt_us": 4206,
+      "publish_minus_processed_us": 6,
+      "origin_spacing_us": 1001994,
+      "start_after_previous_us": 1000152
+    },
+    {
+      "order": 4818,
+      "origin_us": 13372450270,
+      "processed_us": 13372451976,
+      "rtt_us": 1706,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004532,
+      "start_after_previous_us": 1000326
+    },
+    {
+      "order": 5425,
+      "origin_us": 13373453665,
+      "processed_us": 13373454938,
+      "rtt_us": 1273,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003395,
+      "start_after_previous_us": 1001689
+    },
+    {
+      "order": 6031,
+      "origin_us": 13374455433,
+      "processed_us": 13374457757,
+      "rtt_us": 2324,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001768,
+      "start_after_previous_us": 1000495
+    },
+    {
+      "order": 6635,
+      "origin_us": 13375459029,
+      "processed_us": 13375464547,
+      "rtt_us": 5518,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003596,
+      "start_after_previous_us": 1001272
+    },
+    {
+      "order": 7241,
+      "origin_us": 13376464727,
+      "processed_us": 13376465802,
+      "rtt_us": 1075,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1005698,
+      "start_after_previous_us": 1000180
+    },
+    {
+      "order": 7844,
+      "origin_us": 13377465890,
+      "processed_us": 13377467525,
+      "rtt_us": 1635,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001163,
+      "start_after_previous_us": 1000088
+    },
+    {
+      "order": 8448,
+      "origin_us": 13378467817,
+      "processed_us": 13378470274,
+      "rtt_us": 2457,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001927,
+      "start_after_previous_us": 1000292
+    },
+    {
+      "order": 9051,
+      "origin_us": 13379471971,
+      "processed_us": 13379473702,
+      "rtt_us": 1731,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004154,
+      "start_after_previous_us": 1001697
+    },
+    {
+      "order": 9656,
+      "origin_us": 13380474567,
+      "processed_us": 13380476384,
+      "rtt_us": 1817,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002596,
+      "start_after_previous_us": 1000865
+    },
+    {
+      "order": 10265,
+      "origin_us": 13381477280,
+      "processed_us": 13381481147,
+      "rtt_us": 3867,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002713,
+      "start_after_previous_us": 1000896
+    },
+    {
+      "order": 10870,
+      "origin_us": 13382482968,
+      "processed_us": 13382486415,
+      "rtt_us": 3447,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1005688,
+      "start_after_previous_us": 1001821
+    },
+    {
+      "order": 11472,
+      "origin_us": 13383486519,
+      "processed_us": 13383488140,
+      "rtt_us": 1621,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003551,
+      "start_after_previous_us": 1000104
+    },
+    {
+      "order": 12076,
+      "origin_us": 13384488824,
+      "processed_us": 13384491147,
+      "rtt_us": 2323,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002305,
+      "start_after_previous_us": 1000684
+    },
+    {
+      "order": 12684,
+      "origin_us": 13385491762,
+      "processed_us": 13385494389,
+      "rtt_us": 2627,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002938,
+      "start_after_previous_us": 1000615
+    },
+    {
+      "order": 13287,
+      "origin_us": 13386494543,
+      "processed_us": 13386497682,
+      "rtt_us": 3139,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002781,
+      "start_after_previous_us": 1000154
+    },
+    {
+      "order": 13893,
+      "origin_us": 13387497827,
+      "processed_us": 13387501792,
+      "rtt_us": 3965,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003284,
+      "start_after_previous_us": 1000145
+    },
+    {
+      "order": 14499,
+      "origin_us": 13388501988,
+      "processed_us": 13388504951,
+      "rtt_us": 2963,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004161,
+      "start_after_previous_us": 1000196
+    },
+    {
+      "order": 15106,
+      "origin_us": 13389506911,
+      "processed_us": 13389511276,
+      "rtt_us": 4365,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1004923,
+      "start_after_previous_us": 1001960
+    },
+    {
+      "order": 15709,
+      "origin_us": 13390511520,
+      "processed_us": 13390512821,
+      "rtt_us": 1301,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1004609,
+      "start_after_previous_us": 1000244
+    },
+    {
+      "order": 16315,
+      "origin_us": 13391514703,
+      "processed_us": 13391518289,
+      "rtt_us": 3586,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003183,
+      "start_after_previous_us": 1001882
+    },
+    {
+      "order": 16924,
+      "origin_us": 13392519942,
+      "processed_us": 13392530246,
+      "rtt_us": 10304,
+      "publish_minus_processed_us": 2,
+      "origin_spacing_us": 1005239,
+      "start_after_previous_us": 1001653
+    },
+    {
+      "order": 16934,
+      "origin_us": 13392530101,
+      "processed_us": 13392538079,
+      "rtt_us": 7978,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 10159,
+      "start_after_previous_us": -145
+    },
+    {
+      "order": 17529,
+      "origin_us": 13393531533,
+      "processed_us": 13393533026,
+      "rtt_us": 1493,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001432,
+      "start_after_previous_us": 993454
+    }
+  ],
+  "rmw_write_to_callback_us": {
+    "n": 30,
+    "min": 64.75,
+    "median": 252.583,
+    "p99": 615.708,
+    "max": 615.708
+  },
+  "decoded": 16545,
+  "accepted": 13529,
+  "startup_rejects": 984,
+  "loss_rejects": 503,
+  "time_fault_ticks": {
+    "initial": 101,
+    "reacquisition": 50
+  },
+  "raw_anomalies": {},
+  "echo": {
+    "before_coverage": 19,
+    "matched": 11957,
+    "probe_after_echo": 0,
+    "components": 53856
+  },
+  "clock_difference_range_ns": 37334,
+  "boundaries": [
+    [
+      1792,
+      4,
+      885,
+      885,
+      1
+    ],
+    [
+      2840,
+      4,
+      898,
+      898,
+      1
+    ],
+    [
+      3596,
+      7,
+      495,
+      609,
+      1
+    ],
+    [
+      4975,
+      4,
+      905,
+      905,
+      1
+    ],
+    [
+      6057,
+      2,
+      532,
+      637,
+      1
+    ],
+    [
+      6109,
+      4,
+      924,
+      924,
+      1
+    ],
+    [
+      7109,
+      4,
+      994,
+      994,
+      1
+    ],
+    [
+      10597,
+      4,
+      945,
+      945,
+      1
+    ],
+    [
+      10809,
+      2,
+      985,
+      1090,
+      1
+    ],
+    [
+      10899,
+      4,
+      851,
+      851,
+      1
+    ],
+    [
+      13551,
+      1,
+      833,
+      1214,
+      1
+    ],
+    [
+      17701,
+      4,
+      920,
+      920,
+      1
+    ],
+    [
+      17833,
+      4,
+      977,
+      977,
+      1
+    ]
+  ],
+  "safety_events": [
+    {
+      "order": 10252,
+      "elapsed_s": 17.073949049,
+      "sequence": 36,
+      "fault": 162,
+      "reset": 5,
+      "reason": "local_position,allocator_status,estimator_reset"
+    },
+    {
+      "order": 10267,
+      "elapsed_s": 17.094002009,
+      "sequence": 37,
+      "fault": 34,
+      "reset": 0,
+      "reason": "local_position,allocator_status"
+    }
+  ],
+  "estimator_resets": [
+    {
+      "t": 17.06851034,
+      "previous": [
+        16,
+        17,
+        1,
+        1
+      ],
+      "current": [
+        17,
+        18,
+        1,
+        1
+      ],
+      "order": 10244
+    }
+  ],
+  "issues": [
+    "sync"
+  ]
+}</pre></body></html>

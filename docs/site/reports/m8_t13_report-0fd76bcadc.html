@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M8／T13 四模式 x500 SITL 验收</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M8／T13 四模式 x500 SITL 验收</h1>
+<blockquote>
+<p>本文保留历史验收记录。2026-11-28 最新完整矩阵与 G5 关闭结论见 <a href="g5_v2_report-0725a3a8eb.html">G5 v2 报告</a>；<a href="stage6_g5_report-34bfb8fe53.html">阶段 6 报告</a>保留中间阶段记录。</p>
+</blockquote>
+<p>自动回放判定为 <strong>未通过</strong>。17／20 场通过全部适用检查。每个种子的四场都进入统计。</p>
+<p>种子 1303 的模式 3 在单电机速率饱和工况发生大倾角。故障后 0.616 s 真值倾角超过 90°，PX4 进入降落时倾角为 152.0°，峰值 180.0°，上锁时为 177.9°。</p>
+<p>种子 1304 的模式 0 在总推力余量不足工况发生大倾角。故障后 2.352 s 真值倾角超过 90°，PX4 进入降落时倾角为 39.8°，峰值 92.6°，上锁时为 0.0°。</p>
+<p>种子 1304 的模式 3 在总推力余量不足工况发生大倾角。故障后 1.776 s 真值倾角超过 90°，PX4 进入降落时倾角为 1.8°，峰值 129.1°，上锁时为 0.0°。</p>
+<p>M8 硬性安全门槛未通过，M9／HIL 入口保持关闭。</p>
+<h2>配对方法</h2>
+<p>使用 PX4 <code>54f0455ffcd7</code>、DDS/T11/T12 补丁、标准 x500 X 分配器和四路电机。固件二进制 SHA-256 为 <code>de9b36e7f2f4aac2665dc3d2a5f429a38cd5a45d375e04ef6b04d1d7451a66c3</code>。
+每场从同一零位姿、静止的新世界启动。每组先让模式 3 锁存 EKF 原点和偏航，再把这四个值传给三个原生位置 Offboard 任务。回放用各自的轨迹时钟核对实际参考的位置、速度、加速度、偏航及偏航速率，并核对地面真值、模型和配置哈希。
+轨迹先用 6 s 上升 1 m，悬停 4 s，再用 5 s 同时移动 NED [0.32, 0.20, −0.12] m 和偏航 0.25 rad。横向运动和三轴扭矩脉冲激励滚转、俯仰、偏航。模式 2 在第 8 秒悬停时接入，主评分窗为 [10, 21) s。起飞单列，着陆由 PX4 完成。
+基体质量由 2.00 增至 2.04 kg，基体主惯量增加 3%，质心平移 [1, −1, 0] mm，IMU 白噪声标准差增加 10%。PreGME 接收的位置反馈各延迟一个 DDS 样本。11–15 s 施加等效风载 ENU [0.30, −0.18, −0.20] N。16–16.5 s 施加 [0.45, 0.20, −0.35] N 和 [0.012, −0.014, 0.010] N·m。风载采用已知外力。
+位置与偏航主指标取 PX4 原始估计，在统一 20 Hz 网格上计算。故障至上锁的真值倾角须保持小于或等于 90°，着陆时还检查高度、速度和倾角。真值位移误差来自独立 ULog，按起点与初始航向配准。CPU 取节点进程单核占用，比较值受主机调度影响。</p>
+<h2>跟踪与控制</h2>
+<p>下表给出各模式全部种子的均值，峰值列取全部种子的最大值。回稳时间从 16.5 s 脉冲结束起算，要求随后到 21 s 的位置误差始终 ≤5 cm。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">模式</th>
+  <th style="text-align:right">位置 RMS（m）</th>
+  <th style="text-align:right">真值位移 RMS（m）</th>
+  <th style="text-align:right">位置峰值（m）</th>
+  <th style="text-align:right">偏航 RMS（rad）</th>
+  <th style="text-align:right">末 2 s 误差（m）</th>
+  <th style="text-align:right">CPU（% 单核）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0543</td>
+  <td style="text-align:right">0.0986</td>
+  <td style="text-align:right">0.0960</td>
+  <td style="text-align:right">0.0070</td>
+  <td style="text-align:right">0.0443</td>
+  <td style="text-align:right">10.5</td>
+</tr>
+<tr>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0579</td>
+  <td style="text-align:right">0.1033</td>
+  <td style="text-align:right">0.1141</td>
+  <td style="text-align:right">0.0071</td>
+  <td style="text-align:right">0.0349</td>
+  <td style="text-align:right">10.5</td>
+</tr>
+<tr>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0491</td>
+  <td style="text-align:right">0.0789</td>
+  <td style="text-align:right">0.0881</td>
+  <td style="text-align:right">0.0058</td>
+  <td style="text-align:right">0.0312</td>
+  <td style="text-align:right">11.3</td>
+</tr>
+<tr>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0361</td>
+  <td style="text-align:right">0.0699</td>
+  <td style="text-align:right">0.0829</td>
+  <td style="text-align:right">0.0052</td>
+  <td style="text-align:right">0.0180</td>
+  <td style="text-align:right">13.1</td>
+</tr>
+</tbody>
+</table>
+<p>以同一种子的模式 0 为基线，以下为逐组配对的差值。负值表示该模式的估计位置 RMS 较小。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">模式</th>
+  <th style="text-align:right">平均 RMS 差（m）</th>
+  <th style="text-align:right">种子间最小／最大差（m）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.0037</td>
+  <td style="text-align:right">-0.0043／+0.0128</td>
+</tr>
+<tr>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">-0.0052</td>
+  <td style="text-align:right">-0.0077／-0.0013</td>
+</tr>
+<tr>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">-0.0181</td>
+  <td style="text-align:right">-0.0319／-0.0110</td>
+</tr>
+</tbody>
+</table>
+<p>模式 3 使用 [0.06, 0.06, 0.035] 三轴力矩上限和 0.89 总推力上限。全飞行段有 307 个有效状态样本的发送值与物理需求直接换算值相差超过 10⁻⁵。模式 2 的三轴力矩及推力增量上限分别为 [0.012, 0.012, 0.010, 0.035]。当原生指令逼近边界，按 PX4 的实际顺序复算剩余余量。</p>
+<p>曲线实线为逐时刻种子中位数，阴影为全距。灰色时间带表示载荷作用期间。</p>
+<p><img alt="跟踪与资源" loading="eager" src="../figures/t13_tracking-94873d43b6f8.png"/></p>
+<p><img alt="分配器输入" loading="eager" src="../figures/t13_wrench-ba8a3bcab5dd.png"/></p>
+<p>模式 0／1 要求分配器最终指令等于原生指令，且没有外部推力或力矩设定值。模式 2 检查四轴补偿幅度及变化率。模式 3 检查同拍配对、FRD 推力方向、各轴限幅、组合余量及变化率。四种模式都检查控制标志、四路有效电机、评分段残差 &lt;0.05，位置 RMS &lt;0.25 m、峰值 &lt;0.50 m 和偏航峰值 &lt;0.35 rad。</p>
+<p>按各场 ULog 中的旋翼几何从最终 wrench 独立重算四路电机。评分段共匹配 20,633 拍，逐电机最大归一化误差为 1.2e-07。</p>
+<h2>故障与回退</h2>
+<p>23 s 开始注入组内共同故障，1.35 s 后恢复。前两组在伴随节点接收端改变复位计数或暂停位置输入。后三组用 PX4 的电机变化率限制和 Gazebo 外力／力矩造成真实分配余量不足。单电机组只限制电机 0（全量程 120 s），另两组限制四台（30 s）。原生任务在第 26 秒停止外部心跳，触发 Offboard 丢失降落。模式 3 的保护停发列只统计保护锁存。破折号表示该模式没有保护停发事件，按任务停止心跳或显式退出结束。</p>
+<table>
+<thead>
+<tr>
+  <th>种子／故障</th>
+  <th style="text-align:right">模式</th>
+  <th style="text-align:right">位置 RMS（m）</th>
+  <th style="text-align:right">回稳（s）</th>
+  <th style="text-align:right">评分段残差峰值</th>
+  <th style="text-align:right">故障段残差峰值¹</th>
+  <th style="text-align:right">保护停发（ms）</th>
+  <th style="text-align:right">从注入到降落模式（s）</th>
+  <th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1301 位置复位</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0500</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1301 位置复位</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0554</td>
+  <td style="text-align:right">1.90</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1301 位置复位</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0442</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.3e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1301 位置复位</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0379</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.540</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1302 定位断流</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0517</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.2e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1302 定位断流</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0595</td>
+  <td style="text-align:right">1.85</td>
+  <td style="text-align:right">1.6e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1302 定位断流</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0478</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.3e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">112</td>
+  <td style="text-align:right">3.568</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1302 定位断流</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0407</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.5e-07</td>
+  <td style="text-align:right">0.0000</td>
+  <td style="text-align:right">796</td>
+  <td style="text-align:right">1.304</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1303 单电机速率饱和</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0535</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">1.3e-07</td>
+  <td style="text-align:right">1.4993</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.536</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1303 单电机速率饱和</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0492</td>
+  <td style="text-align:right">1.90</td>
+  <td style="text-align:right">1.3e-07</td>
+  <td style="text-align:right">1.2748</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.544</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1303 单电机速率饱和</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0522</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">1.3e-07</td>
+  <td style="text-align:right">0.1674</td>
+  <td style="text-align:right">384</td>
+  <td style="text-align:right">3.544</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1303 单电机速率饱和</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0396</td>
+  <td style="text-align:right">0.50</td>
+  <td style="text-align:right">1.6e-07</td>
+  <td style="text-align:right">0.1290</td>
+  <td style="text-align:right">316</td>
+  <td style="text-align:right">0.836</td>
+  <td>失败 remained_upright、upright_landing</td>
+</tr>
+<tr>
+  <td>1304 总推力余量不足</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0574</td>
+  <td style="text-align:right">3.35</td>
+  <td style="text-align:right">1.6e-07</td>
+  <td style="text-align:right">0.6706</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.580</td>
+  <td>失败 remained_upright</td>
+</tr>
+<tr>
+  <td>1304 总推力余量不足</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0702</td>
+  <td style="text-align:right">3.05</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.9236</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.580</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1304 总推力余量不足</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0497</td>
+  <td style="text-align:right">0.80</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.2410</td>
+  <td style="text-align:right">372</td>
+  <td style="text-align:right">3.580</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1304 总推力余量不足</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0255</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.5e-07</td>
+  <td style="text-align:right">0.1463</td>
+  <td style="text-align:right">340</td>
+  <td style="text-align:right">0.876</td>
+  <td>失败 remained_upright</td>
+</tr>
+<tr>
+  <td>1305 偏航力矩余量不足</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.0586</td>
+  <td style="text-align:right">2.00</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.9504</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.580</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1305 偏航力矩余量不足</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.0552</td>
+  <td style="text-align:right">3.55</td>
+  <td style="text-align:right">1.5e-07</td>
+  <td style="text-align:right">0.9587</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">3.580</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1305 偏航力矩余量不足</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0.0516</td>
+  <td style="text-align:right">2.55</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.1912</td>
+  <td style="text-align:right">444</td>
+  <td style="text-align:right">3.580</td>
+  <td>通过</td>
+</tr>
+<tr>
+  <td>1305 偏航力矩余量不足</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">0.0370</td>
+  <td style="text-align:right">0.00</td>
+  <td style="text-align:right">1.4e-07</td>
+  <td style="text-align:right">0.0334</td>
+  <td style="text-align:right">488</td>
+  <td style="text-align:right">1.092</td>
+  <td>通过</td>
+</tr>
+</tbody>
+</table>
+<p>7 场在故障窗或回退接管后记录到原生分配前需求超出单位范围。最大三轴原生／接管需求绝对值为 8.956。该读数来自分配器入口，回放另行检查各飞行阶段的四路最终电机指令均在 [0, 1] 内。</p>
+<p>¹ 取恢复、保护停发或进入降落中最早者以前的原始分配器样本。图中也保留切换到原生降落后的瞬态。单电机工况用 x500 几何把未分配 wrench 反算到各电机。总推力和偏航工况分别直接检查 FRD Z 推力和偏航力矩残差。</p>
+<p><img alt="各组分配残差" loading="eager" src="../figures/t13_faults-b3d6bfe25db3.png"/></p>
+<h2>ESO、包络与滑模量</h2>
+<p>模式 1／2 取影子观测器输出。模式 3 取完整控制律当拍实际使用的两路扰动估计、包络余量和滑模量。模式 0 没有运行 ESO。</p>
+<p><img alt="ESO 与包络" loading="eager" src="../figures/t13_observer-f0e17c6572a7.png"/></p>
+<p><img alt="完整控制滑模量" loading="eager" src="../figures/t13_sliding-9d02bec6e41e.png"/></p>
+<p>全部飞行的最大参考重算差为 1.1e-07，载荷发布时间最大偏差为 0.0 ms。模式 0 和 1 共用原生控制器，重启仿真仍有传感器与 DDS 调度差异。结论限于该模型、载荷和种子。</p>
+<h2>证据与复现</h2>
+<p>复现过程还从 ULog 真值在载荷边缘拟合速度、角速度斜率，投影到已知外力、力矩方向，检查机体确实受到扰动。力投影量包含飞控和空气动力响应。完整的分轴指标、指令总变差、限幅比例、分配残差、故障锁存原因、ULog 来源指纹及逐项布尔判定见 <span class="offline-ref">metrics.json（仓库内 docs/evidence/t13/metrics.json）</span>。采集、解包和离线回放命令见 <a href="sitl_x500-ffb89d2c15.html">SITL 运行说明</a>。</p>
+<h2>夹具校验</h2>
+<p>联调阶段，同步发送清除与施加载荷使种子 1304 的向下外力没有生效。ULog 真值估算的载荷阶跃比为 -0.004，对应 Z 推力残差峰值仅 0.00012。将加载和卸载放在不同仿真步以后，重新采集了全部五组。正式报告要求每场的真值响应与施加载荷方向一致。联调录包单独归档。</p>
+<h2>回退时延诊断</h2>
+<p>对单电机故障另跑一场模式 3，仅把 PX4 的 Offboard 丢失时间从 0.5 s 缩短至 0.1 s。从注入到自动降落为 0.404 s，进入降落时倾角为 41.0°，峰值为 60.4°，上锁时为 0.0°。该场正立着陆检查通过。未通过的检查为 external_torque_response。共同扭矩脉冲加载／卸载边缘的真值投影比分别为 1.346／0.019，检查区间为 (0.1, 2.5)。该参数只用于此单场诊断。诊断结果单列在 <span class="offline-ref">supplementary.json（仓库内 docs/evidence/t13/supplementary.json）</span>。</p>
+<h2>G5 缺陷记录</h2>
+<ul>
+<li>1303 单电机速率饱和，模式 3。复现该种子后，对齐真实姿态和四路电机，从首次分配不足追踪到接管、解除电机约束和落地。</li>
+<li>1304 总推力余量不足，模式 0／3。复现该种子后，对齐真实姿态和四路电机，从首次分配不足追踪到接管、解除电机约束和落地。</li>
+</ul>
+<p>回到 M7 核对故障检测和原生姿态环恢复时序，同时核验原生控制在约束解除后的恢复。修复后重跑 T12 和完整 T13，再评审 G5。</p>
+</body></html>

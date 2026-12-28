@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　1.5M 静默窗证据索引</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　1.5M 静默窗证据索引</h1>
+<p><strong>2026-12-25　因静默期新增接收溢出停止，已回滚 921600。</strong> 完整解压后先打开<a href="../hil/m9-c2-k-1500-quiet-20261225-1402/M9-C2-K-TELEM2-1500-quiet.html">主报告</a>，再看<a href="../hil/m9-c2-k-1500-quiet-20261225-1402/evidence.html">技术附录</a>。两个页面只使用内联样式，无脚本和外部资源依赖。另有<a href="m9-c2-k-telem2-1500-quiet-7d2398d463.html">报告 Markdown</a>及<span class="offline-ref">附录 Markdown<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。</p>
+<h2>在 Ubuntu / WSL 离线核验</h2>
+<p>在解压的本目录执行。第一个命令检查证据、控制边界、失败判据、两端回滚、历史数据和模拟停止逻辑。第二个包含上述核验，并在隔离环境重放实际中止残段。</p>
+<pre><code class="language-bash">bash verify.sh
+bash verify.sh --replay
+</code></pre>
+<ul>
+<li>适配本机 Ubuntu x86-64 / Python 3.10。完整重放还依赖本机 ROS 2 Humble、匹配的 ~/px4_ros2_ws_v118/install 及 unshare 用户、网络、IPC 和挂载命名空间能力。隔离域 93，仅有 lo，单独 /dev/shm。无需开启设备或串口。内置运行时为 WSL 离线复算使用，不能部署到板端。对来源不明的复制件先核对外部 SHA-256。</li>
+<li>原版脚本在 source/tools/m9 下，未改 C2-J 门槛。replay-runtime 仅保留主机复算程序、插桩源码、必要运行库及配置等，省去实际控制节点可执行文件。checks/runtime.sha256 为包内相对校验，checks/replayer.sha256 指向最初运行使用的绝对构建路径。复算比对 summary.json、channels.csv、decisions.csv、sync.csv、ticks.csv、differences.txt 六项。命名空间编号和日志随运行变化，不参与逐字节比较。</li>
+<li>正确返回表示复现<strong>中止</strong>。原版复算退出 0 表示复算过程成功，判据见 <a href="../metrics/summary-7b4f1bdd80.html">replay-b10/summary.json</a> 的 issues、sync、audit。禁止把 sync.qualified 单项当作窗口通过。</li>
+<li>如需重新验证排版，可在安装 mistune 3.3.3 与 beautifulsoup4 4.10.0 的本机运行 <code>python3 -B render_reports.py --check</code>。不依赖该步骤复算数据。</li>
+<li>归档含硬件标识、参数、日志和项目代码，限项目内部。SHA256SUMS.txt 覆盖本层以下全部文件，排除根清单自身。外层 ZIP 的校验文件另存同级。</li>
+</ul>
+<h2>证据按用途定位</h2>
+<table>
+<thead>
+<tr>
+  <th>目录或文件</th>
+  <th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="offline-ref">b10.tgz<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、b10/</td>
+  <td>鲁班猫静默落盘包及逐项核对的原始展开文件，共 16 个。b10.parts 首行为 SHA-256，其后是通过 CRC 的偏移。b10-transfer.log 为回读前后系统级独占和计数</td>
+</tr>
+<tr>
+  <td>b10/events.bin、extra.bin、meta.txt</td>
+  <td>1,129 个主事件与 572 个附加事件，原始 CDR、时间、序号、GID 和结束原因。序列格式见 source/tools/m9/c2k_format.py</td>
+</tr>
+<tr>
+  <td>b10/driver.txt、result.txt、stop.txt、ended.txt、local.log</td>
+  <td>每行依次是驱动读取前、后单调 ns 和未改写的内核原行。零字节 stop.txt 是停止标记。result.txt 保留原因和边界，首尾数组列定义见 <a href="../metrics/summary-44f93f17fe.html">统计</a></td>
+</tr>
+<tr>
+  <td>b10/board.jsonl、switch.bin、counters.bin</td>
+  <td>板端监视器混合日志，含 JSON 数组和停止时的原始 stderr。线程切换与 IO/IRQ 计数格式见 linkmon2.c 的 event 结构与 22Q 布局</td>
+</tr>
+<tr>
+  <td>b10/graph.txt、extra-graph.txt、endpoints.txt</td>
+  <td>发现快照、补充流发布端与端点。首个图快照尚未发现全部写端，2 秒后没有样本</td>
+</tr>
+<tr>
+  <td>audit/</td>
+  <td>Windows 主机分通道日志、服务与传输检查。COM5 行为主机 ISO 时间、单调 ns、标签、内容。COM9 常规行为主机结束时间、单调 ns、标签、开始时间、命令、回复。特殊标签保留原始字段</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">audit/window-b10.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">audit/b10-fc.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span></td>
+  <td>COM9 提交、最后发送和回复字节审计，以及独立 COM5 状态查询。日志中没有用户密码。high1 是主机创建日志时的撞名退出，high2 才有一次实际升速重启</td>
+</tr>
+<tr>
+  <td>audit/board/</td>
+  <td>后续取回的 up、back 两份维护监护原日志与校验，三次只读连接检查压缩回执及驱动权限测试。不并入正式窗。pre1 的安全检查不构成 A1，low1 仅核验恢复</td>
+</tr>
+<tr>
+  <td><a href="../metrics/summary-44f93f17fe.html">analysis/</a>、<span class="offline-ref">cross/<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span></td>
+  <td>partial_analysis.py 专门计算中止残段，原元数据保持 host stop。corroborate.py 核对 36 个写端、COM5 与 DDS、溢出范围、DMA 只读证据和历史估算。cross/oe-nearby.csv 采用回调时刻，不能还原线序</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">session-data/<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span></td>
+  <td>session_audit.py 核对整表、14 个快照、单元和进程、维护监护、串口计数变化与收尾。有效配置比较限定为目标参数与 Agent 命令，另有原单元、程序、配置、消息定义摘要和全表复核</td>
+</tr>
+<tr>
+  <td>checks/</td>
+  <td>clean-room 回放确认、负例检查、候选覆盖的隔离解析、匹配 PX4 源码摘要及启动脚本节选。mock.txt 是离线模拟日志，含模拟命令，不能算入硬件动作。final/fixture 和 sample-replay 仅为合成域 93 测试</td>
+</tr>
+<tr>
+  <td>history/reference/</td>
+  <td>comparison.py 与 path_review.py 从 history/historical-921600 中六份既有记录复算的旧速背景。旧标签 b1、b2、b3 均为 921600。history/bandwidth 为原评估表。过去的 Markdown 原件保留原相对路径，需在对应历史包内阅读原链接</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-1500-quiet-20261225-1402/preflight-package/M9-C2-K-TELEM2-preflight.html">预检归档</a></td>
+  <td>上轮完整预检，内含<a href="../hil/m9-c2-k-1500-quiet-20261225-1402/preflight-package/before/bandwidth/M9-C2-K-TELEM2.html">带宽报告</a>。preflight/ 为对照子集，内部的旧清单须到 preflight-package 核验。history/ 的旧总清单属于上轮 ABA 中止包，不是本包清单</td>
+</tr>
+</tbody>
+</table>
+<h2>操作边界</h2>
+<ol>
+<li>入口仅为上面的离线核验命令。其余 Windows、板端和维护脚本是执行证据，<strong>不应重跑</strong>。硬件工具使用一次性路径和封存标志，包含真实的参数写入、单元覆盖和重启逻辑。session.py、flight.py、unit.py、window.py 和 finish.py 是本轮实际操作路径。abort_before_boot.py 为未启用的预案，verdict.py 与 recompute.sh 面向完成窗，本轮未用它们强行验收。</li>
+<li>复用此前已验摘要的板端 c2k_record、linkmon2、watch2.py，受原程序工作目录约束，板端数据保留在 ~/m9-c1-b-evidence/m9-c2-k-baud-aba-20261225-1301 的新 b10 文件及 q1500/ 子目录。存档中的候选覆盖文件和板端证据副本不受 systemd 加载。/run 下实际覆盖与本轮新建空目录均已撤销。</li>
+<li>每次窗内只由本地进程维护采集器存活标记和错误停止文件。quiet.py 中的有界提权子进程只读取 /proc/tty/driver/serial。维护期间 maintenance.py 只订阅与查询，不设控制写端。回读只在提示符返回后进行。停止后未启动 B11、B12、B13、K1、K3 或新配置验证。</li>
+</ol>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 103　M9-C2 · WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz</li></ul></aside></body></html>

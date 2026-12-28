@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>离线核验</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>离线核验</h1>
+<p>解压后从归档根目录运行。Python 3.10 或更新版本只需标准库。加 <code>--cpp</code> 时需要 g++，临时编译随包保存的原版 C2-J 守护。核验脚本不访问实机、不打开串口、不运行板端采集程序。</p>
+<pre><code class="language-sh">python3 -B audit/verify.py --cpp
+</code></pre>
+<ul>
+<li><code>raw/com5.jsonl</code> 含心跳、引导器身份及 CRC、参数和状态回显。仅刷写时有计划重枚举。COM5 的 USB 端设置不等于 TELEM2 的实际波特率。后者按参数保存、客户端直接初始化回显、唯一持口进程和有效载荷交叉核验。</li>
+<li><code>raw/board-boot.bin</code> 是被动启动记录。核对四个插件的加载顺序、运行树和 FDT、DMA 6/7 所属设备、二进制摘要和 systemd 启动时间。板端未与主机校时，板端的 journal 时间和 remote_timestamp 可在同一板端时间域比较。</li>
+<li><code>raw/fast-board.jsonl</code> 的 rx 是飞控 listener 输出的原始十六进制载荷。listener_n 仅表示监听输出次序。快同步按飞控 RTT 过滤及估计步进复核，保留全部原始观测，不假定恰好采到前 500 次。主机回读、板端独立订阅与 C2-J 进程内部回调是不同观测点。</li>
+<li><code>raw/long.z</code> 为本轮 180 秒板端本地原件。用 <code>json.loads(zlib.decompress(path.read_bytes()))</code> 解码。rows 每条前三列为通道、单调时间 ns、接收墙钟 µs。0 到 7 对应 names，随后两列为发布戳和源戳，飞控状态另有飞控安全标志。8 为 DDS 对时，随后依次为发布、远端、观测、估计、RTT 和协议。9 为 ESO，随后为状态时间戳、请求和实际模式、输出、Offboard 准备、存在非零输出、占位、仿真、输入有效、故障、有效掩码、重置计数、重置原因及文字。</li>
+<li>正式窗采用单调时钟左闭右开区间，预热期间建立的独立回放信任延续到正式窗。以 ESO 状态检查实际故障和拒绝原因。时龄分布使用本机独立订阅回调，分位数用最近秩。图检查是离散采样。UART0 取首尾和每 5 秒中间读数，内核未列出的错误项按零解析。COM9 命令回显在预热前，结果及提示符回传在落盘后。</li>
+<li><code>history/</code> 含两份既有 ZIP 的外部摘要和独立复算日志，以及 12 月 27 日 10:26 归档的四窗结果和飞控、Agent 恢复原件。早期归档保留当时未通过的原判决。核验脚本使用修订后的口径单独复查两次建信前拒绝与后续恢复。正式 180 秒不混入历史数据。</li>
+<li><code>host/</code> 和部署脚本为审计文本。不要重放历史现场命令。备份与原始记录含本机设备信息，供本机离线核验。完整的原程序备份位于板端原目录，唯一回退固件保留在主机 12 月 16 日原发行目录。</li>
+</ul>
+</body></html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　TELEM2 波特率实验中止证据包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　TELEM2 波特率实验中止证据包</h1>
+<p><strong>2026-12-25　原速 921600，停止于 A1 之前。</strong> 先打开<a href="../hil/m9-c2-k-baud-aba-20261225-1301/M9-C2-K-TELEM2-ABA-stop.html">中文报告</a>或 <a href="m9-c2-k-telem2-aba-stop-91d9890b5d.html">Markdown 全文</a>。本包不提供 K1 准入、硬件提速通过、连续零输出或长期稳定结论。包含设备标识、参数与源码，限项目内部使用。</p>
+<h2>先分清数据来源</h2>
+<table>
+<thead>
+<tr>
+  <th>路径</th>
+  <th>范围</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>根目录 *.json 与 *.jsonl、on-site.txt、analysis/</td>
+  <td>本次准备、异常复查和收尾。analysis/uart.csv 第一条来自同一启动的前轮末值。analysis/theory.csv 仅为线速模型。12 个计划窗均未开始，raw/ 无现场窗。空单元格或 null 表示未取得、未打印或不适用</td>
+</tr>
+<tr>
+  <td>preflight-package/</td>
+  <td>完整的上一阶段预检副本，含其内部校验清单。before/bandwidth/ 含更早的完整带宽报告。preflight/ 是对照所用的预检文件子集，内部 SHA256SUMS.txt 是上轮完整清单的副本，须到 preflight-package/ 下核验</td>
+</tr>
+<tr>
+  <td>checks/historical-921600/、checks/phase-regression/historical-*</td>
+  <td>由既有清单按摘要提取的 6 对历史 events.bin 与 meta.txt。gate 与 a1/b1/b2/a2/b3 标签全部为旧的 921600 记录，只供离线交叉验证</td>
+</tr>
+<tr>
+  <td>checks/fixture/、checks/final/、checks/final-replay/、checks/phase-regression/synthetic-*</td>
+  <td>主机隔离域 93 合成输入和输出，含刻意构造的故障，不能当作设备观测。以 final 和 final-replay 为最终版本</td>
+</tr>
+</tbody>
+</table>
+<h2>原始记录</h2>
+<ul>
+<li><code>passive1.json</code> 为初始设备映射与 2 条被动心跳。COM5 按时间依次见 fc1、oe1-fc、oe2-fc、oe3-fc、passive-oe-fc、oe4-fc、fc2、detail2、poststatus 的 jsonl。每行依次为主机时间、主机单调 ns、类别、值。fc1 与 fc2 含版本及全部参数。无飞控串口写参命令。</li>
+<li><code>board1.jsonl</code> 含请求开始、结束、索引、命令、回复。oe1 至 oe4 每行依次为主机记录时间、单调 ns、命令、结果。passive-oe 另记静置前后独占及服务日志。本包中“静置”仅指两次计数之间 COM9 不传命令或正文，COM5 仍有抽查。</li>
+<li><code>checks/oe-trigger.txt</code>、<code>checks/oe3-trigger.txt</code>、<code>checks/console-trigger.txt</code> 为工具终端输出转录，未伪造亚秒时间。transfer-prepare.jsonl 是限速重传的逐步记录，compile 标签指编译前的检查。armbuild.json 保存了板端构建命令、程序与源文件摘要、结束计数和持口情况。未将板端目录完整下载到主机，损坏的原文件与构建产物保留在原处。</li>
+<li><code>closeout.jsonl</code> 每行依次为记录时间、单调 ns、标签、开始时间、命令、答复。sha1/4/5/8 标签中的数字为 board1 的命令索引，计算方式均为 SHA-256，对应原文补一个 LF。探针及覆盖检查之后，IRQ 查询触发调试提示符，未执行后续采集。console-recovery.jsonl 保存了恢复时的收发十六进制与清洗结果。</li>
+<li><code>plan/</code> 含预注册与未实施的方案。方案副本内的相对链接请在 preflight-package/ 版本中打开。checks/probe.sha256 对应早期版本，早期 serve2.py 已按原生成逻辑恢复到 checks/serve2-initial.py.txt 并核对摘要。checks/probe-paced.sha256 对应最终传输。checks/desk-initial.txt、desk-unpaced.txt 及根目录 desk.py 是三次准备使用的版本。</li>
+<li><code>source/</code> 为隔离主机源树，记录器与夹具改动见 checks/*.diff。历史 C2-J 逻辑与当前改动分离。checks/msgs/ 是 WSL 安装树的 13 个消息定义副本，逐项与板端摘要校验。生成脚本草稿仅供追溯，以最终文件和摘要为准。checks/repo-after 与 preflight/repo 是主项目状态清单，原有改动保持不变。</li>
+</ul>
+<p><strong>原设备脚本只供审计，切勿重跑。</strong> 包括 closeout.py、recover_console.py、desk.py、板端工具及历史脚本。探针未部署为服务。根目录 benchio.py 在封存后拒绝执行。interlock_test.py 为纯离线示例，未接入旧的设备脚本。</p>
+<h2>离线复算</h2>
+<p>在 WSL Ubuntu 或同类环境解压后进入本目录。常规检查为 Python 3.10+ 标准库，无需 USB、ROS、sudo 或网络。不得在已封存目录追加输出。可用单条命令 <code>bash verify_all.sh</code> 完整检查。分步复算命令如下。</p>
+<pre><code class="language-bash">set -euo pipefail
+sha256sum --quiet -c SHA256SUMS.txt
+python3 -IB verify.py
+sha256sum --quiet -c checks/guard.sha256
+python3 -IB interlock_test.py
+python3 -IB phase_review.py
+(cd checks/final-replay &amp;&amp; sha256sum --quiet -c ../repeated-fixture.sha256)
+(cd preflight-package &amp;&amp; sha256sum --quiet -c SHA256SUMS.txt &amp;&amp; python3 -IB verify.py &amp;&amp; python3 -IB negative.py)
+(cd preflight-package/before/bandwidth &amp;&amp; sha256sum --quiet -c SHA256SUMS.txt)
+</code></pre>
+<ul>
+<li><code>verify.py</code> 重建并逐字节对照 20 份 CSV 及 summary.json。sync-sparse 和 slow-sparse 只来自飞控最新值抽样。query-boundaries 用飞控报告的年龄估计短时位置，不直接比较设备与主机日历。conditional 仅在 2.1 s 内有邻近交换时按各 ppm 假设计算。matched-reads 只计清洗后的答复正文。</li>
+<li><code>interlock_test.py</code> 在内存中回放计数边界，另测异常和调试台保留串，不会连接设备。真实原脚本仍保留漏判处。</li>
+<li><code>phase_review.py</code> 默认核对历史与合成结果。只对将来另行取得、同版且完整的离线窗口，才可指定 <code>--window &lt;窗口目录&gt; --baud &lt;921600或1500000&gt; --out &lt;归档外的新目录&gt;</code>。需有 events.bin、extra.bin、meta.txt。输出供诊断，不做准入判断，仍须配合 C2-J 原回放、安全与驱动检查。写端缺序只涵盖可见的单写端首末范围，不能反推飞控生成前的丢样。RMW 接收序号不支持时不按零丢失处理。</li>
+<li>HTML 报告重排可另用 <code>python3 -B render.py --check</code>，环境为 Mistune 3.3.3 和 Beautiful Soup 4.10.0。试验主机已有的 ROS 构建与隔离复跑命令见 <span class="offline-ref">主机测试说明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，不属于标准库校验。</li>
+<li>父目录的 <code>.zip.sha256</code> 校验整个 ZIP。内部 SHA256SUMS.txt 覆盖本批除清单自身外的所有文件。历史完整归档的外部路径及摘要在 preflight-package/proof/sources.sha256 中，常规复算无需这些外部文件。</li>
+</ul>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 106　M9-C2 · WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz</li></ul></aside></body></html>

@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>TELEM2 · 带宽与提速评估</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#213443;background:#fff;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:67rem;margin:0 auto;padding:2rem 3.5vw 5rem}
+a{color:#006861;text-underline-offset:.2em}
+h1,h2,h3{line-height:1.35;letter-spacing:.005em;color:#12364a}
+h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.5rem 0}
+h2{font-size:1.38rem;margin:2rem 0 1rem;border-top:1px solid #cbd7de;padding-top:1.6rem}
+h3{font-size:1.15rem;margin:1.7rem 0 .5rem}
+h1+p{color:#546875;font-size:.9rem}
+h1+p+p{background:#fff3e4;border-left:4px solid #b65016;padding:.9rem 1.1rem;color:#71310e}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;border-bottom:2px solid #008176;padding:0 0 .7rem;margin-bottom:1.2rem}
+.wide{overflow-x:auto;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.892rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.57rem .65rem;border-bottom:1px solid #d2dce1}
+th{color:#183948;background:#e9f2f4;font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:#f7f9fb}
+td[style*="right"]{white-space:nowrap}
+li{margin:.6rem 0}
+li,p,td{overflow-wrap:anywhere}
+code{font: .9em/1.4 "Cascadia Mono",Consolas,monospace;background:#eff4f5;padding:.15em .3em;border-radius:.2rem}
+pre{padding:1rem;background:#eff4f5;overflow:auto}
+@media(max-width:600px){body{font-size:15px}main{padding-top:1rem}table{min-width:35rem}li{margin:.9rem 0}ol,ul{padding-left:1.4rem}}
+@media print{main{max-width:none;padding:0}body{font-size:10.5pt}h1,h2,h3{break-after:avoid}table{font-size:8.3pt}.wide{overflow:visible}th,td{padding:3pt}tr{break-inside:avoid}nav{display:none}}
+
+h1+p+p+p{background:#fff2e2;color:#672c04;border-left:4px solid #99450d;padding:.8rem 1rem}
+h1+p+p{background:#eaf6f3;color:#113d3c;border-left-color:#25756a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:.6rem 1rem;margin:1rem 0;background:#f4f8f9}
+summary{font-weight:600;color:#154654;cursor:pointer}
+@media print{table{font-size:8pt}th,td{white-space:normal!important}tr{break-inside:avoid}details{display:none}}
+main{max-width:80rem}
+body{line-height:1.68}
+nav,footer{display:flex;gap:1.2rem;flex-wrap:wrap}
+footer{border-top:2px solid #20837b;margin-top:3rem;padding-top:1rem;font-size:.9rem}
+h1+p+p{background:#e5f4ed;border-color:#146853;color:#144835}
+h1+p+p+p{background:#fcf3e4;border-color:#a75917;color:#693410}
+.wide table{font-size:.87rem}
+.wide td:first-child,.wide th:first-child{min-width:7rem}
+#s2~.wide td:first-child{font-variant-numeric:tabular-nums}
+a:hover{color:#25364f}
+td{padding:.47em .62em}
+@media print{main{max-width:none}body{font-size:10pt}.wide table{min-width:0;table-layout:auto;font-size:7.5pt}.wide td:first-child,.wide th:first-child{min-width:0}h2{break-after:avoid}tr,li{break-inside:avoid}nav,footer{display:none}th,td{white-space:normal!important;word-break:break-word;padding:2pt 3pt}#s2,#s3,#s4,#s5{break-before:page}}
+
+@media screen{
+  .wide td:first-child{white-space:nowrap}
+  .wide td[style*="right"]{white-space:nowrap}
+  .wide tr:hover td{background:#ebf4ee}
+  .wide:focus-visible{outline:2px solid #167167;outline-offset:3px}
+  #s2~.wide:nth-of-type(2) table{min-width:65rem}
+  .wide table tr th,.wide table tr td{line-height:1.55}
+  .wide:has(th:nth-child(10)) td:nth-child(2),.wide:has(th:nth-child(10)) td:last-child{white-space:nowrap}
+  .wide:has(th:nth-child(10)) td:first-child,.wide:has(th:nth-child(5)) td:first-child{font-family:ui-monospace,Consolas,monospace}
+}
+</style><link href="../../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../../index.html">实验首页</a><a href="../../../../reports.html">全部报告</a><a href="../../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><nav><a href="#s1">总量</a><a href="#s2">全部话题</a><a href="#s3">突发</a><a href="#s4">波特率</a><a href="#s5">方案</a><a href="#s6">验证</a></nav><h1>TELEM2 带宽盘点与提速评估</h1>
+<p>M9-C2-K · 2026-12-25（北京时间） · CUAV V6X / PX4 v1.18.0 · 鲁班猫 4 · Micro XRCE-DDS Agent 2.4.3</p>
+<p><strong>下一次有维护授权时，建议先保留现有话题，只验证 1.5 Mbaud。</strong> 这一步不需要重编固件，能将第 28 条前七路业务的同批线时从 6.066 ms 缩至 3.727 ms。若验证通过但 RTT 仍不够稳定，再比较 2 Mbaud 和精简话题。若有固件维护窗口，建议先评估只去里程计和位置三元组，保留八路输入、对时状态、诊断 IMU 和四路低频状态。单纯精简话题可释放平均带宽，但这七路都要保留。</p>
+<p><strong>本轮没有提速、删话题、启动实机实验或放行。</strong> 仅分析本地源码与旧归档，并在当前启动状态下各做一次只读检查。逻辑分析仪采集暂停，后续建议不依赖借用或购置仪器。未改参数、固件、服务、接线、保护门限或运行模式，未重启，未进入 K1 复测、K3 或闭环。</p>
+<p><strong>只读状态的时间范围。</strong> 北京时间 11:45:09–11:45:15，经 <span class="offline-ref">COM5<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span> 看到 6 条心跳、3 组上锁且未预解锁状态，非 HIL、未进入 Offboard。飞控 3 次连接正常，对时已收敛，Payload tx 分别为 52,412、52,219、52,154 B/s，不并入旧窗。经 <span class="offline-ref">COM9<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span> 核对鲁班猫启动标识与上次相同，Agent PID 1032，两项服务自动重启数均为 0，服务文件与<span class="offline-ref">只读配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>摘要一致，配置为 Mode 0、输出关闭。主机已释放两个端口，未打开板端 <code>/dev/ttyS0</code>。无桨、动力与执行器物理断开沿用现场确认。<span class="offline-ref">同次启动的前次记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>中 450 帧状态输出关闭，故障码 34 持续。此次未重新订阅 ESO 状态，软件也无法复核物理接线。</p>
+<h2 id="s1">1　先分清三个带宽数字</h2>
+<div aria-label="1　先分清三个带宽数字" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">口径</th>
+<th scope="col" style="text-align:right">去程均值</th>
+<th scope="col" style="text-align:right">占飞控载荷</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>飞控报告的 Payload tx</td>
+<td style="text-align:right"><strong>52.267 kB/s</strong></td>
+<td style="text-align:right">100%</td>
+<td>12 月 24 日五个独立诊断窗的 149 次状态读数均值。范围 51.473–52.727 kB/s</td>
+</tr>
+<tr>
+<td>八路业务输入 + timesync_status</td>
+<td style="text-align:right"><strong>29.302 kB/s</strong></td>
+<td style="text-align:right">56.06%</td>
+<td>五窗共 75,046 条业务、151 条对时，按每话题 DDS 写入时间跨度估算</td>
+</tr>
+<tr>
+<td>8+1 以外的全部载荷</td>
+<td style="text-align:right"><strong>22.966 kB/s</strong></td>
+<td style="text-align:right">43.94%</td>
+<td>理论上只保留九路时的削减量，含以下两项</td>
+</tr>
+<tr>
+<td>其中 sensor_combined</td>
+<td style="text-align:right">9.823 kB/s</td>
+<td style="text-align:right">18.79%</td>
+<td>诊断消费者确实存在。按同配置 C2-F 的 300 秒记录估计</td>
+</tr>
+<tr>
+<td>其中不供当前 ESO 使用的部分</td>
+<td style="text-align:right"><strong>13.143 kB/s</strong></td>
+<td style="text-align:right"><strong>25.15%</strong></td>
+<td>扣除核心及诊断后的余量，主要是里程计与位置三元组</td>
+</tr>
+<tr>
+<td>Agent 接收线程累计读入量</td>
+<td style="text-align:right"><strong>63.791 kB/s</strong></td>
+<td style="text-align:right">另计</td>
+<td>三个 B 窗按读入字节增量和时长合并统计，含封装、对齐、转义、会话数据等，折合 8N1 标称单向占用 <strong>69.22%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>按十进制计算，1 kB = 1,000 B。921600 baud、8N1 的单向容量为 92,160 B/s。飞控载荷单独占 56.71%。Agent 读入量与飞控载荷均值相差约 11.524 kB/s，取样窗和统计层不同，不能把差额都归到某个话题或当成丢包。两个方向独立计量，不把全双工回程相加到去程占用率。</p>
+<p><strong>为何分两种口径计算冗余。</strong> 当前板端沿用 C2-I，旧图显示它订阅八路业务和 <code>sensor_combined</code>。研发仓中的 C2-J 还用 <code>timesync_status</code> 做时间保护，K 记录器也需要这个话题。<code>sensor_combined</code> 用于机载比力诊断，断流会失去该项有效性，不直接触发核心输入失效或重置 ESO。若要保留这一可观测性，优先看 13.14 kB/s。只关心核心及时间保护时，22.97 kB/s 才是对应估计。其余消费者、外部模式和维护接口仍需独立核对。源码中对飞控控制模式和着陆状态的订阅在 v1.18 只读构建中被条件编译排除。</p>
+<p><strong>“8+1”是本次必须保留的实验接口。</strong> <span class="offline-ref">只读配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>给出八路业务。<span class="offline-ref">Mode 0 有效性检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>对本地位置、姿态、角速度、飞控状态、分配器这五路有常规必需条件。位置参考、原生推力和原生力矩也属于本阶段必须记录的输入，三者常规缺流不等同于五路必需输入缺流。<span class="offline-ref">C2-J 逻辑<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>仍检查八路源时间。全篇未将这三路视为可裁剪流量。</p>
+<h3>证据和估算方法</h3>
+<ul>
+<li><strong>源码与固件。</strong> 飞控报告 PX4 版本 1.18.0、提交 <code>935addf1d6be</code>、NuttX 提交 <code>3cc0c4960159</code> 和构建时间 2026-12-16 20:18:52，与匹配构建一致。归档 <code>.px4</code> 的 SHA-256 为 <code>a76d93f06bc57a3b648df7aa7301a794bc2c9eec1f694ad163e9eaa823c108a4</code>。解出的映像与本地 <code>.bin</code> 逐字节一致，74 个话题基础路径与<span class="offline-ref">实际 YAML<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>、<span class="offline-ref">生成头文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>一致。ELF 确认 36 个发送槽位。没有回读飞控整个闪存。</li>
+<li><strong>实收。</strong> 五窗按 A1、B1、B2、A2、B3 分开。每个话题用各窗 <code>消息数−1</code> 之和除以各窗最后与首次 DDS 写戳之差的总和，避免跨窗和启动边缘。若直接用收到的总字节除以 150 秒，8+1 为 29.215 kB/s，差 0.086 kB/s。首轮 K1 独立短窗同算法为 29.307 kB/s，未混入主均值。相同 YAML 的 C2-F 另录到 61,391 条诊断 IMU 消息，给出 204.637 Hz 的旁证。</li>
+<li><strong>未逐话题录制的部分。</strong> 只读 <code>uorb top -a -1</code> 显示 203 个实例，核对全部 36 个桥接源的实例 0。用源速率与编译上限二者中的较小值估算未录通道。源速率是单次约 1 秒的取整快照，无法证明长期频率。除诊断 IMU 外，六路额外活跃话题按此计算共 13.197 kB/s。逐项合计 52.321 kB/s，较实测均值高 53.89 B/s，误差约 0.10%。差额保留，未强分给某个话题。单个话题的误差可能比总量差大。</li>
+<li><strong>端点与活动分开。</strong> 36 路中 16 路在快照更新，20 路当时为零。即使没有 ROS 订阅者，当前飞控仍按编译表订阅、序列化并发送已更新的 uORB 数据。关掉板端订阅或在 ROS 侧降频不直接回收 TELEM2 带宽。反向数据订阅和服务见附表。</li>
+</ul>
+<div aria-label="证据和估算方法" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">旧窗</th>
+<th scope="col" style="text-align:right">速率读数</th>
+<th scope="col" style="text-align:right">飞控载荷 B/s</th>
+<th scope="col" style="text-align:right">8+1 B/s</th>
+<th scope="col" style="text-align:right">其余 B/s</th>
+<th scope="col" style="text-align:right">RTT 最大 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1 首窗（独立）</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">52,288.6</td>
+<td style="text-align:right">29,307.4</td>
+<td style="text-align:right">22,981.2</td>
+<td style="text-align:right">10.304</td>
+</tr>
+<tr>
+<td>A1</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">52,283.4</td>
+<td style="text-align:right">29,300.9</td>
+<td style="text-align:right">22,982.6</td>
+<td style="text-align:right">10.087</td>
+</tr>
+<tr>
+<td>B1</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">52,271.2</td>
+<td style="text-align:right">29,301.0</td>
+<td style="text-align:right">22,970.2</td>
+<td style="text-align:right">7.418</td>
+</tr>
+<tr>
+<td>B2</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">52,278.3</td>
+<td style="text-align:right">29,302.1</td>
+<td style="text-align:right">22,976.2</td>
+<td style="text-align:right">9.782</td>
+</tr>
+<tr>
+<td>A2</td>
+<td style="text-align:right">29</td>
+<td style="text-align:right">52,261.1</td>
+<td style="text-align:right">29,301.6</td>
+<td style="text-align:right">22,959.5</td>
+<td style="text-align:right">8.771</td>
+</tr>
+<tr>
+<td>B3</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">52,241.7</td>
+<td style="text-align:right">29,301.9</td>
+<td style="text-align:right">22,939.7</td>
+<td style="text-align:right">8.797</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s2">2　逐话题的载荷、频率与突发贡献</h2>
+<p>以下均为 <code>/fmu/out/</code> 下实际 ROS 话题，含非零版本后缀。按编译顺序列出。表中“周期”是最小转发间隔，默认为 4 ms。源 Hz 取飞控本次快照，桥接 Hz 分为录包实收和快照推算。占比以 52,267.17 B/s 为分母。单条载荷取生成的 <code>ucdr_topic_size_*()</code>，含 CDR 内部对齐，不使用 uORB 内存大小或 ROS 封装长度。</p>
+<p>“增量”表示该话题的一条数据加入同批时增加的标称线时，含 WRITE_DATA 和对齐，按 921600、8N1 计算。表中不分摊公共帧头、CRC 及内容相关转义。单独成帧还要约 0.119 ms。<span class="offline-ref">完整 CSV<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>另列实际平均间隔估计、独立帧大小、按条数分摊的线路占用及慢样本命中。“第 28 条”仅列填戳前 0.5 ms 的已录业务。<strong>未录不能记作零</strong>。同一请求对应的对时状态在飞控处理回复后才发布。表中“必需”均指实验保留范围。</p>
+<div aria-label="2　逐话题的载荷、频率与突发贡献" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">话题</th>
+<th scope="col">用途</th>
+<th scope="col" style="text-align:right">周期 ms / 上限 Hz</th>
+<th scope="col" style="text-align:right">源 Hz</th>
+<th scope="col" style="text-align:right">桥接 Hz</th>
+<th scope="col" style="text-align:right">载荷 B</th>
+<th scope="col" style="text-align:right">平均 B/s</th>
+<th scope="col" style="text-align:right">占比</th>
+<th scope="col" style="text-align:right">增量 ms</th>
+<th scope="col">第 28 条</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>estimator_status_flags</td>
+<td>附带</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1.00³</td>
+<td style="text-align:right">87</td>
+<td style="text-align:right">87.0</td>
+<td style="text-align:right">0.17%</td>
+<td style="text-align:right">1.042</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>failsafe_flags</td>
+<td>附带</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2.00³</td>
+<td style="text-align:right">95</td>
+<td style="text-align:right">190.0</td>
+<td style="text-align:right">0.36%</td>
+<td style="text-align:right">1.128</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>position_setpoint_triplet</td>
+<td>附带</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">22</td>
+<td style="text-align:right">5.00³</td>
+<td style="text-align:right">292</td>
+<td style="text-align:right">1,460.0</td>
+<td style="text-align:right">2.79%</td>
+<td style="text-align:right">3.255</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>sensor_combined</td>
+<td>诊断</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">205</td>
+<td style="text-align:right">204.64²</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">9,822.6</td>
+<td style="text-align:right">18.79%</td>
+<td style="text-align:right">0.608</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>timesync_status</td>
+<td>对时</td>
+<td style="text-align:right">100 / 10</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1.00¹</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">44.1</td>
+<td style="text-align:right">0.08%</td>
+<td style="text-align:right">0.564</td>
+<td>回复后</td>
+</tr>
+<tr>
+<td>vehicle_angular_velocity</td>
+<td>必需</td>
+<td style="text-align:right">10 / 100</td>
+<td style="text-align:right">820</td>
+<td style="text-align:right">99.95¹</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">3,997.9</td>
+<td style="text-align:right">7.65%</td>
+<td style="text-align:right">0.521</td>
+<td>有</td>
+</tr>
+<tr>
+<td>control_allocator_status</td>
+<td>必需</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">164</td>
+<td style="text-align:right">50.00¹</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">3,049.8</td>
+<td style="text-align:right">5.84%</td>
+<td style="text-align:right">0.781</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_local_position_setpoint</td>
+<td>必需</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">102</td>
+<td style="text-align:right">50.00¹</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">3,199.9</td>
+<td style="text-align:right">6.12%</td>
+<td style="text-align:right">0.781</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_thrust_setpoint</td>
+<td>必需</td>
+<td style="text-align:right">10 / 100</td>
+<td style="text-align:right">819</td>
+<td style="text-align:right">99.95¹</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">2,798.6</td>
+<td style="text-align:right">5.35%</td>
+<td style="text-align:right">0.391</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_torque_setpoint</td>
+<td>必需</td>
+<td style="text-align:right">10 / 100</td>
+<td style="text-align:right">819</td>
+<td style="text-align:right">99.95¹</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">2,798.6</td>
+<td style="text-align:right">5.35%</td>
+<td style="text-align:right">0.391</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_land_detected</td>
+<td>附带</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1.00³</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">20.0</td>
+<td style="text-align:right">0.04%</td>
+<td style="text-align:right">0.304</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>vehicle_attitude</td>
+<td>必需</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">205</td>
+<td style="text-align:right">50.00¹</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">2,450.0</td>
+<td style="text-align:right">4.69%</td>
+<td style="text-align:right">0.651</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_control_mode</td>
+<td>附带</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2.00³</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">40.0</td>
+<td style="text-align:right">0.08%</td>
+<td style="text-align:right">0.304</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>vehicle_local_position_v1</td>
+<td>必需</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">102</td>
+<td style="text-align:right">50.00¹</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">10,799.3</td>
+<td style="text-align:right">20.66%</td>
+<td style="text-align:right">2.431</td>
+<td>有</td>
+</tr>
+<tr>
+<td>vehicle_odometry</td>
+<td>附带</td>
+<td style="text-align:right">10 / 100</td>
+<td style="text-align:right">102</td>
+<td style="text-align:right">100.00³</td>
+<td style="text-align:right">114</td>
+<td style="text-align:right">11,400.0</td>
+<td style="text-align:right">21.81%</td>
+<td style="text-align:right">1.345</td>
+<td>未录</td>
+</tr>
+<tr>
+<td>vehicle_status_v4</td>
+<td>必需</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1.97¹</td>
+<td style="text-align:right">83</td>
+<td style="text-align:right">163.2</td>
+<td style="text-align:right">0.31%</td>
+<td style="text-align:right">0.998</td>
+<td>未见</td>
+</tr>
+</tbody>
+</table></div>
+<p>¹ 五个旧窗 DDS 写入记录。² 同固件 C2-F 独立旧窗。³ 本次 uORB 源快照与编译上限的估计值。取整后的频率可能掩盖微小波动。</p>
+<p><strong>最值得核查的两个非必需话题</strong>是 <code>vehicle_odometry</code> 和 <code>position_setpoint_triplet</code>。前者每条约 1.345 ms，最高约 11.4 kB/s。后者每条约 3.255 ms，源约 22 Hz、桥接限 5 Hz，平均约 1.46 kB/s。后者的单条线时甚至大于本地位置，所以只按平均带宽排序会漏掉重要的突发风险。已有 K 包未录这两个通道，不能宣称它们参与了第 28 条。</p>
+<h3>其余 20 路已编译、快照内未更新</h3>
+<p>下表均按快照给出 0 Hz、0 B/s、0% 的场景占比，既有八路录包没有这些通道。单条增量用于评估唤醒后可能增加的线时。事件应答、状态变化或接入 GPS、电池等外设都可能改变结果。删掉这 20 路对当前平均占用没有可确认的收益。</p>
+<div aria-label="其余 20 路已编译、快照内未更新" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">话题</th>
+<th scope="col" style="text-align:right">周期 ms / 上限 Hz</th>
+<th scope="col" style="text-align:right">载荷 B</th>
+<th scope="col" style="text-align:right">独立成帧 B，转义前</th>
+<th scope="col" style="text-align:right">增量 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>register_ext_component_reply_v1</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">71</td>
+<td style="text-align:right">0.651</td>
+</tr>
+<tr>
+<td>arming_check_request_v1</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0.260</td>
+</tr>
+<tr>
+<td>setpoint_config_reply</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0.260</td>
+</tr>
+<tr>
+<td>mode_completed</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">0.217</td>
+</tr>
+<tr>
+<td>battery_status_v1</td>
+<td style="text-align:right">1000 / 1</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">195</td>
+<td style="text-align:right">1.997</td>
+</tr>
+<tr>
+<td>collision_constraints</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">43</td>
+<td style="text-align:right">0.347</td>
+</tr>
+<tr>
+<td>manual_control_setpoint</td>
+<td style="text-align:right">40 / 25</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">87</td>
+<td style="text-align:right">0.825</td>
+</tr>
+<tr>
+<td>message_format_response</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">68</td>
+<td style="text-align:right">87</td>
+<td style="text-align:right">0.825</td>
+</tr>
+<tr>
+<td>transponder_report</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">86</td>
+<td style="text-align:right">107</td>
+<td style="text-align:right">1.042</td>
+</tr>
+<tr>
+<td>vehicle_command_ack_v1</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">25</td>
+<td style="text-align:right">47</td>
+<td style="text-align:right">0.391</td>
+</tr>
+<tr>
+<td>vehicle_global_position</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">70</td>
+<td style="text-align:right">91</td>
+<td style="text-align:right">0.868</td>
+</tr>
+<tr>
+<td>vehicle_gps_position</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">176</td>
+<td style="text-align:right">195</td>
+<td style="text-align:right">1.997</td>
+</tr>
+<tr>
+<td>airspeed_validated_v1</td>
+<td style="text-align:right">20 / 50</td>
+<td style="text-align:right">44</td>
+<td style="text-align:right">63</td>
+<td style="text-align:right">0.564</td>
+</tr>
+<tr>
+<td>vtol_vehicle_status</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">31</td>
+<td style="text-align:right">0.217</td>
+</tr>
+<tr>
+<td>home_position_v1</td>
+<td style="text-align:right">200 / 5</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">79</td>
+<td style="text-align:right">0.738</td>
+</tr>
+<tr>
+<td>wind</td>
+<td style="text-align:right">1000 / 1</td>
+<td style="text-align:right">48</td>
+<td style="text-align:right">67</td>
+<td style="text-align:right">0.608</td>
+</tr>
+<tr>
+<td>gimbal_device_attitude_status</td>
+<td style="text-align:right">50 / 20</td>
+<td style="text-align:right">54</td>
+<td style="text-align:right">75</td>
+<td style="text-align:right">0.694</td>
+</tr>
+<tr>
+<td>config_overrides_confirm_v1</td>
+<td style="text-align:right">4 / 250</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">0.260</td>
+</tr>
+<tr>
+<td>vtx</td>
+<td style="text-align:right">1000 / 1</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">0.477</td>
+</tr>
+<tr>
+<td>input_rc</td>
+<td style="text-align:right">100 / 10</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">103</td>
+<td style="text-align:right">0.998</td>
+</tr>
+</tbody>
+</table></div>
+<h3>38 个反向订阅入口与独立服务</h3>
+<p>下表均在 <code>/fmu/in/</code> 下。它们由外部 DDS 写端驱动，生成表没有周期性主动发包频率。五个旧窗及首轮合计 178 次、当前另 3 次状态读数均显示 <code>Payload rx = 0 B/s</code>，并非逐条记录了 38 路。去程话题负载贡献按零计，未测到可以通过删除反向入口节省的稳定去程流量。B 窗 Agent 写出端仍有约 82.56 B/s，包括对时回复等。<code>aux_global_position_v1</code> 以 id 分流至最多四个 uORB 实例，仍是一个 DDS 入口。</p>
+<div aria-label="38 个反向订阅入口与独立服务" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">反向入口</th>
+<th scope="col" style="text-align:right">载荷 B</th>
+<th scope="col">反向入口</th>
+<th scope="col" style="text-align:right">载荷 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>register_ext_component_request_v2</td>
+<td style="text-align:right">52</td>
+<td>vehicle_visual_odometry</td>
+<td style="text-align:right">114</td>
+</tr>
+<tr>
+<td>unregister_ext_component</td>
+<td style="text-align:right">36</td>
+<td>vehicle_command</td>
+<td style="text-align:right">56</td>
+</tr>
+<tr>
+<td>setpoint_config</td>
+<td style="text-align:right">14</td>
+<td>vehicle_command_mode_executor</td>
+<td style="text-align:right">56</td>
+</tr>
+<tr>
+<td>config_overrides_request_v1</td>
+<td style="text-align:right">15</td>
+<td>vehicle_thrust_setpoint</td>
+<td style="text-align:right">28</td>
+</tr>
+<tr>
+<td>arming_check_reply_v1</td>
+<td style="text-align:right">227</td>
+<td>vehicle_torque_setpoint</td>
+<td style="text-align:right">28</td>
+</tr>
+<tr>
+<td>message_format_request</td>
+<td style="text-align:right">60</td>
+<td>actuator_motors</td>
+<td style="text-align:right">68</td>
+</tr>
+<tr>
+<td>mode_completed</td>
+<td style="text-align:right">10</td>
+<td>actuator_servos_v1</td>
+<td style="text-align:right">76</td>
+</tr>
+<tr>
+<td>distance_sensor</td>
+<td style="text-align:right">58</td>
+<td>fixed_wing_longitudinal_setpoint</td>
+<td style="text-align:right">28</td>
+</tr>
+<tr>
+<td>manual_control_input</td>
+<td style="text-align:right">68</td>
+<td>fixed_wing_lateral_setpoint</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td>offboard_control_mode</td>
+<td style="text-align:right">15</td>
+<td>longitudinal_control_configuration</td>
+<td style="text-align:right">38</td>
+</tr>
+<tr>
+<td>onboard_computer_status</td>
+<td style="text-align:right">240</td>
+<td>lateral_control_configuration</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>obstacle_distance</td>
+<td style="text-align:right">168</td>
+<td>rover_position_setpoint</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td>sensor_optical_flow</td>
+<td style="text-align:right">77</td>
+<td>rover_speed_setpoint</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>goto_setpoint</td>
+<td style="text-align:right">52</td>
+<td>rover_attitude_setpoint</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>telemetry_status</td>
+<td style="text-align:right">86</td>
+<td>rover_rate_setpoint</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>trajectory_setpoint</td>
+<td style="text-align:right">64</td>
+<td>rover_throttle_setpoint</td>
+<td style="text-align:right">16</td>
+</tr>
+<tr>
+<td>vehicle_attitude_setpoint_v1</td>
+<td style="text-align:right">40</td>
+<td>rover_steering_setpoint</td>
+<td style="text-align:right">12</td>
+</tr>
+<tr>
+<td>vehicle_mocap_odometry</td>
+<td style="text-align:right">114</td>
+<td>landing_gear</td>
+<td style="text-align:right">9</td>
+</tr>
+<tr>
+<td>vehicle_rates_setpoint</td>
+<td style="text-align:right">33</td>
+<td>aux_global_position_v1</td>
+<td style="text-align:right">53</td>
+</tr>
+</tbody>
+</table></div>
+<p>另有独立的 <code>/fmu/vehicle_command</code> 请求应答服务。请求体按 VehicleCommand 为 56 B，回复体按 VehicleCommandAck 为 25 B，服务封装另计。此处只核对源码，不调用。<code>/eso/*</code> 为板内话题，不属于这 74 个桥接端点。</p>
+<h2 id="s3">3　第 28 条和偶发排队</h2>
+<p><strong>把先后关系和耗时分开看。</strong> 首轮 K1 第 28 条 RTT 为 10.304 ms。在相对漂移不超过 500 ppm、时钟连续等旧假设下，从飞控写入请求戳到 Agent 回填时间字段至少 8.626 ms。另一批五窗中 12 个 ≥6 ms 慢样本有 11 个同方向占主导，三个 Agent 线程调度运行区间并集占比上界最高为 23.36%（旧分析按 10,000 ppm 的宽松时基误差重算）。它约束 CPU 运行时间，不约束线程阻塞时间。这仍包含串口、等待完整帧和队列的不确定性。B1 第 4 条在回填后至少还有 3.027 ms，不能忽略回程。</p>
+<p>填戳前 420.924 至 70.049 µs 之间，七条业务的 DDS 写入集中在 350.875 µs 内。它们都属于八路必需输入。下表以 Agent 回填时刻为零，按 DDS 写戳排序。</p>
+<div aria-label="3　第 28 条和偶发排队" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">话题</th>
+<th scope="col" style="text-align:right">距填戳 µs</th>
+<th scope="col" style="text-align:right">载荷 B</th>
+<th scope="col" style="text-align:right">载荷份额</th>
+<th scope="col" style="text-align:right">补齐 B</th>
+<th scope="col" style="text-align:right">分摊前增量 µs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vehicle_angular_velocity</td>
+<td style="text-align:right">-420.924</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">8.23%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">520.83</td>
+</tr>
+<tr>
+<td>control_allocator_status</td>
+<td style="text-align:right">-360.549</td>
+<td style="text-align:right">61</td>
+<td style="text-align:right">12.55%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">781.25</td>
+</tr>
+<tr>
+<td>vehicle_local_position_setpoint</td>
+<td style="text-align:right">-297.841</td>
+<td style="text-align:right">64</td>
+<td style="text-align:right">13.17%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">781.25</td>
+</tr>
+<tr>
+<td>vehicle_thrust_setpoint</td>
+<td style="text-align:right">-236.882</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">5.76%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">390.62</td>
+</tr>
+<tr>
+<td>vehicle_torque_setpoint</td>
+<td style="text-align:right">-182.924</td>
+<td style="text-align:right">28</td>
+<td style="text-align:right">5.76%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">390.62</td>
+</tr>
+<tr>
+<td>vehicle_attitude</td>
+<td style="text-align:right">-125.466</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">10.08%</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">651.04</td>
+</tr>
+<tr>
+<td>vehicle_local_position_v1</td>
+<td style="text-align:right">-70.049</td>
+<td style="text-align:right">216</td>
+<td style="text-align:right">44.44%</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2,430.56</td>
+</tr>
+</tbody>
+</table></div>
+<p>七路共 486 B 载荷，单算载荷为 5.273 ms。匹配的 Micro XRCE-DDS Client 源码在主机内存中把这七条组成一批，使用 2,048 B best-effort 缓冲。每条 8 B 子消息开销，加 6 B 对齐、4 B 会话头，XRCE 共 552 B。再加串口定界、地址、长度、CRC 共 7 B，零填充对照为 <strong>559 B / 6.066 ms</strong>。复制归档 DDS 中的七段 CDR，使用测试用写端 ID，包含一个额外转义，得到 <strong>560 B / 6.076 ms</strong>。真实写端 ID、帧边界及其他话题未录制，不能认定当时物理帧长或等待恰为上述数值。</p>
+<p><strong>相同的七路，RTT 可以相差很大。</strong> 重新对齐<span class="offline-ref">全部 181 次交换<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>后，另一个在填戳前 2 ms 内累计达到 486 B 的样本是 A1 第 9 条。相同七路写戳集中在 Agent 填戳前 1.603–1.222 ms，跨度仅 0.381 ms，RTT 却只有 2.094 ms。第 28 条的聚集更靠近填戳。五个诊断窗 151 次对时中，RTT ≥6、≥8、≥10 ms 分别出现 12、5、1 次。12 个慢样本有 3 个在前 0.5 ms 看不到八路业务。排队是否覆盖请求写戳、队列余量和未录通道相位都会影响结果。仅凭 DDS 侧时间聚集或业务字节数无法反推串口实际等待。</p>
+<p><strong>本机源码上的排队路径。</strong> <span class="offline-ref">生成表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>按固定索引取更新，限频项每轮最多取一条，填满先刷出，轮末再刷出。位置三元组和 IMU 排在七路之前，里程计在其后。七路写戳顺序与索引相符，但仍不能确定属于同一帧。<span class="offline-ref">PX4 主循环<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>处理业务、有限轮询接收并处理应答后才尝试会话对时。先前写入驱动的字节仍可排在对时请求之前。已完成的业务发送不会重复占用 RTT。</p>
+<p><strong>10 ms 有三个含义。</strong> 稳态调用 <code>uxr_sync_session(&amp;session, 10)</code>。<span class="offline-ref">Client<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>先写请求时间戳并调用发送函数，再进入以毫秒计时的应答等待。只有成功且已收敛才更新正常的一秒调度基准，否则后续循环可很快重试。<span class="offline-ref">PX4 滤波器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>仅将 RTT 小于 10 ms 的样本用于更新。<span class="offline-ref">C2-J<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>遇到 RTT ≥10 ms 即重置可信状态。不能根据 RTT 是否过线单独推断会话是否已重试。</p>
+<p>作为独立对照，在 C2-F 的 15,000 个本地位置写戳中，以完整分组跨度 ≤0.5 ms、每个位置戳最多计一次，共找到 34 组相同七路聚集，其中 17 组还包含 <code>sensor_combined</code>。放宽到 1 ms 后为 45 组、37 组含 IMU。这里只描述 Agent 写入的时间聚集。不能跨窗认定第 28 条同时包含 IMU，也不能由此认定因果。</p>
+<h3>哪些时间可以改变</h3>
+<p>下表的“七路 + 三项”额外加入诊断 IMU、里程计、位置三元组，合计 1,039 B。“全部先行”令本次有更新的 15 路业务各到一条，合计 1,387 B。排除本次请求完成后才会发布的 <code>timesync_status</code>。最后一列再串行加一对示意请求 23 B 和回复 39 B。所有线时均按标称 8N1、无字节间停顿和额外转义计算。它们是容量压力场景，不是已观测的合包、最坏上界或可直接相减的 RTT。</p>
+<div aria-label="哪些时间可以改变" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">波特率</th>
+<th scope="col" style="text-align:right">七路 ms</th>
+<th scope="col" style="text-align:right">再加里程计 ms</th>
+<th scope="col" style="text-align:right">七路 + 三项 ms</th>
+<th scope="col" style="text-align:right">全部先行 ms</th>
+<th scope="col" style="text-align:right">全部先行及一问一答 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600</td>
+<td style="text-align:right">6.066</td>
+<td style="text-align:right">7.411</td>
+<td style="text-align:right">11.274</td>
+<td style="text-align:right">15.050</td>
+<td style="text-align:right">15.723</td>
+</tr>
+<tr>
+<td>1.5 M</td>
+<td style="text-align:right">3.727</td>
+<td style="text-align:right">4.553</td>
+<td style="text-align:right">6.927</td>
+<td style="text-align:right">9.247</td>
+<td style="text-align:right">9.660</td>
+</tr>
+<tr>
+<td>2 M</td>
+<td style="text-align:right">2.795</td>
+<td style="text-align:right">3.415</td>
+<td style="text-align:right">5.195</td>
+<td style="text-align:right">6.935</td>
+<td style="text-align:right">7.245</td>
+</tr>
+<tr>
+<td>3 M</td>
+<td style="text-align:right">1.863</td>
+<td style="text-align:right">2.277</td>
+<td style="text-align:right">3.463</td>
+<td style="text-align:right">4.623</td>
+<td style="text-align:right">4.830</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>为什么 1.5 M 只是第一档。</strong> 若全量业务各一条都排在请求前，连同示意请求与回复，1.5 M 仍需 9.660 ms，2 M 为 7.245 ms。若只去掉里程计与位置三元组，则同一压力假设下分别为 6.833 和 5.125 ms。这些数字尚未包含 CPU、调度与额外等待。仅靠低平均占用无法保证离 10 ms 足够远。</p>
+<p>若保留相同的先后及发布时间，把原先行载荷按新速率虚拟重放，可得到以下<strong>条件下界</strong>。只使用这七路 486 B。假设它们均位于请求之前，发布时间按上一次对时估计还原，分别允许提前 0.1 ms、1 ms。顺序模型枚举每个后缀，取所需发送时间减去请求前可用时间后的最大非负值。无序模型只按发布时间取集合。回放没有改变板端时钟、调度或队列。</p>
+<div aria-label="哪些时间可以改变" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">波特率</th>
+<th scope="col" style="text-align:right">无序，提前 0.1 ms</th>
+<th scope="col" style="text-align:right">FIFO，提前 0.1 ms</th>
+<th scope="col" style="text-align:right">无序，提前 1 ms</th>
+<th scope="col" style="text-align:right">FIFO，提前 1 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600</td>
+<td style="text-align:right">1.892 ms</td>
+<td style="text-align:right">4.419 ms</td>
+<td style="text-align:right">0.992 ms</td>
+<td style="text-align:right">3.519 ms</td>
+</tr>
+<tr>
+<td>1.5 M</td>
+<td style="text-align:right">0.114 ms</td>
+<td style="text-align:right">2.386 ms</td>
+<td style="text-align:right">0.000 ms</td>
+<td style="text-align:right">1.486 ms</td>
+</tr>
+<tr>
+<td>2 M</td>
+<td style="text-align:right">0.000 ms</td>
+<td style="text-align:right">1.576 ms</td>
+<td style="text-align:right">0.000 ms</td>
+<td style="text-align:right">0.676 ms</td>
+</tr>
+<tr>
+<td>3 M</td>
+<td style="text-align:right">0.000 ms</td>
+<td style="text-align:right">0.766 ms</td>
+<td style="text-align:right">0.000 ms</td>
+<td style="text-align:right">0.000 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>下界为零表示不能证明等待。各下界已包含在去程中，不能加到 8.626 ms，也不能把不同速率的下界作差当成实机可追回的毫秒数。特别是提高波特率会改变批次和请求相位。</p>
+<h2 id="s4">4　逐环节评估提速</h2>
+<div aria-label="4　逐环节评估提速" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">波特率</th>
+<th scope="col" style="text-align:right">容量 B/s</th>
+<th scope="col" style="text-align:right">D8 / BRR</th>
+<th scope="col" style="text-align:right">过采样</th>
+<th scope="col" style="text-align:right">飞控计算 baud</th>
+<th scope="col" style="text-align:right">分频误差</th>
+<th scope="col" style="text-align:right">板端目标 MHz</th>
+<th scope="col">建议</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600</td>
+<td style="text-align:right">92,160</td>
+<td style="text-align:right">260 / 0x82</td>
+<td style="text-align:right">16×</td>
+<td style="text-align:right">923,076.9</td>
+<td style="text-align:right">+0.1603%</td>
+<td style="text-align:right">14.7456</td>
+<td>当前</td>
+</tr>
+<tr>
+<td>1.5 M</td>
+<td style="text-align:right">150,000</td>
+<td style="text-align:right">160 / 0x50</td>
+<td style="text-align:right">16×</td>
+<td style="text-align:right">1,500,000.0</td>
+<td style="text-align:right">0.0000%</td>
+<td style="text-align:right">24</td>
+<td>优先单变量</td>
+</tr>
+<tr>
+<td>2 M</td>
+<td style="text-align:right">200,000</td>
+<td style="text-align:right">120 / 0x3c</td>
+<td style="text-align:right">16×</td>
+<td style="text-align:right">2,000,000.0</td>
+<td style="text-align:right">0.0000%</td>
+<td style="text-align:right">32</td>
+<td>第二档</td>
+</tr>
+<tr>
+<td>3 M</td>
+<td style="text-align:right">300,000</td>
+<td style="text-align:right">80 / 0x50</td>
+<td style="text-align:right">8×</td>
+<td style="text-align:right">3,000,000.0</td>
+<td style="text-align:right">0.0000%</td>
+<td style="text-align:right">48</td>
+<td>条件备选</td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li><strong>PX4 端。</strong> 本机 <code>parameters.json</code> 与 <span class="offline-ref">v1.18 参数说明（外部参考 · docs.px4.io）</span>都列出三档，并标注需重启。<code>UXRCE_DDS_CFG=102</code> 对应 <span class="offline-ref">TELEM2 / UART5 / /dev/ttyS4（外部参考 · docs.px4.io）</span>。<code>rc.serial_port</code> 绑定 <code>SER_TEL2_BAUD</code>，<code>rc.serial</code> 通过该参数启动 Client。<code>setBaudrate()</code>、NuttX <code>lib_cfspeed.c</code> 和 ELF 中的 <code>g_baud_table</code> 均含三档。提速本身无需重编 PX4，但两端的速率设置要同步，未来实施需飞控重启。保持域 95、仅本机、对时开启、流控关闭。</li>
+<li><strong>STM32H753II。</strong> 板级定义和 ELF 中 <code>g_uart5priv.apbclock</code> 均为 120 MHz。按本机 NuttX 先求 <code>D8 = round(2 × 120 MHz / baud)</code>。D8 大于 100 时取 16 倍过采样，BRR 为 <code>(D8+1)&gt;&gt;1</code>。否则按 8 倍过采样编码。3 M 使用 8 倍，其余三档为 16 倍。表中误差只反映分频量化，晶振、温度、线路误差仍在。<span class="offline-ref">构建配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>中 UART5 默认初值 115200，实际启动时由 Client 用参数覆盖。收发 DMA 已编译，TX 配置为 10,000 B，ELF 中对齐后 10,016 B，RX 软件环 256 B，DMA 暂存 32 B。缓冲大小不能代表排队量。32 B 在 3 M 约 106.7 µs 传完，对收包服务时机更敏感。</li>
+<li><strong>鲁班猫 4。</strong> 只读确认 Linux 6.1.84、<code>fd890000.serial</code>、<code>dw-apb-uart</code>、<code>rockchip,rk3588-uart</code>、<code>snps,dw-apb-uart</code>、UART0_M2 overlay、IRQ 36，<code>baudclk</code> 与 <code>apb_pclk</code> 均列出。当前 <code>uartclk=14,745,584 Hz</code>，假设 16 倍且除数为 1，相当于 921,599 baud。目标新时钟为 24/32/48 MHz。参照 <span class="offline-ref">Rockchip 6.1 串口驱动（外部参考 · github.com）</span>及 <span class="offline-ref">RK3588 时钟树（外部参考 · github.com）</span>，这三档通常请求 16 倍波特率，支持调整时钟。该公开分支与本板二进制未做逐字节匹配，<code>clk_summary</code> 普通账户不可读，实际新频点均未验证。内核配置启用了 8250 DMA，设备树有 <code>dmas</code>，没有 <code>dma-names</code>。有效 DMA 绑定未确认，不能以编译开关推断已使用 DMA。<code>xmit_fifo_size=64</code> 是发送端读数，不能当作接收裕量。</li>
+<li><strong>Agent 2.4.3。</strong> 运行进程摘要匹配本地服务单元中的固定摘要。<span class="offline-ref">Linux 波特率表（外部参考 · github.com）</span>明确识别十进制 <code>1500000</code>、<code>2000000</code>、<code>3000000</code>。主机测试用匹配头文件和内存 termios 完成四档映射及回读，没打开设备。实际单元 <code>ExecStart</code> 固定 <code>-b 921600 -v 3</code>。将来须同步修改服务配置并重新载入、重启 Agent，继续保持唯一进程与串口独占，无需为这三档重编 Agent。只更改飞控参数会导致两端失配。</li>
+<li><strong>线束与流控。</strong> 既有现场记录为交叉 TX/RX 与共地，5V、CTS、RTS 悬空。本次读回 <code>UXRCE_DDS_FLCTRL=0</code>，Agent 初始化也清除 <code>CRTSCTS</code>、<code>IXON</code>、<code>IXOFF</code>。飞控驱动编入了双向硬流控能力，但运行时未启用，当前没有硬件流控保护。单改一端流控不解决问题。线长、回流路径、干扰、接触、转换器、实际波形和高档误码均未新测。3 M 每位仅约 333 ns。既有 <span class="offline-ref">调试串口的 1.5 M（外部参考 · doc.embedfire.com）</span> 属于 <code>ttyFIQ0</code>，不能证明 UART0_M2 或当前线束在该速率下可靠。</li>
+</ol>
+<h2 id="s5">5　三条路线取舍</h2>
+<div aria-label="5　三条路线取舍" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">方案</th>
+<th scope="col" style="text-align:right">平均占用估计</th>
+<th scope="col" style="text-align:right">七路线时</th>
+<th scope="col">成本和主要风险</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>精简，只去里程计和位置三元组，921600</td>
+<td style="text-align:right">53.6%</td>
+<td style="text-align:right">6.066 ms</td>
+<td>改发布表并重编、刷写。保留比力诊断，减少背景竞争。评估对飞控外部工具和状态监护的影响。</td>
+</tr>
+<tr>
+<td>仅提速，原话题，1.5 M / 2 M</td>
+<td style="text-align:right">42.5% / 31.9%</td>
+<td style="text-align:right">3.727 / 2.795 ms</td>
+<td>无需新固件。同步改两端、重启飞控及 Agent。风险是波特率失配、误码、FIFO/IRQ 服务不及时。</td>
+</tr>
+<tr>
+<td>只去这两路并提速，1.5 M / 2 M</td>
+<td style="text-align:right">32.9% / 24.7%</td>
+<td style="text-align:right">3.727 / 2.795 ms</td>
+<td>两类维护均涉及。背景占用与大包相撞风险下降。先分开验证，避免无法归因。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>修改范围。</strong> 当前版本按 <span class="offline-ref">PX4 桥接配置（外部参考 · docs.px4.io）</span>在构建阶段生成话题表，<code>dds_topics.yaml</code> 的 <code>publications</code> 决定去程。改 <code>rate_limit</code> 或去掉发布项均要重新生成、构建、验证和刷写相应固件。当前构建没有可逐话题热调的参数。<code>rate_limit: 0</code> 会解除限速并尝试排空队列，不能用来关闭话题。反向订阅、服务和安全相关接口不纳入这次削减。若仅处理六路活跃非必需话题，可以保留其余当前静默的端点以降低兼容性风险。今后静默话题恢复时，负载需要重新评估。</p>
+<h3>平均占用与同批线时要分别判断</h3>
+<div aria-label="平均占用与同批线时要分别判断" class="wide" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">话题方案</th>
+<th scope="col" style="text-align:right">载荷 kB/s</th>
+<th scope="col" style="text-align:right">等效串口 kB/s</th>
+<th scope="col" style="text-align:right">921600</th>
+<th scope="col" style="text-align:right">1.5 M</th>
+<th scope="col" style="text-align:right">2 M</th>
+<th scope="col" style="text-align:right">3 M</th>
+<th scope="col" style="text-align:right">921600 全部先行 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现状</td>
+<td style="text-align:right">52.27</td>
+<td style="text-align:right">63.79</td>
+<td style="text-align:right">69.2%</td>
+<td style="text-align:right">42.5%</td>
+<td style="text-align:right">31.9%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">15.050</td>
+</tr>
+<tr>
+<td>仅去里程计</td>
+<td style="text-align:right">40.92</td>
+<td style="text-align:right">50.90</td>
+<td style="text-align:right">55.2%</td>
+<td style="text-align:right">33.9%</td>
+<td style="text-align:right">25.4%</td>
+<td style="text-align:right">17.0%</td>
+<td style="text-align:right">13.704</td>
+</tr>
+<tr>
+<td>只降频两路</td>
+<td style="text-align:right">42.03</td>
+<td style="text-align:right">52.27</td>
+<td style="text-align:right">56.7%</td>
+<td style="text-align:right">34.8%</td>
+<td style="text-align:right">26.1%</td>
+<td style="text-align:right">17.4%</td>
+<td style="text-align:right">15.050</td>
+</tr>
+<tr>
+<td>只去两路</td>
+<td style="text-align:right">39.46</td>
+<td style="text-align:right">49.37</td>
+<td style="text-align:right">53.6%</td>
+<td style="text-align:right">32.9%</td>
+<td style="text-align:right">24.7%</td>
+<td style="text-align:right">16.5%</td>
+<td style="text-align:right">10.449</td>
+</tr>
+<tr>
+<td>三路降频</td>
+<td style="text-align:right">37.01</td>
+<td style="text-align:right">45.83</td>
+<td style="text-align:right">49.7%</td>
+<td style="text-align:right">30.6%</td>
+<td style="text-align:right">22.9%</td>
+<td style="text-align:right">15.3%</td>
+<td style="text-align:right">15.050</td>
+</tr>
+<tr>
+<td>8+1+完整 IMU</td>
+<td style="text-align:right">39.12</td>
+<td style="text-align:right">48.95</td>
+<td style="text-align:right">53.1%</td>
+<td style="text-align:right">32.6%</td>
+<td style="text-align:right">24.5%</td>
+<td style="text-align:right">16.3%</td>
+<td style="text-align:right">7.671</td>
+</tr>
+<tr>
+<td>8+1+100 Hz IMU</td>
+<td style="text-align:right">34.10</td>
+<td style="text-align:right">42.52</td>
+<td style="text-align:right">46.1%</td>
+<td style="text-align:right">28.3%</td>
+<td style="text-align:right">21.3%</td>
+<td style="text-align:right">14.2%</td>
+<td style="text-align:right">7.671</td>
+</tr>
+<tr>
+<td>仅 8+1</td>
+<td style="text-align:right">29.30</td>
+<td style="text-align:right">36.37</td>
+<td style="text-align:right">39.5%</td>
+<td style="text-align:right">24.2%</td>
+<td style="text-align:right">18.2%</td>
+<td style="text-align:right">12.1%</td>
+<td style="text-align:right">7.064</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>若需改固件，先核对这两路的使用者。</strong> 里程计与位置三元组按源快照和上限合计 12.860 kB/s，约占六路附带估计值的 97.4%。只去这两路，921600 下预计占用 53.57%，保留了 <code>estimator_status_flags</code>、<code>failsafe_flags</code>、<code>vehicle_land_detected</code> 和 <code>vehicle_control_mode</code>。再删这四路仅多节省约 0.46 个百分点，但其同时出现仍可增加 2.78 ms 线时。需要保留故障监护时优先保留。“七路 + 三项”按保留项重算，在 921600 下由 11.274 降至 6.673 ms，1.5 M 下由 6.927 降至 4.100 ms。第 28 条已知七路本身不变。</p>
+<p>“只降频两路”假设里程计由 100 限到 20 Hz，位置三元组由 5 限到 1 Hz。“三路降频”再把诊断 IMU 限到 100 Hz，需单独评估比力诊断是否还能使用。其余不动。降频可减少平均占用，但三项仍可能与七路同批，单次大小未变。“8+1+完整 IMU”仅去除六路额外活跃话题。“仅 8+1”还去除诊断 IMU。任何候选方案均不改变八路输入的频率上限、精度或时间判据。各档<span class="offline-ref">详细数值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span>可直接复算。</p>
+<p><strong>估算口径。</strong> 每秒序列化载荷按各路频率乘载荷字节求和。每次 WRITE_DATA 另计 8 B 和 0–3 B 尾部对齐，每批另计约 11 B 公共字节。当前结构估算约 818.45 条/s、对齐约 505 B/s。以 B 组读入速率减去五窗飞控载荷均值和对齐字节，按消息数平摊，得每条约 13.46 B 的非对齐附加量，含子消息头、帧头、转义、会话和跨窗误差。重算候选时沿用这一均值，基础行用实测。若按每轮可共享一帧或每条单独发一帧两种结构估算，保留完整 IMU 的精简方案在 921600 下约为 51.36%–57.37%，仅 8+1 约为 37.68%–42.49%。这两种结构未计额外转义及协议维护，只用于敏感性检查，不是概率置信区间。改速后默认消息速率不变，实际合包相位需要复核。</p>
+<h2 id="s6">6　下一轮最小验证建议</h2>
+<p><strong>优先做一次只变波特率的 A/B/A 诊断，另行授权后实施。</strong> 目标是分清哪一步释放了串行等待。无需逻辑分析仪。此处是未来实验设计，本轮没有执行。任何需要断电或重启的步骤提前告知现场。</p>
+<ol>
+<li><strong>维护前先留退路。</strong> 同一台架保持飞控上锁、无桨、动力和执行器物理断开、非 HIL、无 Offboard、Mode 0 旁路及输出关闭。上次读回 <span class="offline-ref">独立 IO 安全开关保护（外部参考 · docs.px4.io）</span>处于禁用状态，不能依赖该开关防止误输出。分别保留飞控 USB 与鲁班猫调试通道、两端配置、原二进制摘要和恢复方案。确认唯一 Agent，确认当前参数与诊断状态，故障 34 继续单列。</li>
+<li><strong>先做 A，再做 B，最后恢复 A。</strong> A 保留 921600 与当前固件。B 先选 1.5 M，仅同步调整两端速率。保留原 Agent 版本、日志级别、域、流控和全部话题。每个新启动单独记录启动标识、服务重启数、温度与对时收敛。短检查先看连接、时钟回读和错误计数，再决定是否继续。初次改速后必须先确认可恢复，不直接进入长期运行。</li>
+<li><strong>最低限度的短诊断。</strong> 各条件先做一次 4 秒完整性检查，通过才做独立的 3 × 30 秒纯订阅诊断，不作为稳态验收。同步看八路实际频率与年龄、对时、控制状态、发布者、Agent CPU、IRQ、驱动可读的 framing / overrun / parity 计数、会话重连和日志增量。额外话题优先补录里程计、位置三元组及诊断 IMU 的 DDS 写戳和序列化长度，所有条件都使用同一仅订阅探针，固定开销，不开第二个串口读者。分别看填戳前 0.5、1、2 ms 的业务组成，避免只比均值。使用同一 C2-J 离线复算器，分别报样本数、中位数、P95、P99、峰值、≥6/8/10 ms 次数、残差、失信时长及连续回复间隔。样本少时单列逐次 RTT。</li>
+<li><strong>停止与判断。</strong> 隔离、上锁、心跳、模式、控制写端或输出异常即停。连接失效、持续误码、丢样、串口持有者变化或时间保护失信时保留现场，暂停推进。保留原 10 ms、5 ms 残差与估计阶跃、100 ms 最小间隔、2.5 s 连续性、250 ms 对时新鲜度、20 ms 对时戳差和双样本重建等全部规则。建议把“各短窗峰值 ≤6 ms，保留约 4 ms 余量”作为比较目标，绝不写回保护逻辑。以每秒约一次对时计，每条件约 90 次，单批没有超限不能证明长期稳定。若短诊断改善，另行安排跨启动、长时段的同条件只读观察，覆盖不同负载和温度。</li>
+<li><strong>后续分支。</strong> 1.5 M 稳定但尾部仍高，再保持话题不动单独评估 2 M。若速率越高错误越多，先恢复原速，优先验证保留 IMU 的精简固件。若速率改善有限，再用同一速率比较原配置和精简配置，重点观察里程计、位置三元组及 IMU 相位。若平均占用显著下降、RTT 尾部仍不变，转向客户端轮询、DMA、Agent 阻塞和迟到回复的离线复盘。3 M 仅作备选。所有分支均不自动进入 K1 或 K3。</li>
+</ol>
+<footer><a href="../../../../reports/m9-c2-k-telem2-fd78e18798.html">Markdown</a><span class="offline-ref">36 路去程<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span><span class="offline-ref">38 个入口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span><span class="offline-ref">32 种组合<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span><span class="offline-ref">第 28 条<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span><span class="offline-ref">时钟计算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 107〕</small></span><a href="../../../../reports/readme-5e1b35ba49.html">证据索引</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 107　M9-C2 · WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz</li></ul></aside></body></html>

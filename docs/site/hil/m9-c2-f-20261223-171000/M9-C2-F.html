@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-F · 真实链路时序与资源</title><style>:root{color-scheme:light;--ink:#112e43;--dark:#104363;--teal:#086b6c;--muted:#49677a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;background:#eff4f6;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1140px;background:white;padding:3.4rem 6% 4.5rem;border-top:6px solid var(--teal)}
+h1{font-weight:700;font-size:clamp(1.7rem,3.5vw,2.35rem);line-height:1.4;letter-spacing:.005em;margin:0}
+.sub,.caption{font-size:.9rem;color:var(--muted);margin-top:.55rem}
+.intro{margin-top:2.1rem;font-size:1.16rem}
+h2{color:var(--dark);margin:2.7rem 0 .9rem;padding:.65rem 0 0;border-top:1px solid #c4d6dd;font-size:1.4rem;line-height:1.55}
+p,li{overflow-wrap:anywhere;margin:.9rem 0}
+strong{color:#085c5f}
+blockquote{color:var(--muted);background:#edf6f6;border-left:4px solid #177b79;padding:.35em 1.1em;margin:1rem 0;font-size:.93rem}
+.scroll{overflow-x:auto;margin:1rem 0 1.3rem}
+table{width:100%;border-collapse:collapse;line-height:1.5;white-space:nowrap;font-size:.94rem}
+th,td{padding:10px 13px;border-bottom:1px solid #d6e2e8}
+th{background:#153e56;color:white;font-weight:500}
+tr:nth-child(even){background:#f1f6f8}
+td:first-child{font-weight:600}
+a{color:#09676f;text-underline-offset:3px}
+ul{padding-left:1.4rem}
+img{display:block;margin-top:2rem;max-width:100%;height:auto}
+@media(max-width:680px){body{font-size:15px}main{padding:1.75rem 4.5%}th,td{padding:8px 9px}.intro{font-size:1.02rem}}
+@media print{@page{margin:16mm 15mm}body{font-size:10pt;background:white}main{padding:0;border:0}
+h1{font-size:19pt}h2{font-size:13pt;margin-top:1.2rem}h1,h2,.sub{break-after:avoid}.scroll{overflow:visible}
+th,td{padding:4pt 6pt;font-size:8.3pt;white-space:normal}th{color:#123248;background:#dcebf0}
+img,table,li,blockquote{break-inside:avoid}img{max-height:190mm;object-fit:contain;margin-top:1rem}.caption{break-before:avoid}a{color:inherit}}
+main{max-width:1240px;padding:3.2rem clamp(18px,5vw,68px)}
+th,td{font-size:14px;padding:10px 9px}
+.bad{color:#924410}.ok{color:#006650}
+section{padding:16px 21px;background:#f6f9fa;border-radius:6px;break-inside:avoid}
+h3{font-size:1rem;margin:0 0 14px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:9px 32px}
+.item{display:grid;grid-template-columns:79px 1fr 55px;gap:5px;align-items:center;font-size:14px}
+.item b{font-weight:500}
+.item span{background:#e1e9ef;height:10px;border-right:2px solid #6c8193}
+.item i{display:block;background:#147b80;height:100%}
+.item em{text-align:right;font-style:normal;color:#36536a}
+@media(max-width:720px){.bars{grid-template-columns:1fr}}
+@media print{main{padding:0}th,td{font-size:8pt;padding:3px}section{print-color-adjust:exact}.item{font-size:9pt}.scroll{overflow:visible}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><h1>M9-C2-F　真实链路时序与资源实验</h1>
+<p class="sub">2026-12-23　·　17:42:15.8 至 17:47:15.8（Windows，UTC+8）　·　实物离机静置 300 秒</p>
+<p class="intro"><strong>八路正式输入均未超时，ESO 按 50 Hz 发布了 15,000 帧状态，输出始终关闭。</strong> 飞控机载 IMU 最大间隔 4.894 ms。独立 DDS 探针未观测到机载记录中的 47 帧诊断 IMU，其中 26 帧集中在每 30 秒一轮的状态查询附近。没有证据将这些差异直接归因于 TELEM2 或 ESO。</p>
+<blockquote>
+<p>本轮完成了上锁条件下的时序和资源测量。水平位置、分配器、位置参考的内容仍不满足有效性要求，input_valid 全程为假。结果不构成主动控制或飞行放行依据。</p>
+</blockquote>
+<h2>01　飞控、DDS 和 ESO 的时间间隔</h2>
+<p>CUAV V6X 使用 PX4 v1.18.0 真实传感器，TELEM2 为 921600，鲁班猫 4 运行 XRCE Agent 2.4.3 和 ESO v1.18。未启动仿真。独立探针同时记录八路输入、额外的 sensor_combined 和 ESO 状态。机载 ULog 记录飞控端数据。另做 5 秒试采，未并入主窗。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">测点</th>
+  <th style="text-align:right">帧数</th>
+  <th style="text-align:right">频率 Hz</th>
+  <th style="text-align:right">中位 ms</th>
+  <th style="text-align:right">P99 ms</th>
+  <th style="text-align:right">最大 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">机载 IMU 源戳</td>
+  <td style="text-align:right">61,438</td>
+  <td style="text-align:right">204.793</td>
+  <td style="text-align:right">4.883</td>
+  <td style="text-align:right">4.886</td>
+  <td style="text-align:right">4.894</td>
+</tr>
+<tr>
+  <td style="text-align:left">DDS 所见 IMU 源戳</td>
+  <td style="text-align:right">61,391</td>
+  <td style="text-align:right">204.637</td>
+  <td style="text-align:right">4.883</td>
+  <td style="text-align:right">4.886</td>
+  <td style="text-align:right">14.649</td>
+</tr>
+<tr>
+  <td style="text-align:left">IMU Writer 时间</td>
+  <td style="text-align:right">61,391</td>
+  <td style="text-align:right">204.637</td>
+  <td style="text-align:right">4.717</td>
+  <td style="text-align:right">10.630</td>
+  <td style="text-align:right">24.737</td>
+</tr>
+<tr>
+  <td style="text-align:left">IMU Reader 时间</td>
+  <td style="text-align:right">61,391</td>
+  <td style="text-align:right">204.637</td>
+  <td style="text-align:right">4.722</td>
+  <td style="text-align:right">10.639</td>
+  <td style="text-align:right">24.768</td>
+</tr>
+<tr>
+  <td style="text-align:left">IMU 探针取样</td>
+  <td style="text-align:right">61,391</td>
+  <td style="text-align:right">204.637</td>
+  <td style="text-align:right">4.680</td>
+  <td style="text-align:right">10.680</td>
+  <td style="text-align:right">24.786</td>
+</tr>
+<tr>
+  <td style="text-align:left">ESO 消息时间</td>
+  <td style="text-align:right">15,000</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">20.000</td>
+  <td style="text-align:right">20.121</td>
+  <td style="text-align:right">20.242</td>
+</tr>
+<tr>
+  <td style="text-align:left">ESO Writer 时间</td>
+  <td style="text-align:right">15,000</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">20.000</td>
+  <td style="text-align:right">20.125</td>
+  <td style="text-align:right">20.244</td>
+</tr>
+<tr>
+  <td style="text-align:left">ESO 探针取样</td>
+  <td style="text-align:right">15,000</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">20.000</td>
+  <td style="text-align:right">20.544</td>
+  <td style="text-align:right">22.243</td>
+</tr>
+</tbody>
+</table></div>
+<p>ESO 状态消息时间间隔最小 19.732 ms，标准差 0.052 ms。各层间隔均由同一时钟的相邻时刻计算。Writer、Reader 是已观测样本的 DDS 元数据，取样是独立订阅成功取出消息时的板端单调时钟。它们不能代替 ESO 内部回调时刻。图中各点是 10 秒内的最大间隔。</p>
+<p><img alt="时序对照" loading="eager" src="../../figures/timing-36a0798ec087.png"/></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">正式输入</th>
+  <th style="text-align:right">uORB 抽测 Hz</th>
+  <th style="text-align:right">取样 Hz</th>
+  <th style="text-align:right">取样 P99 ms</th>
+  <th style="text-align:right">取样最大 ms</th>
+  <th style="text-align:right">时限 ms</th>
+  <th style="text-align:right">内容有效帧 / 收到帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">本地位置</td>
+  <td style="text-align:right">102</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">23.09</td>
+  <td style="text-align:right">35.75</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">0 / 15,000</td>
+</tr>
+<tr>
+  <td style="text-align:left">姿态</td>
+  <td style="text-align:right">204</td>
+  <td style="text-align:right">49.997</td>
+  <td style="text-align:right">25.49</td>
+  <td style="text-align:right">35.77</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">14,999 / 14,999</td>
+</tr>
+<tr>
+  <td style="text-align:left">角速度</td>
+  <td style="text-align:right">819</td>
+  <td style="text-align:right">99.990</td>
+  <td style="text-align:right">15.05</td>
+  <td style="text-align:right">30.03</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">29,997 / 29,997</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控状态</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">1.967</td>
+  <td style="text-align:right">515.54</td>
+  <td style="text-align:right">520.33</td>
+  <td style="text-align:right">750</td>
+  <td style="text-align:right">590 / 590</td>
+</tr>
+<tr>
+  <td style="text-align:left">分配器</td>
+  <td style="text-align:right">164</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">25.87</td>
+  <td style="text-align:right">34.11</td>
+  <td style="text-align:right">250</td>
+  <td style="text-align:right">0 / 15,000</td>
+</tr>
+<tr>
+  <td style="text-align:left">位置参考</td>
+  <td style="text-align:right">102</td>
+  <td style="text-align:right">50.000</td>
+  <td style="text-align:right">23.51</td>
+  <td style="text-align:right">34.73</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">0 / 15,000</td>
+</tr>
+<tr>
+  <td style="text-align:left">原生推力</td>
+  <td style="text-align:right">819</td>
+  <td style="text-align:right">99.990</td>
+  <td style="text-align:right">15.11</td>
+  <td style="text-align:right">30.64</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">29,997 / 29,997</td>
+</tr>
+<tr>
+  <td style="text-align:left">原生力矩</td>
+  <td style="text-align:right">819</td>
+  <td style="text-align:right">99.993</td>
+  <td style="text-align:right">15.14</td>
+  <td style="text-align:right">31.08</td>
+  <td style="text-align:right">200</td>
+  <td style="text-align:right">29,998 / 29,998</td>
+</tr>
+</tbody>
+</table></div>
+<p>uORB 为 10 次实例 0 抽测的中位数。DDS 有独立限频。八路共 150,581 条，源戳未见重复或回退。120,000 项 ESO 时间戳回显全部可追溯，含 18 项来自预热。水平位置和水平速度无效，力矩设定未达成，位置参考的位置和速度为 NaN。validity_flags=206、fault_flags=34，复位计数保持 77。故障位 32 与力矩未达成逐帧一致，未屏蔽。</p>
+<h2>02　47 帧 IMU 差异出现在哪里</h2>
+<p>机载 IMU 在主窗内无超过 10 ms 的间隔。探针的 61,391 帧均按源时间戳精确命中机载数据，六个浮点分量全部一致。另以三轴角速度和三轴比力的唯一数值组合独立匹配，得到同一批样本。机载有 47 帧未被探针观测到，占 0.0765%，分为 27 处单帧、10 处连续两帧。差异均在窗内，未由两端截断造成。</p>
+<p><img alt="未观测帧的时间分布" loading="eager" src="../../figures/events-29263c39f54c.png"/></p>
+<ul>
+<li>每 5 秒检查 XRCE，每 30 秒还集中读取日志、IMU、上锁及飞控状态。在每次集中查询计划起点后的 250 ms 内共 512 条机载样本，其中 26 条未在探针中找到，10 轮各有一处连续缺两帧。其余 50 次五秒检查起点后同长度的窗口内，2,562 条机载样本均可匹配。</li>
+<li>集中查询时段之外，有 18 帧位于最近一次 XRCE 对时记录前后 10 ms 内。还有 3 帧不在上述两类时段内。以上窗口均为事后分析选取，未改变任何在线时限。</li>
+<li>IMU 取样间隔超过 20 ms 共 4 次，均在集中查询附近。约第 180.132 秒的一次最长，探针取样、Reader、Writer 的间隔分别为 24.786、24.768、24.737 ms，跨过的源戳间隔为 14.648 ms。该处未与探针图查询或循环垃圾回收重叠。其余时段按间隔终点统计，最大取样间隔为 16.157 ms。</li>
+<li>当前证据只能把差异限定在机载已记录样本与独立订阅取样之间。缺少逐帧转发序号、ESO 内部 IMU 接收记录和独立第二订阅，不能判断哪一层漏收。若需专项定位，建议只改变附加查询的时序，保留上锁、模式、心跳及输出监测，另做对照。</li>
+</ul>
+<p><span class="offline-ref">逐帧匹配<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">缺帧分组<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">时间关联<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">全部查询窗口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">各路长间隔<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span></p>
+<h2>03　资源与采集开销</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">指标</th>
+  <th style="text-align:right">均值</th>
+  <th style="text-align:right">峰值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">飞控 CPU</td>
+  <td style="text-align:right">61.32%</td>
+  <td style="text-align:right">65.73%</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控 RAM</td>
+  <td style="text-align:right">52.15%</td>
+  <td style="text-align:right">53.09%</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控主陀螺仪温度</td>
+  <td style="text-align:right">44.44 °C</td>
+  <td style="text-align:right">44.64 °C</td>
+</tr>
+<tr>
+  <td style="text-align:left">鲁班猫整机 CPU</td>
+  <td style="text-align:right">8.49%</td>
+  <td style="text-align:right">9.98%</td>
+</tr>
+<tr>
+  <td style="text-align:left">鲁班猫 SoC 温度</td>
+  <td style="text-align:right">39.48 °C</td>
+  <td style="text-align:right">40.69 °C</td>
+</tr>
+<tr>
+  <td style="text-align:left">ESO 进程 CPU</td>
+  <td style="text-align:right">8.54%</td>
+  <td style="text-align:right">12.00%</td>
+</tr>
+<tr>
+  <td style="text-align:left">Agent 进程 CPU</td>
+  <td style="text-align:right">10.12%</td>
+  <td style="text-align:right">14.00%</td>
+</tr>
+<tr>
+  <td style="text-align:left">独立 ROS 探针 CPU</td>
+  <td style="text-align:right">36.46%</td>
+  <td style="text-align:right">40.00%</td>
+</tr>
+<tr>
+  <td style="text-align:left">资源采样进程 CPU</td>
+  <td style="text-align:right">0.36%</td>
+  <td style="text-align:right">2.00%</td>
+</tr>
+</tbody>
+</table></div>
+<p>鲁班猫整机按八核合计 100%，进程按单核 100%。301 个板端快照覆盖 300 个约一秒区间，最大间隔 1,000.852 ms。ESO 和 Agent 的常驻内存分别保持 23.715 和 26.742 MiB，探针首尾增加 0.773 MiB，最低可用内存 7,256 MiB。四个进程的启动标识不变。飞控 CPU 与内存取 600 个 cpuload 样本，温度来自主陀螺仪 2818066。非主陀螺仪实例 1 温度全为 NaN，未作零值处理。</p>
+<p><img alt="资源曲线" loading="eager" src="../../figures/resources-f4df5ce4bf56.png"/></p>
+<p>沿用 B5-H/I 的固定容量和原位写入方法，按通道预分配 28,113,525 字节，实际使用 19,877,226 字节，未溢出。主窗记录 5 次探针循环垃圾回收，最长 3.17 ms。这里的 CPU 峰值为采样区间统计，不能排除更短的瞬态负载。</p>
+<h2>04　与历史记录对照</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">实验</th>
+  <th style="text-align:right">主窗 s</th>
+  <th style="text-align:right">机载 IMU 最大 ms</th>
+  <th style="text-align:right">机载 IMU 超 20 ms 次数</th>
+  <th style="text-align:right">角速度回调或取样最大 ms</th>
+  <th style="text-align:right">ESO 时间戳最大 ms</th>
+  <th style="text-align:right">飞控平均 CPU</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">B5-H 上锁 HIL</td>
+  <td style="text-align:right">900</td>
+  <td style="text-align:right">34.123</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">43.469</td>
+  <td style="text-align:right">20.568</td>
+  <td style="text-align:right">40.22%</td>
+</tr>
+<tr>
+  <td style="text-align:left">B5-I 上锁 HIL</td>
+  <td style="text-align:right">900</td>
+  <td style="text-align:right">16.077</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">23.760</td>
+  <td style="text-align:right">20.234</td>
+  <td style="text-align:right">40.45%</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-C 静置补采</td>
+  <td style="text-align:right">180</td>
+  <td style="text-align:right">4.895</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">61.18%</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-D 八路</td>
+  <td style="text-align:right">180</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">—</td>
+  <td style="text-align:right">25.199</td>
+  <td style="text-align:right">20.214</td>
+  <td style="text-align:right">—</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-E 手动姿态</td>
+  <td style="text-align:right">120</td>
+  <td style="text-align:right">4.895</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">35.547</td>
+  <td style="text-align:right">20.183</td>
+  <td style="text-align:right">61.19%</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-F 本轮</td>
+  <td style="text-align:right">300</td>
+  <td style="text-align:right">4.894</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">30.025</td>
+  <td style="text-align:right">20.242</td>
+  <td style="text-align:right">61.32%</td>
+</tr>
+</tbody>
+</table></div>
+<p>将 H 和 I 各分成三个不重叠的 300 秒窗口，机载 IMU 最大间隔分别为 34.123、20.422、20.570 ms 和 16.077、9.407、10.762 ms。当前实物 IMU 的间隔更集中，飞控 CPU 与此前实物记录相近。H/I 用约 250 Hz 仿真传感器和多进程观测，本轮真实 IMU 约 205 Hz，采用一个 ROS 探针和一个独立资源采样进程。传感器、驱动、观察方式及负载均不同，不能据此把差异单独归因于 USB/IP。</p>
+<h2>05　安全、对时与数据复核</h2>
+<ul>
+<li>沿用前轮离机、动力和执行器断开的现场条件，物理接线无法通过软件独立核实。312 条监测心跳和主窗 590 条飞控状态均显示上锁、非 HIL，未观察到 failsafe，预检未通过。三个 EKF 均报告静止，滤波故障标志为 0。</li>
+<li>全部 ESO 状态为请求及实际 Mode 0，输出关闭。300 次主窗 ROS 图检查未发现 /fmu/in/ 发布者，监测话题未收到控制消息。62 次 XRCE 查询均已连接且对时收敛，Agent 日志未增长。首尾 1,830 项参数显示值一致，ULog 无参数变化记录，未写参数或改自启。</li>
+<li>机载日志已关闭，本轮 COM5、COM9 会话已释放。ESO v1.18 服务 enabled、active，NRestarts=0，旧版未见运行。未进入下一阶段。</li>
+<li>主窗以鲁班猫单调时钟为准。308 条 XRCE 对时记录拟合残差为 −17.00 至 +13.95 μs。按飞控原始微秒戳统计机载间隔，按相邻对时偏移匹配 DDS。不同时间层各自划窗，边界计数可能相差一帧。图表中的时间差不作单向时延解释。工作目录尾号是批次标识，正式时间见 <span class="offline-ref">window.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span>。</li>
+<li><span class="offline-ref">机载 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> 共 12,965,204 字节，飞控与主机 CRC 均为 0xb1e74f6b，无解析损坏或 dropout。<span class="offline-ref">板端记录包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> 经分块 CRC 和整体 SHA-256 核验，包含选定字段及时间元数据。归档含设备标识，建议本地保管。</li>
+</ul>
+<p><a href="../../metrics/summary-3a704e6bdc.html">输入汇总</a> · <a href="../../metrics/timing-b73af8c51e.html">时序分位数</a> · <span class="offline-ref">10 秒分段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">资源汇总<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">资源复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">历史对照及来源<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <span class="offline-ref">会话查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span> · <a href="../../metrics/verification-dde360e5da.html">安全复核</a> · <span class="offline-ref">校验清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-f-20261223-171000.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 098〕</small></span></p>
+<p>在解压副本中使用 Python、NumPy、pandas、pyulog 和 Matplotlib，依次运行 decode.py、align.py、verify.py、timing.py、review.py、resource_analysis.py、plot.py 复算。history.py 另需同级历史原始目录。render.py 使用 Mistune 3 生成离线 HTML。设备采集脚本仅供留档，离线复算无需连接设备。</p>
+</main><aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 098　M9-C2 · WSL-m9-c2-f-20261223-171000.tar.gz</li></ul></aside></body></html>

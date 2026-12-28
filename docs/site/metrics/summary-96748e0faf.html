@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>replay-a1</p><pre>{
+  "scope": "board95",
+  "requested_s": 30,
+  "elapsed_s": 30.00293839,
+  "rows": 18036,
+  "recorder_result": "complete",
+  "issues": [
+    "sync"
+  ],
+  "sync": {
+    "protocols": {
+      "2": 31
+    },
+    "reasons": {
+      "first": 2,
+      "trusted": 28,
+      "rtt": 1
+    },
+    "first_trusted_s": 1.73844405,
+    "transitions": [
+      [
+        999,
+        1.73844405,
+        true,
+        "trusted"
+      ],
+      [
+        2817,
+        4.759002978,
+        false,
+        "rtt"
+      ],
+      [
+        3430,
+        5.77003233,
+        true,
+        "trusted"
+      ]
+    ],
+    "trusted_fraction": 0.9083598624154625,
+    "rtt_us": {
+      "n": 31,
+      "min": 1001,
+      "median": 2364,
+      "p99": 10087,
+      "max": 10087
+    },
+    "residual_us": {
+      "n": 31,
+      "min": 8,
+      "median": 612,
+      "p99": 3748,
+      "max": 3748
+    },
+    "skew_us": {
+      "n": 31,
+      "min": 1121,
+      "median": 1217,
+      "p99": 2969,
+      "max": 2969
+    },
+    "stamp_age_us": {
+      "n": 31,
+      "min": 573,
+      "median": 4048,
+      "p99": 11807,
+      "max": 11807
+    },
+    "remote_age_us": {
+      "n": 31,
+      "min": 1725,
+      "median": 5573,
+      "p99": 13087,
+      "max": 13087
+    },
+    "estimate_step_us": {
+      "n": 30,
+      "min": 0,
+      "median": 20.0,
+      "p99": 27,
+      "max": 27
+    },
+    "qualified": false
+  },
+  "streams": {
+    "vehicle_local_position_v1": {
+      "total": 1495,
+      "gap_ms": {
+        "n": 1494,
+        "min": 11.090043,
+        "median": 19.923606,
+        "p99": 25.202919,
+        "max": 31.158754
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 106.835177,
+      "end_gap_ms": 13.967918,
+      "accepted": 1363,
+      "rejected": {
+        "untrusted": 132
+      },
+      "content_valid": 0,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.751063009,
+      "timing_fraction": 0.9117056856187291,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 1495,
+        "min": 3743,
+        "median": 11133,
+        "p99": 17545,
+        "max": 19178
+      },
+      "publication_age_us": {
+        "n": 1495,
+        "min": 3165,
+        "median": 10531,
+        "p99": 16968,
+        "max": 18590
+      },
+      "near_boundary_1ms": 0,
+      "limit_us": 200000
+    },
+    "vehicle_attitude": {
+      "total": 1495,
+      "gap_ms": {
+        "n": 1494,
+        "min": 10.154668,
+        "median": 19.8760645,
+        "p99": 26.882919,
+        "max": 31.156129
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 106.715594,
+      "end_gap_ms": 18.638669,
+      "accepted": 1363,
+      "rejected": {
+        "untrusted": 132
+      },
+      "content_valid": 1495,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.751068551,
+      "timing_fraction": 0.9117056856187291,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 1495,
+        "min": 1005,
+        "median": 8136,
+        "p99": 13362,
+        "max": 16690
+      },
+      "publication_age_us": {
+        "n": 1495,
+        "min": 603,
+        "median": 7550,
+        "p99": 12457,
+        "max": 15079
+      },
+      "near_boundary_1ms": 2,
+      "limit_us": 200000
+    },
+    "vehicle_angular_velocity": {
+      "total": 2988,
+      "gap_ms": {
+        "n": 2987,
+        "min": 0.91875,
+        "median": 9.869709,
+        "p99": 16.766751,
+        "max": 28.937128
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 100.651843,
+      "end_gap_ms": 11.223043,
+      "accepted": 2722,
+      "rejected": {
+        "untrusted": 266
+      },
+      "content_valid": 2988,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.7413718,
+      "timing_fraction": 0.9109772423025435,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 2988,
+        "min": 1077,
+        "median": 3258.5,
+        "p99": 9635,
+        "max": 12071
+      },
+      "publication_age_us": {
+        "n": 2988,
+        "min": 974,
+        "median": 3154.5,
+        "p99": 9532,
+        "max": 11967
+      },
+      "near_boundary_1ms": 1,
+      "limit_us": 200000
+    },
+    "vehicle_status_v4": {
+      "total": 59,
+      "gap_ms": {
+        "n": 58,
+        "min": 500.645301,
+        "median": 508.5921965,
+        "p99": 515.569885,
+        "max": 515.569885
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 237.574774,
+      "end_gap_ms": 268.185194,
+      "accepted": 54,
+      "rejected": {
+        "untrusted": 5
+      },
+      "content_valid": 59,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.763592136,
+      "timing_fraction": 0.9152542372881356,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 59,
+        "min": 1380,
+        "median": 3074,
+        "p99": 9701,
+        "max": 9701
+      },
+      "publication_age_us": {
+        "n": 59,
+        "min": 1380,
+        "median": 3074,
+        "p99": 9701,
+        "max": 9701
+      },
+      "near_boundary_1ms": 0,
+      "limit_us": 750000
+    },
+    "control_allocator_status": {
+      "total": 1495,
+      "gap_ms": {
+        "n": 1494,
+        "min": 11.143709,
+        "median": 19.859731,
+        "p99": 27.302044,
+        "max": 30.997462
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 106.732802,
+      "end_gap_ms": 14.196585,
+      "accepted": 1362,
+      "rejected": {
+        "untrusted": 133
+      },
+      "content_valid": 0,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.743847759,
+      "timing_fraction": 0.9110367892976589,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 1495,
+        "min": 903,
+        "median": 8803,
+        "p99": 14699,
+        "max": 16157
+      },
+      "publication_age_us": {
+        "n": 1495,
+        "min": 903,
+        "median": 8803,
+        "p99": 14699,
+        "max": 16157
+      },
+      "near_boundary_1ms": 5,
+      "limit_us": 250000
+    },
+    "vehicle_local_position_setpoint": {
+      "total": 1495,
+      "gap_ms": {
+        "n": 1494,
+        "min": 11.14371,
+        "median": 19.915148000000002,
+        "p99": 25.856836,
+        "max": 31.115003
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 106.745636,
+      "end_gap_ms": 14.09071,
+      "accepted": 1362,
+      "rejected": {
+        "untrusted": 133
+      },
+      "content_valid": 0,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.751073218,
+      "timing_fraction": 0.9110367892976589,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 1495,
+        "min": 2330,
+        "median": 9848,
+        "p99": 16280,
+        "max": 17732
+      },
+      "publication_age_us": {
+        "n": 1495,
+        "min": 2330,
+        "median": 9848,
+        "p99": 16280,
+        "max": 17732
+      },
+      "near_boundary_1ms": 0,
+      "limit_us": 200000
+    },
+    "vehicle_thrust_setpoint": {
+      "total": 2988,
+      "gap_ms": {
+        "n": 2987,
+        "min": 0.85225,
+        "median": 9.859793,
+        "p99": 17.091377,
+        "max": 29.054086
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 100.67576,
+      "end_gap_ms": 11.209043,
+      "accepted": 2722,
+      "rejected": {
+        "untrusted": 266
+      },
+      "content_valid": 2988,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.741377633,
+      "timing_fraction": 0.9109772423025435,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 2988,
+        "min": 1145,
+        "median": 3297.5,
+        "p99": 9663,
+        "max": 12176
+      },
+      "publication_age_us": {
+        "n": 2988,
+        "min": 1032,
+        "median": 3185.5,
+        "p99": 9547,
+        "max": 12062
+      },
+      "near_boundary_1ms": 0,
+      "limit_us": 200000
+    },
+    "vehicle_torque_setpoint": {
+      "total": 2988,
+      "gap_ms": {
+        "n": 2987,
+        "min": 0.877042,
+        "median": 9.859209,
+        "p99": 17.064251,
+        "max": 28.991378
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 100.767635,
+      "end_gap_ms": 11.091793,
+      "accepted": 2722,
+      "rejected": {
+        "untrusted": 266
+      },
+      "content_valid": 2988,
+      "raw_anomalies": {},
+      "first_accepted_s": 1.741408258,
+      "timing_fraction": 0.9109772423025435,
+      "post_trust_fraction": 1.0,
+      "sample_age_us": {
+        "n": 2988,
+        "min": 981,
+        "median": 3326.5,
+        "p99": 9667,
+        "max": 12189
+      },
+      "publication_age_us": {
+        "n": 2988,
+        "min": 866,
+        "median": 3212.0,
+        "p99": 9549,
+        "max": 12074
+      },
+      "near_boundary_1ms": 1,
+      "limit_us": 200000
+    },
+    "timesync_status": {
+      "total": 31,
+      "gap_ms": {
+        "n": 30,
+        "min": 6.540917,
+        "median": 1003.1673305,
+        "p99": 1011.612685,
+        "max": 1011.612685
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 735.486574,
+      "end_gap_ms": 145.139473
+    },
+    "eso": {
+      "total": 1500,
+      "gap_ms": {
+        "n": 1499,
+        "min": 17.320335,
+        "median": 19.997544,
+        "p99": 20.407335,
+        "max": 22.621085
+      },
+      "delivery_gids": 1,
+      "first_delay_ms": 13.535085,
+      "end_gap_ms": 9.62121
+    },
+    "safety_event": {
+      "total": 0,
+      "gap_ms": null,
+      "delivery_gids": 0
+    }
+  },
+  "graph": {
+    "samples": 121,
+    "after_discovery": 113,
+    "unexpected_control_writers": 0,
+    "missing_eso": 0,
+    "not_single_after_2s": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "bad_recorder_count": 0,
+    "eso_missing_8": 0,
+    "eso_sync_readers": 0,
+    "max_writers": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "graph_gids": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "endpoint_errors": {},
+    "gap_ms": {
+      "n": 120,
+      "min": 48.85913,
+      "median": 251.544004,
+      "p99": 254.525567,
+      "max": 254.910859
+    }
+  },
+  "actual_c2i": {
+    "faults": {
+      "34": 1500
+    },
+    "masks": {
+      "206": 1500
+    },
+    "time_faults": 0,
+    "safety": {
+      "input_valid": 0,
+      "mode": 0,
+      "output": 0,
+      "preparing": 0,
+      "nonzero": 0,
+      "overrides": 0,
+      "vehicle_unsafe": 0
+    },
+    "physical": {
+      "torque_unachieved": 1495,
+      "thrust_unachieved": 0,
+      "xy_invalid": 1495,
+      "vxy_invalid": 1495,
+      "preflight_failed": 59
+    },
+    "echo": {
+      "before_coverage": 47,
+      "probe_after_echo": 0,
+      "matched": 11953,
+      "components": 53820
+    }
+  },
+  "replay_c2j": {
+    "ticks": 1500,
+    "tick_gap_ms": {
+      "n": 1499,
+      "min": 15.653168,
+      "median": 19.999877,
+      "p99": 20.211627,
+      "max": 24.352419
+    },
+    "faults": {
+      "382": 86,
+      "318": 1,
+      "50": 4,
+      "34": 1358,
+      "254": 1,
+      "126": 50
+    },
+    "masks": {
+      "0": 138,
+      "198": 4,
+      "206": 1358
+    },
+    "time_faults": 137,
+    "valid": 0
+  },
+  "audit": {
+    "checks": {
+      "trusted": 18036,
+      "validity": 1500,
+      "faults": 1500,
+      "input_valid": 1500,
+      "admit": 15003,
+      "watermark": 15003,
+      "rejected": 15003,
+      "latched": 15003
+    },
+    "mismatches": {},
+    "false_accept": 0,
+    "false_reject": 0
+  },
+  "sequences": {
+    "errors": {},
+    "details": [],
+    "unsupported": {
+      "reception": 16534
+    },
+    "rmw_reported_lost": 0
+  },
+  "wall_minus_steady_range_ms": 0.029458,
+  "sha256": "5f3e21ff8166e9bca81de67a581229f2733a6b2c57bdfb47490fde786c9c5e2f",
+  "synthetic": false
+}</pre></body></html>

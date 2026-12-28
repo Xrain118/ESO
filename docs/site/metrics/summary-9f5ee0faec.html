@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>trial4</p><pre>{
+  "scope": {
+    "interfaces": [
+      "lo"
+    ],
+    "domain": 93,
+    "network": "net:[4026532285]",
+    "shm": "80",
+    "parent_network": "net:[4026531833]",
+    "parent_shm": "65",
+    "exe_sha256": "32a1ec398418c8de118b54c848caf064ade749051b1d0571fb1c15b703424c13",
+    "source_guard": true,
+    "expected_subscribers": [
+      "pregme_control"
+    ]
+  },
+  "frames": 2865,
+  "events": 80,
+  "graph_checks": 272,
+  "commands": [],
+  "cases": [
+    {
+      "case": "no_sync",
+      "frames": 12,
+      "input_valid": 0,
+      "faults": [
+        382
+      ],
+      "end_fault": 382,
+      "end_validity": 0,
+      "resets": 0,
+      "observed_ms": 240.281
+    },
+    {
+      "case": "one_sync",
+      "frames": 12,
+      "input_valid": 0,
+      "faults": [
+        382
+      ],
+      "end_fault": 382,
+      "end_validity": 0,
+      "resets": 0,
+      "observed_ms": 240.239
+    },
+    {
+      "case": "second_sync",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        318
+      ],
+      "end_fault": 318,
+      "end_validity": 0,
+      "resets": 0,
+      "observed_ms": 180.299
+    },
+    {
+      "case": "cold_all_stale",
+      "frames": 18,
+      "input_valid": 0,
+      "faults": [
+        382
+      ],
+      "end_fault": 382,
+      "end_validity": 0,
+      "resets": 0,
+      "observed_ms": 360.294,
+      "all_old_accepted": 0
+    },
+    {
+      "case": "healthy",
+      "frames": 30,
+      "input_valid": 30,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 0,
+      "observed_ms": 600.391
+    },
+    {
+      "case": "duplicate",
+      "frames": 19,
+      "input_valid": 11,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 0,
+      "observed_ms": 390.536
+    },
+    {
+      "case": "recover_duplicate",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 0,
+      "observed_ms": 320.505
+    },
+    {
+      "case": "zero",
+      "frames": 20,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 0,
+      "observed_ms": 390.493
+    },
+    {
+      "case": "recover_zero",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 0,
+      "observed_ms": 320.306
+    },
+    {
+      "case": "regression",
+      "frames": 19,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 0,
+      "observed_ms": 390.519
+    },
+    {
+      "case": "recover_regression",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 0,
+      "observed_ms": 320.254
+    },
+    {
+      "case": "status_regression",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        46,
+        238
+      ],
+      "end_fault": 46,
+      "end_validity": 8,
+      "resets": 1,
+      "observed_ms": 180.265
+    },
+    {
+      "case": "recover_epoch",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.486
+    },
+    {
+      "case": "timeout_vehicle_local_position_v1",
+      "frames": 17,
+      "input_valid": 9,
+      "faults": [
+        0,
+        2
+      ],
+      "end_fault": 2,
+      "end_validity": 254,
+      "resets": 1,
+      "observed_ms": 340.29
+    },
+    {
+      "case": "recover_vehicle_local_position_v1",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.48
+    },
+    {
+      "case": "timeout_vehicle_attitude",
+      "frames": 17,
+      "input_valid": 9,
+      "faults": [
+        0,
+        4
+      ],
+      "end_fault": 4,
+      "end_validity": 253,
+      "resets": 1,
+      "observed_ms": 340.481
+    },
+    {
+      "case": "recover_vehicle_attitude",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.497
+    },
+    {
+      "case": "timeout_vehicle_angular_velocity",
+      "frames": 17,
+      "input_valid": 10,
+      "faults": [
+        0,
+        8
+      ],
+      "end_fault": 8,
+      "end_validity": 251,
+      "resets": 1,
+      "observed_ms": 340.55
+    },
+    {
+      "case": "recover_vehicle_angular_velocity",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.282
+    },
+    {
+      "case": "timeout_vehicle_status_v4",
+      "frames": 45,
+      "input_valid": 22,
+      "faults": [
+        0,
+        16
+      ],
+      "end_fault": 16,
+      "end_validity": 247,
+      "resets": 1,
+      "observed_ms": 890.43
+    },
+    {
+      "case": "recover_vehicle_status_v4",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.31
+    },
+    {
+      "case": "timeout_control_allocator_status",
+      "frames": 19,
+      "input_valid": 11,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 390.283
+    },
+    {
+      "case": "recover_control_allocator_status",
+      "frames": 16,
+      "input_valid": 15,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.286
+    },
+    {
+      "case": "before_H_invalid",
+      "frames": 15,
+      "input_valid": 15,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 290.274
+    },
+    {
+      "case": "settle_H_invalid",
+      "frames": 3,
+      "input_valid": 3,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 60.335
+    },
+    {
+      "case": "gap_H_invalid",
+      "frames": 347,
+      "input_valid": 12,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 6947.015
+    },
+    {
+      "case": "H_invalid",
+      "frames": 21,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 420.427,
+      "stamp": 1798101679605193,
+      "stamp_step_us": 18334,
+      "injected_age_ms": 6945.685,
+      "matched": 0,
+      "accepted": 0,
+      "first_valid_ms": null,
+      "last_valid_ms": null,
+      "first_allocator_fault_ms": null,
+      "time_fault": 21
+    },
+    {
+      "case": "before_H_toggle_only",
+      "frames": 15,
+      "input_valid": 15,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 290.485
+    },
+    {
+      "case": "settle_H_toggle_only",
+      "frames": 3,
+      "input_valid": 3,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 60.397
+    },
+    {
+      "case": "gap_H_toggle_only",
+      "frames": 347,
+      "input_valid": 12,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 6946.789
+    },
+    {
+      "case": "H_toggle_only",
+      "frames": 21,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 420.272,
+      "stamp": 1798101687324956,
+      "stamp_step_us": 18334,
+      "injected_age_ms": 6945.26,
+      "matched": 0,
+      "accepted": 0,
+      "first_valid_ms": null,
+      "last_valid_ms": null,
+      "first_allocator_fault_ms": null,
+      "time_fault": 21
+    },
+    {
+      "case": "before_valid_zero_residual_a",
+      "frames": 15,
+      "input_valid": 15,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 290.47
+    },
+    {
+      "case": "settle_valid_zero_residual_a",
+      "frames": 3,
+      "input_valid": 3,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 60.46
+    },
+    {
+      "case": "gap_valid_zero_residual_a",
+      "frames": 347,
+      "input_valid": 12,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 6946.815
+    },
+    {
+      "case": "valid_zero_residual_a",
+      "frames": 21,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 420.548,
+      "stamp": 1798101695044804,
+      "stamp_step_us": 18334,
+      "injected_age_ms": 6945.323,
+      "matched": 0,
+      "accepted": 0,
+      "first_valid_ms": null,
+      "last_valid_ms": null,
+      "first_allocator_fault_ms": null,
+      "time_fault": 21
+    },
+    {
+      "case": "before_valid_zero_residual_b",
+      "frames": 15,
+      "input_valid": 14,
+      "faults": [
+        0,
+        96
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 290.269
+    },
+    {
+      "case": "settle_valid_zero_residual_b",
+      "frames": 3,
+      "input_valid": 3,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 60.528
+    },
+    {
+      "case": "gap_valid_zero_residual_b",
+      "frames": 347,
+      "input_valid": 12,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 6947.017
+    },
+    {
+      "case": "valid_zero_residual_b",
+      "frames": 21,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 420.497,
+      "stamp": 1798101702764993,
+      "stamp_step_us": 18334,
+      "injected_age_ms": 6945.663,
+      "matched": 0,
+      "accepted": 0,
+      "first_valid_ms": null,
+      "last_valid_ms": null,
+      "first_allocator_fault_ms": null,
+      "time_fault": 21
+    },
+    {
+      "case": "final",
+      "frames": 17,
+      "input_valid": 16,
+      "faults": [
+        0,
+        96
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.261
+    },
+    {
+      "case": "pre_future_vehicle_local_position_v1",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.303
+    },
+    {
+      "case": "future_vehicle_local_position_v1",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        66
+      ],
+      "end_fault": 66,
+      "end_validity": 254,
+      "resets": 1,
+      "observed_ms": 180.284
+    },
+    {
+      "case": "recover_future_vehicle_local_position_v1",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.525
+    },
+    {
+      "case": "pre_future_vehicle_attitude",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.324
+    },
+    {
+      "case": "future_vehicle_attitude",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        68
+      ],
+      "end_fault": 68,
+      "end_validity": 253,
+      "resets": 1,
+      "observed_ms": 180.51
+    },
+    {
+      "case": "recover_future_vehicle_attitude",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.284
+    },
+    {
+      "case": "pre_future_vehicle_angular_velocity",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.59
+    },
+    {
+      "case": "future_vehicle_angular_velocity",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        72
+      ],
+      "end_fault": 72,
+      "end_validity": 251,
+      "resets": 1,
+      "observed_ms": 180.308
+    },
+    {
+      "case": "recover_future_vehicle_angular_velocity",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.314
+    },
+    {
+      "case": "pre_future_vehicle_status_v4",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.297
+    },
+    {
+      "case": "future_vehicle_status_v4",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        80
+      ],
+      "end_fault": 80,
+      "end_validity": 247,
+      "resets": 1,
+      "observed_ms": 180.487
+    },
+    {
+      "case": "recover_future_vehicle_status_v4",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.426
+    },
+    {
+      "case": "pre_future_control_allocator_status",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.362
+    },
+    {
+      "case": "future_control_allocator_status",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        96
+      ],
+      "end_fault": 96,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 180.356
+    },
+    {
+      "case": "recover_future_control_allocator_status",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.42
+    },
+    {
+      "case": "pre_future_vehicle_local_position_setpoint",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.29
+    },
+    {
+      "case": "future_vehicle_local_position_setpoint",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        64
+      ],
+      "end_fault": 64,
+      "end_validity": 223,
+      "resets": 1,
+      "observed_ms": 180.28
+    },
+    {
+      "case": "recover_future_vehicle_local_position_setpoint",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.293
+    },
+    {
+      "case": "pre_future_vehicle_thrust_setpoint",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.536
+    },
+    {
+      "case": "future_vehicle_thrust_setpoint",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        64
+      ],
+      "end_fault": 64,
+      "end_validity": 191,
+      "resets": 1,
+      "observed_ms": 180.313
+    },
+    {
+      "case": "recover_future_vehicle_thrust_setpoint",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.355
+    },
+    {
+      "case": "pre_future_vehicle_torque_setpoint",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 180.277
+    },
+    {
+      "case": "future_vehicle_torque_setpoint",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        64
+      ],
+      "end_fault": 64,
+      "end_validity": 127,
+      "resets": 1,
+      "observed_ms": 180.482
+    },
+    {
+      "case": "recover_future_vehicle_torque_setpoint",
+      "frames": 10,
+      "input_valid": 10,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 200.541
+    },
+    {
+      "case": "before_all_gap",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.57
+    },
+    {
+      "case": "all_gap",
+      "frames": 58,
+      "input_valid": 9,
+      "faults": [
+        0,
+        6,
+        14,
+        46,
+        62
+      ],
+      "end_fault": 62,
+      "end_validity": 0,
+      "resets": 1,
+      "observed_ms": 1150.45
+    },
+    {
+      "case": "advancing_old",
+      "frames": 12,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 1,
+      "observed_ms": 240.488
+    },
+    {
+      "case": "recover_all",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.322
+    },
+    {
+      "case": "stale_vehicle_rollback",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        80
+      ],
+      "end_fault": 80,
+      "end_validity": 247,
+      "resets": 1,
+      "observed_ms": 180.47
+    },
+    {
+      "case": "recover_status",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.517
+    },
+    {
+      "case": "before_late",
+      "frames": 18,
+      "input_valid": 11,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 360.303
+    },
+    {
+      "case": "late_inside_limit",
+      "frames": 10,
+      "input_valid": 3,
+      "faults": [
+        0,
+        32
+      ],
+      "end_fault": 32,
+      "end_validity": 239,
+      "resets": 1,
+      "observed_ms": 210.384
+    },
+    {
+      "case": "after_late",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 320.287
+    },
+    {
+      "case": "pre_mavlink",
+      "frames": 7,
+      "input_valid": 7,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 1,
+      "observed_ms": 140.289
+    },
+    {
+      "case": "lost_mavlink",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126,
+        254
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 2,
+      "observed_ms": 180.542
+    },
+    {
+      "case": "reacquire_one_mavlink",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 2,
+      "observed_ms": 180.489
+    },
+    {
+      "case": "reacquire_two_no_status",
+      "frames": 6,
+      "input_valid": 0,
+      "faults": [
+        16
+      ],
+      "end_fault": 16,
+      "end_validity": 247,
+      "resets": 2,
+      "observed_ms": 120.47
+    },
+    {
+      "case": "pre_epoch_status",
+      "frames": 6,
+      "input_valid": 0,
+      "faults": [
+        80
+      ],
+      "end_fault": 80,
+      "end_validity": 247,
+      "resets": 2,
+      "observed_ms": 120.458
+    },
+    {
+      "case": "recovered_mavlink",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 2,
+      "observed_ms": 320.477
+    },
+    {
+      "case": "pre_bad_rtt",
+      "frames": 7,
+      "input_valid": 7,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 2,
+      "observed_ms": 140.286
+    },
+    {
+      "case": "lost_bad_rtt",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126,
+        254
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 3,
+      "observed_ms": 180.485
+    },
+    {
+      "case": "reacquire_one_bad_rtt",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 3,
+      "observed_ms": 180.79
+    },
+    {
+      "case": "reacquire_two_bad_rtt",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 3,
+      "observed_ms": 180.35
+    },
+    {
+      "case": "recovered_bad_rtt",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 3,
+      "observed_ms": 320.368
+    },
+    {
+      "case": "pre_bad_offset",
+      "frames": 7,
+      "input_valid": 7,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 3,
+      "observed_ms": 140.44
+    },
+    {
+      "case": "lost_bad_offset",
+      "frames": 10,
+      "input_valid": 1,
+      "faults": [
+        0,
+        126,
+        254
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 4,
+      "observed_ms": 180.564
+    },
+    {
+      "case": "reacquire_one_bad_offset",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 4,
+      "observed_ms": 180.282
+    },
+    {
+      "case": "reacquire_two_bad_offset",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 4,
+      "observed_ms": 180.371
+    },
+    {
+      "case": "recovered_bad_offset",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 4,
+      "observed_ms": 320.247
+    },
+    {
+      "case": "pre_stale_sync",
+      "frames": 7,
+      "input_valid": 7,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 4,
+      "observed_ms": 140.375
+    },
+    {
+      "case": "lost_stale_sync",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126,
+        254
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 5,
+      "observed_ms": 180.325
+    },
+    {
+      "case": "reacquire_one_stale_sync",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 5,
+      "observed_ms": 180.727
+    },
+    {
+      "case": "reacquire_two_stale_sync",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 5,
+      "observed_ms": 180.286
+    },
+    {
+      "case": "recovered_stale_sync",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 5,
+      "observed_ms": 320.38
+    },
+    {
+      "case": "pre_off",
+      "frames": 7,
+      "input_valid": 7,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 5,
+      "observed_ms": 140.32
+    },
+    {
+      "case": "lost_off",
+      "frames": 137,
+      "input_valid": 93,
+      "faults": [
+        0,
+        126,
+        254
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 6,
+      "observed_ms": 2740.321
+    },
+    {
+      "case": "reacquire_one_off",
+      "frames": 9,
+      "input_valid": 0,
+      "faults": [
+        126
+      ],
+      "end_fault": 126,
+      "end_validity": 0,
+      "resets": 6,
+      "observed_ms": 180.48
+    },
+    {
+      "case": "reacquire_two_off",
+      "frames": 9,
+      "input_valid": 9,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 6,
+      "observed_ms": 180.285
+    },
+    {
+      "case": "recovered_off",
+      "frames": 16,
+      "input_valid": 16,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 6,
+      "observed_ms": 320.524
+    },
+    {
+      "case": "healthy_control",
+      "frames": 110,
+      "input_valid": 110,
+      "faults": [
+        0
+      ],
+      "end_fault": 0,
+      "end_validity": 255,
+      "resets": 6,
+      "observed_ms": 2200.274
+    }
+  ],
+  "status_period_max_ms": 20.854019,
+  "stale_protection": "NO_FALSE_VALID_OBSERVED"
+}</pre></body></html>

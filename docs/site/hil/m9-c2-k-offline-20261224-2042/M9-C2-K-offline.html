@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>M9-C2-K · 对时超限排查与保护策略离线验证</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#213443;background:#fff;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:67rem;margin:0 auto;padding:2rem 3.5vw 5rem}
+a{color:#006861;text-underline-offset:.2em}
+h1,h2,h3{line-height:1.35;letter-spacing:.005em;color:#12364a}
+h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.5rem 0}
+h2{font-size:1.38rem;margin:2rem 0 1rem;border-top:1px solid #cbd7de;padding-top:1.6rem}
+h3{font-size:1.15rem;margin:1.7rem 0 .5rem}
+h1+p{color:#546875;font-size:.9rem}
+h1+p+p{background:#fff3e4;border-left:4px solid #b65016;padding:.9rem 1.1rem;color:#71310e}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;border-bottom:2px solid #008176;padding:0 0 .7rem;margin-bottom:1.2rem}
+.wide{overflow-x:auto;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.892rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.57rem .65rem;border-bottom:1px solid #d2dce1}
+th{color:#183948;background:#e9f2f4;font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:#f7f9fb}
+td[style*="right"]{white-space:nowrap}
+li{margin:.6rem 0}
+li,p,td{overflow-wrap:anywhere}
+code{font: .9em/1.4 "Cascadia Mono",Consolas,monospace;background:#eff4f5;padding:.15em .3em;border-radius:.2rem}
+pre{padding:1rem;background:#eff4f5;overflow:auto}
+@media(max-width:600px){body{font-size:15px}main{padding-top:1rem}table{min-width:35rem}li{margin:.9rem 0}ol,ul{padding-left:1.4rem}}
+@media print{main{max-width:none;padding:0}body{font-size:10.5pt}h1,h2,h3{break-after:avoid}table{font-size:8.3pt}.wide{overflow:visible}th,td{padding:3pt}tr{break-inside:avoid}nav{display:none}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><nav><a href="../../reports/m9-c2-k-offline-8270b0beb8.html">Markdown 报告</a><span class="offline-ref">30 次交换<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span><span class="offline-ref">内存复现<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span><span class="offline-ref">逐条判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span><span class="offline-ref">53 组恢复时序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span><span class="offline-ref">三轮回归<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span><span class="offline-ref">历史超限<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span></nav><h1>M9-C2-K 对时超限排查与保护策略离线验证</h1>
+<p>2026-12-24 · <a href="../../reports/m9_c2_k-7cd1ab2cb9.html">首轮 K1 / K2 记录</a> · <a href="../../reports/m9_c2_k_plan-f11e7d8db0.html">阶段判据</a></p>
+<p><strong>保留现行 C2-J 时间保护，K1 连续性仍未通过。</strong> 这次异常涉及两次相互重叠的交换。主机已用对应版本的客户端代码复现迟到回复进入下一次等待的机制。就第 28 次超限而言，优先排查从飞控发起请求到 Agent 填入回复时间戳这一段。现有证据无法进一步判定是飞控排队、串口传输还是 Linux / Agent 调度主导。</p>
+<p><strong>只改往返门限无法消除本次失信。</strong> 单字段对照中，将第 28 条 RTT 设为 9.999 ms 后，第 29 条仍因间隔及双戳进展不足 100 ms 而触发保护，窗末只剩一条合格对时。直接忽略第 28 条又会使原有时间段延续，失去本次队列隔离。</p>
+<p>本次仅使用本地源码、已有归档和独立合成输入，主机复算和模拟均隔离运行。未打开串口、连接设备、改变飞控参数或服务、部署程序、重启、启动稳态采集或进入 K3。原台架要求保持上锁、无桨、动力与执行器物理断开、v1.18 Mode 0 旁路和输出关闭。本次没有重新测量现场状态。</p>
+<h2>一、追踪 10.304 ms 与短间隔回复</h2>
+<h3>已记录的事实</h3>
+<p>下表按探针记录顺序排列。请求和处理时间由该构建公式在飞控微秒域反推，均以第 28 次发起请求为零点。末列使用板端单调时钟相对于窗口开始的秒数。两列时钟分别计算。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">对时序号</th>
+<th scope="col" style="text-align:right">原事件</th>
+<th scope="col" style="text-align:right">请求写戳，µs</th>
+<th scope="col" style="text-align:right">回复处理，µs</th>
+<th scope="col" style="text-align:right">RTT，ms</th>
+<th scope="col" style="text-align:right">观测减估计，ms</th>
+<th scope="col" style="text-align:right">探针时刻，s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>27</td>
+<td style="text-align:right">16315</td>
+<td style="text-align:right">−1,005,239</td>
+<td style="text-align:right">−1,001,653</td>
+<td style="text-align:right">3.586</td>
+<td style="text-align:right">−0.531</td>
+<td style="text-align:right">27.136995</td>
+</tr>
+<tr>
+<td>28</td>
+<td style="text-align:right">16924</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">10,304</td>
+<td style="text-align:right">10.304</td>
+<td style="text-align:right">−3.926</td>
+<td style="text-align:right">28.146029</td>
+</tr>
+<tr>
+<td>29</td>
+<td style="text-align:right">16934</td>
+<td style="text-align:right">10,159</td>
+<td style="text-align:right">18,137</td>
+<td style="text-align:right">7.978</td>
+<td style="text-align:right">−2.755</td>
+<td style="text-align:right">28.160721</td>
+</tr>
+<tr>
+<td>30</td>
+<td style="text-align:right">17529</td>
+<td style="text-align:right">1,011,591</td>
+<td style="text-align:right">1,013,084</td>
+<td style="text-align:right">1.493</td>
+<td style="text-align:right">+0.853</td>
+<td style="text-align:right">29.145030</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>第 29 次请求的写戳比第 28 次回复的处理早 <strong>145 µs</strong>。全窗只发现这一对重叠。前 27 个相邻间隔中，前一回复处理到下一请求写戳均超过 1 秒。</li>
+<li>第 30 次发起距第 28 次处理 <strong>1,001,287 µs</strong>，距第 29 次处理 <strong>993,454 µs</strong>。这符合客户端在第 28 次迟到回复到达时更新了 1 秒计时的路径。</li>
+<li>第 28 条从 DDS 写入到探针回调仅 64.750 µs。RTT 在飞控处理回复时已算出。第 28、29 条交付 GID 相同，发布序号连续，未见换源。</li>
+<li>同一对的三个量分别为请求写戳间隔 10.159 ms、飞控处理间隔 7.833 ms、探针回调间隔 14.692 ms。C2-J 还检查两条消息的发布戳和远端戳，分别只前进 7.863 和 7.854 ms。</li>
+</ul>
+<h3>客户端复现实验</h3>
+<p>取本机匹配构建中的 Micro XRCE-DDS Client <code>session.c</code>、Micro CDR、PX4 <code>Timesync.cpp</code> 和原 <code>on_time</code> 回调。编译时用虚拟飞控时钟、内存收发和 uORB 记录替身，未链接真实串口驱动。用 500 条稳定合成交换将滤波器置于收敛状态。现场启动以来的完整滤波历史未知，未尝试重建绝对滤波器状态。</p>
+<ol>
+<li>逐条输入 30 组交换起止值。原始客户端解码及 PX4 回调均得到记录中的远端戳、观测偏移和 RTT。故意把模拟 Agent 的接收戳与发送戳分开 17 µs，确认 PX4 采用的字段是 Agent 填入回复的 <code>transmit_timestamp</code>。这个时间点位于用户态组包阶段，早于实际发出最后一字节。</li>
+<li>按 10 ms 等待构造事件。第 28 次调用超时返回，159 µs 后发起第 29 次。在第 29 次等待中，客户端处理第 28 次回复并返回成功。原 PX4 滤波器跳过 10.304 ms 样本，仍发布状态且保持收敛。第 29 次回复在普通轮询中被处理，第 30 次正常完成。</li>
+<li>另做延后唤醒对照。若第一次轮询能够晚返回 500 µs，单个 10.304 ms 回复也可在本次调用中被处理。因此仅凭 RTT 大于等待参数无法确认实际执行路径。两次请求的重叠和下一次计时提供了额外证据。</li>
+</ol>
+<p><code>transport/transport.csv</code> 记录客户端代码的返回值。<code>synthetic_filter_step_us</code> 来自合成初始化，不应与实机的滤波器变化混用。超限后的估计不更新与现场一致。协议代码位置见归档中的 <code>inputs/px4/session.c</code> 第 527、1175、1257 行，<code>uxrce_dds_client.cpp</code> 第 75、723 行，<code>Timesync.cpp</code> 第 44 行以及 <code>inputs/agent/Processor.cpp</code> 第 731 行。</p>
+<h3>延迟发生在哪一侧</h3>
+<p><span class="offline-ref">时序分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span>采用时间区间，避免把估计偏移当作已知真值。设飞控请求写戳为 <code>t0</code>、回复处理为 <code>t3</code>、Agent 回复中的时间戳为 <code>r</code>，单位为 µs。在本批负偏移下，依据原版整数除法向零截断，有 <code>t3 = r + observed_offset + floor(RTT/2)</code>，<code>t0 = t3 − RTT</code>。30 条反推时刻均比还原的飞控发布戳早 2–6 µs。</p>
+<p>Agent 填戳时刻一定落在请求与处理之间，所以当时两钟差（Agent 减飞控）落在 <code>[r − t3, r − t0]</code>。用前后 2.1 秒内的相邻交换约束这个区间，按假设的相对漂移上限和整数取整误差外扩。以下是从飞控请求写戳至 Agent 填戳的<strong>条件下界</strong>。漂移上限是敏感性假设，不能视为测量值或置信区间。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">短时相对漂移上限</th>
+<th scope="col" style="text-align:right">第 28 次，ms</th>
+<th scope="col" style="text-align:right">第 29 次，ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50 ppm</td>
+<td style="text-align:right">9.082</td>
+<td style="text-align:right">6.777</td>
+</tr>
+<tr>
+<td>500 ppm</td>
+<td style="text-align:right">8.626</td>
+<td style="text-align:right">6.326</td>
+</tr>
+<tr>
+<td>1,000 ppm</td>
+<td style="text-align:right">8.119</td>
+<td style="text-align:right">5.825</td>
+</tr>
+<tr>
+<td>2,000 ppm</td>
+<td style="text-align:right">7.106</td>
+<td style="text-align:right">4.822</td>
+</tr>
+<tr>
+<td>5,000 ppm</td>
+<td style="text-align:right">4.067</td>
+<td style="text-align:right">1.813</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 500 ppm 且无时钟跳变的假设下，第 28 次填戳前至少占 8.626 ms，填戳后至飞控处理最多约 1.678 ms。仅用第 30 次作邻近约束也能复得该下界。若不接受时钟连续性和漂移假设，则单向分解仍不确定。</p>
+<h3>串口排队线索</h3>
+<p>第 28 条的 Agent 时间戳前 0.5 ms 内，7 路业务消息的 DDS 写入集中在 <strong>350.875 µs</strong>。按对应飞控生成的序列化器，载荷共 486 字节。在 921600、8N1 条件下，仅这些载荷就需要 5.273 ms 线时。将同样长度的 7 条零填充消息放入原客户端 2,048 字节尽力交付缓冲，得到 552 字节 XRCE 数据、559 字节串口帧，约 6.066 ms。该帧只是大小对照，不能当作现场抓包。</p>
+<p>若上一次估计偏移用于这批消息、允许发布时刻再提前 100 µs，按载荷及可发送时长推算，请求写戳后仍需的串口时间至少约 1.892 ms。若还假设同优先级 FIFO 且 DDS 写戳反映处理顺序，则至少约 4.419 ms。两者均为条件下界，已包含在前段延迟内，不能与 8.626 ms 相加。0.5、1、2 ms 三个检索宽度下，均只有第 28 条前出现至少 400 字节已记录业务载荷，样本不足以推断因果。还有未订阅的话题及调度间隙。</p>
+<h3>历史日志旁证</h3>
+<p>13 份既有 ULog 自报相同 PX4 提交，初始参数均为 TELEM2 921600、域 95、DDS 对时开启。按 <code>SYS_HITL</code> 分组。12 份与历史 SHA-256 一致，B5-B 与当时飞控传输 CRC32 一致，单独标注较弱校验。原始 ULog 仍在各自归档，新包只含时序字段、索引和摘要。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">工况</th>
+<th scope="col" style="text-align:right">文件数</th>
+<th scope="col" style="text-align:right">DDS 样本</th>
+<th scope="col" style="text-align:right">RTT ≥10 ms</th>
+<th scope="col" style="text-align:right">偏移残差绝对值 &gt;5 ms</th>
+<th scope="col" style="text-align:right">两项同时超限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C2 原生台架</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">997</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>B5 HIL</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">4,779</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">352</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>8 条高 RTT 的残差均为负。在同样 500 ppm 假设下，前段延迟下界为 7.333–8.973 ms。另有仅残差超限的记录，不能把所有历史异常都归因于 RTT。日志配置按 1,000 ms 间隔抽样，无法完整保留快速重试，也缺少当时 ESO 回调时序。不能据此计算本次丢包率、连续失信次数或故障概率。</p>
+<h2>二、验证现行时间保护</h2>
+<h3>原始窗和单独构造的对照</h3>
+<p><span class="offline-ref">主机复算程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span>调用 C2-J 原节点的临时取时副本，沿用原版 <span class="offline-ref">SourceTimeGuard<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span>。原始窗 18,047 个事件的决策 CSV 与首轮字节一致。构造窗仅对指定对时做缺失或单字段敏感性测试，业务载荷及两个本机时钟不变。对照不代表同一物理包会具有这些 RTT，不计入实测结果。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">记录</th>
+<th scope="col">触发失信</th>
+<th scope="col">窗末对时</th>
+<th scope="col" style="text-align:right">最后 2 秒时间异常拍</th>
+<th scope="col" style="text-align:right">全窗时间接纳 / 15,016</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>原始 10.304 ms</strong></td>
+<td>第 28 条 RTT</td>
+<td>29.145 秒恢复</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">13,529</td>
+</tr>
+<tr>
+<td>构造第 28 条为 10.000 ms</td>
+<td>第 28 条 RTT</td>
+<td>29.145 秒恢复</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">13,529</td>
+</tr>
+<tr>
+<td>构造第 28 条为 9.999 ms</td>
+<td>第 29 条进展不足</td>
+<td>未恢复</td>
+<td style="text-align:right">92</td>
+<td style="text-align:right">13,105</td>
+</tr>
+<tr>
+<td>构造漏收第 28 条</td>
+<td>无</td>
+<td>沿用原信任段</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14,032</td>
+</tr>
+<tr>
+<td>构造漏收第 29 条</td>
+<td>第 28 条 RTT</td>
+<td>未恢复</td>
+<td style="text-align:right">93</td>
+<td style="text-align:right">13,098</td>
+</tr>
+<tr>
+<td>构造两条均漏收</td>
+<td>无</td>
+<td>沿用原信任段</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">14,032</td>
+</tr>
+</tbody>
+</table></div>
+<p>各窗首次建信前另有 101 拍时间异常。漏收第 28 条会多接纳 503 条业务输入。第 27 条距第 30 条仍短于 2.5 秒，故漏收两条也不会触发对时超时。实测发布序号并无这种缺口。6 个窗口中 <code>input_valid</code> 均未置真，原台架水平定位、速度与分配器故障仍在。</p>
+<h3>独立合成测试</h3>
+<p><span class="offline-ref">用例集合<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 113〕</small></span>在私有域使用合成消息，经过真实 C++ 处理路径和独立 Python 整数参考模型。85 组边界用例覆盖 1,110 条业务输入、245 个检查拍及 1,968 项预置断言，未发现判定差异。</p>
+<ul>
+<li><strong>立即撤销与重新建立。</strong> 单次 9.999 ms 可通过，10.000、10.001、10.304、11.877 ms 均撤销。连续 2、3、10 次超限均保持失信。首次合格只建锚点，第二条合格恢复对时后，旧缓存不能恢复有效位。无输入时在 2,500,000 µs 边界仍可信，下一微秒检查失信。</li>
+<li><strong>独立边界。</strong> 检查协议、正负时钟跳变、估计偏移变化、残差、双戳互差、未来和超龄。八路均验证到期时刻、再过 1 µs、重复和 6.945 秒旧样本。到期当刻接纳不增加剩余寿命。</li>
+<li><strong>队列隔离。</strong> 对八路分别构造比旧高水位更新、早于新段首个远端戳、收到时年龄 155 ms 的消息。交付超限对时时，8/8 被 <code>pre_epoch</code> 拒收。若该对时缺失，8/8 在旧段内通过。以飞控状态为例，前者有效位 247、故障 80，后者有效位 255、故障 0。前者收到新状态后恢复。这是缺失异常证据时的保护边界，不能把漏收当作修复。</li>
+<li><strong>原版对照。</strong> 另用 C2-J 原回归在隔离域重跑三轮，每轮 100 个用例。约 6.945 秒旧样本误判均为 0/102，新鲜对照均为 110/110。计数单位是状态帧，未发现非零模式、控制写端或控制指令。本轮新鲜帧合计 330/330，与上轮首测的 331/331 分开。</li>
+</ul>
+<h3>健康输入下的可用性代价</h3>
+<p>仅借用最后 5 条对时的时序特征和独立检查拍时刻，另建合成输入，未改动任何实测业务消息。各路固定 2 ms 源年龄，角速度、推力、力矩 100 Hz，位置、姿态、参考、分配器 50 Hz，飞控状态分别取 500 和 509 ms 周期。以 20 ms 步长改变恢复后下一条状态的到达相位，并包含周期结束前 1 µs。每组都要求脉冲前输入有效、失信后清空、收齐新数据才允许恢复。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">飞控状态周期</th>
+<th scope="col" style="text-align:right">相位数</th>
+<th scope="col" style="text-align:right">时间故障拍</th>
+<th scope="col" style="text-align:right">整体输入无效拍</th>
+<th scope="col" style="text-align:right">对时恢复至首个有效拍</th>
+<th scope="col" style="text-align:right">首个无效拍至再次有效</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>500 ms</td>
+<td style="text-align:right">26</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">50–75</td>
+<td style="text-align:right">15.137–515.085 ms</td>
+<td style="text-align:right">1.000095–1.500043 s</td>
+</tr>
+<tr>
+<td>509 ms</td>
+<td style="text-align:right">27</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">50–75</td>
+<td style="text-align:right">15.137–515.085 ms</td>
+<td style="text-align:right">1.000095–1.500043 s</td>
+</tr>
+</tbody>
+</table></div>
+<p>对时恢复后最长还等约 0.515 秒才有整组有效输入。以上是 53 组受控时序的覆盖范围，不能当作实机健康性或最坏时限保证。原始窗口恢复后只收齐了新数据，仍为故障 34。</p>
+<h2>处置建议与证据边界</h2>
+<ol>
+<li>维持严格 RTT、双戳进展、双锚点、时间段隔离和源年龄预算。没有证据支持放宽 10 ms 门限或忽略单个坏点。首轮 K1 仍失败，三个 180 秒窗口未开采。无需为这两项离线工作冷启动。</li>
+<li>若后续另行安排只读定位，优先把同一请求的飞控写戳、UART 首尾字节、Agent 完整收帧、处理线程出队、发回与飞控回调按请求原戳关联。分辨发出前的队列积压、实际线时与 Linux 侧等待。保留全部重试、失信段和相同负载对照。当前没有逐包记录，也没有修改日志等级、服务、话题频率或飞控固件。</li>
+<li>后续复测仍按原方案，先通过 30 秒连续性预检，再考虑三窗及完整 K2。故障 34 的健康输入验证另行处理，当前结果不构成上板、解锁或闭环准入。</li>
+</ol>
+<h2>本地证据与复核</h2>
+<p>主机目录为 <code>~/px4-hil-artifacts/m9-c2-k-offline-20261224-2042/</code>，同级保存 <code>ESO-M9-C2-K-offline-20261224-2042.zip</code> 和 SHA-256。包内保留工作区源码快照、匹配版本源文件、派生记录和计算脚本。原始 K1 包未修改。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">路径</th>
+<th scope="col">复核对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>timing/exchanges.csv</code>、<code>timing/preceding_writes.csv</code></td>
+<td>30 条交换反推、漂移敏感性和写入时间</td>
+</tr>
+<tr>
+<td><code>timing/timing.json</code>、<code>timing/historical_high_rtt.csv</code></td>
+<td>分组汇总及 8 条历史超限</td>
+</tr>
+<tr>
+<td><code>transport/transport.csv</code>、<code>transport/on_time.inc</code></td>
+<td>客户端内存模拟与实际回调摘录</td>
+</tr>
+<tr>
+<td><code>protection/suite.json</code>、<code>tagged.csv</code>、<code>phase.csv</code></td>
+<td>原始、构造、边界及健康相位四类结果，均在 <code>protection/</code></td>
+</tr>
+<tr>
+<td><code>controls/comparison.json</code>、<code>checks/</code></td>
+<td>三轮回归、构建、源码版本、重复校验和测试日志</td>
+</tr>
+</tbody>
+</table></div>
+<p>重新构建并验证 13 项 CTest、10 项 K 工具测试和 5 项本轮时序测试。两次隔离运行的 290 份派生输入、判定及汇总文件逐字节一致。模拟器用内存代替传输，回放域 93、测试域 94，均在独立网络、IPC 和共享内存环境运行。标准库复核不初始化 ROS。</p>
+<pre><code class="language-bash">cd ~/px4-hil-artifacts/m9-c2-k-offline-20261224-2042
+sha256sum --check --quiet SHA256SUMS.txt
+python3 -IB source/tools/m9/c2k_offline/verify.py
+</code></pre>
+<p>校验成功表示证据与报告一致。完整重建方法和输入来源见包内 <code>README.md</code>。</p>
+</main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 113　M9-C2 · WSL-m9-c2-k-offline-20261224-2042.tar.gz</li></ul></aside></body></html>

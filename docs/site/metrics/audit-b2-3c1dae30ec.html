@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit-b2.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit-b2.json</h1><p>checks</p><pre>{
+  "baseline": {
+    "parameters": 1830,
+    "sha256": "0a03064924ebc47a245ee9b7a86c6c06e7a6f83bf1c8559bcdcc46fd2e3beb84",
+    "ros_readbacks": [
+      201,
+      201
+    ],
+    "schemas": 11
+  },
+  "flight": {
+    "heartbeats": 33,
+    "max_heartbeat_gap_s": 1.06,
+    "xrce_checks": 30,
+    "tx_bps": {
+      "n": 30,
+      "min": 51922,
+      "median": 52276.0,
+      "p99": 52727,
+      "max": 52727
+    },
+    "rx_bps": {
+      "n": 30,
+      "min": 0,
+      "median": 0.0,
+      "p99": 0,
+      "max": 0
+    },
+    "actuator_checks": 12,
+    "commander_checks": 12,
+    "uorb_snapshots": 9,
+    "uorb_exact_matches": [
+      1561,
+      4588,
+      7609,
+      10638,
+      13666,
+      16694,
+      17906
+    ],
+    "live_polls": 112,
+    "crc_retries": 0
+  },
+  "board": {
+    "checks": 17,
+    "tasks": {
+      "agent": {
+        "samples": 17,
+        "span_s": 30.342002674,
+        "one_core_pct": 10.48052112501109,
+        "peak_rss_mib": 22.80859375
+      },
+      "eso": {
+        "samples": 17,
+        "span_s": 30.342002674,
+        "one_core_pct": 8.338276240967943,
+        "peak_rss_mib": 23.71484375
+      },
+      "probe": {
+        "samples": 15,
+        "span_s": 27.716725327,
+        "one_core_pct": 8.37039719746399,
+        "peak_rss_mib": 21.3671875
+      }
+    },
+    "all_cpu_busy_pct": 6.321375504139248,
+    "minimum_available_mib": 7319.5703125,
+    "journal_lines_delta": 0,
+    "journal_same": true,
+    "restarts": [
+      0,
+      0
+    ],
+    "owner": "1048"
+  },
+  "transitions": [
+    [
+      955,
+      1.657920417,
+      true
+    ]
+  ],
+  "channels": {
+    "vehicle_local_position_v1": {
+      "total": 1496,
+      "accepted": 1417,
+      "initial": 79,
+      "reacquisition": 0,
+      "fraction": 0.9471925133689839
+    },
+    "vehicle_attitude": {
+      "total": 1496,
+      "accepted": 1417,
+      "initial": 79,
+      "reacquisition": 0,
+      "fraction": 0.9471925133689839
+    },
+    "vehicle_angular_velocity": {
+      "total": 2990,
+      "accepted": 2834,
+      "initial": 156,
+      "reacquisition": 0,
+      "fraction": 0.9478260869565217
+    },
+    "vehicle_status_v4": {
+      "total": 59,
+      "accepted": 56,
+      "initial": 3,
+      "reacquisition": 0,
+      "fraction": 0.9491525423728814
+    },
+    "control_allocator_status": {
+      "total": 1496,
+      "accepted": 1417,
+      "initial": 79,
+      "reacquisition": 0,
+      "fraction": 0.9471925133689839
+    },
+    "vehicle_local_position_setpoint": {
+      "total": 1496,
+      "accepted": 1417,
+      "initial": 79,
+      "reacquisition": 0,
+      "fraction": 0.9471925133689839
+    },
+    "vehicle_thrust_setpoint": {
+      "total": 2990,
+      "accepted": 2834,
+      "initial": 156,
+      "reacquisition": 0,
+      "fraction": 0.9478260869565217
+    },
+    "vehicle_torque_setpoint": {
+      "total": 2990,
+      "accepted": 2834,
+      "initial": 156,
+      "reacquisition": 0,
+      "fraction": 0.9478260869565217
+    }
+  },
+  "bad_sync": [],
+  "epochs": [
+    {
+      "trusted_at_s": 1.657920417,
+      "first_by_channel_s": {
+        "2": 1.657967375,
+        "6": 1.65802775,
+        "7": 1.658075875,
+        "4": 1.673275501,
+        "5": 1.67332421,
+        "0": 1.673356001,
+        "1": 1.673358918,
+        "3": 1.837779893
+      },
+      "first_baseline_tick_s": 1.840138893
+    }
+  ],
+  "px4_dds_diagnostic_us": [
+    {
+      "order": 349,
+      "origin_us": 18297254534,
+      "processed_us": 18297255467,
+      "rtt_us": 933,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": null,
+      "start_after_previous_us": null
+    },
+    {
+      "order": 955,
+      "origin_us": 18298256546,
+      "processed_us": 18298261427,
+      "rtt_us": 4881,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002012,
+      "start_after_previous_us": 1001079
+    },
+    {
+      "order": 1561,
+      "origin_us": 18299262719,
+      "processed_us": 18299265278,
+      "rtt_us": 2559,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1006173,
+      "start_after_previous_us": 1001292
+    },
+    {
+      "order": 2168,
+      "origin_us": 18300266910,
+      "processed_us": 18300269173,
+      "rtt_us": 2263,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004191,
+      "start_after_previous_us": 1001632
+    },
+    {
+      "order": 2771,
+      "origin_us": 18301269694,
+      "processed_us": 18301273237,
+      "rtt_us": 3543,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002784,
+      "start_after_previous_us": 1000521
+    },
+    {
+      "order": 3374,
+      "origin_us": 18302274561,
+      "processed_us": 18302276311,
+      "rtt_us": 1750,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004867,
+      "start_after_previous_us": 1001324
+    },
+    {
+      "order": 3985,
+      "origin_us": 18303276539,
+      "processed_us": 18303282100,
+      "rtt_us": 5561,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001978,
+      "start_after_previous_us": 1000228
+    },
+    {
+      "order": 4588,
+      "origin_us": 18304284320,
+      "processed_us": 18304286347,
+      "rtt_us": 2027,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1007781,
+      "start_after_previous_us": 1002220
+    },
+    {
+      "order": 5192,
+      "origin_us": 18305286400,
+      "processed_us": 18305288292,
+      "rtt_us": 1892,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002080,
+      "start_after_previous_us": 1000053
+    },
+    {
+      "order": 5795,
+      "origin_us": 18306289285,
+      "processed_us": 18306290336,
+      "rtt_us": 1051,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002885,
+      "start_after_previous_us": 1000993
+    },
+    {
+      "order": 6398,
+      "origin_us": 18307290540,
+      "processed_us": 18307293488,
+      "rtt_us": 2948,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001255,
+      "start_after_previous_us": 1000204
+    },
+    {
+      "order": 7002,
+      "origin_us": 18308294257,
+      "processed_us": 18308295712,
+      "rtt_us": 1455,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003717,
+      "start_after_previous_us": 1000769
+    },
+    {
+      "order": 7609,
+      "origin_us": 18309296848,
+      "processed_us": 18309300935,
+      "rtt_us": 4087,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002591,
+      "start_after_previous_us": 1001136
+    },
+    {
+      "order": 8216,
+      "origin_us": 18310301780,
+      "processed_us": 18310306481,
+      "rtt_us": 4701,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004932,
+      "start_after_previous_us": 1000845
+    },
+    {
+      "order": 8820,
+      "origin_us": 18311307518,
+      "processed_us": 18311308796,
+      "rtt_us": 1278,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1005738,
+      "start_after_previous_us": 1001037
+    },
+    {
+      "order": 9425,
+      "origin_us": 18312309065,
+      "processed_us": 18312312726,
+      "rtt_us": 3661,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1001547,
+      "start_after_previous_us": 1000269
+    },
+    {
+      "order": 10030,
+      "origin_us": 18313313698,
+      "processed_us": 18313315771,
+      "rtt_us": 2073,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004633,
+      "start_after_previous_us": 1000972
+    },
+    {
+      "order": 10638,
+      "origin_us": 18314316110,
+      "processed_us": 18314325892,
+      "rtt_us": 9782,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002412,
+      "start_after_previous_us": 1000339
+    },
+    {
+      "order": 11244,
+      "origin_us": 18315327528,
+      "processed_us": 18315329541,
+      "rtt_us": 2013,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1011418,
+      "start_after_previous_us": 1001636
+    },
+    {
+      "order": 11849,
+      "origin_us": 18316331562,
+      "processed_us": 18316333421,
+      "rtt_us": 1859,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004034,
+      "start_after_previous_us": 1002021
+    },
+    {
+      "order": 12456,
+      "origin_us": 18317335054,
+      "processed_us": 18317337404,
+      "rtt_us": 2350,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003492,
+      "start_after_previous_us": 1001633
+    },
+    {
+      "order": 13064,
+      "origin_us": 18318338194,
+      "processed_us": 18318344271,
+      "rtt_us": 6077,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1003140,
+      "start_after_previous_us": 1000790
+    },
+    {
+      "order": 13666,
+      "origin_us": 18319344537,
+      "processed_us": 18319345898,
+      "rtt_us": 1361,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1006343,
+      "start_after_previous_us": 1000266
+    },
+    {
+      "order": 14270,
+      "origin_us": 18320347526,
+      "processed_us": 18320349319,
+      "rtt_us": 1793,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1002989,
+      "start_after_previous_us": 1001628
+    },
+    {
+      "order": 14876,
+      "origin_us": 18321352117,
+      "processed_us": 18321356638,
+      "rtt_us": 4521,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004591,
+      "start_after_previous_us": 1002798
+    },
+    {
+      "order": 15485,
+      "origin_us": 18322357052,
+      "processed_us": 18322361547,
+      "rtt_us": 4495,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1004935,
+      "start_after_previous_us": 1000414
+    },
+    {
+      "order": 16091,
+      "origin_us": 18323362388,
+      "processed_us": 18323367975,
+      "rtt_us": 5587,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1005336,
+      "start_after_previous_us": 1000841
+    },
+    {
+      "order": 16694,
+      "origin_us": 18324369293,
+      "processed_us": 18324371264,
+      "rtt_us": 1971,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1006905,
+      "start_after_previous_us": 1001318
+    },
+    {
+      "order": 17297,
+      "origin_us": 18325372768,
+      "processed_us": 18325373979,
+      "rtt_us": 1211,
+      "publish_minus_processed_us": 4,
+      "origin_spacing_us": 1003475,
+      "start_after_previous_us": 1001504
+    },
+    {
+      "order": 17906,
+      "origin_us": 18326374338,
+      "processed_us": 18326378031,
+      "rtt_us": 3693,
+      "publish_minus_processed_us": 3,
+      "origin_spacing_us": 1001570,
+      "start_after_previous_us": 1000359
+    }
+  ],
+  "rmw_write_to_callback_us": {
+    "n": 30,
+    "min": 76.709,
+    "median": 207.083,
+    "p99": 678.708,
+    "max": 678.708
+  },
+  "decoded": 16543,
+  "accepted": 14226,
+  "startup_rejects": 787,
+  "loss_rejects": 0,
+  "time_fault_ticks": {
+    "initial": 82
+  },
+  "raw_anomalies": {},
+  "echo": {
+    "before_coverage": 43,
+    "matched": 11957,
+    "probe_after_echo": 0,
+    "components": 53856
+  },
+  "clock_difference_range_ns": 29458,
+  "boundaries": [
+    [
+      82,
+      4,
+      868,
+      868,
+      0
+    ],
+    [
+      384,
+      4,
+      838,
+      838,
+      0
+    ],
+    [
+      999,
+      4,
+      959,
+      959,
+      1
+    ],
+    [
+      1783,
+      4,
+      873,
+      873,
+      1
+    ],
+    [
+      2350,
+      4,
+      875,
+      875,
+      1
+    ],
+    [
+      2708,
+      6,
+      997,
+      1109,
+      1
+    ],
+    [
+      2917,
+      4,
+      954,
+      954,
+      1
+    ],
+    [
+      3387,
+      4,
+      893,
+      893,
+      1
+    ],
+    [
+      6302,
+      1,
+      737,
+      1050,
+      1
+    ],
+    [
+      6652,
+      4,
+      941,
+      941,
+      1
+    ],
+    [
+      7083,
+      2,
+      914,
+      1020,
+      1
+    ],
+    [
+      7084,
+      6,
+      917,
+      1035,
+      1
+    ],
+    [
+      8919,
+      4,
+      891,
+      891,
+      1
+    ],
+    [
+      9316,
+      4,
+      991,
+      991,
+      1
+    ],
+    [
+      9450,
+      4,
+      884,
+      884,
+      1
+    ],
+    [
+      9534,
+      4,
+      946,
+      946,
+      1
+    ],
+    [
+      9594,
+      1,
+      905,
+      1198,
+      1
+    ],
+    [
+      9883,
+      4,
+      968,
+      968,
+      1
+    ],
+    [
+      10668,
+      4,
+      923,
+      923,
+      1
+    ],
+    [
+      11017,
+      4,
+      991,
+      991,
+      1
+    ],
+    [
+      12018,
+      4,
+      954,
+      954,
+      1
+    ],
+    [
+      12136,
+      2,
+      693,
+      795,
+      1
+    ],
+    [
+      12151,
+      4,
+      751,
+      751,
+      1
+    ],
+    [
+      12585,
+      4,
+      879,
+      879,
+      1
+    ],
+    [
+      12934,
+      4,
+      995,
+      995,
+      1
+    ],
+    [
+      13152,
+      4,
+      751,
+      751,
+      1
+    ],
+    [
+      13453,
+      4,
+      914,
+      914,
+      1
+    ],
+    [
+      14322,
+      4,
+      778,
+      778,
+      1
+    ],
+    [
+      14454,
+      4,
+      772,
+      772,
+      1
+    ],
+    [
+      14538,
+      4,
+      887,
+      887,
+      1
+    ],
+    [
+      14719,
+      4,
+      903,
+      903,
+      1
+    ],
+    [
+      15454,
+      4,
+      930,
+      930,
+      1
+    ],
+    [
+      15720,
+      4,
+      987,
+      987,
+      1
+    ],
+    [
+      15805,
+      4,
+      842,
+      842,
+      1
+    ],
+    [
+      16672,
+      4,
+      867,
+      867,
+      1
+    ],
+    [
+      16722,
+      4,
+      755,
+      755,
+      1
+    ],
+    [
+      16986,
+      4,
+      802,
+      802,
+      1
+    ],
+    [
+      17255,
+      2,
+      681,
+      795,
+      1
+    ],
+    [
+      17413,
+      2,
+      689,
+      792,
+      1
+    ]
+  ],
+  "safety_events": [],
+  "estimator_resets": [],
+  "issues": []
+}</pre></body></html>

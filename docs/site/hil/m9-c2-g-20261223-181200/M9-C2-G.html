@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-G · 输入健康度与安全门</title><style>:root{color-scheme:light;--ink:#112e43;--dark:#104363;--teal:#086b6c;--muted:#49677a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;background:#eff4f6;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1140px;background:white;padding:3.4rem 6% 4.5rem;border-top:6px solid var(--teal)}
+h1{font-weight:700;font-size:clamp(1.7rem,3.5vw,2.35rem);line-height:1.4;letter-spacing:.005em;margin:0}
+.sub,.caption{font-size:.9rem;color:var(--muted);margin-top:.55rem}
+.intro{margin-top:2.1rem;font-size:1.16rem}
+h2{color:var(--dark);margin:2.7rem 0 .9rem;padding:.65rem 0 0;border-top:1px solid #c4d6dd;font-size:1.4rem;line-height:1.55}
+p,li{overflow-wrap:anywhere;margin:.9rem 0}
+strong{color:#085c5f}
+blockquote{color:var(--muted);background:#edf6f6;border-left:4px solid #177b79;padding:.35em 1.1em;margin:1rem 0;font-size:.93rem}
+.scroll{overflow-x:auto;margin:1rem 0 1.3rem}
+table{width:100%;border-collapse:collapse;line-height:1.5;white-space:nowrap;font-size:.94rem}
+th,td{padding:10px 13px;border-bottom:1px solid #d6e2e8}
+th{background:#153e56;color:white;font-weight:500}
+tr:nth-child(even){background:#f1f6f8}
+td:first-child{font-weight:600}
+a{color:#09676f;text-underline-offset:3px}
+ul{padding-left:1.4rem}
+img{display:block;margin-top:2rem;max-width:100%;height:auto}
+@media(max-width:680px){body{font-size:15px}main{padding:1.75rem 4.5%}th,td{padding:8px 9px}.intro{font-size:1.02rem}}
+@media print{@page{margin:16mm 15mm}body{font-size:10pt;background:white}main{padding:0;border:0}
+h1{font-size:19pt}h2{font-size:13pt;margin-top:1.2rem}h1,h2,.sub{break-after:avoid}.scroll{overflow:visible}
+th,td{padding:4pt 6pt;font-size:8.3pt;white-space:normal}th{color:#123248;background:#dcebf0}
+img,table,li,blockquote{break-inside:avoid}img{max-height:190mm;object-fit:contain;margin-top:1rem}.caption{break-before:avoid}a{color:inherit}}
+main{max-width:1240px;padding:3.2rem clamp(18px,5vw,68px)}
+th,td{font-size:14px;padding:10px 9px}
+.bad{color:#924410}.ok{color:#006650}
+section{padding:16px 21px;background:#f6f9fa;border-radius:6px;break-inside:avoid}
+h3{font-size:1rem;margin:0 0 14px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:9px 32px}
+.item{display:grid;grid-template-columns:79px 1fr 55px;gap:5px;align-items:center;font-size:14px}
+.item b{font-weight:500}
+.item span{background:#e1e9ef;height:10px;border-right:2px solid #6c8193}
+.item i{display:block;background:#147b80;height:100%}
+.item em{text-align:right;font-style:normal;color:#36536a}
+@media(max-width:720px){.bars{grid-template-columns:1fr}}
+@media print{main{padding:0}th,td{font-size:8pt;padding:3px}section{print-color-adjust:exact}.item{font-size:9pt}.scroll{overflow:visible}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><h1>M9-C2-G　ESO 输入健康度与安全门验证</h1>
+<p class="sub">2026-12-23　·　18:18:46.9 至 18:21:46.9（Windows，UTC+8）　·　实物离机静置 180 秒</p>
+<p class="intro"><strong>9,000 帧 ESO 状态均与本轮可观测的 Mode 0 判据一致。</strong> 八路均持续到达，五路内容有效。水平位置和速度无效、分配器力矩未达成，分别触发故障位 2 和 32。位置参考也无效，在 Mode 0 下不单独触发参考故障。全部状态均为 input_valid=false，输出关闭。</p>
+<blockquote>
+<p>此次验证覆盖了现场出现的状态。没有在硬件上注入异常、主动断连或切换模式。未验证所有输入同时有效、内部接收超时、故障恢复和主动控制条件，不据此放行装机或飞行。</p>
+</blockquote>
+<h2>01　安全门如何判定</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">检查项</th>
+  <th style="text-align:left">主窗实测</th>
+  <th style="text-align:left">复核结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">请求模式 / 实际模式</td>
+  <td style="text-align:left">0 / 0</td>
+  <td style="text-align:left">9,000 帧均为 Native</td>
+</tr>
+<tr>
+  <td style="text-align:left">output_enabled / offboard_preparing</td>
+  <td style="text-align:left">false / false</td>
+  <td style="text-align:left">输出推力、力矩共六个字段均为 0</td>
+</tr>
+<tr>
+  <td style="text-align:left">validity_flags</td>
+  <td style="text-align:left">206</td>
+  <td style="text-align:left">72,000 项有效位比对，无差异</td>
+</tr>
+<tr>
+  <td style="text-align:left">fault_flags</td>
+  <td style="text-align:left">34</td>
+  <td style="text-align:left">9,000 帧均为 2 + 32，原因字符串全部匹配</td>
+</tr>
+<tr>
+  <td style="text-align:left">input_valid</td>
+  <td style="text-align:left">false</td>
+  <td style="text-align:left">与可见内容判据及故障掩码一致</td>
+</tr>
+<tr>
+  <td style="text-align:left">reset_count / reset_reason_flags</td>
+  <td style="text-align:left">85 / 5</td>
+  <td style="text-align:left">无新增复位，故障位 128 未置位</td>
+</tr>
+<tr>
+  <td style="text-align:left">安全事件</td>
+  <td style="text-align:left">0 条</td>
+  <td style="text-align:left">180 次图检查均有一个事件发布者，无状态切换</td>
+</tr>
+</tbody>
+</table></div>
+<p>ESO 的有效位与故障位分别编码。有效位 206 由姿态 2、角速度 4、飞控状态 8、原生推力 64、原生力矩 128 组成。故障原因原文为 <code>local_position,allocator_status</code>。Mode 0 对前五路基础输入检查内容及接收新鲜度。位置参考中的 NaN 不进入该模式的基础有限性检查，故障位 256 和 2048 未置位。原生推力和力矩来自飞控输出话题，ESO 自身输出另行核验。</p>
+<p><span class="offline-ref">只读节点源码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span>的启动及参数检查限制模式和输出，安全事件只在模式或故障变化、复位及时间戳事件时发送。<span class="offline-ref">安全门<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span>在 Native 分支无控制发布。核对了板端与归档的节点、安全门和两份消息定义的源码哈希，运行文件的首尾哈希一致。运行期间仅查询配置，参数拒绝分支只做源码复核。</p>
+<h2>02　按时间戳复核八路输入</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">输入</th>
+  <th style="text-align:right">有效位</th>
+  <th style="text-align:right">收到帧数</th>
+  <th style="text-align:right">内容有效帧</th>
+  <th style="text-align:right">最大取样间隔 / 时限 ms</th>
+  <th style="text-align:right">ESO 引用的不同源戳</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">本地位置</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">26.97 / 200</td>
+  <td style="text-align:right">8,694</td>
+</tr>
+<tr>
+  <td style="text-align:left">姿态</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">29.82 / 200</td>
+  <td style="text-align:right">8,718</td>
+</tr>
+<tr>
+  <td style="text-align:left">角速度</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">20.57 / 200</td>
+  <td style="text-align:right">9,000</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控状态</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">354</td>
+  <td style="text-align:right">354</td>
+  <td style="text-align:right">516.30 / 750</td>
+  <td style="text-align:right">355</td>
+</tr>
+<tr>
+  <td style="text-align:left">分配器</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">32.51 / 250</td>
+  <td style="text-align:right">8,690</td>
+</tr>
+<tr>
+  <td style="text-align:left">位置参考</td>
+  <td style="text-align:right">32</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">27.57 / 200</td>
+  <td style="text-align:right">8,718</td>
+</tr>
+<tr>
+  <td style="text-align:left">原生推力</td>
+  <td style="text-align:right">64</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">20.80 / 200</td>
+  <td style="text-align:right">9,000</td>
+</tr>
+<tr>
+  <td style="text-align:left">原生力矩</td>
+  <td style="text-align:right">128</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">17,999</td>
+  <td style="text-align:right">20.83 / 200</td>
+  <td style="text-align:right">9,000</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="接收间隔及内容有效性" loading="eager" src="../../figures/channels-dec2ddaab48f.png"/></p>
+<p>主窗收到 90,351 条八路输入。主窗以鲁班猫单调时钟划分，预热约 4 秒并保留约 1 秒尾段。ESO 回显按对应的 timestamp_sample 或 timestamp 精确查找唯一源帧。71,994 项命中主窗，另 6 项飞控状态回显共用预热段的一条记录，所以该路引用的不同源戳多于主窗收到帧数。七路可比浮点量共 324,000 项一致，包含成对 NaN。飞控状态对照源戳及状态位。</p>
+<ul>
+<li>本地位置的 xy_valid 和 v_xy_valid 全为假，垂向两位为真。位置参考的位置、速度六个分量全为 NaN。姿态四元数、角速度、推力和力矩符合内容判据。</li>
+<li>以独立探针取样时间估算的引用年龄均未超过各路时限。7 项的 ESO 状态时间比独立 Reader 接收戳早 0.414 至 32.302 微秒，两个订阅的调度次序可不同。这些估计不能替代 ESO 内部回调时刻或锁存状态，也无法排除内容无效与内部超时同时发生。</li>
+<li>八路及额外 IMU 的历史包按预分配方式记录，固定缓冲共 17,896,835 字节，写入 12,603,237 字节，无溢出。5 秒试采未并入正式统计。</li>
+</ul>
+<p><span class="offline-ref">逐路结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">逐帧判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">状态扩展字段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">时间次序明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">事件记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span></p>
+<h2>03　故障位 32 和复位事件</h2>
+<p>对 9,000 条状态按 allocator_timestamp 精确匹配分配器 timestamp，共引用 8,690 个不同源戳，310 次沿用前一帧。每次引用均为力矩未达成、推力达成，残差有限，电机故障和停止掩码均为 0，预检标志为假。故障位 32 全置位，分配器有效位 16 全清零，六个残差回显逐值一致。该现象不能单独证明电机故障。</p>
+<p><strong>历史数据单列。</strong> 本轮状态未切换，另以同一脚本复核 C2-E 和 C2-F 的原始导出数据，不将历史样本计入本轮。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">数据集</th>
+  <th style="text-align:right">状态帧</th>
+  <th style="text-align:right">力矩达成</th>
+  <th style="text-align:right">故障位 32 置位</th>
+  <th style="text-align:right">故障位 128 置位</th>
+  <th style="text-align:right">有效位 / 可观测故障错配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">C2-E 手动姿态</td>
+  <td style="text-align:right">6,000</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">5,970</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-F 静置</td>
+  <td style="text-align:right">15,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">15,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td style="text-align:left">C2-G 本轮</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">9,000</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>C2-E 的 30 条力矩达成记录均对应有效位 16 置位、故障位 32 清零，此时有效掩码变为 222，故障仅余 2。另 16 条故障值 162 为 2 + 32 + 128，与水平位置和速度计数递增一致。控制始终关闭。</p>
+<p><img alt="历史分配器切换和复位" loading="eager" src="../../figures/history-5bb8f8346ec2.png"/></p>
+<p>C2-G 的水平位置、水平速度重置计数保持 70 和 72，姿态计数保持 2。原因 5 表示此前水平位置和水平速度重置，是保留的最近原因。C2-F 收尾至 C2-G 开始之间，ESO 复位计数从 77 变为 85，两项水平计数也各增加 8。两轮间没有连续记录，不把这些变化归入本轮，也无法重建其逐次原因。</p>
+<p><span class="offline-ref">分配器逐帧表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">本轮汇总<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">历史 E<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">历史 F<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">历史事件变化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span></p>
+<h2>04　时序旁证和安全收尾</h2>
+<p>考虑到 C2-F 中的时间关联，本轮保留飞控心跳、板端状态与控制发布监测、每 5 秒的 XRCE 查询，将集中查询放在主窗外，省去 uORB 频率抽测。机载 IMU 36,863 帧，最大间隔 4.894 ms。额外诊断订阅匹配 36,854 帧，9 帧未在探针观察到，均位于最近 XRCE 对时记录前约 3.28 至 4.77 ms。该路不计入八路有效位，两轮观察安排和时长不同，不能判定原因。<span class="offline-ref">IMU 明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span></p>
+<ul>
+<li>沿用离机、动力和执行器断开的现场条件，软件无法独立确认物理接线。192 条扩展监测心跳和 354 条主窗飞控状态均为上锁、非 HIL。未见 failsafe，预检未通过。38 次 XRCE 查询均保持连接且对时收敛。</li>
+<li>鲁班猫使用 ROS 域 95、仅本机、Fast DDS。180 次图检查未见 /fmu/in/ 发布者，未收到监测范围内的控制消息。ESO v1.18 服务仍为 enabled、active，NRestarts=0。观测器更新和故障计数均保持 0。未启动旧版、仿真或下一阶段。</li>
+<li>飞控前后 1,830 项参数显示值一致，机载日志无参数变化或 dropout。日志已关闭，COM5 和 COM9 本轮会话均已释放。飞控与本机 CRC 均为 0x63e803cb，板端记录包 SHA-256 校验通过。</li>
+</ul>
+<p><span class="offline-ref">飞控 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">板端数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <a href="../../metrics/verification-d7953aa2d7.html">验算结果</a> · <span class="offline-ref">输出核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">收尾参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">ROS 状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span> · <span class="offline-ref">文件清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-g-20261223-181200.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 099〕</small></span></p>
+<p>离线复算使用 Python、NumPy、pandas、pyulog 和 Matplotlib。在解压副本中依次运行 decode.py、align.py、verify.py、timing.py、gate_audit.py、extended.py、plot.py。gate_audit.py 的 --history 选项另需同级 E、F 目录。render.py 用 Mistune 3 生成 HTML。采集脚本仅作留档。归档含设备标识，请本地保管。</p>
+</main><aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 099　M9-C2 · WSL-m9-c2-g-20261223-181200.tar.gz</li></ul></aside></body></html>

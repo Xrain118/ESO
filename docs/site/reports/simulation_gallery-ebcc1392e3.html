@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>仿真图像精选</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>仿真图像精选</h1>
+<p>整理日期：2026-11-28。所有图片来自电脑中的 PX4＋Gazebo x500 仿真，不是实物试飞。优先展示阶段 6 正式 20 场配对试验；完整结果为 19/20，G5 未关闭。图片保留原始文件，不另复制。</p>
+<p>模式 0 为 PX4 原生基线；模式 1 为只观测的影子模式；模式 2 为有限幅的补偿模式；模式 3 为完整控制模式。汇总曲线通常以各种子的中位数作实线、全距作阴影；不能用中位数替代逐场验收。</p>
+<h2>1. 四模式跟踪效果</h2>
+<p>包含估计位置误差、仿真真值位移误差、偏航误差及 CPU 占用。起飞单列，正式主评分窗为 10–21 s，不应将早期起飞差异当作稳态控制性能差异。</p>
+<p><img alt="四模式跟踪效果" loading="eager" src="../figures/t13_tracking-e5e901ed11fd.png"/></p>
+<h2>2. 故障响应与倾角</h2>
+<p>五行依次是位置复位、位置断流、单电机变化率限制、总推力余量不足、偏航余量不足。左列是分配残差，右列是仿真真值倾角；右列红虚线为 90°。图中只显示故障附近片段，完整故障到上锁窗口的通过结论来自逐场回放。</p>
+<p><img alt="故障响应与倾角" loading="eager" src="../figures/t13_faults-90d3b108a82f.png"/></p>
+<h2>3. ESO 扰动估计与包络余量</h2>
+<p>展示三轴平动／转动扰动估计和模式 3 的包络余量。这里的估计曲线不等于经过独立实测验证的真实扰动。</p>
+<p><img alt="ESO 扰动估计与包络余量" loading="eager" src="../figures/t13_observer-3c6ee50ece6f.png"/></p>
+<h2>4. 力矩与推力指令</h2>
+<p>展示分配器接收的归一化滚转、俯仰、偏航力矩与 FRD 竖直推力，不是以 N 或 N·m 为单位的实测输出。</p>
+<p><img alt="力矩与推力指令" loading="eager" src="../figures/t13_wrench-6f6daaa8b3ea.png"/></p>
+<h2>5. 完整控制模式的滑模量</h2>
+<p>用于观察位置与姿态通道的滑模变量变化，结合上面的跟踪误差和限幅曲线一起读。</p>
+<p><img alt="完整控制模式滑模量" loading="eager" src="../figures/t13_sliding-b7df19ff92fb.png"/></p>
+<h2>6. 当前未通过项：力矩撤载响应</h2>
+<p>1302／模式 3 的冻结窗口响应比为 0.01377，低于 0.1 下限。该图用于保留和定位失败，不能以其它窗口的结果替代当前验收。</p>
+<p><img alt="力矩撤载响应诊断" loading="eager" src="../figures/torque_edge_diagnosis-0c2e3025437a.png"/></p>
+<h2>历史图像入口</h2>
+<p>以下图像保留作算法说明或历史问题对照，不代表本轮新代码、新固件的最终结果。</p>
+<table>
+<thead>
+<tr>
+  <th>图片</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="../figures/m2_tracking_envelopes-278c357008be.png">M2 跟踪与包络</a></td>
+  <td>早期算法仿真</td>
+</tr>
+<tr>
+  <td><a href="../figures/m2_eso_estimates-083eb048412d.png">M2 ESO 估计</a></td>
+  <td>早期算法仿真</td>
+</tr>
+<tr>
+  <td><a href="../figures/m2_sliding_vectors-5b408795fb04.png">M2 滑模量</a></td>
+  <td>早期算法仿真</td>
+</tr>
+<tr>
+  <td><a href="../figures/m2_control_inputs-9a24fe1dee12.png">M2 控制输入</a></td>
+  <td>早期算法仿真</td>
+</tr>
+<tr>
+  <td><a href="../figures/t12_full_control-490288817edd.png">历史 T12 完整控制</a></td>
+  <td>历史故障及回退</td>
+</tr>
+<tr>
+  <td><a href="../figures/t11_mode0_return-74f8c04f318c.png">历史 T11 回到模式 0</a></td>
+  <td>历史模式切换</td>
+</tr>
+<tr>
+  <td><a href="../figures/stage1_1303_m3-330e396a7958.png">阶段 1：1303 模式 3</a></td>
+  <td>早期故障定位</td>
+</tr>
+<tr>
+  <td><a href="../figures/stage1_1304_m0-218b9f110cc1.png">阶段 1：1304 模式 0</a></td>
+  <td>早期故障定位</td>
+</tr>
+<tr>
+  <td><a href="../figures/stage1_1304_m3-63da5c4dae78.png">阶段 1：1304 模式 3</a></td>
+  <td>早期故障定位</td>
+</tr>
+</tbody>
+</table>
+<p>依据：<a href="stage6_g5_report-34bfb8fe53.html">阶段 6 总报告</a>、<span class="offline-ref">正式 T13 报告（仓库内 docs/evidence/stage6/t13_report/m8_t13_report.md）</span>、<span class="offline-ref">证据哈希索引（仓库内 docs/evidence/stage6/artifact_index.json）</span>。</p>
+</body></html>

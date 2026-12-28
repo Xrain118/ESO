@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K　下一轮操作单</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #08645b;background:#eef7f6;color:#16404c;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{font-weight:600}
+.c2{min-width:470px}.c2 td:first-child,.c2 th:first-child{width:24%}
+.c3{min-width:620px}.c3 td:first-child,.c3 th:first-child{width:19%}.c3 td:nth-child(2){width:40%}
+.c4,.c6{min-width:680px}.c4 td:first-child,.c4 th:first-child{width:26%}.c4 td:not(:first-child){width:24.66%}
+.c6 td:first-child,.c6 th:first-child{width:17%}.c6 td:not(:first-child),.c6 th:not(:first-child){text-align:right;white-space:nowrap}
+.c6 td strong{color:var(--orange)}.c5,.c7,.c8{min-width:740px}.c7 td,.c7 th,.c8 td,.c8 th{text-align:right;white-space:nowrap;padding:9px 10px}.c7 td:first-child,.c8 td:first-child,.c7 th:first-child,.c8 th:first-child{text-align:left}.bench div:last-child b{color:var(--orange)}th code{color:white;background:transparent}
+h2{scroll-margin-top:16px} h2:target{border-color:var(--sea)}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+figure{margin:19px 0 24px;break-inside:avoid;border:1px solid var(--rule);border-radius:6px}
+figure svg{width:100%;height:auto;display:block;min-width:720px}figure .scroll{border:0;margin:0}
+figcaption{padding:10px 16px;font-size:14px;background:#f1f6f7;color:var(--sub)}
+@media print{figure svg{min-width:0}figure{border:0}figcaption{font-size:9pt}.c6 td:not(:first-child),.c6 th:not(:first-child){white-space:normal}}
+main>p:nth-of-type(2){color:var(--sub);font-size:.95rem}
+header span:last-child{display:flex;gap:20px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,th code,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-26</span><span><a href="M9-C2-K-UART0-DMA-1500-STEADY.html">静默长测报告</a><a href="README.html">离线复算</a></span></header><h1>M9-C2-K　下一轮操作单</h1>
+<p class="lead"><strong>停止板载 UART0 DMA 路线。</strong> 本次长测在第 179 个对时样本首次出现失信。按上轮操作单，不再重复 DMA 试启，不做插件或速率持久化。建议先在主机上评估 USB 转 TTL，保留当前固件、原话题和 921600 作为对照。下面的硬件试验均未执行，须另行授权。</p>
+<p><a href="M9-C2-K-UART0-DMA-1500-STEADY.html">长测结论</a> · <span class="offline-ref">触发记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <a href="README.html">复算说明</a> · <a href="reference/previous/NEXT.html">上一轮判据</a></p>
+<nav aria-label="目录"><a href="#s1">1　先做离线准备</a><a href="#s2">2　建议的受控对照</a><a href="#s3">3　备选的负载实验</a></nav><h2 id="s1">1　先做离线准备</h2>
+<ol>
+<li>核对本轮外部 ZIP 摘要和内部校验。以<span class="offline-ref">恢复记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>、<span class="offline-ref">飞控全表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>和 <span class="offline-ref">17 项原件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>为下次比对起点。四次软重启额度已用尽。若两板重启或接线变化，重建基线。</li>
+<li>选独立的鲁班猫侧 USB 转 TTL 适配器。记录器件型号、驱动、唯一设备路径、921600 实际配置、缓冲和延迟设置，查明有无可用的串口错误计数。先在与飞控分离的台架验证回环、持续吞吐、短包时延和断开后的恢复。COM9 留给鲁班猫调试台。</li>
+<li>依照<span class="offline-ref">实际 V6X 串口映射（外部参考 · docs.px4.io）</span>和具体底板、线束与适配器资料，核实 TELEM2、电平兼容、供电脚隔离和无反灌。映射与电气条件都确认后，才讨论断电、换线、恢复和授权。禁止双 TX 并接。</li>
+<li>先在离线副本中准备独立采集配置。USB 分支必须识别实际端口、驱动和锁，去掉专属 ttyS0、IRQ 36、DMA 通道的断言。保留持口、重枚举、超时、单调时钟、发布端、零写端检查。补录 <code>reset_reason_flags</code> 和发生重置时的来源，先核对现场消息与构建版本。没有可比计数时明确标为不可观测。</li>
+</ol>
+<h2 id="s2">2　建议的受控对照</h2>
+<div aria-label="阶段" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th scope="col">阶段</th>
+<th scope="col">现场目标</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新授权</td>
+<td>明确两个路径各自的供电、换线、临时改口、止启、采窗与恢复预算。复核原接线、两板独立供电无反灌、无桨、动力与执行器物理断开、无 TF 卡、两口空闲。<code>CBRK_IO_SAFETY=22027</code> 持续隔离。每次获准重启前告知</td>
+</tr>
+<tr>
+<td>A 原版</td>
+<td>使用原版 UART0 中断模式和 921600，同一 Agent、同一话题、同一采集负载。先 4 秒保护窗，合格才做连续观察。在边界读真实 UART0 计数，补历史六窗缺少的同窗错误证据</td>
+</tr>
+<tr>
+<td>B USB</td>
+<td>按批准方式隔离原业务串口，保证只有一个 Agent 持有新设备。改动仅限授权的临时端口选择，保持飞控原速和原话题。核对 ROS 域、锁、唯一 PID 和 FD、新鲜载荷及对时收敛</td>
+</tr>
+<tr>
+<td>比较</td>
+<td>两路都以首次观测收敛为时间零点，启动阶段不丢弃。各自先过 4 秒保护窗，再观察至少 10 分钟，具备条件时各做 30 分钟。相邻 30 秒段共享边界。若 A 触发停止，记录实际共同覆盖区间，后续 B 依独立安全授权决定</td>
+</tr>
+<tr>
+<td>结束</td>
+<td>先恢复原接线和单一的原速 Agent，确认无运行时覆盖、参数回归、17 项原件与 FDT 语义相符、连接正常后释放两口。若状态不明，保持隔离并报告剩余改动，不追加重启</td>
+</tr>
+</tbody>
+</table></div>
+<p>全程上锁、非 HIL、无 Offboard、无 failsafe，COM5 独占监护。ESO Mode 0、输出关闭、零 <code>/fmu/in/*</code> 写端。故障 34 与复位标志单列，不解锁，不进入 K1、K3 或控制闭环。采集只用私有 tmpfs，COM9 窗内全静默。无许可不写介质、不改持久服务或固件。</p>
+<p>监护异常、链路断开、抢口、非计划重枚举、串口错误增长、状态不明或安全条件变化即停止并按新批准方案回退。回放保留 <span class="offline-ref">C2-J 原码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>。核对 ≥6 ms 明细，≥10 ms、绝对残差 &gt;5 ms、时钟拒绝及建信后失信应全部为零。任何一项不可观测就披露缺口。短窗合格不能替代长测。</p>
+<h2 id="s3">3　备选的负载实验</h2>
+<p>若 USB 条件不足或在相同负载下仍有明显负偏，优先离线复核<span class="offline-ref">历史负载<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>和<span class="offline-ref">候选变化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>。历史模型在 921600 下估算，前向占用约 69.22%。把 <code>vehicle_odometry</code> 和 <code>position_setpoint_triplet</code> 分别从 100、5 Hz 限至 20、1 Hz，模型估计可降到 56.71%，减少约 11.53 kB/s 线上流量。这个数值只供候选排序，不能预测本机残差改善量。</p>
+<p>限频可以减少报文出现次数，单条报文的传输时间仍由长度和实际速率决定。逐个核查现有订阅者、录制、回放和控制依赖，保留核心输入、对时、安全状态与诊断所需 IMU。核对实际固件的 <span class="offline-ref">DDS 话题构建配置（外部参考 · docs.px4.io）</span>，先验证离线分支并列出可回退的原镜像。改变 PX4 构建、固件或话题需单独授权。保持对时与安全状态话题、门限和接收路径，避免把换线与降载混在一次对照中。</p>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　已恢复　·　双口已释放</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 116　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz</li></ul></aside></body></html>

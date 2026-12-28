@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　TELEM2 原速接收溢出与 A/B/A 中止报告</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　TELEM2 原速接收溢出与 A/B/A 中止报告</h1>
+<p><strong>2026-12-25　北京时间 13:03–13:15</strong>　｜　CUAV V6X · 鲁班猫 4　｜　诊断准备与异常取证</p>
+<p><strong>已停止推进，保留 921600。</strong> 同一鲁班猫启动中，UART0 接收溢出累计计数 <code>oe</code> 由上次预检的 1 分四次涨到 5。首次增长含两轮间的空白期，后三次在本轮准备或复查期间观测到。最后一次出现在仅做状态和日志查询的复查中。重复溢出使本轮缺少可接受的原速基线。最后一次有效读数为 13:12:18.448 的 5，之后没有再读取该计数。</p>
+<p><strong>A1 完整性检查尚未开始，三组均无有效窗口。</strong> 飞控和 Agent 都保持 921600，服务停启、改参、设备重启各 0 次，无需改速回滚。1.5M 在本套硬件与接线下的稳定性、RTT 改善量和失信概率变化均未知。不得把本次抽查当成 A1，不升 2M，不放行 K1、K3、Offboard 或任何闭环。</p>
+<p><a href="readme-c20d3522ef.html">原始证据索引与复算</a> · <a href="../metrics/summary-eff2d3bb86.html">统计总表</a> · <a href="../metrics/windows-14604fca5c.html">窗口登记</a> · <span class="offline-ref">计数变化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span> · <span class="offline-ref">飞控参数对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span> · <span class="offline-ref">板端文件对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span></p>
+<h2>1　授权范围与实际状态</h2>
+<p>现场已<span class="offline-ref">确认隔离并授权顺序执行<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，包括必要的双端改速、飞控软重启和异常回滚。无桨，动力与执行器物理断开，飞控上锁且未进 Offboard，开始前释放两口。上轮<a href="../hil/m9-c2-k-baud-aba-20261225-1301/preflight-package/M9-C2-K-TELEM2-preflight.html">预检和回滚方案</a>与<a href="../hil/m9-c2-k-baud-aba-20261225-1301/preflight-package/before/bandwidth/M9-C2-K-TELEM2.html">带宽报告</a>已核对，保留原有全部安全条件。上一份报告的“等待授权”反映当时状态，本次在授权后因实测故障中止。</p>
+<table>
+<thead>
+<tr>
+  <th>计划组</th>
+  <th style="text-align:right">两端计划速率</th>
+  <th style="text-align:right">4 秒校验</th>
+  <th style="text-align:right">30 秒独立窗</th>
+  <th>现场动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1</td>
+  <td style="text-align:right">921600</td>
+  <td style="text-align:right">0 / 1</td>
+  <td style="text-align:right">0 / 3</td>
+  <td>准备期重复溢出，未启动记录器</td>
+</tr>
+<tr>
+  <td>B1</td>
+  <td style="text-align:right">1500000</td>
+  <td style="text-align:right">0 / 1</td>
+  <td style="text-align:right">0 / 3</td>
+  <td>未改两端速率，未安装服务覆盖，未重启</td>
+</tr>
+<tr>
+  <td>A2</td>
+  <td style="text-align:right">921600</td>
+  <td style="text-align:right">0 / 1</td>
+  <td style="text-align:right">0 / 3</td>
+  <td>未进入 B1，原速收尾检查不计 A2</td>
+</tr>
+</tbody>
+</table>
+<p><a href="criteria-4e36713c15.html">预注册口径</a>将 4 秒窗单列，禁止替换坏窗。下文的 65 秒静置、USB 分段抽查、历史录包和隔离合成回放均不抵扣任何窗口。仅有成对、可比、完整的窗口才计算 A1−B1、A2−B1 的绝对与相对变化。缺测项在表中留空或记为 <code>null</code>。</p>
+<h3>飞控、服务与物理安全</h3>
+<table>
+<thead>
+<tr>
+  <th>对象</th>
+  <th>实际核对结果</th>
+  <th>证据和边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>飞控身份</td>
+  <td>CUAV_FMU_V6X，PX4 1.18.0 <code>935addf1d6be</code>，NuttX <code>3cc0c4960159</code>。GUID、版本和构建信息与预检一致</td>
+  <td><span class="offline-ref">准备前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>、<span class="offline-ref">停止后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。actuator 时间戳从 7952.156 s 到 8626.467 s，参数更新时间仍为启动后 0.676029 s，set_count 75。支持同次启动，无独立飞控启动 UUID</td>
+</tr>
+<tr>
+  <td>参数与串口</td>
+  <td>两次完整读回各 1830 项，与预检逐项显示值相同。SER_TEL2_BAUD=921600、UXRCE_DDS_CFG=102、DOM_ID=95、FLCTRL=0、SYNCT=1、SYNCC=0、SYS_HITL=0</td>
+  <td><span class="offline-ref">全表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>及<span class="offline-ref">原始备份<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。浮点限于显示精度。USB COM5 是独立 MAVLink 维护口，TELEM2 在飞控侧为 ttyS4。TELEM2 持有者见<span class="offline-ref">第一阶段文件表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，异常后未重扫飞控文件表</td>
+</tr>
+<tr>
+  <td>上锁与会话</td>
+  <td>2 条被动心跳加 9 段查询共 134 条心跳，段内最大到达间隔 1.257 s。42 组 commander、actuator、XRCE 读回均为 Hold、上锁、未预解锁、无 failsafe、串口已连接且 timesync converged</td>
+  <td><a href="../metrics/segments-493e45e6f0.html">分段索引</a>、<span class="offline-ref">最后一段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。5 组控制和飞行状态均无 Offboard，不接受 Offboard 设定。无连续监护的间隔不作安全断言</td>
+</tr>
+<tr>
+  <td>物理隔离</td>
+  <td>飞前检查未通过，safety_off=true，CBRK_IO_SAFETY=22027。<span class="offline-ref">PX4 参数说明（外部参考 · docs.px4.io）</span>确认该值会禁用 IO safety。必须保持隔离</td>
+  <td><span class="offline-ref">末次详查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>中选用陀螺仪 2818066，约 42.72 ℃，三实例错误和削顶均为 0，校准更新 0。现场确认不能由软件代替</td>
+</tr>
+<tr>
+  <td>鲁班猫</td>
+  <td>Linux 6.1.84 aarch64，boot ID <code>5839c44b-5027-4f66-b9f6-0a044df91251</code>。Agent 2.4.3 PID 1032，FD 4 指向 /dev/ttyS0，实参 <code>-b 921600 -v 3</code></td>
+  <td><span class="offline-ref">初始状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>、<span class="offline-ref">收尾状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。<span class="offline-ref">17 份系统级 fuser 结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>均只见 1032，另有 1 份较早的<span class="offline-ref">人工转录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。独占限于抽查时刻</td>
+</tr>
+<tr>
+  <td>Agent 与 ESO</td>
+  <td>两单元 active/running，NRestarts 各 0，启动单调时刻未变。ESO 主进程 1204、初查控制节点 1352，原 v118.conf 保留。Agent 无 drop-in，串口 getty 不活跃</td>
+  <td>初查与预检一致，收尾的单元属性、6 项程序和配置、11 项消息定义、可见服务日志分别按组做 SHA-256，均与初查吻合。<span class="offline-ref">校验表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。原有两条 Fast DDS XMLPARSER 错误仍保留</td>
+</tr>
+<tr>
+  <td>收尾</td>
+  <td>没有本轮运行时覆盖，收尾未见 c2k_record、linkmon 或 linkmon2 进程。未清计数，未更改流控、时钟、日志、桥接、话题频率、ESO 或固件</td>
+  <td><span class="offline-ref">原速和拟议差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>仅为方案。没有实施、撤销或重启。COM5 与 COM9 已释放，调试台已返回空提示符</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ESO v1.18 与故障 34 单独记录。</strong> <span class="offline-ref">运行配置备份<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>为 Mode 0、控制输出关闭，启动日志记载控制发布器禁用。最近一次直接 DDS 证据来自<span class="offline-ref">第一阶段 9.002 秒预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，450/450 帧均为 Mode 0、输出关闭、推力和力矩向量为零，故障均为 34，input_valid=false，位置有效性与力矩未达成两个问题仍在。本轮未改配置或启动新的控制程序，未向控制话题发布。为避免增加扰动，中止后没有再开 DDS 观察器，故本批没有新的逐帧故障码或连续零输出证据。<strong>故障 34 未解决。</strong> C2-J 仍只作离线保护复算，连接已收敛不能代替它的建信和连续性判据。</p>
+<h2>2　原速接收溢出的证据</h2>
+<p>鲁班猫 UART0 的 <code>/proc/tty/driver/serial</code> 记录对应 <strong>0xFD890000、IRQ 36、16550A</strong>。下表使用相邻的、带主机记录时间的自动读数。实际计数发生在驱动读取之前，表中为两次结果的记录时刻，包含命令和调试口传输延迟。不能把回读间隔当作故障持续时间。手工转录单列，不混用精度。</p>
+<table>
+<thead>
+<tr>
+  <th>oe 变化</th>
+  <th>自动读数时刻，主机北京时间</th>
+  <th style="text-align:right">相隔</th>
+  <th style="text-align:right">接收增量 B</th>
+  <th style="text-align:right">发送增量 B</th>
+  <th>这段时间能确认的情况</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1 → 2</td>
+  <td>12:48:37.043 至 13:04:34.269</td>
+  <td style="text-align:right">957.226 s</td>
+  <td style="text-align:right">61,389,391</td>
+  <td style="text-align:right">79,515</td>
+  <td>跨轮空白。约 13:04:10 首次准备已读到 2，在创建板端目录前退出</td>
+</tr>
+<tr>
+  <td>2 → 3</td>
+  <td>13:05:19.445 至 13:05:41.230</td>
+  <td style="text-align:right">21.785 s</td>
+  <td style="text-align:right">1,391,714</td>
+  <td style="text-align:right">1,743</td>
+  <td>期间发生首次 COM9 文件传输失败。未编译损坏文件</td>
+</tr>
+<tr>
+  <td>3 → 4</td>
+  <td>13:09:06.900 至 13:09:07.022</td>
+  <td style="text-align:right">122.669 ms</td>
+  <td style="text-align:right">7,934</td>
+  <td style="text-align:right">0</td>
+  <td>六个文件逐个通过摘要校验。再次汇总回读六个摘要后、编译前已读到 4</td>
+</tr>
+<tr>
+  <td>4 → 5</td>
+  <td>13:09:30.034 至 13:09:35.522</td>
+  <td style="text-align:right">5.488 s</td>
+  <td style="text-align:right">350,998</td>
+  <td style="text-align:right">498</td>
+  <td>只做状态和日志复查，无上传、编译或新采集程序运行。13:09:40.976 仍为 5</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">24 条自动读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>包括 1 条前轮末值。首段相隔用主机日历时间，其余用主机单调纳秒差。第三段的 ISO 毫秒列只显示到毫秒。第一行未知事件不能归到本轮准备动作。旧值 1 在前轮的 <span class="offline-ref">7 次读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>中维持约 276 秒，其首次发生时间也未知。</p>
+<p><span class="offline-ref">辅助转录与无精确时刻读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>进一步限定第二次增长。约 13:05:20 的 RX=520,655,463、oe=2，约 13:05:31 的 RX=521,224,003、oe=3，差 568,540 B。转录的时间为工具观察时间，不能精确对齐到某次串口中断。<span class="offline-ref">首次异常<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span> · <span class="offline-ref">传输失败<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span> · <span class="offline-ref">限速传输<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span> · <span class="offline-ref">最后一次复查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。</p>
+<h3>计数的物理含义</h3>
+<p>参考 Rockchip Linux 6.1 的 <span class="offline-ref">8250 接收路径（外部参考 · github.com）</span>和<span class="offline-ref">串口计数输出（外部参考 · github.com）</span>，驱动遇到接收溢出状态会增加 overrun，输出为 <code>oe</code>。帧错误、校验错误、break 和缓冲溢出另有 <code>fe/pe/brk/bo</code>。这些字段在本次完整原行中均未出现。参考分支仅用于解释接口，未对运行内核做逐字节比对。</p>
+<p><strong>新增 4 个计数单位说明接收端存在数据丢失风险。</strong> 没有每个溢出对应的字节数、包序号或应用层丢样证据，不能把它换算成 4 个坏比特、4 个丢包、4 次 DDS 丢样或某个比特误码率。也没有证据说明持续不断地出错。基于已约定的重复异常停止条件，保持中止，不以收尾值未再增加作为恢复依据。</p>
+<h2>3　准备过程中的偏差和收尾</h2>
+<h3>未及时拦截的编译</h3>
+<p>这次准备过程中，我对异常的处理有两处不足。一是首次读到 2 后，经六次复读稳定，将本次准备的比较值改成 2。随后读到 3，又在静置观察后允许继续传输，以 3 作比较。两次都没有清除驱动计数，但把短时稳定当成了继续准备的依据。<strong>出现第二次增长时就应停在取证步骤。</strong></p>
+<p>二是<span class="offline-ref">传输脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>对六次分文件计数逐项检查，却在汇总校验后的编译前只执行了记录。主机在 13:09:07.022 已记录 <code>oe=4</code>，仍发出了临时探针构建命令。编译结束后才用末值与起点比较并中止。<span class="offline-ref">构建结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>显示 RX 从编译前的 535,028,779 增至 535,671,918，oe 均为 4。第三次增长先于编译，没有证据把这次增长归因于编译。</p>
+<p>具体落盘位置为鲁班猫 <code>~/m9-c1-b-evidence/m9-c2-k-baud-aba-20261225-1301</code>。保留六个已校验的源文件及传输分块、首次失败产物子目录 <code>unpaced/</code>、构建日志和 <code>c2k_record</code>、<code>linkmon2</code> 两个临时诊断程序。未安装、未作为服务注册、未启动这两个程序，未编译或刷写 PX4。为保留现场且避免更多 COM9 流量，未清理或再回传整个目录。归档含源文件、构建命令和两个板端可执行文件的 SHA-256，不含板端二进制、临时分块或损坏文件原件。</p>
+<h3>调试台与数据口分开看</h3>
+<p><strong>COM9 是 1500000 / 8N1 的独立 CH340 调试控制台，板端是 /dev/ttyFIQ0。</strong> 这个速率不代表 TELEM2 已提速。本次未对 /dev/ttyS0 使用第二个读者，没有读 Agent 数据描述符、修改终端属性或发送测试字节。</p>
+<ul>
+<li>首次按大块经 COM9 传输 <code>linkmon2.c</code>，压缩内容未通过解压。按留存源码和同法压缩预期为 4676 个编码字符加 6 个换行，现场文件为 4335 B，目标文件为 0 B。此事只证明调试台传输未通过完整性校验，不能直接记成 UART0 的位错误。之后改为 400 字符分块，每次写入最多 24 B、间隔约 4 ms，逐块及整文件校验，六个文件的最终摘要一致。失败件独立保留。</li>
+<li>收尾已完成独占、有效命令、服务、文件和临时覆盖核对。随后我在 COM9 的中断名称查询中写入了包含 <code>|fiq|</code> 的过滤表达式，控制台切入 <code>debug&gt;</code>。查询尾部也到达调试提示符，未取得该次 IRQ 输出，后续线程与末次计数读取没有执行。<span class="offline-ref">失败回显转录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>与 Rockchip 参考驱动的<span class="offline-ref">字符识别逻辑（外部参考 · github.com）</span>吻合。这一事件晚于四次计数增长。</li>
+<li>先经独立 COM5 <span class="offline-ref">复核上锁、连接与对时<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，再按<span class="offline-ref">控制台返回逻辑（外部参考 · github.com）</span>返回普通控制台，取消残余输入并重绘，13:15:01.990 核实空的 <code>cat@lubancat:~$</code> 提示符。<span class="offline-ref">原始收发字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>已保存。无复位、重启或调试参数操作。恢复后不再访问设备，所以不声称恢复后的计数仍为 5。</li>
+</ul>
+<p><strong>改进已离线验证，尚未部署。</strong> <span class="offline-ref">停止检查与反例<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>在每次比较中检查设备、持口、计数、记录次序和格式，出现错误即保留首次原因，后面的正常输入不能解锁。回放原始传输记录时，六份成功后下一读即被拦截。对控制台拟发送内容合并检查，跨分块的保留序列也会被拒绝。<span class="offline-ref">28 个用例<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>均通过。这里只验证了主机逻辑，没有修改原始脚本或设备。旧的传输、收尾和恢复脚本只作证据，不得原样重复执行。</p>
+<h2>4　对时抽查与证据边界</h2>
+<p>通过独立 USB 读取飞控最新的 <code>timesync_status</code>。41 条完整答复均为协议 2。以远端戳去重，再核验重复项的飞控戳、两个偏移、RTT 与协议完全一致，得到 <strong>38 个不同交换</strong>。未按结果筛选。均值与分位数仅描述这些离散读数，4 秒左右的查询周期会跳过多个交换，也可能漏掉紧邻重试。<strong>下表不属于 A1。</strong></p>
+<table>
+<thead>
+<tr>
+  <th>统计口径</th>
+  <th style="text-align:right">N</th>
+  <th style="text-align:right">均值 ms</th>
+  <th style="text-align:right">中位 ms</th>
+  <th style="text-align:right">P95 ms</th>
+  <th style="text-align:right">P99 ms</th>
+  <th style="text-align:right">最大 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>准备、停查与收尾的去重读数</td>
+  <td style="text-align:right">38</td>
+  <td style="text-align:right">3.478</td>
+  <td style="text-align:right">2.8775</td>
+  <td style="text-align:right">7.888</td>
+  <td style="text-align:right">8.594</td>
+  <td style="text-align:right">8.594</td>
+</tr>
+<tr>
+  <td>其中，主机回读落在 COM9 静置两次计数之间</td>
+  <td style="text-align:right">16</td>
+  <td style="text-align:right">3.606</td>
+  <td style="text-align:right">2.683</td>
+  <td style="text-align:right">8.594</td>
+  <td style="text-align:right">8.594</td>
+  <td style="text-align:right">8.594</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+  <th>统计口径</th>
+  <th style="text-align:right">≥6 ms</th>
+  <th style="text-align:right">≥8 ms</th>
+  <th style="text-align:right">≥10 ms</th>
+  <th style="text-align:right">最大值与 10 ms 之差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>全部去重读数</td>
+  <td style="text-align:right">7 / 38，18.42%</td>
+  <td style="text-align:right">1 / 38，2.63%</td>
+  <td style="text-align:right">0 / 38，0%</td>
+  <td style="text-align:right">1.406 ms</td>
+</tr>
+<tr>
+  <td>其中，静置内回读</td>
+  <td style="text-align:right">4 / 16，25.00%</td>
+  <td style="text-align:right">1 / 16，6.25%</td>
+  <td style="text-align:right">0 / 16，0%</td>
+  <td style="text-align:right">1.406 ms</td>
+</tr>
+</tbody>
+</table>
+<p>采用原始整数微秒，偶数中位取中间两值的平均，P95/P99 按最近秩。≥6 ms 的统计包含恰好 6 ms，窗口目标为 ≤6 ms。这批抽查的最大值距目标高 2.594 ms。0 / 38 仅说明抽查里未看见 10 ms 及以上值，不推出缺测时段为零，也不报告置信区间、显著性或长期稳定概率。</p>
+<p><span class="offline-ref">全部读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>中，观测减估计的最大绝对残差为 2.944 ms。相邻<strong>可见</strong>读数的估计偏移差最大为 3.165 ms，跨约 152.56 s 的空白。可见远端戳间距最小 1.003076 s、中位 4.020247 s、最大 152.564248 s。这里的间距由抽样安排主导，不能当成真实连续回复间隔、单步阶跃、失信或会话中断。没有配套 DDS 回调、双时钟和八路业务序列，完整 C2-J 失信次数、持续时间、概率及首次建信时长均不可计算。</p>
+<h3>七个慢读数</h3>
+<table>
+<thead>
+<tr>
+  <th>主机读回时刻</th>
+  <th style="text-align:right">RTT ms</th>
+  <th style="text-align:right">残差 ms</th>
+  <th style="text-align:right">距 10 ms 余量 ms</th>
+  <th>定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>13:05:19.262</td>
+  <td style="text-align:right">6.404</td>
+  <td style="text-align:right">−2.020</td>
+  <td style="text-align:right">3.596</td>
+  <td>在第一次文件上传之前</td>
+</tr>
+<tr>
+  <td>13:07:50.623</td>
+  <td style="text-align:right">7.218</td>
+  <td style="text-align:right">−0.023</td>
+  <td style="text-align:right">2.782</td>
+  <td>静置期间抽查</td>
+</tr>
+<tr>
+  <td>13:07:54.630</td>
+  <td style="text-align:right">8.594</td>
+  <td style="text-align:right">−2.944</td>
+  <td style="text-align:right">1.406</td>
+  <td>静置期间抽查，最大值</td>
+</tr>
+<tr>
+  <td>13:08:02.632</td>
+  <td style="text-align:right">6.581</td>
+  <td style="text-align:right">−1.433</td>
+  <td style="text-align:right">3.419</td>
+  <td>静置期间抽查</td>
+</tr>
+<tr>
+  <td>13:08:46.632</td>
+  <td style="text-align:right">7.888</td>
+  <td style="text-align:right">−1.550</td>
+  <td style="text-align:right">2.112</td>
+  <td>静置期间抽查</td>
+</tr>
+<tr>
+  <td>13:08:51.833</td>
+  <td style="text-align:right">7.076</td>
+  <td style="text-align:right">−1.384</td>
+  <td style="text-align:right">2.924</td>
+  <td>主机在静置结束后收到，见下文</td>
+</tr>
+<tr>
+  <td>13:09:40.720</td>
+  <td style="text-align:right">7.336</td>
+  <td style="text-align:right">−1.703</td>
+  <td style="text-align:right">2.664</td>
+  <td>前一轮已读到 5。该交换被读到两次，只计一次</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">逐条明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>保留源文件与行号。静置文件本身含首尾查询，共 18 条。计数读数之间收到 16 条。末条查询报告发布年龄 0.572759 s，按发问与答复的主机单调时间减去该年龄，飞控发布时刻估计在静置起点后 64.714–64.735 s，可能也在静置期。因此，按发布时刻近似定位是 17 条中 5 条慢，主表坚持用可直接审计的回读口径。<span class="offline-ref">边界复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>只假设短时两钟走速接近，没有用主机与板端不同日期的绝对时钟相减。</p>
+<p><strong>静置期仍能看到慢对时。</strong> 两端计数均为 3，期间记录到 8.594 ms。一次新增溢出不是高 RTT 出现的必要条件。由于没有精确的溢出时间和连续对时，反向关系同样未知。七条均为负残差，符号本身不能量出单向延迟。</p>
+<h3>有限的去程推断</h3>
+<p>沿用<span class="offline-ref">上轮整数反推<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>和 <span class="offline-ref">PX4 Timesync 实现<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。令 r 为 Agent 回复填戳，RTT 和观测偏移以 µs 计。负偏移时，回复处理时刻 t3 = r + observed_offset + floor(RTT / 2)，请求写戳 t0 = t3 − RTT。本次 38 条反推的 t3 均比飞控发布戳早 3–6 µs。</p>
+<p>在时钟连续且相对漂移不超过 500 ppm 的假设下，采用前后 2.1 s 内的其余交换约束两钟差，保留整数舍入余量。只有两条慢样本有邻近依据。<span class="offline-ref">灵敏度表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>中 6.404 ms 样本的填戳前段至少 2.781 ms，7.076 ms 样本至少 3.967 ms。后者超过一半，但把假设改为 1000 ppm 时下界降为 3.462 ms，已经不足一半。最大样本没有合格的邻近约束。填戳前段包括排队、串口传送、收端响应和 Agent 填戳前的处理，不能把下界单独归给发送队列。</p>
+<h2>5　负载、接收压力和干扰因素</h2>
+<h3>流量与时钟</h3>
+<p><span class="offline-ref">42 次飞控状态读回<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>的 Payload tx 为 52,153–52,684 B/s，算术均值 52,326.98 B/s。Payload rx 各次均为 0 B/s，但有实际的对时往返。相邻读数可能复用同一统计周期。飞控 logger 两次显示 Not logging，未取得覆盖缺口的本机连续记录。</p>
+<table>
+<thead>
+<tr>
+  <th>UART0 两次读数之间</th>
+  <th style="text-align:right">主机跨度 s</th>
+  <th style="text-align:right">RX 增量 B</th>
+  <th style="text-align:right">RX 速率 B/s</th>
+  <th style="text-align:right">标称去程占用</th>
+  <th style="text-align:right">TX 速率 B/s</th>
+  <th style="text-align:right">Δoe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>本轮首个自动计数至收尾</td>
+  <td style="text-align:right">464.179</td>
+  <td style="text-align:right">29,640,167</td>
+  <td style="text-align:right">63,855.0</td>
+  <td style="text-align:right">69.287%</td>
+  <td style="text-align:right">82.71</td>
+  <td style="text-align:right">+3</td>
+</tr>
+<tr>
+  <td>COM9 静置</td>
+  <td style="text-align:right">65.037</td>
+  <td style="text-align:right">4,148,578</td>
+  <td style="text-align:right">63,788.2</td>
+  <td style="text-align:right">69.215%</td>
+  <td style="text-align:right">83.00</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>4 → 5 对应区间</td>
+  <td style="text-align:right">5.488</td>
+  <td style="text-align:right">350,998</td>
+  <td style="text-align:right">63,956.6</td>
+  <td style="text-align:right">69.397%</td>
+  <td style="text-align:right">90.74</td>
+  <td style="text-align:right">+1</td>
+</tr>
+<tr>
+  <td>紧接的复读区间</td>
+  <td style="text-align:right">5.454</td>
+  <td style="text-align:right">348,389</td>
+  <td style="text-align:right">63,875.4</td>
+  <td style="text-align:right">69.309%</td>
+  <td style="text-align:right">76.27</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>末轮复查至收尾</td>
+  <td style="text-align:right">157.472</td>
+  <td style="text-align:right">10,105,493</td>
+  <td style="text-align:right">64,173.3</td>
+  <td style="text-align:right">69.632%</td>
+  <td style="text-align:right">82.87</td>
+  <td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">流量明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>使用驱动计数差除以两次主机记录的间隔，各行有重叠，不相加。RX 指飞控至板端，TX 为反向。按 8N1 单向 10 × B/s ÷ baud 估占用，两方向不相加。溢出时驱动计数不反映全部到线字节。短段还受查询延迟、取整和包相位影响。这里没有逐 FD 的 Agent 字节证据，不能把 UART0 的增量填成 Agent 实际读写量。</p>
+<p>最近一次 Agent 线程 I/O 直读来自<a href="../metrics/summary-36ae43ee6d.html">预检</a>，接收约 63,877 B/s，发送约 82.02 B/s。<strong>本轮没有新的同窗 Agent 读写量</strong>，未把两批数据相减来估丢包。<span class="offline-ref">MAVLink 其他链路<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>显示 USB CDC 的 rx loss 读数 10.0%–11.5%，另有 USB 和 UDP txerr。属于不同接口和统计口径，不并入 TELEM2 误码或 DDS 丢样。COM5 白名单请求均收到完整答复。</p>
+<p><span class="offline-ref">内核日志与 IRQ 原行<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>显示 UART0 的设备树 dma-names 缺失或为空，DMA 申请失败，驱动回退到中断模式。12 次 sysfs 读回 uartclk=14,745,584 Hz、rx_trig_bytes=8。预检时钟树 14,745,599 Hz。沿用<span class="offline-ref">时钟计算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，若板端 16 倍采样且分频为 1，则约 921,599 baud。PX4 根据匹配构建的 UART5 源钟和分频推算约 923,077 baud，偏离标称约 +0.1603%。这些是原速运行档位、时钟读值和条件计算，没有物理线速测量。启动日志中的 base_baud=1500000 不能证明 UART0 正以 1.5M 工作。</p>
+<h3>Agent 调度和中断</h3>
+<table>
+<thead>
+<tr>
+  <th>板端采样范围</th>
+  <th style="text-align:right">时长 s</th>
+  <th style="text-align:right">IRQ 36 增量</th>
+  <th style="text-align:right">IRQ/s</th>
+  <th style="text-align:right">三线程合计运行 ms</th>
+  <th style="text-align:right">合计运行队列等待 ms</th>
+  <th style="text-align:right">折合单核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>12 个样点首尾</td>
+  <td style="text-align:right">306.72</td>
+  <td style="text-align:right">550,002</td>
+  <td style="text-align:right">1,793.2</td>
+  <td style="text-align:right">21,245.006</td>
+  <td style="text-align:right">22.283</td>
+  <td style="text-align:right">6.93%</td>
+</tr>
+<tr>
+  <td>靠近 4 → 5 的两次采样</td>
+  <td style="text-align:right">5.49</td>
+  <td style="text-align:right">9,990</td>
+  <td style="text-align:right">1,819.7</td>
+  <td style="text-align:right">273.587</td>
+  <td style="text-align:right">0.342</td>
+  <td style="text-align:right">4.98%</td>
+</tr>
+<tr>
+  <td>紧接的两次采样</td>
+  <td style="text-align:right">5.46</td>
+  <td style="text-align:right">9,975</td>
+  <td style="text-align:right">1,826.9</td>
+  <td style="text-align:right">300.965</td>
+  <td style="text-align:right">0.364</td>
+  <td style="text-align:right">5.51%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">累计量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>和<span class="offline-ref">差分<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>来自 /proc/uptime、/proc/interrupts 及 TID 1062、1063、1064 的 schedstat。三线程首尾运行分别为 9,680.889、26.519、11,537.597 ms。IRQ 36 累积在 CPU0，thermal_zone0 为 36.076–37.000 ℃。调度采样与驱动读取前后相差几十毫秒，不能做微秒级对应。三线程之和不代表 Agent 全进程 CPU，跨阶段均值也不能排除短时抢占、关中断或 FIFO 排空不及。没有采到 IRQ 进入延迟或事件级调度轨迹。</p>
+<h3>COM9 是否干扰接收</h3>
+<p><span class="offline-ref">八个同类查询间隔<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>的命令序列相同。扣除回显和提示符后，六段返回正文总计均为 2555 B，只有一个间隔见 oe 增长。第三次增长前也有约 483 B 的摘要正文。正文长度仅表示归一化后的文本，不能代表实际连续写入长度或关中断时长。静置期无增长是一个对照线索，观察时长及工作负载不相等，不能按次数估算因果影响。</p>
+<p>有一个值得先查的机制。Rockchip 参考内核的 <span class="offline-ref">tty 控制台写入分支（外部参考 · github.com）</span>受 CONFIG_RK_CONSOLE_THREAD 影响。一条路径由专用线程处理，另一条可能在本地中断受限的临界区逐字节输出。结合<span class="offline-ref">发送 FIFO 等待实现（外部参考 · github.com）</span>，若运行内核恰好采用后一路径，且写入发生在服务 IRQ 36 的 CPU 上，长输出可能挤占 UART0 的接收处理时间。<strong>两项前提均未证实。</strong> 不能因为出现过调试提示符就断言 CPU0 被占用，也不能排除其他中断、系统负载、业务突发或链路问题。</p>
+<h3>调速的理论收益与接收风险</h3>
+<table>
+<thead>
+<tr>
+  <th>标称 baud</th>
+  <th style="text-align:right">保持历史流量时的去程占用</th>
+  <th style="text-align:right">七路 559 B 线时 ms</th>
+  <th style="text-align:right">连续 8 B 到达间隔 µs</th>
+  <th style="text-align:right">连续 32 B 到达间隔 µs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>921600</td>
+  <td style="text-align:right">69.22%</td>
+  <td style="text-align:right">6.066</td>
+  <td style="text-align:right">86.81</td>
+  <td style="text-align:right">347.22</td>
+</tr>
+<tr>
+  <td>1500000</td>
+  <td style="text-align:right">42.53%</td>
+  <td style="text-align:right">3.727</td>
+  <td style="text-align:right">53.33</td>
+  <td style="text-align:right">213.33</td>
+</tr>
+<tr>
+  <td>2000000</td>
+  <td style="text-align:right">31.90%</td>
+  <td style="text-align:right">2.795</td>
+  <td style="text-align:right">40.00</td>
+  <td style="text-align:right">160.00</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">模型复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>固定上轮 Agent 接收均值 63,791.28 B/s。七路同批示例为 486 B 净载荷、56 B 子消息头、6 B 对齐及 11 B 共同开销，未计额外转义和线间停顿。按 10 位/字节，1.5M 预计减少 26.69 个百分点的平均占用，将该批线时缩短约 2.339 ms。相同时间内，连续输入的瞬时字节量却增至约 1.63 倍。实际 FIFO 余量未知，32 B 只是假设量，不能把发送侧 xmit_fifo_size=64 或 rx_trig_bytes=8 当作实际接收深度和固定响应期限。上述节省量不能直接从 RTT 中扣除。</p>
+<h2>6　复算方法与未覆盖项目</h2>
+<p><strong>现场证据优先保真。</strong> <span class="offline-ref">复算程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>用原始读数复建统计，检查主机请求与答复、配置和摘要、驱动行、取样次序、线程计数，导出 20 张明细表及<a href="../metrics/summary-eff2d3bb86.html">统计汇总</a>。由于未开 A1，没有把合成、历史或准备期观察合并成一个窗口。</p>
+<p><strong>保护不变。</strong> <span class="offline-ref">C2-J 原判据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>与<span class="offline-ref">独立整数模型<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>均符合各自的<span class="offline-ref">历史摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，原阈值全部保留。协议 2，双戳有效、不未来、年龄 ≤250 ms、差 ≤20 ms。RTT 必须严格小于 10 ms，残差与估计阶跃绝对值各 ≤5 ms。双时钟不回退，增量偏差 ≤5 ms，本地接收间隔 100–2500 ms，两源戳各至少前进 100 ms。维持连续双样本建信、2.5 s 时限、时间段起点、高水位和清缓存要求。状态、分配器、其余六路年龄上限分别为 750、250、200 ms，不放宽每拍剩余寿命与其他检查。保持 <code>fault_flags &amp; 64</code> 与既有故障 34 分列。</p>
+<table>
+<thead>
+<tr>
+  <th>要求</th>
+  <th>本轮取得</th>
+  <th>仍然缺少</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>RTT、残差与失信</td>
+  <td>38 条唯一交换及有限的区间反推</td>
+  <td>全量连续交换、逐窗重试、估计阶跃、回调间隔、建信与失信时长和概率</td>
+</tr>
+<tr>
+  <td>八路必需输入</td>
+  <td>既有模式和消息定义核验</td>
+  <td>本轮每路实际频率、源时间年龄、最大间隔、重复、回退和丢样情况</td>
+</tr>
+<tr>
+  <td>里程计、位置三元组、诊断 IMU</td>
+  <td>3 路订阅的主机合成校验，定义与预检一致</td>
+  <td>实机桥接频率、与对时和八路业务的突发相位</td>
+</tr>
+<tr>
+  <td>负载与健康</td>
+  <td>飞控 Payload、驱动字节、3 线程调度、中断、服务和有限日志抽查</td>
+  <td>同窗 Agent 真实读写增量、进程 CPU、瞬时 IRQ 延迟、完整的重连和错误轨迹</td>
+</tr>
+<tr>
+  <td>≥6 ms 逐条相位</td>
+  <td>7 条慢读数的时间、RTT、残差和余量</td>
+  <td>每条之前 0.5、1、2 ms 的消息组成、字节及对应线时。全部为缺测，不能记成空突发</td>
+</tr>
+</tbody>
+</table>
+<h3>仅在主机验证的采集与离线代码</h3>
+<ul>
+<li><span class="offline-ref">记录器增量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>保留原 0–15 通道和 16–18 标记，额外将 vehicle_odometry、position_setpoint_triplet、sensor_combined 记为 19–21，存入独立 extra.bin。原始写戳、接收戳、序号、GID 与 CDR 来自同一次 take。<span class="offline-ref">13 项 PX4 消息定义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>核对通过，其中补充三路和嵌套类型用本次启动的预检摘要，未称收尾重新读取全部 13 项。</li>
+<li>WSL 隔离网络、IPC、共享内存，域 93 仅回环，未向设备域 95 发布。<span class="offline-ref">6 秒故障注入夹具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>逐字段匹配 3263 条消息，三路各 295 条。原流 2680 条记录含 300 拍及首末标记。<a href="../metrics/summary-4c87bd696b.html">候选与独立模型</a>比较不一致数为 0，在已知的断流、协议和时间戳异常下出现 5 次信任转换。初次主机回放因构建尚未结束出现<span class="offline-ref">找不到可执行文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>，最终版本重新构建，修正补充通道丢失计数索引，两次隔离回放的<span class="offline-ref">六个结果摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>一致。随后又从独立源码副本重建主机程序，<span class="offline-ref">再次回放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>仍与这六份结果逐字节相同。该测试不能证明板端采集开销、实时停止链或实机 C2-J 已通过。</li>
+<li><span class="offline-ref">相位脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>按板端 DDS 写戳检索半开区间 [r−Δ, r)，逐个列出写戳相位、消息、净载荷与对齐。带补充流时分别报八路和十一条业务流，保留快速对照。没有观测成员时不估线时。速度按实际组档位传入。写戳位于串口接收之后，不能直接推断物理帧边界或排队时长。</li>
+<li>独立核对了<span class="offline-ref">历史慢样本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>及快速对照。6 份既有 921600 录包共 181 个交换，3 个宽度共 543 组与旧表一致，其中 15 个慢交换。旧表含右端点，原数据无恰落在右端点的样本。另用合成输入验证补充流和半开区间边界。这些回归不构成新 A/B/A 结果，也不属于 K1 正式复测。</li>
+</ul>
+<h2>7　对七个问题的判断</h2>
+<table>
+<thead>
+<tr>
+  <th>问题</th>
+  <th>现阶段结论与决策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1. 1.5M 能否稳定运行</td>
+  <td><strong>未验证。</strong> 软件支持并不说明当前 UART0、接线和中断接收能力可达标。原速已经有重复溢出，不能把本次中止写成 1.5M 失败</td>
+</tr>
+<tr>
+  <td>2. 峰值、尾延迟和失信概率改善多少</td>
+  <td><strong>无法计算。</strong> A1、B1、A2 均未开窗，差值、比例、百分点和显著性不可估。现有 8.594 ms 只是准备期所见最高值</td>
+</tr>
+<tr>
+  <td>3. 发送排队是否为主要瓶颈</td>
+  <td><strong>仍是优先假设之一，证据不足以判定主因。</strong> 上轮五窗 151 个交换中 12 个慢样本有 11 个去程占主导，三线程运行时间占比上界最高 23.36%。填戳前的接收中断等待也属于去程。原速出现 oe，不能只归因于飞控排队</td>
+</tr>
+<tr>
+  <td>4. 有无新增错误或接收压力</td>
+  <td><strong>有原速接收溢出增长。</strong> 未见新打印的帧错误等字段，未见抽查内会话掉线或服务重启。不能量化实际丢包、丢样或瞬时 IRQ 压力，尚无提速后的观测</td>
+</tr>
+<tr>
+  <td>5. 是否值得上 2M</td>
+  <td><strong>当前不建议。</strong> 先排查原速接收风险，后续只有 1.5M 在双基线、输入质量与接收健康检查均满足而 RTT 仍偏高时，才有依据另评估 2M</td>
+</tr>
+<tr>
+  <td>6. 是否精简里程计和位置三元组</td>
+  <td><strong>本轮保持不变。</strong> 上轮保留诊断 IMU 后的 25.15% 是全部可审视余量，不能全部记到这两路。应先量两路真实频率及慢样本前相位，核对消费者，再单独评估。已知七路突发本身均需保留</td>
+</tr>
+<tr>
+  <td>7. 离 K1 正式复测还有什么差距</td>
+  <td><strong>仍未满足启动条件。</strong> 先排除或控制原速溢出并验证监护手段，再取得符合要求的双基线与提速短窗、八路无退化证据、完整回放和恢复证明。之后另行评审原 K1 的 30 秒准入与三个独立 180 秒稳态窗。故障 34 和健康输入验证仍需另案处理</td>
+</tr>
+</tbody>
+</table>
+<p><a href="m9_c2_k-c6de2c43a7.html">历史 K1</a>第 28 条为 10.304 ms，原候选离线失信约 0.999 s。<a href="m9_c2_k_link-ff75ba5ca2.html">历史链路诊断</a>中另有 10.087 ms 及约 1.011 s 失信。历史标签 a1、b1 等对应不同观测方式，全部为 921600。本次不重写旧结论，不按同名分组合并。<a href="m9_c2_k_plan-6d588a0a6e.html">既有 K 阶段计划</a>仍独立有效。</p>
+<h2>8　下一轮建议与可直接使用的提示词</h2>
+<h3>先做 921600 原速接收与观测干扰排查</h3>
+<p><strong>原理。</strong> 在 TELEM2 速率、接线、业务、飞控与板端服务不动的条件下，固定板端错误计数的读取方法与频率，只改变 COM9 是否周期性发回短摘要。若静置段也增长，优先排查 UART0 本身和共享系统负载。若仅回传段出现增长，调试口干扰的解释更值得核查，但单次出现仍不能定因。设备无法复现时只能说明该短时条件下未再见到增长。</p>
+<p><strong>变量设计。</strong> 下列为新建议，未在本轮实施。执行前另行确认现场与范围，不沿用旧的设备启动身份或 sudo 缓存。</p>
+<ol>
+<li>先离线完成计数异常立即停止、记录落盘、权限失败、控制台输入和中途退出测试。新工具必须在回读异常后直接停止，不能重设比较值后继续。优先使用已经可用的本地能力，避免经 COM9 传源码、编译或大量输出。若缺少安全可用的本地记录方法，先报告缺口。</li>
+<li>经独立维护口确认身份、物理隔离、飞控及 ESO 安全、串口唯一持有、会话、收敛、服务和保留的故障 34。先用只读方式核对运行内核可用配置、控制台线程路径、当前 IRQ 分布、UART0 时钟及错误起点。沿用同次启动的末值核对，若已增长，先停查。不可把本报告的 5 写回设备或跨启动套用。</li>
+<li>建议三个等长的 60 s 短段，顺序为静置、低量回传、再静置。板端各段都以相同节奏每秒获取一次驱动行，在板端记录单调时刻和完整计数，固定 Agent 线程 I/O、IRQ 36、调度和安全监护方式。每 5 秒都生成同样的短摘要，中间段才经 COM9 回传一行，建议每行不超过 64 B。两侧静置段只保留必要的异常告警。禁止模拟大块输出、刻意压测或反复诱发溢出。原速状态异常或监护不全时不开下一段。</li>
+<li>独立 COM5 心跳及状态监护全程保持一致。优先沿用已验证的本地 DDS 只读安全观察方式，避免把日志传输和窗口叠加。保持 C2-J 源码、故障 34 独立记录和所有判据。若不能连续验证所需安全状态，则保持停止，仅提交接口与证据缺口。结论按段报告原始起止值、第一次变化的时间范围、RX/TX 增量、CPU、IRQ 与观察开销，不把短段当作 A1。</li>
+</ol>
+<p><strong>预期收益与风险。</strong> 先判定低扰动监护是否可用，缩小原速溢出的排查范围，避免把观察器干扰带入提速对照。任何轮询和控制台回传都可能改变调度，短段也容易漏掉低频事件。只允许对已采数据离线复算，不以人为增加串口压力换取复现。三段无增量仍需评审更长原速静置和统一采集方案。</p>
+<p><strong>停止条件。</strong> 任何新 oe、fe、pe、brk、bo，读数缺失、倒退或身份改变，监护超时、独占丢失、会话或服务异常、时间失信、确认丢样、安全与输出异常、COM9 提示符改变，均在最早可检测时停止，保留现场。不可清零、补窗、自动重试、改速、启停服务或重启。下轮即使没有异常，也不自动进入 A1、B1、K1 或 K3。</p>
+<h3>下一轮提示词</h3>
+<blockquote>
+<p>继续 M9-C2-K。先读 <code>~/px4-hil-artifacts/m9-c2-k-baud-aba-20261225-1301/M9-C2-K-TELEM2-ABA-stop.md</code> 及内附预检、带宽报告，验证清单，复算中止证据与离线停止测试。本次只做 TELEM2 固定 921600 的接收溢出和 COM9 观测干扰排查。先重新确认无桨、动力和执行器物理断开、飞控上锁、非 Offboard、两口释放、ESO v1.18 Mode 0 与输出关闭。核对启动身份、配置摘要、UART0 中断和时钟、Agent 唯一持口、会话、完整时间保护及故障 34。上一启动最后已知 oe=5，不能清零或把后续好读数当作恢复。先验证任何新异常都会在下一动作前停止，检查调试口保留字符和异常回收。禁止照跑旧设备脚本、通过 COM9 大量上传输出、打开第二串口读者、发布控制、调整流控或 IRQ、改桥接或频率、改参数或服务、重启、刷写、使用逻辑分析仪或放宽 C2-J。如果需要新增板端文件、现场操作或认证，先说明设备、原因和顺序，等确认。监护完备且无新增异常后，按第 8 节用相同板端采样做静置、短摘要、再静置三个 60 秒原速段，只改变 COM9 短摘要回传。任何计数增长、监护或安全异常、失信、通信故障立即停并留证。输出中文报告、原始记录、配置对照、逐段复算与 SHA-256 归档。不得自行进入 A1/B1/A2、K1、K3 或闭环。</p>
+</blockquote>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 106　M9-C2 · WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz</li></ul></aside></body></html>

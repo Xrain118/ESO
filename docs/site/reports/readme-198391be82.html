@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-I 本机证据包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-I 本机证据包</h1>
+<p>直接打开 <a href="../hil/m9-c2-i-20261223-211300/M9-C2-I.html">图文报告</a> 或 <a href="../hil/m9-c2-i-20261223-211300/Agent.html">Agent 操作手册</a>。保留整包目录便于访问附属文件。包含设备标识、飞控参数和运行记录，仅供本地核验。</p>
+<p><strong>只读实验。旧数据防护未通过。</strong> 根目录中的设备采集、部署、重启和传输程序为当时的执行记录，依赖特定启动 ID、串口、用户、进程和文件。不要重放这些程序。</p>
+<h2>离线复核</h2>
+<p>从解包目录运行。核对摘要后使用 Python 3.10 及以上版本。最后一项汇总既有分析结果，原始记录的重算需另外使用下方命令。</p>
+<pre><code class="language-bash">sha256sum --quiet -c SHA256SUMS.txt
+python3 -B offline/check_replay.py
+python3 -B check_post.py
+python3 -B audit_i.py
+</code></pre>
+<p>重算手动与服务窗口，在新的临时目录中比较结果。压缩文件头可能带有不同时间，比较解压后的 CSV 内容。</p>
+<pre><code class="language-bash">set -eo pipefail
+T=$(mktemp -d)
+python3 -B check_windows.py --out "$T/manual" boot s1 l1 s2 l2 s3 s4 l3
+python3 -B check_windows.py --out "$T/service" recover stoptest
+python3 -B tools/m9/c2i_writers.py --out "$T/manual/writers" boot s1 l1 s2 l2 s3 s4 l3
+python3 -B tools/m9/c2i_writers.py --out "$T/service/writers" recover stoptest post
+for d in manual service; do
+  diff -qr --exclude '*.gz' "$d" "$T/$d"
+  cmp &lt;(gzip -dc "$d/writers/writer_frames.csv.gz") &lt;(gzip -dc "$T/$d/writers/writer_frames.csv.gz")
+done
+</code></pre>
+<p>历史 C2-H 的全部记录保存在独立归档内。原始历史文件可用时，以 <code>python3 -B tools/m9/c2i_history.py "$H" "$T/history.json"</code> 复算并与 <code>offline/history.json</code> 比较。历史完整性清单和含传输 ID 记录的原日志也保留在 <code>origin/</code>。</p>
+<h2>隔离回放说明</h2>
+<p>本轮使用本机研发仓库、独立 v1.18 的 px4_msgs 和 ROS 2 Humble，另建 Release 工作区，关闭 BUILD_TESTING。使用<strong>仓库</strong>中的 <code>tools/m9/run_c2i_offline.sh</code>，三个参数依次为独立构建的 install 目录、<code>offline/history.json</code> 绝对路径、未使用过的输出目录。必须保留程序的独立网络、IPC、共享内存和域检查，不可在实机域裸跑注入程序。只读日志检查无需重新运行 ROS。</p>
+<p><code>replay1</code> 保留首轮，<code>replay2</code> 在注入前因预期订阅数不一致终止，<code>replay3</code> 加入第二探针，<code>replay4</code> 使用归档脚本复测。早期摘要的 first_expired_ms 表示首次观察到分配器故障，最终字段改为 first_allocator_fault_ms。离线回放程序可正常执行并报告 FAIL，验收看 stale_protection 和实际回显。</p>
+<p><code>origin/manual_before_service_note.json</code> 保留增补服务计时说明之前的手动组摘要。两版数值完全相同。归档不包含临时编译的主机探针、缓存或调试预分析目录。</p>
+</body></html>

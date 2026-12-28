@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K · TELEM2 离线盘点复算包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K · TELEM2 离线盘点复算包</h1>
+<p>2026-12-25 北京时间。先读<a href="../hil/m9-c2-k-1500-quiet-20261225-1402/preflight-package/before/bandwidth/M9-C2-K-TELEM2.html">完整 HTML</a>或 <a href="m9-c2-k-telem2-92245c4acf.html">Markdown</a>。保留解压后的目录结构即可在本地打开。报告在 HTML 内嵌样式，不加载网络资源。外部文档只作参考。</p>
+<p><strong>结论适用范围。</strong> 本包只支持带宽估算和下一轮实验设计。没有更改飞控、鲁班猫、物理接线或 C2-J，没有提速实测、波形数据、K1 复测、K3 或闭环结论。结果不作为放行凭据。<code>inputs</code> 含本机进程、设备标识、调试状态记录和源代码，适合项目内部留存。配置与服务副本只作为证据，勿安装或执行。</p>
+<h2>从问题找到数据</h2>
+<table>
+<thead>
+<tr>
+  <th>想核对什么</th>
+  <th>文件与口径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>当前读数</td>
+  <td><span class="offline-ref">飞控状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>与<span class="offline-ref">鲁班猫状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。北京时区。只读控制台输出，与归档诊断窗分开</td>
+</tr>
+<tr>
+  <td>固件与消息定义</td>
+  <td><span class="offline-ref">固件指纹<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">构建检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">实际 YAML<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">生成表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span> 和 <code>inputs/compiled/uORB</code> 内 66 对类型与 CDR 头文件</td>
+</tr>
+<tr>
+  <td>ESO 范围</td>
+  <td><span class="offline-ref">板端只读配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">上次运行图<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">同次启动的旧状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">C2-J 源时间检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>和<span class="offline-ref">订阅编译条件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。实际板端为 C2-I，C2-J 仅作为本轮离线判据</td>
+</tr>
+<tr>
+  <td>全量桥接</td>
+  <td><span class="offline-ref">36 路去程<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>和<span class="offline-ref">38 个反向入口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。单独的请求应答服务不计入 74 路</td>
+</tr>
+<tr>
+  <td>容量与残差</td>
+  <td><span class="offline-ref">汇总<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">逐窗结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">飞控读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">写戳计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">独立 IMU 样本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">B 窗读写计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span></td>
+</tr>
+<tr>
+  <td>第 28 条</td>
+  <td><span class="offline-ref">分项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">全部 181 次交换及 0.5、1、2 ms 分组<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">相邻原始记录与目标 CDR<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">发布时刻<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">条件下界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。关联按 DDS 写戳排序，原回调序号可能不单调</td>
+</tr>
+<tr>
+  <td>诊断 IMU 同时到达</td>
+  <td><span class="offline-ref">C2-F 汇总<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>及 <span class="offline-ref">0.5 ms 组<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。独立窗口，不倒填 K1</td>
+</tr>
+<tr>
+  <td>三条路线</td>
+  <td><span class="offline-ref">8 种话题方案 × 4 档速率<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">UART 时钟<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">Agent 固定单元<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">接线历史<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">ELF 数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>与<span class="offline-ref">速率表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span></td>
+</tr>
+<tr>
+  <td>实际组帧测试</td>
+  <td><span class="offline-ref">70 项用例<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">内存客户端输出<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>、<span class="offline-ref">主机 termios 映射<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>及<span class="offline-ref">核验记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>。测试用写端 ID 和会话元数据不能还原物理帧</td>
+</tr>
+<tr>
+  <td>原始证据定位</td>
+  <td><span class="offline-ref">39 项旧输入摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>按既有归档父目录解释。<span class="offline-ref">七份原清单指纹<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>按 <code>source/extract.py</code> 中 <code>SOURCES</code> 的顺序逐项匹配。当前包清单为根目录 <code>SHA256SUMS.txt</code></td>
+</tr>
+</tbody>
+</table>
+<h2>字段约定</h2>
+<ul>
+<li><code>hz</code> 与 <code>avg_ms_if_active</code> 是估计平均频率及间隔。<code>ms</code> 和 <code>cap</code> 是固件编译间隔及其上限。<code>src_hz</code> 是一次取整的 uORB 源快照。<code>L:writer</code> 表示五个旧窗实收，<code>F:other-window</code> 表示另一批 IMU，<code>snapshot+cap</code> 为源速率及上限推算。<code>snapshot_zero</code> 仅代表快照内未更新。</li>
+<li><code>pct_of_tx</code> 以飞控报告的 52,267.17 B/s 为分母，<code>pct_line_payload</code> 只计载荷，<code>allocated_wire_pct_est</code> 按消息数分摊开销并计各自填充。三者都以百分数表示。逐路求和保留约 53.89 B/s 的模型残差。<code>payload_saved_Bps</code> 以原实测均值减候选模型值，和直接把某几路相加相差同一残差。</li>
+<li><code>single_unescaped_B</code> 含独立帧公共字节，<code>submessage_ms</code> 仅计增加一条带来的时间，不重复分摊公共帧头。<code>known_*_episodes</code> 和 <code>hits_slow_*</code> 在 181 次交换、其中 15 次 RTT ≥6 ms 内按通道去重。<code>gate28_*</code>、<code>a1_5_*</code> 等字段留空代表该口径无逐条记录。<code>observed_bursts.csv</code> 的 <code>example_group_ms_*</code> 仅假设观察到的八路子集在同一帧。0 表示该窗没观测到这八路，不能据此判定串口空闲。</li>
+<li><code>current</code> 是原样，<code>drop_odom</code> 只去里程计，<code>cap_pair</code> 限里程计 20 Hz 和位置三元组 1 Hz，<code>trim_pair</code> 只去这两路，<code>light</code> 再对 <code>cap_pair</code> 的 IMU 限至 100 Hz。<code>diag_full</code>、<code>diag_100</code>、<code>core</code> 分别保留 8+1 和完整 IMU、8+1 和 100 Hz IMU、仅 8+1，忽略静默话题。未建议降低八路输入或对时质量。</li>
+<li><code>seven</code> 固定为七路业务。<code>plus_odom</code> 或 <code>plus_three</code> 只添加方案中保留的里程计，或再加位置三元组与诊断 IMU。<code>all_before</code> 假设所有保留的活跃业务各一条，排除对时状态。<code>all_active</code> 连同对时状态仅作附加容量测试。<code>plus_q_a</code> 额外串行加 23+39 B。所有数字均为标称无停顿、无额外转义线时。没有把这些数字当作 RTT。</li>
+<li><code>elf-uart.txt</code> 前四项依次是 UART5 源时钟、对齐后 TX 环、RX 环和 RX DMA 暂存字节，最后一项数值为发送槽数。<code>board_target_hz</code> 是 16 倍目标。<code>board_readback_hz</code> 只记录当前真实值，高速档留空。</li>
+</ul>
+<h2>本机离线复算</h2>
+<p>在解压后的本目录使用 WSL/Linux、Python 3.10+ 和 PyYAML。生成报告另需 Mistune 3、Beautiful Soup 4。组帧测试使用 Bash、GCC、G++、binutils，测试只使用包内匹配客户端、CDR 及 Agent 头文件和内存回调，不打开设备。各次输出写入新临时目录。</p>
+<pre><code class="language-bash">set -euo pipefail
+sha256sum --quiet -c SHA256SUMS.txt
+work="$(mktemp -d)"
+python3 -B source/compare.py "$work/review"
+diff -ru analysis/review "$work/review"
+python3 -B source/verify.py
+bash source/test_frames.sh analysis/review/vectors.txt "$work/frames"
+diff checks/actual.csv "$work/frames/actual.csv"
+diff checks/termios.log "$work/frames/termios.log"
+python3 -B source/render.py "$work/report"
+diff M9-C2-K-TELEM2.md "$work/report/M9-C2-K-TELEM2.md"
+</code></pre>
+<p>进一步从原始记录核对时，需另有原主机上的七个完整旧归档和匹配的 PX4 构建。按既有目录原样只读使用，脚本不重新构建 PX4 或上传任何内容。</p>
+<pre><code class="language-bash">h="$HOME/px4-hil-artifacts"
+python3 -B source/extract.py "$h" "$work/history"
+diff -ru inputs/history "$work/history"
+python3 -B source/coincidence.py "$h" "$work/overlap"
+diff -ru inputs/c2f-overlap "$work/overlap"
+python3 -B source/verify.py "$h/m9-c1-dds-build-20261216/px4"
+</code></pre>
+<p><code>checks/initial-status.txt</code> 与 <code>checks/current-status.txt</code> 是实验仓库本轮前后状态的对照，原有本地改动保持原样。软件与源文件保留各自授权和版权说明。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 103　M9-C2 · WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz</li></ul></aside></body></html>

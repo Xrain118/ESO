@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>recovery-1.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>recovery-1.json</h1><p>results</p><pre>{
+  "id": [
+    "cat",
+    "lubancat",
+    "/dev/ttyFIQ0",
+    "8e7f2f64-c073-4138-ab41-a4cf47d9b85e",
+    "76.20 558.07",
+    "2026-12-23T19:26:14,124796847+08:00",
+    "6.1.84 aarch64"
+  ],
+  "agent": 1041,
+  "eso": 1352,
+  "inv": "d246df6c294f40f38d04f18b38b8bc90",
+  "unit": "enabled\nenabled\nMainPID=1212\nNRestarts=0\nWorkingDirectory=~/ESO-onboard-v118\nActiveState=active\nDropInPaths=/etc/systemd/system/eso-onboard.service.d/v118.conf",
+  "hashes": {
+    "/etc/systemd/system/eso-xrce-agent.service": "bfeef8c3ac4658e40f531c4628238d9f087143b3b97976057eafb4bb2f46f467",
+    "/etc/systemd/system/eso-onboard.service": "bbf4993d6a803db645e5d8746d6d2f31fb7b532c26302a0767fa39fa8c96c7c2",
+    "/etc/systemd/system/eso-onboard.service.d/v118.conf": "44fb0e9f53aebeb0d470c9e9fff71ed91bb071a3ff8e191ff32685f3420cefea",
+    "/proc/1041/exe": "505efb0c50dc42373405fd62fde387fd96d9de0c12b7db2ebf576f63db9ff9d2",
+    "/proc/1352/exe": "972ccf2978726c9d482cc40e7f34e0cbda27afc041defd306197df4d18483b7b",
+    "~/ESO-onboard-v118/install/eso_bringup/share/eso_bringup/config/px4_v118_readonly.yaml": "2d381ccc2d8e4c16806836497b0fb7e678280d972c6b92d2dd7ba523ca40e4d1",
+    "/boot/firmware/vmlinuz": "f212c3c71bebc0d9c89e6951e5364d3a12bde8fe5deb06762ae0e968ec47a204",
+    "/boot/firmware/initrd.img": "c31f1fe49fa6fa4af8fc06dbf84abb907692b983684ca332938cc8a8879ae9d2",
+    "/boot/firmware/boot.cmd": "bcc776f6ef1c85927e91a85ff107bbdf1414f5ed6655e8aca56f33edcca918b6",
+    "/sys/kernel/notes": "7da2c4f9498a1df7ba090f7f21af74406e405c751e4d4c0113eff9fbe0f3871f",
+    "/boot/config-6.1.84": "4fe916c5c6ab399e2207fbc3002562ad03c9291a91a0407c633bf77191ac49d2"
+  },
+  "dt": "okay\n 00 00 00 9c 00 00 00 06 00 00 00 9c 00 00 00 07\nno-dma-names\n/sys/firmware/devicetree/base/serial@fd890000\n4\n64",
+  "files": {
+    "rk3588s-lubancat-4-v1.dtb": 265950,
+    "overlay/rk3588s-lubancat-dp0-in-vp1-overlay.dtbo": 805,
+    "overlay/rk3588s-lubancat-4-hdmi0-overlay.dtbo": 1585,
+    "overlay/rk3588-lubancat-uart0-m2-overlay.dtbo": 345
+  },
+  "media": "1677 boot.scr\n1605 boot.cmd\n4442 ubuntuEnv.txt\n41165312 vmlinuz\n19371678 initrd.img\n/dev/mmcblk0p1 vfat\n/dev/mmcblk0p2 ext4\nMMC\nmmcblk0     179:0                    58.7G \n├─mmcblk0p1 179:1   primary   vfat    512M /boot/firmware\n└─mmcblk0p2 179:2   primary   ext4   58.1G /\nrootfstype=ext4 rootwait rw console=ttyFIQ0 console=tty1 console=ttyFIQ0 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=0 quiet splash plymouth.ignore-serial-consoles root=LABEL=writable earlycon=uart8250,mmio32,0xfeb50000 irqchip.gicv3_pseudo_nmi=0 rcupdate.rcu_expedited=1 rcu_nocbs=all",
+  "owner": "USER        PID ACCESS COMMAND\n/dev/ttyS0:          cat        1041 F.... MicroXRCEAgent",
+  "serial": "0: uart:16550A mmio:0xFD890000 irq:36 tx:31400 rx:4110519 RTS|DTR",
+  "ros": {
+    "params": {
+      "mode": 0,
+      "enable_control_output": false,
+      "use_sim_time": false,
+      "allow_placeholder_in_sitl": false,
+      "state_timeout_ms": 200,
+      "allocator_timeout_ms": 250
+    },
+    "vehicle": [
+      1,
+      4,
+      4,
+      0,
+      false,
+      false,
+      false
+    ],
+    "flags": [
+      0,
+      0,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "fault": 34,
+    "mask": 206,
+    "valid": false,
+    "visible_in": 38,
+    "writers": [],
+    "control_nodes": 1
+  },
+  "journal": "-2 1cf0d47b9f154d0e8c25e688f74ef521 Wed 2026-12-23 08:35:56 CST—Wed 2026-12-23 13:51:25 CST\n -1 5839c44b50274f66b9f60a044df91251 Wed 2026-12-23 13:52:04 CST—Wed 2026-12-23 19:01:19 CST\n  0 8eab63a317b9411eadca5babf9380b15 Wed 2026-12-23 19:01:19 CST—Wed 2026-12-23 20:14:28 CST\n[20659.751708] lubancat systemd[1]: Stopping ESO PX4 v1.18 C1 Read-Only (Mode 0, domain 95)...\n[20659.754582] lubancat systemd[1]: Stopping ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 921600, domain 95)...\n[20659.794641] lubancat systemd[1]: eso-xrce-agent.service: Deactivated successfully.\n[20659.795159] lubancat systemd[1]: Stopped ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 921600, domain 95).\n[20659.800726] lubancat systemd[1]: eso-onboard.service: Deactivated successfully.\n[20659.801242] lubancat systemd[1]: Stopped ESO PX4 v1.18 C1 Read-Only (Mode 0, domain 95).\n[20660.788466] lubancat systemd[1]: systemd-reboot.service: Deactivated successfully.\n[20660.788523] lubancat systemd[1]: Finished System Reboot.\n[    4.728805] lubancat systemd[1]: Starting ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 921600, domain 95)...\n[    5.180500] lubancat systemd[1]: Started ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 921600, domain 95).\n[   14.702880] lubancat systemd[1]: Started ESO PX4 v1.18 C1 Read-Only (Mode 0, domain 95).\n[   17.812193] lubancat bash[1212]: [INFO] [pregme_control_node-1]: process started with pid [1352]",
+  "kernel": "[  254.946779] lubancat kernel: Linux version 6.1.84 (root@lubancat) (aarch64-linux-gnu-gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, GNU ld (GNU Binutils for Ubuntu) 2.38) #1 SMP Fri Jul  3 10:19:32 CST 2026\n[  254.957099] lubancat kernel: Machine model: Embedfire LubanCat-4 V1\n[  255.134259] lubancat kernel: Kernel command line: rootfstype=ext4 rootwait rw console=ttyFIQ0 console=tty1 console=ttyFIQ0 cgroup_enable=cpuset cgroup_memory=1 cgroup_enable=memory swapaccount=1 systemd.unified_cgroup_hierarchy=0 quiet splash plymouth.ignore-serial-consoles root=LABEL=writable earlycon=uart8250,mmio32,0xfeb50000 irqchip.gicv3_pseudo_nmi=0 rcupdate.rcu_expedited=1 rcu_nocbs=all\n[  255.134868] lubancat kernel: Unknown kernel command line parameters \"splash cgroup_enable=memory cgroup_memory=1 rcu_nocbs=all\", will be passed to user space.\n[  256.073699] lubancat kernel: dma-pl330 fea10000.dma-controller: Loaded driver for PL330 DMAC-241330\n[  256.074636] lubancat kernel: dma-pl330 fea30000.dma-controller: Loaded driver for PL330 DMAC-241330\n[  256.075566] lubancat kernel: dma-pl330 fed10000.dma-controller: Loaded driver for PL330 DMAC-241330\n[  256.078209] lubancat kernel: fd890000.serial: ttyS0 at MMIO 0xfd890000 (irq = 36, base_baud = 1500000) is a 16550A\n[  256.915195] lubancat kernel: mmcblk0: mmc0:0001 11S000 58.7 GiB \n[  256.919362] lubancat kernel:  mmcblk0: p1 p2\n[  260.486415] lubancat kernel: of_dma_request_slave_channel: dma-names property of node '/serial@fd890000' missing or empty\n[  260.486467] lubancat kernel: dw-apb-uart fd890000.serial: failed to request DMA, use interrupt mode\n                         pclk_uart0       1        1        0    99000000          0     0  50000        \n          clk_uart0_src               1        1        0   750000000          0     0  50000         Y\n             clk_uart0_frac           1        1        0    14745599          0     0  50000         Y\n                clk_uart0             1        1        0    14745599          0     0  50000         Y\n                   sclk_uart0         1        1        0    14745599          0     0  50000         Y",
+  "memory": "270464 /sys/firmware/fdt\n467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1  /sys/firmware/fdt\n/proc/device-tree/chosen/linux,initrd-start\n 00 00 00 00 0a 20 00 00\n/proc/device-tree/chosen/linux,initrd-end\n 00 00 00 00 0b 47 96 9e\n00200000-efffffff : System RAM\n  00410000-0221ffff : Kernel code\n  02790000-02bfffff : Kernel data\n100000000-1ffffffff : System RAM\n2f0000000-2ffffffff : System RAM",
+  "end": {
+    "owner": "USER        PID ACCESS COMMAND\n/dev/ttyS0:          cat        1041 F.... MicroXRCEAgent",
+    "serial": "0: uart:16550A mmio:0xFD890000 irq:36 tx:31942 rx:4519828 oe:1 RTS|DTR"
+  }
+}</pre></body></html>

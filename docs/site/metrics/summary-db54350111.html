@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>results</p><pre>{
+  "scope": "stage 1 only, no A/B/A, no admission",
+  "board_boot_id": "5839c44b-5027-4f66-b9f6-0a044df91251",
+  "fc": {
+    "heartbeats": 35,
+    "max_segment_gap_ms": 1013.1471,
+    "commander": 28,
+    "xrce": 28,
+    "actuator": 28,
+    "first_and_last_px4_stamp_us": [
+      6681307693,
+      7014357490
+    ],
+    "changed": {},
+    "payload_tx_Bps": {
+      "n": 28,
+      "mean": 52248.892857142855,
+      "median": 52245.0,
+      "P95": 52509,
+      "P99": 52509,
+      "maximum": 52509,
+      "minimum": 51760
+    },
+    "payload_rx_Bps": 0,
+    "groups": 21,
+    "tasks": 41,
+    "TELEM2_owner": [
+      "1174"
+    ],
+    "tx_sources": 36,
+    "key_parameters": 38
+  },
+  "board": {
+    "system_owner_checks": 11,
+    "driver_reads": 7,
+    "oe_initial": 1,
+    "oe_delta": 0,
+    "driver_elapsed_host_s_range": [
+      276.27,
+      276.328
+    ],
+    "driver_rx_delta": 17643736,
+    "driver_tx_delta": 22854,
+    "clk_hz": 14745584,
+    "interval_s": 28.347795077,
+    "cpu_single_pct": 7.725468573662922,
+    "irq36_delta": 52458,
+    "irq_per_s": 1850.5082586270917,
+    "1062": {
+      "run_ms": 765.532489,
+      "runq_ms": 0.569911,
+      "slices": 52304
+    },
+    "1063": {
+      "run_ms": 1.369668,
+      "runq_ms": 0.0,
+      "slices": 56
+    },
+    "1064": {
+      "run_ms": 1198.965374,
+      "runq_ms": 1.234626,
+      "slices": 10983
+    },
+    "F2A_process_minus_thread_delta": 38,
+    "F2A": {
+      "bytes": 1810772,
+      "s": 28.3477993065,
+      "Bps": 63876.98672555508,
+      "nominal_pct": 69.3109664990832,
+      "min_Bps": 63876.87696935044,
+      "max_Bps": 63877.0964821369
+    },
+    "A2F_process_minus_thread_delta": 0,
+    "A2F": {
+      "bytes": 2325,
+      "s": 28.347802661,
+      "Bps": 82.01693894245498,
+      "nominal_pct": 0.08899407437332356,
+      "min_Bps": 82.01682882017934,
+      "max_Bps": 82.01704906502636
+    }
+  },
+  "ros": {
+    "observation_s": 9.002056905,
+    "business": 4497,
+    "ESO_fault_34": 450,
+    "graph": 36,
+    "events": 0,
+    "commands": 0
+  },
+  "sync": {
+    "rtt_us": {
+      "n": 9,
+      "mean": 2814.1111111111113,
+      "median": 2634,
+      "P95": 4754,
+      "P99": 4754,
+      "maximum": 4754,
+      "minimum": 1216
+    },
+    "ge_ms": {
+      "6": 0,
+      "8": 0,
+      "10": 0
+    },
+    "abs_residual_max_us": 1167,
+    "abs_step_max_us": 24,
+    "remote_gap_us": {
+      "n": 8,
+      "mean": 1004101.375,
+      "median": 1003719.5,
+      "P95": 1006617,
+      "P99": 1006617,
+      "maximum": 1006617,
+      "minimum": 1001790
+    },
+    "callback_gap_us": {
+      "n": 8,
+      "mean": 1003397.875,
+      "median": 1002810.0,
+      "P95": 1006572,
+      "P99": 1006572,
+      "maximum": 1006572,
+      "minimum": 1000866
+    },
+    "sync_only": {
+      "first": 1,
+      "trusted": 8
+    }
+  }
+}</pre></body></html>

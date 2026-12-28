@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 台架验收记录</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 台架验收记录</h1>
+<p>2026-12-27 · CUAV V6X 7001 · 鲁班猫 4 · 仅离机只读</p>
+<p><strong>未封板，已恢复原配置。</strong> 首 500 次快同步和切至 1 Hz 的验收未通过。M9-C2 / M0 继续开放。独立静默窗和断连恢复结果见下。全程无解锁、Offboard、HIL 或控制输出授权，现场确认无桨、动力及执行器断开、独立供电。保留 CBRK_IO_SAFETY=22027 和桌面故障 34。</p>
+<p>依据上一轮 ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip，外部 SHA-256 为 <code>be7ff010b5d3d1cb177d2023d39f456b9eec11b76e76691309e1f2eca0852e7b</code>。409 项摘要与 1,803 帧历史数据复算通过。两份固件摘要见 <span class="offline-ref">firmware.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span>。</p>
+<h2>启动异常</h2>
+<ul>
+<li>实机引导器核对 AFD16A59，刷入 13D198E5。保存后及飞控软重启后均只有 SER_TEL2_BAUD 从 921600 变为 1500000。用本次初始化回显、进程和建链证据核验，旧环形日志不参与改速判决。</li>
+<li>鲁班猫软重启后按原三插件顺序追加单属性插件。运行树和 FDT 包含 tx、rx，dma0chan6/7 均绑定 fd890000.serial。1.5M Agent 唯一持口，无运行时覆盖。开机约 4.79 秒启动 Agent，21.28 秒启动 C2-J 节点，均早于人工登录。</li>
+<li><strong>鲁班猫重启</strong>时监听得到 507 条协议 2 记录。监听序号 272、500、501 的 RTT 分别为 11.480、12.061、15.835 ms，残差为 −4.452、−5.620、−6.556 ms。三帧均被飞控的 RTT 条件排除，估计步进均为 0。随后约 1 Hz。切换附近出现了观测残差负峰，估计值没有同步下跳。序号 500 前有 220.728 ms 间隔，之前 499 条仅有 498 条满足 RTT 条件，不能证明完整覆盖 500 个合格样本。</li>
+<li><strong>飞控软重启</strong>时，USB 恢复监听已在首样本之后，只取到 362 条快同步输出。第 362 条远端戳 1798044985960844 与重连后板端首条 DDS 对时完全相同。该条抵达时已旧 2991.754 ms。随后 RTT 为 19.869、10.351 ms，前者残差 −9.587 ms。下一对合格记录后恢复信任。上述异常集中在建信前，证据无法区分串口排队、调度或建链内部耗时。监听序号不等于滤波器计数，未补造丢帧。</li>
+<li>方案 A 先在飞控本地快同步，收敛后创建 DDS 端点。C2-J 的 100 ms 进展、双样本、2.5 s 连续性及时间段隔离保持原判据。断连实验的预期超时和跨启动偏移不并入持续稳态。</li>
+</ul>
+<h2>K1 独立静默窗</h2>
+<p>每窗均为板端落盘。COM9 在正式窗内双向静默。COM5 持续监护。峰值单位均为 ms。错误增量依次为 oe、fe、pe、brk、bo。</p>
+<table>
+<thead>
+<tr>
+  <th>窗</th>
+  <th style="text-align:right">对时帧</th>
+  <th style="text-align:right">RTT</th>
+  <th style="text-align:right">绝对残差</th>
+  <th style="text-align:right">绝对步进</th>
+  <th style="text-align:right">ESO 帧</th>
+  <th>五项增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>q0</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">3.493</td>
+  <td style="text-align:right">1.178</td>
+  <td style="text-align:right">0.149</td>
+  <td style="text-align:right">1503</td>
+  <td>0/0/0/0/0</td>
+</tr>
+<tr>
+  <td>S1</td>
+  <td style="text-align:right">179</td>
+  <td style="text-align:right">5.337</td>
+  <td style="text-align:right">1.865</td>
+  <td style="text-align:right">0.126</td>
+  <td style="text-align:right">9004</td>
+  <td>0/0/0/0/0</td>
+</tr>
+<tr>
+  <td>S2</td>
+  <td style="text-align:right">180</td>
+  <td style="text-align:right">6.235</td>
+  <td style="text-align:right">1.987</td>
+  <td style="text-align:right">0.111</td>
+  <td style="text-align:right">8997</td>
+  <td>0/0/0/0/0</td>
+</tr>
+<tr>
+  <td>S3</td>
+  <td style="text-align:right">179</td>
+  <td style="text-align:right">6.272</td>
+  <td style="text-align:right">2.472</td>
+  <td style="text-align:right">0.104</td>
+  <td style="text-align:right">8995</td>
+  <td>0/0/0/0/0</td>
+</tr>
+</tbody>
+</table>
+<p>四窗合计 28,499 帧 ESO 状态，均为 Mode 0、输出关闭、故障 34。未观察到失信、拒绝或 /fmu/in/ 写端。下表合并 570 秒内独立读端的 286,050 次业务回调，单位 ms。逐窗分布见 <span class="offline-ref">source_age.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span>。</p>
+<table>
+<thead>
+<tr>
+  <th>话题</th>
+  <th style="text-align:right">回调</th>
+  <th style="text-align:right">P50</th>
+  <th style="text-align:right">P95</th>
+  <th style="text-align:right">P99</th>
+  <th style="text-align:right">最大</th>
+  <th style="text-align:right">上限</th>
+  <th style="text-align:right">超龄 / 未来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>vehicle_local_position_v1</td>
+  <td style="text-align:right">28499</td>
+  <td style="text-align:right">10.293</td>
+  <td style="text-align:right">15.911</td>
+  <td style="text-align:right">18.614</td>
+  <td style="text-align:right">104.934</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_attitude</td>
+  <td style="text-align:right">28499</td>
+  <td style="text-align:right">7.566</td>
+  <td style="text-align:right">12.330</td>
+  <td style="text-align:right">15.005</td>
+  <td style="text-align:right">102.087</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_angular_velocity</td>
+  <td style="text-align:right">56978</td>
+  <td style="text-align:right">3.361</td>
+  <td style="text-align:right">5.513</td>
+  <td style="text-align:right">8.509</td>
+  <td style="text-align:right">50.743</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_status_v4</td>
+  <td style="text-align:right">1121</td>
+  <td style="text-align:right">3.453</td>
+  <td style="text-align:right">8.112</td>
+  <td style="text-align:right">10.899</td>
+  <td style="text-align:right">18.000</td>
+  <td style="text-align:right">750.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>control_allocator_status</td>
+  <td style="text-align:right">28499</td>
+  <td style="text-align:right">8.023</td>
+  <td style="text-align:right">12.661</td>
+  <td style="text-align:right">15.468</td>
+  <td style="text-align:right">116.703</td>
+  <td style="text-align:right">250.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_local_position_setpoint</td>
+  <td style="text-align:right">28498</td>
+  <td style="text-align:right">9.172</td>
+  <td style="text-align:right">14.956</td>
+  <td style="text-align:right">18.151</td>
+  <td style="text-align:right">105.991</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_thrust_setpoint</td>
+  <td style="text-align:right">56978</td>
+  <td style="text-align:right">3.540</td>
+  <td style="text-align:right">6.177</td>
+  <td style="text-align:right">11.126</td>
+  <td style="text-align:right">50.974</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_torque_setpoint</td>
+  <td style="text-align:right">56978</td>
+  <td style="text-align:right">3.764</td>
+  <td style="text-align:right">6.453</td>
+  <td style="text-align:right">11.635</td>
+  <td style="text-align:right">51.044</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<h2>恢复与交接</h2>
+<ul>
+<li><p>飞控重启后自动恢复。首次偏离 34 至回到 34 用时 18.679 秒，随后 1119 帧保持基线。</p>
+</li>
+<li><p>Agent 重启后自动恢复。首次偏离 34 至回到 34 用时 13.540 秒，随后 1063 帧保持基线。</p>
+</li>
+<li><p>Agent 重连后第一条 DDS 对时已旧 685.899 ms，随后 RTT 11.793 和 17.375 ms，残差 −5.517 和 −6.365 ms。这组帧与飞控 USB 监听值相符，异常可在飞控发布侧观测到。恢复期间的首批拒绝使启动验收失败，自动重连本身成功。</p>
+</li>
+<li><p>另记录飞控重启期间 Agent 报出一次 udp_localhost 重复定义，未见第二持口进程。长窗结束至 Agent 测试开始之间，ESO 重置计数从 3 变为 4，原因位 5 对应水平位置和速度重置，窗间未连续采状态。故障 34 只作桌面基线，不能据此判定适航。</p>
+</li>
+<li><p>已刷回指定 12 月 16 日镜像 AFD16A59，SER_TEL2_BAUD=921600。1,830 项参数及 17 项摘要与原基准一致。原三插件、原 Agent 921600 与 C2-I 均已恢复。两服务自启，现场端口已释放。COM5 记录 2,617 次心跳，排除三次计划重枚举，段内最大间隔 1.069 秒。回退过程中板端服务尚停，飞控首次等待建链超时。鲁班猫按原配置重启后，restored 和 final 两次独立检查均确认连接、收敛及载荷。</p>
+</li>
+<li><p><strong>回退后仍有串口溢出风险。</strong> 原版 921600、无 DMA，复核两次分别见 UART0 oe=1 和 oe=2，增量 +1，其他四项均为 0。这两次带 COM9 交互的读数位于全部正式窗之外。原版启动日志也出现一次 udp_localhost 重复定义。恢复的是指定配置，未授予控制或飞行准入。</p>
+</li>
+<li><p>完整板端备份保留在 <code>~/m0-20261227-1026/original</code>。主机关键备份为 <span class="offline-ref">essential.tar.xz<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span>。试验构建和证据目录未启用。</p>
+</li>
+<li><p><a href="readme-c25bd3b5ef.html">离线复核</a> · <span class="offline-ref">飞控逐帧<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span> · <span class="offline-ref">DDS 对时<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span> · <a href="../metrics/windows-9c15253b57.html">静默窗</a> · <a href="../metrics/recovery-36c4af5a4d.html">恢复</a> · <span class="offline-ref">恢复首五帧<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span> · <span class="offline-ref">状态变化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span> · <span class="offline-ref">参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-m0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 111〕</small></span></p>
+</li>
+</ul>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 111　M9-C2 · WSL-m9-c2-k-m0-20261227-1026.tar.gz</li></ul></aside></body></html>

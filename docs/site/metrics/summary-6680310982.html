@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>derived</p><pre>{
+  "outcome": "STOP",
+  "dma_allocation": true,
+  "rx_dma_progress_proved": false,
+  "tx_dma_progress_proved": false,
+  "stock_path_restored": true,
+  "recovery_accepted": false,
+  "remaining_reboots": 0,
+  "prior": {
+    "zip_sha256": "faddf888ee0437460b37fe5da6646f7a8472337fac4f16a592fa3fc813722282",
+    "files": 103,
+    "rx_bytes": 91658,
+    "rx_sha256": "1aef36e6996eb0b76c82ec9347254ab9beb532f50d80e842127e4b7dac0d1b97",
+    "next_sha256": "df8fff8965b18d11c14dcb10be65d575b84b7fa6431f67293311b67d2dad4fae",
+    "status_read_error": "2026-12-25T18:43:35.464+08:00",
+    "oe_delta": 1
+  },
+  "flight": {
+    "heartbeats": 1565,
+    "first": "2026-12-25T19:19:22.244+08:00",
+    "last": "2026-12-25T19:45:26.272+08:00",
+    "closed": "2026-12-25T19:45:27.082+08:00",
+    "max_gap_ms": 1003.402,
+    "reads": 54,
+    "host_span_s": 1492.7842447,
+    "fc_span_s": 1492.758628,
+    "max_cycle_us": 386240325
+  },
+  "boots": [
+    {
+      "path": "try",
+      "reader_started": "2026-12-25T19:33:08.293+08:00",
+      "reboot_cr": "2026-12-25T19:33:08.738+08:00",
+      "handed_to_kernel": "2026-12-25T19:39:23.734+08:00",
+      "new_login": "2026-12-25T19:39:40.977+08:00",
+      "closed": "2026-12-25T19:39:42.003+08:00",
+      "nbytes": 20554,
+      "chunks": 2746,
+      "sha256": "a54794eaaa0ff51c25a32b7908e66248aae6209222bd4e110c2a534882c215c2",
+      "interrupt_keys": 1,
+      "verified_cr": 55,
+      "uboot_rows": 54,
+      "characters": 1437,
+      "min_ms": 4.6002,
+      "max_guard_age_ms": 987.7465,
+      "watchdog_messages": 2,
+      "initial_optee_error": true,
+      "stock": false,
+      "boot_id_at_request": "db1e7997-0556-45c7-9b62-2cccbc8236e6",
+      "booti_cr": "2026-12-25T19:39:23.687+08:00",
+      "load_count": 7,
+      "crc_count": 5,
+      "apply_count": 3,
+      "port_release": "2026-12-25T19:39:42.025+08:00"
+    },
+    {
+      "path": "return",
+      "reader_started": "2026-12-25T19:42:50.254+08:00",
+      "reboot_cr": "2026-12-25T19:42:50.693+08:00",
+      "handed_to_kernel": "2026-12-25T19:42:55.715+08:00",
+      "new_login": "2026-12-25T19:43:13.131+08:00",
+      "closed": "2026-12-25T19:43:14.176+08:00",
+      "nbytes": 11386,
+      "chunks": 827,
+      "sha256": "71de05d4e23b8f41e10db1b1cdf058d4912bcc3de792eb105e9e24cfae6f10dc",
+      "interrupt_keys": 0,
+      "verified_cr": 1,
+      "uboot_rows": 0,
+      "characters": 34,
+      "min_ms": 4.6317,
+      "max_guard_age_ms": 423.0991,
+      "watchdog_messages": 2,
+      "initial_optee_error": true,
+      "stock": true,
+      "boot_id_at_request": "2afd7643-08eb-4f54-a995-fcb343366f83",
+      "port_release": "2026-12-25T19:43:14.199+08:00"
+    }
+  ],
+  "linux": {
+    "submitted": 110,
+    "verified_margin_redraws": 10,
+    "aborted_before_enter": 1,
+    "stop": "2026-12-25T19:45:13.235+08:00",
+    "release_com9": "2026-12-25T19:45:13.235+08:00",
+    "detection_to_stop_host_ms": 3.8031,
+    "anchors": [
+      {
+        "stage": "pre",
+        "boot_id": "db1e7997-0556-45c7-9b62-2cccbc8236e6",
+        "agent": 1034,
+        "eso": 1347,
+        "invocation": "b2348e5c02314bc786a793979f700d6e",
+        "owner_checks": 6,
+        "service_log_reads": 4,
+        "xml_at_start": 1,
+        "restart": 0,
+        "baud": 921600,
+        "mode": 0,
+        "output": false,
+        "visible": 38,
+        "writers": 0,
+        "fault": 34,
+        "mask": 206,
+        "valid": false,
+        "tx": "",
+        "rx": ""
+      },
+      {
+        "stage": "trial",
+        "boot_id": "2afd7643-08eb-4f54-a995-fcb343366f83",
+        "agent": 1029,
+        "eso": 1349,
+        "invocation": "3f427254c428451f84274fdc05e5c6ee",
+        "owner_checks": 5,
+        "service_log_reads": 2,
+        "xml_at_start": 1,
+        "restart": 0,
+        "baud": 921600,
+        "mode": 0,
+        "output": false,
+        "visible": 38,
+        "writers": 0,
+        "fault": 34,
+        "mask": 206,
+        "valid": false,
+        "tx": "fd890000.serial:tx",
+        "rx": "fd890000.serial:rx"
+      },
+      {
+        "stage": "restored",
+        "boot_id": "494b6857-dec8-43f8-a0e1-74954413f6a9",
+        "agent": 1035,
+        "eso": 1354,
+        "invocation": "07dd8dfeb4ff40138327e8e073325303",
+        "owner_checks": 3,
+        "service_log_reads": 1,
+        "xml_at_start": 0,
+        "restart": 0,
+        "baud": 921600,
+        "mode": 0,
+        "output": false,
+        "visible": 38,
+        "writers": 0,
+        "fault": 34,
+        "mask": 206,
+        "valid": false,
+        "tx": "",
+        "rx": ""
+      }
+    ],
+    "counters": {
+      "pre": {
+        "readings": 5,
+        "span_s": 146.8998925,
+        "delta": {
+          "tx": 12170,
+          "rx": 9431022,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "first": {
+          "tx": 70341,
+          "rx": 33928006,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "last": {
+          "tx": 82511,
+          "rx": 43359028,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        }
+      },
+      "trial": {
+        "readings": 5,
+        "span_s": 12.0628152,
+        "delta": {
+          "tx": 999,
+          "rx": 771162,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "first": {
+          "tx": 32363,
+          "rx": 4750566,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "last": {
+          "tx": 33362,
+          "rx": 5521728,
+          "oe": 0,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        }
+      },
+      "restored": {
+        "readings": 2,
+        "span_s": 54.9823224,
+        "delta": {
+          "tx": 4576,
+          "rx": 3519362,
+          "oe": 1,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "first": {
+          "tx": 31824,
+          "rx": 4421608,
+          "oe": 1,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        },
+        "last": {
+          "tx": 36400,
+          "rx": 7940970,
+          "oe": 2,
+          "fe": 0,
+          "pe": 0,
+          "brk": 0,
+          "bo": 0
+        }
+      }
+    },
+    "rx_progress": [
+      {
+        "pair": "1-2",
+        "rx": 39359,
+        "tx": 83,
+        "rchar": 38526,
+        "wchar": 83,
+        "irq30": 5,
+        "irq31": 0,
+        "irq36": 100,
+        "tx_bytes": 0,
+        "rx_bytes": 0,
+        "tx_copy": 0,
+        "rx_copy": 0,
+        "rx_per_irq36": 393.59,
+        "descriptor_position": "unavailable"
+      },
+      {
+        "pair": "2-3",
+        "rx": 38616,
+        "tx": 0,
+        "rchar": 38616,
+        "wchar": 0,
+        "irq30": 4,
+        "irq31": 0,
+        "irq36": 93,
+        "tx_bytes": 0,
+        "rx_bytes": 0,
+        "tx_copy": 0,
+        "rx_copy": 0,
+        "rx_per_irq36": 415.226,
+        "descriptor_position": "unavailable"
+      }
+    ],
+    "raw_fdt_match": false,
+    "semantic_fdt_match": true,
+    "trial_property_only": true,
+    "evidence": "Both endpoints allocated; UART RX and process reads progressed. No attributable live RX descriptor progress or TX completion was available.",
+    "result": "STOP: restored stock interrupt configuration, raw FDT mismatch and oe 1 -&gt; 2. No further device action."
+  }
+}</pre></body></html>

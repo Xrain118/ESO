@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>metrics.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>metrics.json</h1><p>live</p><pre>{
+  "by_time": [
+    {
+      "end_s": 180,
+      "median_us": 140,
+      "n": 151,
+      "start_s": 0
+    },
+    {
+      "end_s": 642,
+      "median_us": 135,
+      "n": 437,
+      "start_s": 204
+    },
+    {
+      "end_s": 1800,
+      "median_us": 151,
+      "n": 599,
+      "start_s": 1200
+    }
+  ],
+  "checks": {
+    "control": true,
+    "formal_duration": true,
+    "no_abs_gt5ms": true,
+    "no_eso_timestamp_fault": true,
+    "no_loss": true,
+    "no_reject": true,
+    "no_rtt_ge10ms": true,
+    "protection_and_long": true,
+    "second_frame": true,
+    "steps_and_age": true,
+    "uart_clean": true
+  },
+  "guard": {
+    "joined": {
+      "first": 2,
+      "lost": 1,
+      "n": 1803
+    },
+    "long": {
+      "first": 2,
+      "lost": 0,
+      "n": 1797
+    },
+    "long_formal": {
+      "first": 2,
+      "lost": 0,
+      "n": 1795
+    },
+    "q0": {
+      "first": 2,
+      "lost": 0,
+      "n": 6
+    },
+    "q0_formal": {
+      "first": 2,
+      "lost": 0,
+      "n": 4
+    }
+  },
+  "high_segment": {
+    "age_max_us": 8268,
+    "age_min_us": 2096,
+    "block": "s47",
+    "bo": 0,
+    "brk": 0,
+    "eso": 1500,
+    "faults": "34",
+    "fe": 0,
+    "future": 0,
+    "graph": 121,
+    "graph_safety": 0,
+    "irq36": 6585,
+    "losses": 0,
+    "max_rtt_us": 4202,
+    "max_us": 697,
+    "median_us": 255.5,
+    "min_us": -1375,
+    "n": 30,
+    "n_ge6": 0,
+    "oe": 0,
+    "pe": 0,
+    "peak_us": 1375,
+    "rejects": 0,
+    "reset_events": 0,
+    "rx": 1915532,
+    "step_peak_us": 67,
+    "tx": 2493,
+    "vehicle": 59
+  },
+  "joined_gap_s": 4.009982778,
+  "joined_loss": 1,
+  "low_segment": {
+    "age_max_us": 10100,
+    "age_min_us": 2026,
+    "block": "s46",
+    "bo": 0,
+    "brk": 0,
+    "eso": 1500,
+    "faults": "34",
+    "fe": 0,
+    "future": 0,
+    "graph": 121,
+    "graph_safety": 0,
+    "irq36": 6557,
+    "losses": 0,
+    "max_rtt_us": 5183,
+    "max_us": 1494,
+    "median_us": -49.0,
+    "min_us": -1941,
+    "n": 30,
+    "n_ge6": 0,
+    "oe": 0,
+    "pe": 0,
+    "peak_us": 1941,
+    "rejects": 0,
+    "reset_events": 0,
+    "rx": 1914654,
+    "step_peak_us": 86,
+    "tx": 2493,
+    "vehicle": 59
+  },
+  "n_ge6_reviewed": 7,
+  "status": "PASS",
+  "summary": {
+    "abs_clock_change": {
+      "hi": 14,
+      "lo": 0,
+      "median": 0,
+      "n": 1801,
+      "p95": 1,
+      "p99": 2
+    },
+    "absolute": {
+      "hi": 2354,
+      "lo": 0,
+      "median": 244,
+      "n": 1803,
+      "p95": 1166,
+      "p99": 1586
+    },
+    "age": {
+      "hi": 14940,
+      "lo": 850,
+      "median": 3512,
+      "n": 1803,
+      "p95": 8362,
+      "p99": 9836
+    },
+    "first_s": 26.155057,
+    "first_trust": 2,
+    "future": 0,
+    "gap": {
+      "hi": 1016052,
+      "lo": 992867,
+      "median": 1001864,
+      "n": 1801,
+      "p95": 1008068,
+      "p99": 1009991
+    },
+    "last_s": 1836.087288,
+    "last_trusted": 1,
+    "local_gap": {
+      "hi": 1006772,
+      "lo": 1000757,
+      "median": 1002639,
+      "n": 1801,
+      "p95": 1004480,
+      "p99": 1005494
+    },
+    "losses": 0,
+    "n": 1803,
+    "over5": 0,
+    "rejected": 0,
+    "remote_age": {
+      "hi": 15627,
+      "lo": 1447,
+      "median": 4473,
+      "n": 1803,
+      "p95": 9308,
+      "p99": 10736
+    },
+    "residual": {
+      "hi": 1494,
+      "lo": -2354,
+      "median": 145,
+      "n": 1803,
+      "p95": 657,
+      "p99": 1022
+    },
+    "rtt": {
+      "hi": 7413,
+      "lo": 652,
+      "median": 1360,
+      "n": 1803,
+      "p95": 3873,
+      "p99": 5115
+    },
+    "rtt10": 0,
+    "rtt6": 7,
+    "slope_ppm": -20.604406,
+    "step": {
+      "hi": 210,
+      "lo": 0,
+      "median": 16,
+      "n": 1801,
+      "p95": 64,
+      "p99": 106
+    },
+    "step5": 0,
+    "trusted": 1801
+  },
+  "sync": {
+    "agent_at": "2026-12-26T14:54:55.721+08:00",
+    "approx_convergence_board_ns": 412539718826,
+    "early": "2026-12-26T14:55:05.502+08:00",
+    "first": {
+      "connected": {
+        "at": "2026-12-26T14:55:03.272+08:00",
+        "delay_s": 7.5511872
+      },
+      "converged": {
+        "at": "2026-12-26T14:55:02.270+08:00",
+        "delay_s": 6.5487554
+      },
+      "serial": {
+        "at": "2026-12-26T14:54:55.939+08:00",
+        "delay_s": 0.2183365
+      },
+      "traffic": {
+        "at": "2026-12-26T14:55:04.270+08:00",
+        "delay_s": 8.5493315
+      }
+    },
+    "last_not_converged_s": 5.5486961,
+    "pair_drift_ms": 6.009625,
+    "pairs": [
+      {
+        "answer_ns": 15471266109700,
+        "board_ns": 436666062726,
+        "board_unix_ns": 1798040788622025192,
+        "enter_ns": 15471250314500,
+        "rtt_ms": 15.7952
+      },
+      {
+        "answer_ns": 17284224336600,
+        "board_ns": 2249630215301,
+        "board_unix_ns": 1798042601586178059,
+        "enter_ns": 17284208373500,
+        "rtt_ms": 15.9631
+      }
+    ],
+    "read_polls": 10,
+    "sample": {
+      "estimated_offset": -1798040616694349,
+      "host_at": "2026-12-26T14:55:05.502+08:00",
+      "observed_offset": -1798040616695834,
+      "remote_timestamp": 1798040767578284,
+      "residual_us": -1485,
+      "round_trip_time": 4606,
+      "source_protocol": 2,
+      "timestamp": 150884757
+    }
+  },
+  "windows": {
+    "long": {
+      "all": {
+        "abs_clock_change": {
+          "hi": 14,
+          "lo": 0,
+          "median": 0.0,
+          "n": 1796,
+          "p95": 1,
+          "p99": 2
+        },
+        "absolute": {
+          "hi": 2354,
+          "lo": 0,
+          "median": 244,
+          "n": 1797,
+          "p95": 1182,
+          "p99": 1598
+        },
+        "age": {
+          "hi": 14940,
+          "lo": 850,
+          "median": 3513,
+          "n": 1797,
+          "p95": 8369,
+          "p99": 9851
+        },
+        "first_s": 35.1781,
+        "first_trust": 2,
+        "future": 0,
+        "gap": {
+          "hi": 1016052,
+          "lo": 992867,
+          "median": 1001867.0,
+          "n": 1796,
+          "p95": 1008068,
+          "p99": 1009996
+        },
+        "last_s": 1836.087288,
+        "last_trusted": 1,
+        "local_gap": {
+          "hi": 1006772,
+          "lo": 1000757,
+          "median": 1002639.0,
+          "n": 1796,
+          "p95": 1004480,
+          "p99": 1005495
+        },
+        "losses": 0,
+        "n": 1797,
+        "over5": 0,
+        "rejected": 0,
+        "remote_age": {
+          "hi": 15627,
+          "lo": 1447,
+          "median": 4475,
+          "n": 1797,
+          "p95": 9319,
+          "p99": 10783
+        },
+        "residual": {
+          "hi": 1494,
+          "lo": -2354,
+          "median": 145,
+          "n": 1797,
+          "p95": 663,
+          "p99": 1053
+        },
+        "rtt": {
+          "hi": 7413,
+          "lo": 652,
+          "median": 1359,
+          "n": 1797,
+          "p95": 3875,
+          "p99": 5183
+        },
+        "rtt10": 0,
+        "rtt6": 7,
+        "slope_ppm": -20.607137,
+        "step": {
+          "hi": 210,
+          "lo": 0,
+          "median": 16.0,
+          "n": 1796,
+          "p95": 64,
+          "p99": 103
+        },
+        "step5": 0,
+        "trusted": 1796
+      },
+      "bad_graph": 0,
+      "boundary_late_us": {
+        "hi": 464.846,
+        "lo": 180.618,
+        "median": 253.6255,
+        "n": 60,
+        "p95": 457.841,
+        "p99": 464.846
+      },
+      "clock_failure": null,
+      "complete": true,
+      "delta": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 395934,
+        "oe": 0,
+        "pe": 0,
+        "rx": 114898431,
+        "tx": 149222
+      },
+      "duration_s": 1800.000255398,
+      "edge_read_us": {
+        "hi": 380.333,
+        "lo": 340.084,
+        "median": 355.39549999999997,
+        "n": 60,
+        "p95": 366.625,
+        "p99": 380.333
+      },
+      "end_jitter_us": 255.398,
+      "epoch_changes": 0,
+      "error": "",
+      "eso": 90003,
+      "fault_time": 0,
+      "faults": {
+        "162": 1,
+        "34": 90002
+      },
+      "first_counts": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 56947,
+        "oe": 0,
+        "pe": 0,
+        "rx": 19405786,
+        "tx": 103495
+      },
+      "formal": {
+        "abs_clock_change": {
+          "hi": 14,
+          "lo": 0,
+          "median": 0,
+          "n": 1795,
+          "p95": 1,
+          "p99": 2
+        },
+        "absolute": {
+          "hi": 2354,
+          "lo": 0,
+          "median": 244,
+          "n": 1795,
+          "p95": 1182,
+          "p99": 1598
+        },
+        "age": {
+          "hi": 14940,
+          "lo": 850,
+          "median": 3513,
+          "n": 1795,
+          "p95": 8369,
+          "p99": 9851
+        },
+        "first_s": 37.186233,
+        "first_trust": 3,
+        "future": 0,
+        "gap": {
+          "hi": 1016052,
+          "lo": 992867,
+          "median": 1001864,
+          "n": 1795,
+          "p95": 1008068,
+          "p99": 1009996
+        },
+        "last_s": 1836.087288,
+        "last_trusted": 1,
+        "local_gap": {
+          "hi": 1006772,
+          "lo": 1000757,
+          "median": 1002639,
+          "n": 1795,
+          "p95": 1004480,
+          "p99": 1005495
+        },
+        "losses": 0,
+        "n": 1795,
+        "over5": 0,
+        "rejected": 0,
+        "remote_age": {
+          "hi": 15627,
+          "lo": 1447,
+          "median": 4475,
+          "n": 1795,
+          "p95": 9319,
+          "p99": 10783
+        },
+        "residual": {
+          "hi": 1494,
+          "lo": -2354,
+          "median": 145,
+          "n": 1795,
+          "p95": 663,
+          "p99": 1053
+        },
+        "rtt": {
+          "hi": 7413,
+          "lo": 652,
+          "median": 1359,
+          "n": 1795,
+          "p95": 3875,
+          "p99": 5183
+        },
+        "rtt10": 0,
+        "rtt6": 7,
+        "slope_ppm": -20.605774,
+        "step": {
+          "hi": 210,
+          "lo": 0,
+          "median": 16,
+          "n": 1795,
+          "p95": 64,
+          "p99": 103
+        },
+        "step5": 0,
+        "trusted": 1795
+      },
+      "formal_ns": 448900793163,
+      "formal_only": {
+        "first_trust": 2,
+        "last": 1,
+        "losses": 0
+      },
+      "graph": 7258,
+      "graph_gap_ms": {
+        "hi": 268.192485,
+        "lo": 10.507876,
+        "median": 247.509817,
+        "n": 7257,
+        "p95": 260.155318,
+        "p99": 266.206235
+      },
+      "input_valid": {
+        "False": 90003
+      },
+      "irq_per_s": 219.963,
+      "last_counts": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 452881,
+        "oe": 0,
+        "pe": 0,
+        "rx": 134304217,
+        "tx": 252717
+      },
+      "preflight_passed": {
+        "False": 3540
+      },
+      "quiet": {
+        "begin": "2026-12-26T14:55:35.432+08:00",
+        "checks": 4246,
+        "end": "2026-12-26T15:25:38.989+08:00",
+        "fc_commands": 0,
+        "hb_max_gap_ms": 1004.265,
+        "hearts": 1803,
+        "max_check_gap_ms": 432.584,
+        "total_s": 1803.5570823,
+        "tx_commands": 0
+      },
+      "reads": 61,
+      "reset_changes": 1,
+      "reset_events": [
+        [
+          446729373404,
+          1,
+          5,
+          34,
+          "local_position,allocator_status"
+        ],
+        [
+          796109150466,
+          2,
+          5,
+          162,
+          "local_position,allocator_status,estimator_reset"
+        ],
+        [
+          796129154718,
+          2,
+          5,
+          34,
+          "local_position,allocator_status"
+        ]
+      ],
+      "reset_reasons": {
+        "5": 90003
+      },
+      "resets": {
+        "1": 17363,
+        "2": 72640
+      },
+      "rx_per_s": 63832.453,
+      "segments": 60,
+      "start_from_first_converged_s": 36.361074337,
+      "sync": 1795,
+      "unsafe_eso": 0,
+      "unsafe_vehicle": 0,
+      "validity": {
+        "206": 90003
+      },
+      "vehicle": 3540,
+      "vehicle_modes": {
+        "4": 3540
+      },
+      "warm": 2
+    },
+    "q0": {
+      "all": {
+        "abs_clock_change": {
+          "hi": 1,
+          "lo": 0,
+          "median": 1,
+          "n": 5,
+          "p95": 1,
+          "p99": 1
+        },
+        "absolute": {
+          "hi": 1010,
+          "lo": 118,
+          "median": 462.0,
+          "n": 6,
+          "p95": 1010,
+          "p99": 1010
+        },
+        "age": {
+          "hi": 6154,
+          "lo": 861,
+          "median": 1765.5,
+          "n": 6,
+          "p95": 6154,
+          "p99": 6154
+        },
+        "first_s": 26.155057,
+        "first_trust": 2,
+        "future": 0,
+        "gap": {
+          "hi": 1007260,
+          "lo": 1001071,
+          "median": 1001472,
+          "n": 5,
+          "p95": 1007260,
+          "p99": 1007260
+        },
+        "last_s": 31.168117,
+        "last_trusted": 1,
+        "local_gap": {
+          "hi": 1004584,
+          "lo": 1002449,
+          "median": 1003489,
+          "n": 5,
+          "p95": 1004584,
+          "p99": 1004584
+        },
+        "losses": 0,
+        "n": 6,
+        "over5": 0,
+        "rejected": 0,
+        "remote_age": {
+          "hi": 7083,
+          "lo": 1673,
+          "median": 2793.0,
+          "n": 6,
+          "p95": 7083,
+          "p99": 7083
+        },
+        "residual": {
+          "hi": 512,
+          "lo": -1010,
+          "median": 145.5,
+          "n": 6,
+          "p95": 512,
+          "p99": 512
+        },
+        "rtt": {
+          "hi": 3659,
+          "lo": 1271,
+          "median": 1523.0,
+          "n": 6,
+          "p95": 3659,
+          "p99": 3659
+        },
+        "rtt10": 0,
+        "rtt6": 0,
+        "slope_ppm": -117.648184,
+        "step": {
+          "hi": 188,
+          "lo": 5,
+          "median": 53,
+          "n": 5,
+          "p95": 188,
+          "p99": 188
+        },
+        "step5": 0,
+        "trusted": 5
+      },
+      "bad_graph": 0,
+      "boundary_late_us": {
+        "hi": 198.236,
+        "lo": 198.236,
+        "median": 198.236,
+        "n": 1,
+        "p95": 198.236,
+        "p99": 198.236
+      },
+      "clock_failure": null,
+      "complete": true,
+      "delta": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 875,
+        "oe": 0,
+        "pe": 0,
+        "rx": 255168,
+        "tx": 332
+      },
+      "duration_s": 4.000198236,
+      "edge_read_us": {
+        "hi": 348.542,
+        "lo": 348.542,
+        "median": 348.542,
+        "n": 1,
+        "p95": 348.542,
+        "p99": 348.542
+      },
+      "end_jitter_us": 198.236,
+      "epoch_changes": 0,
+      "error": "",
+      "eso": 203,
+      "fault_time": 0,
+      "faults": {
+        "34": 203
+      },
+      "first_counts": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 55123,
+        "oe": 0,
+        "pe": 0,
+        "rx": 18876306,
+        "tx": 102748
+      },
+      "formal": {
+        "abs_clock_change": {
+          "hi": 1,
+          "lo": 0,
+          "median": 1.0,
+          "n": 4,
+          "p95": 1,
+          "p99": 1
+        },
+        "absolute": {
+          "hi": 1010,
+          "lo": 118,
+          "median": 342.5,
+          "n": 4,
+          "p95": 1010,
+          "p99": 1010
+        },
+        "age": {
+          "hi": 6154,
+          "lo": 861,
+          "median": 1765.5,
+          "n": 4,
+          "p95": 6154,
+          "p99": 6154
+        },
+        "first_s": 28.158659,
+        "first_trust": 3,
+        "future": 0,
+        "gap": {
+          "hi": 1007260,
+          "lo": 1001071,
+          "median": 1001299.5,
+          "n": 4,
+          "p95": 1007260,
+          "p99": 1007260
+        },
+        "last_s": 31.168117,
+        "last_trusted": 1,
+        "local_gap": {
+          "hi": 1003981,
+          "lo": 1002449,
+          "median": 1002973.5,
+          "n": 4,
+          "p95": 1003981,
+          "p99": 1003981
+        },
+        "losses": 0,
+        "n": 4,
+        "over5": 0,
+        "rejected": 0,
+        "remote_age": {
+          "hi": 7083,
+          "lo": 1673,
+          "median": 2793.0,
+          "n": 4,
+          "p95": 7083,
+          "p99": 7083
+        },
+        "residual": {
+          "hi": 512,
+          "lo": -1010,
+          "median": 145.5,
+          "n": 4,
+          "p95": 512,
+          "p99": 512
+        },
+        "rtt": {
+          "hi": 3659,
+          "lo": 1271,
+          "median": 1523.0,
+          "n": 4,
+          "p95": 3659,
+          "p99": 3659
+        },
+        "rtt10": 0,
+        "rtt6": 0,
+        "slope_ppm": -292.599662,
+        "step": {
+          "hi": 188,
+          "lo": 5,
+          "median": 30.5,
+          "n": 4,
+          "p95": 188,
+          "p99": 188
+        },
+        "step5": 0,
+        "trusted": 4
+      },
+      "formal_ns": 440600771579,
+      "formal_only": {
+        "first_trust": 2,
+        "last": 1,
+        "losses": 0
+      },
+      "graph": 15,
+      "graph_gap_ms": {
+        "hi": 260.018818,
+        "lo": 239.941941,
+        "median": 249.98315000000002,
+        "n": 14,
+        "p95": 260.018818,
+        "p99": 260.018818
+      },
+      "input_valid": {
+        "False": 203
+      },
+      "irq_per_s": 218.739,
+      "last_counts": {
+        "bo": 0,
+        "brk": 0,
+        "fe": 0,
+        "irq36": 55998,
+        "oe": 0,
+        "pe": 0,
+        "rx": 19131474,
+        "tx": 103080
+      },
+      "preflight_passed": {
+        "False": 8
+      },
+      "quiet": {
+        "begin": "2026-12-26T14:55:27.150+08:00",
+        "checks": 18,
+        "end": "2026-12-26T14:55:34.667+08:00",
+        "fc_commands": 0,
+        "hb_max_gap_ms": 1001.947,
+        "hearts": 8,
+        "max_check_gap_ms": 430.386,
+        "total_s": 7.5172285,
+        "tx_commands": 0
+      },
+      "reads": 2,
+      "reset_changes": 0,
+      "reset_events": [
+        [
+          438449610113,
+          1,
+          5,
+          34,
+          "local_position,allocator_status"
+        ]
+      ],
+      "reset_reasons": {
+        "5": 203
+      },
+      "resets": {
+        "1": 203
+      },
+      "rx_per_s": 63788.839,
+      "segments": 0,
+      "start_from_first_converged_s": 28.061052753,
+      "sync": 4,
+      "unsafe_eso": 0,
+      "unsafe_vehicle": 0,
+      "validity": {
+        "206": 203
+      },
+      "vehicle": 8,
+      "vehicle_modes": {
+        "4": 8
+      },
+      "warm": 2
+    }
+  }
+}</pre></body></html>

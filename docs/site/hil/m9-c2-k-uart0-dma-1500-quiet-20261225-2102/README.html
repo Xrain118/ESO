@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K 方案 C 证据与复算</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #08645b;background:#eef7f6;color:#16404c;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{font-weight:600}
+.c2{min-width:470px}.c2 td:first-child,.c2 th:first-child{width:24%}
+.c3{min-width:620px}.c3 td:first-child,.c3 th:first-child{width:19%}.c3 td:nth-child(2){width:40%}
+.c4,.c6{min-width:680px}.c4 td:first-child,.c4 th:first-child{width:26%}.c4 td:not(:first-child){width:24.66%}
+.c6 td:first-child,.c6 th:first-child{width:17%}.c6 td:not(:first-child),.c6 th:not(:first-child){text-align:right;white-space:nowrap}
+.c6 td strong{color:var(--orange)}th code{color:white;background:transparent}
+h2{scroll-margin-top:16px} h2:target{border-color:var(--sea)}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+figure{margin:19px 0 24px;break-inside:avoid;border:1px solid var(--rule);border-radius:6px}
+figure svg{width:100%;height:auto;display:block;min-width:720px}figure .scroll{border:0;margin:0}
+figcaption{padding:10px 16px;font-size:14px;background:#f1f6f7;color:var(--sub)}
+@media print{figure svg{min-width:0}figure{border:0}figcaption{font-size:9pt}.c6 td:not(:first-child),.c6 th:not(:first-child){white-space:normal}}
+main>p:nth-of-type(2){color:var(--sub);font-size:.95rem}
+header span:last-child{display:flex;gap:20px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,th code,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="M9-C2-K-UART0-DMA-1500-QUIET.html">静默窗报告</a><a href="NEXT.html">下一轮操作单</a></span></header><h1>M9-C2-K 方案 C 证据与复算</h1>
+<p class="lead"><strong>本包仅供离线审查。</strong> 当前现场双端 921600，鲁班猫已恢复原版，双口已释放。<a href="M9-C2-K-UART0-DMA-1500-QUIET.html">主报告</a> · <a href="NEXT.html">下一轮操作单</a></p>
+<p>现场时间采用 2026-12-25 UTC+8。主机保留原始日志、板端压缩包、判据源码、初始和最终程序摘要、独立复算结果。包内有设备标识、参数及现场记录，请按项目内部资料管理。现场程序已改为 <code>.py.txt</code>，不应在实机重放。离线校验不启动服务、不访问串口、不需要网络。</p>
+<nav aria-label="目录"><a href="#s1">1　核对归档</a><a href="#s2">2　原始材料索引</a><a href="#s3">3　如何解释数据</a></nav><h2 id="s1">1　核对归档</h2>
+<p>先核对包外同名 <code>.zip.sha256</code>，解压后进入目录。使用 Python 3.10 或更高版本，保持断言开启。以下命令只读取包内材料，在临时目录重建派生文件。</p>
+<pre tabindex="0"><code class="language-sh">python3 -IB verify.py
+</code></pre>
+<p><span class="offline-ref">校验器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>核对清单、静态 HTML 内部链接和锚点，以及上一轮 ZIP。随后独立解析日志，在临时目录重新生成并逐字节比较 47 项结果，再对内存副本执行 <span class="offline-ref">27 项反向测试<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>。外部资料链接只检查语法。清单只能证明与所持摘要一致，不能单独替代可信交付渠道。</p>
+<p>可选的 C++17 复核使用 <span class="offline-ref">原始保护头文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>和<span class="offline-ref">离线入口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>。下列命令可在本机 Linux 或 WSL 的归档解压目录运行，临时程序不写入证据目录。</p>
+<pre tabindex="0"><code class="language-sh">set -eu
+work=$(mktemp -d)
+g++ -std=c++17 -O2 -Wall -Wextra -Werror offline/recheck_clock.cpp -o "$work/clock"
+"$work/clock" &lt; results/derived/clock-input.txt &gt; "$work/actual.txt"
+cmp "$work/actual.txt" checks/clock-cpp.txt
+cmp "$work/actual.txt" results/derived/clock-expected.txt
+</code></pre>
+<p>可选渲染复核使用 <code>python3 -B offline/render.py</code>，构建环境为 Mistune 3.3.3 与 Beautiful Soup 4.10.0。已交付静态 HTML，不依赖外部字体或脚本才能显示。校验器基于标准库，无需安装渲染依赖。</p>
+<h2 id="s2">2　原始材料索引</h2>
+<div aria-label="证据" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th scope="col">证据</th>
+<th scope="col">入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本轮现场确认</td>
+<td><span class="offline-ref">现场条件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">登录续验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">试启登录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">恢复登录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>预先告知</td>
+<td><span class="offline-ref">1 试启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">2 升速<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">3 退速<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">4 原版<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>历史复核</td>
+<td><span class="offline-ref">上次校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <a href="../../reports/next-2aaa992f83.html">上轮 NEXT 第 4 节</a> · <span class="offline-ref">上轮 ZIP<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">B10 收据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">插件复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>主机程序</td>
+<td><span class="offline-ref">试启时 22 个源文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">恢复时 24 个源文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">原监护器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">重枚举接管<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">继续建链<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>飞控 COM5</td>
+<td><span class="offline-ref">首次监护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">重连至最终释放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">高速设备到达<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">原速设备到达<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">检查点<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>引导 COM9</td>
+<td><span class="offline-ref">试启原字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">试启事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">试启可读稿<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">恢复原字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">恢复事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">恢复可读稿<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>Linux 及 Agent</td>
+<td><span class="offline-ref">预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">RAM 原速<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">高速<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">回退原速<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">原版<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">命令与回显摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>实测采集</td>
+<td><span class="offline-ref">暂存<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">静默记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">原速回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">程序摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>板端压缩包</td>
+<td><span class="offline-ref">保护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 1<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 2<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 3<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>解压记录</td>
+<td><span class="offline-ref">保护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 1<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 2<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">窗 3<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>原始界面与恢复</td>
+<td><span class="offline-ref">运行树解析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">启动身份和登录时钟<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">原速持口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">切换前后持口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">服务日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+<tr>
+<td>复算结果</td>
+<td><span class="offline-ref">汇总 JSON<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <a href="../../metrics/distributions-9864d89dca.html">分窗指标</a> · <span class="offline-ref">完整对时 CSV<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">链路速率<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">历史对照口径<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s3">3　如何解释数据</h2>
+<ol>
+<li><strong>可比范围。</strong> <code>gate/a1/b1/b2/a2/b3</code> 为历史 921600 中断六窗，<code>low1/low2</code> 为上轮 921600 DMA 两窗。<code>q0</code> 单列保护窗，<code>q1/q2/q3</code> 为本轮正式窗。<code>primary</code> 只合并后三窗，<code>overall</code> 含保护窗。上一轮 ZIP 自带更早的记录。校验时重新解析 181 条历史 CDR 和两包旧 DMA 样本，逐条核对本包引用字段。B10 不并入 RTT 对照。</li>
+<li><strong>原始记录。</strong> <code>raw/q*.z</code> 为 zlib 压缩的 JSON。逐段解码 COM9 返回字节后，校验长度、SHA-256、解压全文、边界差和保护放行条件。每条 <code>sync</code> 依次为板端单调纳秒、当地墙钟微秒、消息时间戳、远端时间戳、观测偏移、估计偏移、RTT 和协议号。除第一个字段和协议号，其余均为微秒。计数器未显示的零值错误按本机驱动原口径记 0，保留完整驱动行。这是驱动可见的增量，不等同于物理线误码率。</li>
+<li><strong>时钟与静默。</strong> 板端墙钟为 12 月 23 日，主机为 12 月 25 日。未调整时钟。以主机单调时间下的两次查询回车至回答区间夹住板端取时点，用观测前后两组极值的中点映射起窗，假定这段时间两时钟的相对变化小。静默范围从终端接受回车的最后字节到首个返回字节，覆盖真正采样段和前后边界。静默期间日志中的 <code>guard</code> 表示本机进程间检查，未通过串口发送。心跳只覆盖可见时段。</li>
+<li><strong>C2-J。</strong> <span class="offline-ref">Python 判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>与 <span class="offline-ref">C++ 输出<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>按每条回调是否可信逐项比较。初始未建信不计失信，只有曾可信后转为不可信才计一次，之后再次可信才计恢复。没有在样本间插入虚拟回调。<code>reset_count</code> 是 ESO 字段，与离线时钟失信次数分开统计。</li>
+<li><strong>恢复边界。</strong> <span class="offline-ref">语义解析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>单独抽出 UART0 名称，将其他节点属性、保留区和头部语义排序后再比较。主机候选树和 Linux 运行树各自对照，不能混比整树摘要。检查原件、实际 FDT、驱动回退和原速链路，原始二进制 FDT 散列与原版窗外 oe 不作否决项。</li>
+<li><strong>故障说明。</strong> <span class="offline-ref">升速首次进程<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>在计划重枚举时阻断发送，后续由新监护器接管，见<span class="offline-ref">接管记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>。飞控标识、状态及保存值均重新核对。未重复改速或重启。会话密钥已清除。主项目的 <span class="offline-ref">原状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>与<span class="offline-ref">收尾状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>一致，保留原有未提交文件。</li>
+</ol>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　已恢复　·　双口已释放</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 115　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz</li></ul></aside></body></html>

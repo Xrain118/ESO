@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="default-src 'none'; style-src 'unsafe-inline'; img-src data:" http-equiv="Content-Security-Policy"/>
+<meta content="no-referrer" name="referrer"/>
+<title>先确认独立适配器和线束 · M9-C2-K</title><style>
+:root{color-scheme:light;--navy:#112e40;--text:#243d4c;--muted:#516b79;--line:#d8e2e6;--teal:#006d6a;--gold:#a24317}
+*{box-sizing:border-box}
+html{scroll-padding-top:28px}
+body{margin:0;color:var(--text);background:#f4f7f8;font:16px/1.86 "Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:#026b72;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#92bdbc}
+a:hover{color:#984121;text-decoration-color:currentColor}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #e4863d;outline-offset:3px}
+.top{background:var(--navy);color:white}
+.topbar{display:flex;max-width:1212px;margin:auto;align-items:center;justify-content:space-between;padding:0 32px;gap:16px}
+.brand{display:flex;align-items:center;gap:15px;font:700 17px/1.3 "Segoe UI",sans-serif;letter-spacing:1.2px;white-space:nowrap}
+.brand b{width:26px;height:22px;display:inline-block;background:linear-gradient(#5ce4c5,#5ce4c5) left 0 top 9px/5px 13px no-repeat,linear-gradient(#82ecd8,#82ecd8) left 9px top 0/5px 22px no-repeat,linear-gradient(#ebfbf7,#ebfbf7) left 18px top 5px/5px 17px no-repeat}
+.brand small{font-size:12px;font-weight:500;color:#c3d9df;letter-spacing:.9px}
+nav{display:flex;gap:25px}
+nav a{white-space:nowrap;color:#d5e7ed;text-decoration:none;font-size:14px;padding:18px 0 15px;border-bottom:3px solid transparent}
+nav a[aria-current],nav a:hover{border-color:#64d7c0;color:white}
+nav a[aria-current]{font-weight:700}
+.layout{max-width:1212px;margin:32px auto 58px;display:grid;grid-template-columns:212px minmax(0,1fr);gap:30px;padding:0 32px}
+aside{align-self:start;position:sticky;top:28px;padding-top:12px}
+aside h2{font-size:12px;color:var(--muted);margin:0 0 12px;letter-spacing:1px}
+aside a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);padding:8px 4px;font-size:14px;line-height:1.7}
+aside a:hover{background:#e4eeee;color:var(--teal)}
+aside span,.number{font:600 12px/1.25 Consolas,monospace;color:#127974;font-variant-numeric:tabular-nums}
+.sideend{margin-top:22px;padding-top:12px;border-top:1px solid var(--line)}
+.sideend a{color:var(--teal);font-size:13px}
+main{min-width:0;border:1px solid var(--line);border-radius:12px;background:#fff;padding:36px 48px 34px;box-shadow:0 6px 20px #193b5005}
+.over{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.badge{background:#ddf3ec;color:#00574f;font-weight:700;padding:1px 10px;border-radius:4px}
+h1,h2,h3{color:var(--navy);line-height:1.45;text-wrap:pretty}
+h1{font-size:clamp(28px,3vw,37px);margin:12px 0 18px;letter-spacing:-.45px}
+main h2{display:flex;gap:13px;align-items:baseline;font-size:24px;margin:38px 0 17px;padding-top:28px;border-top:1px solid var(--line)}
+.number{font-size:16px;border-bottom:2px solid #56bbab;padding-bottom:3px}
+h3{margin:28px 0 10px;font-size:19px}
+p{margin:12px 0 16px}
+strong{color:var(--navy)}
+.lead{background:#fff6e7;color:#694320;border-left:4px solid #cb793c;padding:14px 18px;border-radius:0 6px 6px 0;line-height:1.85}
+.lead strong{color:#7e3b13}
+.help .lead{background:#e9f5f2;border-color:#298779;color:#204b47}
+.help .lead strong{color:#00594e}
+ul,ol{padding-left:1.55em}
+li{padding-left:4px;margin:8px 0}
+li::marker{color:var(--teal);font-weight:700}
+code,pre{font-family:Consolas,"Noto Sans Mono",monospace;font-variant-numeric:tabular-nums}
+code{background:#edf3f5;padding:2px 4px;font-size:.91em;color:#153e56;border-radius:3px;word-break:break-word;overflow-wrap:anywhere}
+pre{margin:12px 0 18px;border:1px solid #d4e3e9;border-radius:8px;padding:16px 19px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f7fa;font-size:.95em}
+pre code{background:transparent;padding:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:7px;margin:17px 0 20px;max-width:100%;overscroll-behavior-inline:contain}
+table{font-size:14.5px;line-height:1.75;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#e8f0f3;color:#20485a;font-weight:700}
+td:first-child{font-weight:600;min-width:96px;color:#24485c}
+tr:last-child td{border:none}
+tr:nth-child(even){background:#f9fbfc}
+tr:hover td{background-color:#f2faf8}
+.w2 th:first-child{width:23%}
+.w3 th:first-child{width:18%}
+.w3 th:nth-child(2){width:43%}
+table.rates{min-width:625px}
+.rates td,.rates th{white-space:nowrap;text-align:right;padding-left:10px;padding-right:10px}
+.rates td:first-child,.rates th:first-child{text-align:left}
+.rates th:last-child{width:23%}
+.rates .meter{background-image:linear-gradient(to right,#def0ed var(--share),transparent var(--share));font-weight:700;color:#005f59}
+.rates tr:first-child .meter{background-image:linear-gradient(to right,#e3ecf2 var(--share),transparent var(--share));color:#284e65}
+figure{margin:20px 0 24px;border:1px solid var(--line);border-radius:8px;padding:16px 16px 10px}
+figcaption{font-size:14px;line-height:1.65;color:var(--muted);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+figcaption strong{font-size:16px}
+.plot{width:100%;display:block;min-width:485px}
+.chart{overflow-x:auto;margin-top:9px}
+.legend{font-size:13px;display:flex;flex-wrap:wrap;gap:6px 15px;color:var(--muted);padding:6px 0}
+.legend i{display:inline-block;background:#2f8886;width:9px;height:9px;border-radius:50%;margin:0 6px 1px 1px}
+.legend .hit{background:#b74721}
+.legend .limit{width:14px;height:0;border-top:2px dashed #627982;border-radius:0;vertical-align:middle;background:none}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:36px;border-top:1px solid var(--line);padding-top:18px;font-size:13px;color:var(--muted);gap:10px}
+@media(max-width:1050px){.layout{grid-template-columns:170px minmax(0,1fr);gap:20px;padding:0 20px}main{padding:30px}aside a{font-size:13px}}
+@media(max-width:825px){.layout{display:block;padding:0 16px;margin:18px auto 32px}
+aside{position:static;padding:0 0 13px;display:flex;flex-wrap:wrap;gap:5px 15px}
+aside a{padding:1px 0;gap:4px;font-size:12px}aside h2,.sideend,.brand small{display:none}aside span{font-size:10px}
+.topbar{padding:0 18px}.brand{font-size:14px;gap:9px}nav{gap:15px}nav a{font-size:13px}main{padding:25px}}
+@media(max-width:585px){body{font-size:15px}main{padding:22px 17px;border-radius:0;border-left:none;border-right:none}
+.topbar{display:block;padding:0 17px}.brand{padding-top:14px}.brand small{display:inline;font-size:10px}nav{justify-content:space-between;gap:10px}
+nav a{padding:11px 0 7px;font-size:14px}
+.layout{padding:0;margin-top:0}aside{padding:12px 17px;gap:6px 13px}
+h1{font-size:26px;letter-spacing:0}main h2{font-size:21px;gap:9px;margin:28px 0 14px;padding-top:20px}h3{font-size:18px}
+.lead{padding:12px 13px}.over{font-size:12px;gap:9px}figure{padding:12px}
+th,td{padding:9px 10px}table{font-size:14px}.w2 td:first-child{min-width:86px}ul,ol{padding-left:1.24em}
+pre{padding:12px;font-size:14px}}
+@media screen and (max-width:640px){
+table,.rates,table.rates,tbody,tr,td{display:block;min-width:0;width:100%}
+thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+tr+tr{border-top:1px solid #cfdee3}
+td,.rates td{border:0;padding:7px 13px;white-space:normal;text-align:left}
+td:first-child,.rates td:first-child{background:#e8f0f3;font-size:15px;padding:8px 13px;color:#20485a}
+td:last-child{padding-bottom:12px}
+.w3 td:not(:first-child)::before,.rates td:not(:first-child)::before{content:attr(data-title);font-weight:600;display:block;font-size:12px;color:#4a6573;padding-bottom:2px}
+.rates td:not(:first-child){display:flex;align-items:center;justify-content:space-between}
+.scroll .rates .meter{padding-top:8px;padding-bottom:8px}
+.plot{min-width:0}
+.plot text{font-size:20px}
+.plot text:first-child{transform:translate(48px,4px)}
+}
+@media print{body{font-size:10.5pt;background:white;color:#1a2c35}.layout{display:block;margin:0;padding:0}.top,aside,footer{display:none}
+main{border:0;box-shadow:none;padding:0}main h2{margin:20px 0 9px;padding-top:16px;font-size:15pt}
+h1{font-size:20pt}h2,h3,figcaption{break-after:avoid}tr,figure,pre,.lead{break-inside:avoid}table{font-size:9pt;min-width:0!important}
+.rates td,.rates th{white-space:normal}td,th{padding:6px}a{color:inherit}.scroll,.chart{overflow:visible}
+body{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:16mm}}
+</style><style>:root{--viz-series-1:#00776f;--viz-series-2:#b95816;--viz-series-3:#6748b6;--viz-series-4:#2e659c;--viz-series-5:#af3657;--foreground:#173949;--background:#fff;--muted-foreground:#576f7b;--border:#ccdadd;--font-size-base:16px}
+.offline-nav,.offline-notes{font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#173b49;background:#f1f7f6;border:1px solid #cadfdb;box-sizing:border-box;padding:10px 16px;overflow-wrap:anywhere;border-radius:6px;margin:10px auto;max-width:1240px;text-align:left}
+.offline-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px}.offline-nav strong{color:#096e64}.offline-nav a,.offline-notes a{color:#135e78!important;text-decoration:underline;text-underline-offset:3px;font-size:14px}.offline-nav small{font:inherit;color:#526571}.offline-notes{margin-top:32px}.offline-notes li{margin:6px 0}.offline-ref{font-size:.93em;overflow-wrap:anywhere;opacity:.92}.offline-ref small{font-size:.91em;white-space:normal;color:inherit}.filerows .offline-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px;border-bottom:1px solid #dee6ea;align-items:start}
+.offline-row,.offline-row small,.offline-notes code{overflow-wrap:anywhere;white-space:normal}.offline-row small{display:block;color:#506675;font:12px/1.45 system-ui}.offline-row i{flex-shrink:0}
+body.reading{max-width:1120px;margin:auto;padding:10px clamp(12px,4vw,44px) 48px;background:white;color:#183342;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.reading :is(h1,h2,h3){line-height:1.4;color:#123b47}.reading h2{margin-top:1.65em;border-bottom:1px solid #dde8e9;padding-bottom:.35em}.reading a{color:#026a77;text-underline-offset:3px}.reading table{border-collapse:collapse;display:block;overflow:auto;max-width:100%;font-size:14px}.reading :is(td,th){border:1px solid #d6e3e6;padding:7px 12px;text-align:left;min-width:4em}.reading th{background:#edf6f5}.reading pre{background:#f4f7f9;border-left:3px solid #247568;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}.reading img{max-width:100%}.reading button,.reading select{border:1px solid #bad0d4;border-radius:6px;padding:6px 12px;color:#13475a;background:white;cursor:pointer}.reading button[aria-pressed=true]{background:#075e61;color:#fff}.reading .viz-row{display:flex;gap:12px;flex-wrap:wrap}.reading .text-small{font-size:14px}.reading .text-muted{color:#536877}.reading svg{max-width:100%}.reading #r1303 svg{width:100%;height:auto;display:block}.reading #r1303{max-width:960px;margin:auto}.reading .viz-controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+@media print{.offline-nav{display:none}}
+.reading{--green:#117363;--orange:#a8570a;--red:#b42e35}
+.reading input[type=range]{width:100%;accent-color:#087b75}
+.reading button[aria-selected=true]{background:#075e61;color:#fff}
+.reading [role=tablist]{display:flex;gap:8px;margin:16px 0}
+.reading [role=tabpanel][hidden]{display:none}
+.reading .viz-controls label{display:grid;gap:6px}
+.reading .viz-controls{align-items:end}
+.reading #df-allocation-review{max-width:900px;margin:auto}
+.reading .df-rule{display:flex;justify-content:space-between}
+.reading .text-muted{color:#546775}
+</style></head>
+<body class="report" id="top"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><header class="top"><div class="topbar">
+<div class="brand"><b aria-hidden="true"></b>M9-C2-K<small>PX4　/　ESO</small></div>
+<nav aria-label="文档切换"><a href="M9-C2-K-USB-TTL.html">评估报告</a><a aria-current="page" href="NEXT.html">下一步操作单</a><a href="README.html">复算说明</a></nav></div></header>
+<div class="layout"><aside aria-label="本页目录"><h2>本页目录</h2><a href="#s1"><span>01</span>目前所需资料</a><a href="#s2"><span>02</span>独立回环方案</a><a href="#s3"><span>03</span>两路对照与恢复</a><a href="#s4"><span>04</span>降载备选</a>
+<div class="sideend"><span class="offline-ref">实物核对空表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span><span class="offline-ref">SHA-256 清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></div></aside>
+<main><div class="over"><span class="badge">待核实物</span><time datetime="2026-12-26">2026 年 12 月 26 日</time><span>UTC+8</span></div>
+<h1>先确认独立适配器和线束</h1>
+
+<p class="lead"><strong>现有 CH340 只有 COM9 这一只，继续专供鲁班猫调试。</strong> 保持原接线、原固件、原话题和 921600。不要拔 COM9、占 COM5、并接第二个 TX 或重试 UART0 DMA。目前只需收集器件和线束资料，无需插拔、拆线或上电。</p>
+<p>主机验包、复算、采集配置和限频候选验证已经完成。上轮四次软重启额度已耗尽，本轮没有新的硬件授权。<span class="offline-ref">上轮完整归档<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <a href="M9-C2-K-USB-TTL.html">离线报告</a> · <span class="offline-ref">实物空表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h2 id="s1"><span class="number">01</span>当前待核资料</h2>
+<div aria-label="待核项表格" class="scroll" role="region" tabindex="0"><table class="w3">
+<thead>
+<tr>
+<th scope="col">待核项</th>
+<th scope="col">要核对的证据</th>
+<th scope="col">当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-title="待核项">独立适配器</td>
+<td data-title="要核对的证据">首选评估 <span class="offline-ref" rel="noreferrer noopener">FTDI TTL-232R-RPi 三线款（外部参考 · ftdichip.com）</span> 的完整料号、标签和手册。须为 3.3 V 逻辑的 USB 转 UART。排除 RS-232 和调试线复用</td>
+<td data-title="当前状态">尚未备齐，未采购</td>
+</tr>
+<tr>
+<td data-title="待核项">飞控底板</td>
+<td data-title="要核对的证据">V6X 底板型号、修订、TELEM2 接口全景及带定位标记的近照。历史 BASE ID 为 <code>0x002</code></td>
+<td data-title="当前状态">尚缺实物核对</td>
+</tr>
+<tr>
+<td data-title="待核项">线束</td>
+<td data-title="要核对的证据">两端插壳、朝向、针号、逐芯对应表和端接方式。不能靠线色或照抄另一种 FTDI 插头的脚号</td>
+<td data-title="当前状态">尚未确认</td>
+</tr>
+<tr>
+<td data-title="待核项">电气</td>
+<td data-title="要核对的证据">双向高低电平、允许输入范围、参考地、USB 地回路、单侧掉电注入和反灌风险。确认供电脚与不用的握手线分别隔离</td>
+<td data-title="当前状态">不具备接线条件</td>
+</tr>
+</tbody>
+</table></div>
+<p>先以已有型号、照片和手册核对。<span class="offline-ref" rel="noreferrer noopener">CUAV 中文说明书第 6 页（外部参考 · manual.cuav.net）</span> · <span class="offline-ref" rel="noreferrer noopener">PX4 v1.18 端口映射（外部参考 · docs.px4.io）</span> · <a href="../../figures/pixhawk_v6x_pinouts-570ca1f328b2.png">项目存档接口图</a></p>
+<h2 id="s2"><span class="number">02</span>独立回环须另行授权</h2>
+<p>仅限与飞控完全分离的台架。先明确接入主机、独立适配器、测试与恢复预算，不涉及飞控业务线或原 Agent。下表的时长、包数和速率是建议的台架方案，尚未实测。</p>
+<div aria-label="项目表格" class="scroll" role="region" tabindex="0"><table class="w3">
+<thead>
+<tr>
+<th scope="col">项目</th>
+<th scope="col">以后应记录什么</th>
+<th scope="col">判读限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-title="项目">唯一身份</td>
+<td data-title="以后应记录什么">鲁班猫 USB Host 口、型号、VID/PID、唯一序列号、接口号、by-id 与 by-path 同指、tty 节点、驱动和内核。序列号重复、别名缺失或驱动不符就暂停</td>
+<td data-title="判读限制">Windows COM 号无法确定板端路径</td>
+</tr>
+<tr>
+<td data-title="项目">串口与缓冲</td>
+<td data-title="以后应记录什么">在测试进程唯一 FD 上读回收发速率、8N1、关闭软硬流控，记录 USB 包长、缓冲、延时定时器和电源管理。保留初值，不改 EEPROM、驱动或服务</td>
+<td data-title="判读限制">termios 成功或自身回环不能证明实际线速和异步时钟容差</td>
+</tr>
+<tr>
+<td data-title="项目">完整性与吞吐</td>
+<td data-title="以后应记录什么">带序号、长度、二进制保留字节和 CRC。建议先按 64,000 B/s 连续 600 s，另测 80,000 B/s 余量，分别统计实收字节、停顿、丢包、错序、超时和断连</td>
+<td data-title="判读限制">发出量不能代替实收量。伪终端数据量不折算成通电时长</td>
+</tr>
+<tr>
+<td data-title="项目">短包</td>
+<td data-title="以后应记录什么">23、39、61、62、63、64、65、128、311 B 各至少 200 次，空闲和背景负载分列，保留原始时刻、中位数、P95 和最大值</td>
+<td data-title="判读限制">回环往返与 XRCE 对时 RTT 口径不同</td>
+</tr>
+<tr>
+<td data-title="项目">错误可见性</td>
+<td data-title="以后应记录什么">仅在独立台架由唯一持口进程读 <code>TIOCGICOUNT</code>，核查 TX/RX 推进、错误字段的维护路径及接口可用性。未证明的列留空</td>
+<td data-title="判读限制">接口返回成功或恒为 0 均不能证明零错</td>
+</tr>
+<tr>
+<td data-title="项目">恢复</td>
+<td data-title="以后应记录什么">按单独批准的断开场景确认旧句柄失效即停、无自动改绑。再核对序列号、拓扑、设备号、持口及设置回读，重新验证完整性</td>
+<td data-title="判读限制">仅凭相同 tty 名不能续接旧窗</td>
+</tr>
+</tbody>
+</table></div>
+<p>板端实测记录另存，勿改封存包。B 路只含待核型号，<code>observed_binding</code> 为空。其他型号需重新评审驱动、电平、标识与计数能力。<span class="offline-ref">A 配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">B 配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">共同配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <a href="README.html">测试方法</a></p>
+<h2 id="s3"><span class="number">03</span>双路对照的准入与停止条件</h2>
+<p><strong>以下仅为待评审范围。</strong> 实物映射、电气条件和独立台架验证均通过后，再分别确认 A 和 B 的供电、停启、临时选口、换线、监护、采窗与恢复预算。每次获准重启前须先告知，状态不明保持隔离。</p>
+<ol>
+<li><strong>恢复基准。</strong> 确认原接线、独立供电无反灌、无 TF 卡、无桨、动力与执行器物理断开，两口初始空闲。两板任一重启或接线有变均重建基线。核实 <span class="offline-ref">1,830 项参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">17 项原件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">设备树语义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、飞控版本、板端四个消息定义、类型支持及运行程序。历史 PID、启动 ID 和口号不能直接沿用。</li>
+<li><strong>监护。</strong> COM5 独占，飞控全程上锁、非 HIL、无 Offboard、无 failsafe。保持 <code>CBRK_IO_SAFETY=22027</code> 下的物理隔离。ESO Mode 0、输出关闭、零 <code>/fmu/in/*</code> 写端。故障 34、复位计数和事件来源分列。数据仅进私有 tmpfs，COM9 窗内零发送。禁止解锁、K1、K3 和控制闭环。</li>
+<li><strong>A 原版。</strong> UART0 中断模式、921600、原 Agent、原话题、与 B 相同的采集订阅。保护窗和长测边界均查真实 UART0 计数。任一错误增长就停，保存实际覆盖区间。A 中止不自动启动 B。</li>
+<li><strong>B 独立 USB。</strong> 在原业务串口确已隔离、旧 Agent 已退出且获准后，独立临时服务需按实物别名重做设备依赖、占用检查、权限检查及启动后 FD 验收，沿用同一独占锁。只替换 <code>ExecStart</code> 会遗留<span class="offline-ref">原串口依赖<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>，普通 <span class="offline-ref" rel="noreferrer noopener">systemd 补充配置（外部参考 · www.freedesktop.org）</span> 不能删除这些依赖。保持域 95、仅本机、原速、原固件与话题。只允许一个 Agent、一个业务串口 FD，不得另开口读计数。</li>
+<li><strong>可比窗口。</strong> 保留启动和发现阶段。以 COM5 首次看到收敛为零点，留存正载荷及配对时钟边界。每路先过 4 秒保护窗，再连续至少 600 秒，条件具备时 1,800 秒。相邻 30 秒段共享一次边界，连续回放不清状态。仅比较真实交集，另列各自缺口。短窗合格不能替代长测。</li>
+<li><strong>停止与恢复。</strong> 监护异常、掉线、抢口、意外重枚举、计数增长、状态不明或隔离条件改变立即停止。按单独批准的回退方案检查原接线、唯一原速 Agent、运行时临时项清除、参数、原件、FDT 语义、连接及对时，确认后释放两口。不确定时保持隔离并报告，不追加重启。</li>
+</ol>
+<p>逐条复核 RTT ≥6 ms。RTT ≥10 ms、绝对残差 &gt;5 ms、时钟拒绝、建信后失信均要求为零。缺失的错误计数、复位来源或覆盖时段单独披露，不能签发完整通过结论。</p>
+<h2 id="s4"><span class="number">04</span>若暂不增加适配器</h2>
+<p>可继续审阅<span class="offline-ref">限频差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>和<span class="offline-ref">消费者证据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。候选已通过离线表生成和恢复验证。仍须补齐现场订阅、录制和回放依赖，再单独决定是否授权 PX4 构建和固件试验。保留原接收路径，不与 USB 对照合并。</p>
+<p><a href="M9-C2-K-USB-TTL.html">回到报告</a> · <a href="README.html">复算说明</a> · <span class="offline-ref">待核项清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+
+<footer><span>M9-C2-K　/　下一步操作单</span><a href="../../reports/next-434dabf1c5.html">Markdown 原文</a><a href="#top">返回顶部 ↑</a></footer>
+</main></div>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 123　M9-C2 · WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz</li></ul></aside></body></html>

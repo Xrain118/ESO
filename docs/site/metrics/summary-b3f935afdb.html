@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>results</p><pre>{
+  "previous_sha256": "074d87672b8458b18803fdb492d3379a1428126041b7385954a2712ae532d334",
+  "selected_prior_files_verified": 47,
+  "b10": {
+    "start_mono_ns": 13087397641747,
+    "end_mono_ns": 13089342295901,
+    "events": 1129,
+    "driver_reads": 106,
+    "duration_s": 1.944654154,
+    "conservative_interval_ms": [
+      1907.228067,
+      1933.450361
+    ],
+    "remaining_from_read_end_ms": 11.203793,
+    "raw_change_rows": [
+      [
+        92,
+        93,
+        [
+          7,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          8,
+          0,
+          0,
+          0,
+          0
+        ]
+      ]
+    ],
+    "delta": {
+      "oe": 1,
+      "fe": 0,
+      "pe": 0,
+      "brk": 0,
+      "bo": 0
+    },
+    "issues": [
+      "window",
+      "graph"
+    ],
+    "fault34": 98,
+    "rtt_us": [
+      1443,
+      3212
+    ],
+    "qualification": false
+  },
+  "flight_controller": {
+    "parameters_equal": 1830,
+    "parameters": {
+      "SER_TEL2_BAUD": "921600",
+      "CBRK_IO_SAFETY": "22027",
+      "SYS_HITL": "0",
+      "UXRCE_DDS_CFG": "102",
+      "UXRCE_DDS_DOM_ID": "95",
+      "UXRCE_DDS_FLCTRL": "0"
+    },
+    "status_points": [
+      [
+        "fc1",
+        "2026-12-25T14:52:40.780+08:00",
+        1447490217,
+        2,
+        10517,
+        1972,
+        0,
+        0
+      ],
+      [
+        "fc2",
+        "2026-12-25T15:12:04.336+08:00",
+        2610886689,
+        2,
+        6330,
+        1215,
+        1,
+        0
+      ]
+    ],
+    "trust_transition_count": null
+  },
+  "linux": {
+    "running": "6.1.84",
+    "build_id": "6a0e820931e58f6661959ff887ba98846ec1bad6",
+    "matching_boot_image": "f212c3c71bebc0d9c89e6951e5364d3a12bde8fe5deb06762ae0e968ec47a204",
+    "notes_offset": 31532476,
+    "banner_offset": 25580216,
+    "startup_files": [
+      "rk3588s-lubancat-4-v1.dtb",
+      "overlay/rk3588s-lubancat-dp0-in-vp1-overlay.dtbo",
+      "overlay/rk3588s-lubancat-4-hdmi0-overlay.dtbo",
+      "overlay/rk3588-lubancat-uart0-m2-overlay.dtbo"
+    ],
+    "final_fdt": "467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1",
+    "live_dmas_hex": "0000009c000000060000009c00000007",
+    "dma_names": null,
+    "backup_sha256": "c20d762f3163e801447d6b70a7e6583f590ffb6da419196ac25f43169b40060d",
+    "pre_uart0_matches_removal_of_active_m2": true,
+    "exact_git_commit": null,
+    "reference_version": "6.1.99",
+    "reference_commit": "d841bee35630aca69cdc4d71089c82761bfeb023",
+    "exact_header_matches": 3
+  },
+  "dma": {
+    "operating_mode": "interrupt / PIO",
+    "flags_y": [
+      "ARCH_ROCKCHIP",
+      "NO_GKI",
+      "SERIAL_8250",
+      "SERIAL_8250_DW",
+      "SERIAL_8250_DMA",
+      "DMADEVICES",
+      "DMA_ENGINE",
+      "DMA_OF",
+      "PL330_DMA",
+      "DEBUG_FS"
+    ],
+    "controller": "fea10000",
+    "name_order_if_authorized": [
+      "tx",
+      "rx"
+    ],
+    "logical_availability": {
+      "dma0chan6": 0,
+      "dma0chan7": 0
+    },
+    "hardware_channels": 8,
+    "observed_owners": {
+      "dma0chan0": "fe470000.i2s:tx",
+      "dma0chan1": "fe470000.i2s:rx",
+      "dma1chan6": "fddb0000.spdif-tx:tx",
+      "dma1chan15": "feb20000.spi:tx",
+      "dma1chan16": "feb20000.spi:rx",
+      "dma2chan2": "fddf0000.i2s:tx"
+    },
+    "activity_proven": false,
+    "bench_permitted": false
+  },
+  "read_only_outside_window": {
+    "oe_first": 10,
+    "oe_last": 11,
+    "attribution": null
+  },
+  "result": "CONDITIONAL ONLY / NO CHANGE AUTHORIZED"
+}</pre></body></html>

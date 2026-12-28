@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C1-B5-B · CUAV V6X 原生 HIL 悬停与 ESO 只读观测</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C1-B5-B · CUAV V6X 原生 HIL 悬停与 ESO 只读观测</h1>
+<p>2026-12-22，Asia/Shanghai。PX4 v1.18.0，构建于 Dec 16 2026 20:18:52。jMAVSim 经 USB 转接 WSL，250 Hz。TELEM2 以 921600 连接鲁班猫 /dev/ttyS0，DDS 域 95，本机通信。全程由 PX4 原生控制。ESO 保持 Mode 0，未启用控制输出。</p>
+<p><strong>90 秒观测窗口内八路通过 C1 只读探针。悬停后段有明显的高度瞬态和一次跨通道长间隔，根因待查。</strong> 本轮未验证 ESO 控制、影子模式、T14 或 G6。</p>
+<h2>经过和边界</h2>
+<p>首次重新接入仿真时地面位置及姿态估计异常，未发送解锁和起飞指令。记录见 <span class="offline-ref">failed-preflight〔外档 035〕</span>。确认上锁与地面状态后重启飞控一次。Agent 重建会话时报告 udp_localhost 传输 ID 重复。重连后已复核单播绑定回环、域 0 无飞控话题、目标八路可见。预检与飞行程序切换时短暂报告 GCS 断开，解锁前已恢复。PX4 预检通过后只执行了一次模拟飞行，无强制解锁或参数调节。依次收到原生起飞、解锁、降落指令的成功 ACK。</p>
+<p>19:27:24 解锁，19:27:26 检测到起飞，19:29:11 发出降落，19:29:19 落地，19:29:21 自动上锁。ULog 记录 Hold 100.694 s，空中 112.996 s，235 条飞控状态均为 HIL，未触发 failsafe。ULog 无记录丢失事件，CRC 与飞控一致。完整飞行记录见 <span class="offline-ref">ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>、<span class="offline-ref">遥测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>、<span class="offline-ref">指令<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>、<span class="offline-ref">指标<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>。</p>
+<h2>飞控和板端时间窗口</h2>
+<p>机载统计以首次进入 Hold 的 ULog 时间为基准，取第 10 至 100 秒。相对起飞指令发出前的初始高度平均升高 2.981 m，水平及高度跟踪误差 RMS 为 2.66 和 10.46 cm。板端通过实际飞控状态消息触发，调用项目原有 Monitor 实现。在线探针于收到 Hold 后 10.024 s 开始、持续 90.002 s，共 45,142 条输入，4,501 条 ESO 状态均健康。另按板端接收时间严格切取 [10,100) s，45,131 条输入均有效，4,500 条 ESO 状态均为 input_valid=true、validity_flags=255、fault_flags=0。两个窗口因采样边界略有差异。接收间隔不能代替端到端延迟或丢包率。板端监测期间只观察到模式 0、输出关闭，没有观测到 /fmu/in 控制发布端及受监测的 DDS 指令。</p>
+<table>
+<thead>
+<tr>
+  <th>话题</th>
+  <th style="text-align:right">探针样本</th>
+  <th style="text-align:right">Hz</th>
+  <th style="text-align:right">最大间隔 ms</th>
+  <th style="text-align:right">超时阈值 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>vehicle_local_position_v1</td>
+  <td style="text-align:right">4497</td>
+  <td style="text-align:right">49.96</td>
+  <td style="text-align:right">126.04</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>vehicle_attitude</td>
+  <td style="text-align:right">4497</td>
+  <td style="text-align:right">49.96</td>
+  <td style="text-align:right">126.05</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>vehicle_angular_velocity</td>
+  <td style="text-align:right">8992</td>
+  <td style="text-align:right">99.90</td>
+  <td style="text-align:right">137.95</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>vehicle_status_v4</td>
+  <td style="text-align:right">178</td>
+  <td style="text-align:right">1.98</td>
+  <td style="text-align:right">515.61</td>
+  <td style="text-align:right">750</td>
+</tr>
+<tr>
+  <td>control_allocator_status</td>
+  <td style="text-align:right">4499</td>
+  <td style="text-align:right">49.99</td>
+  <td style="text-align:right">49.97</td>
+  <td style="text-align:right">250</td>
+</tr>
+<tr>
+  <td>vehicle_local_position_setpoint</td>
+  <td style="text-align:right">4497</td>
+  <td style="text-align:right">49.97</td>
+  <td style="text-align:right">127.14</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>vehicle_thrust_setpoint</td>
+  <td style="text-align:right">8991</td>
+  <td style="text-align:right">99.90</td>
+  <td style="text-align:right">139.32</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>vehicle_torque_setpoint</td>
+  <td style="text-align:right">8991</td>
+  <td style="text-align:right">99.90</td>
+  <td style="text-align:right">139.33</td>
+  <td style="text-align:right">200</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">探针报告<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span> · <span class="offline-ref">全程模式及指令<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span> · <span class="offline-ref">严格窗口复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span> · <span class="offline-ref">机载异常时序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>。板端原始记录位于 ~/m9-c1-b-evidence/m9-c1-b5b-20261222-192232/samples.ndjson，校验值见 <span class="offline-ref">板端回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>。</p>
+<h2>后段异常</h2>
+<p><img alt="传感器间隔和高度偏差" loading="eager" src="../figures/hold-a224b315c908.png"/></p>
+<p>Hold 第 91.14 s，机载 sensor_combined 相邻记录间隔达到 116.88 ms。板端多个 DDS 源时间戳跳过约 130 ms，最长接收间隔约 139 ms（不含低频飞控状态）。高度在 92.03 s 高于设定 23.52 cm，94.02 s 低于设定 63.38 cm，窗口末次误差为 -1.43 cm。地面站遥测也在对应时间出现间隔增大。位置和航向重置计数无变化。飞控上游已存在时序异常，现有证据不足以区分仿真调度、USB 转接、飞控负载等因素。建议复现前先增加对应时间记录，保持控制器及阈值不变。</p>
+<h2>退出状态</h2>
+<p>已停止 jMAVSim，临时 USB 权限及 COM5 已恢复，飞控复核上锁。DDS Client 与 Agent 保持连接，原服务仍临时停止且保留开机自启，新版 ESO 继续运行。前后 1,830 项参数显示值仅飞行计数和累计时间变化，见 <span class="offline-ref">差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>。后续新一轮 HIL 须再次检查估计器和预检状态。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 035　M9-C1 · WSL-m9-c1-b5b-20261222-192232.tar.gz</li></ul></aside></body></html>

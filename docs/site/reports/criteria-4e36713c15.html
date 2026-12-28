@@ -1,0 +1,6 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 波特率 A/B/A 预注册</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 波特率 A/B/A 预注册</h1>
+<p>a10 是 A1 的 4 秒检查，a11–a13 为 30 秒。b10–b13 同理为 B1。c10–c13 对应 A2。4 秒单列。A1 与 A2 921600，B1 1500000。A/B/A 一致的记录和监护方式。每窗独立，先核对完整性与时间保护才进入下一窗。仅一次尝试，不替换坏窗。
+全部执行上一阶段预检报告第 5–7 节。13:04 首次准备在上传前发现本次启动 oe 已从 1 变 2，现场核查服务、时钟、任务、连接、日志和计数。保留此事件，发生时间未定位。若连续复读稳定，原速准备从实读 2 起计算增量，不清零，观察期间出现新错、失信或异常即停。转储和计划内维护间隔分别检查计数和日志。禁止另开数据口。任何故障均保留已完成及中止段。
+统计均用原始整数微秒计算，分位数为最近秩，中位为通常样本中位。全窗判定用原版 C2-J 离线回放和独立整数模型。慢样本为大于等于 6000 µs，峰值目标不大于 6000 µs。辅助三路单独流，按同一回调时钟和 DDS 写戳对齐。保留所有对时，不按成功与否挑选。故障 34 始终单列。</p>
+</body></html>

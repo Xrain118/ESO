@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>归档说明与离线复算</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #b35a25;background:#fff2e6;color:#7c3511;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{width:23%;font-weight:600}
+.c3 td:first-child,.c3 th:first-child{width:24%}
+.c3.address td:first-child,.c3.address th:first-child{width:33%}
+.c3.address td:nth-child(2){width:24%}
+.c3,.c4{min-width:610px}
+.c4 td:first-child,.c4 th:first-child{width:13%}
+.c4 td:nth-child(3),.c4 th:nth-child(3){text-align:right}
+.c4 td:last-child,.c4 th:last-child{width:19%}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+.c4.first td:nth-child(2),.c4.first th:nth-child(2){width:14%;text-align:right}
+.c4.first td:nth-child(3),.c4.first th:nth-child(3){text-align:left}
+.c3.first td:nth-child(2),.c3.first th:nth-child(2){width:15%;text-align:right}
+.c4.first td:first-child,.c4.first th:first-child{width:17%}
+.c4.first td:last-child,.c4.first th:last-child{width:11%}
+.c4.files td:first-child,.c4.files th:first-child{width:8%}
+.c4.files td:nth-child(3),.c4.files th:nth-child(3){width:17%}
+.c4.files td:nth-child(2){word-break:break-word}
+.c4.err td:first-child,.c4.err th:first-child{width:21%}
+.c4.err td:last-child,.c4.err th:last-child{width:23%}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../../index.html">实验首页</a><a href="../../../../reports.html">全部报告</a><a href="../../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="M9-C2-K-UBOOT.html">引导复测</a>　<a href="NEXT.html">下一轮操作单</a></span></header><h1>归档说明与离线复算</h1>
+<p class="lead"><strong>这是本机只读引导复测的证据包。</strong> 先看<a href="M9-C2-K-UBOOT.html">中文报告</a>，再看<a href="NEXT.html">尚未执行的后续操作单</a>。启动文件、硬件标识、串口原始日志及内核告警仅供本地核查，请勿原样公开。</p>
+<nav aria-label="目录"><a href="#s1">如何复算</a><a href="#s2">查证路径</a><a href="#s3">文件边界</a></nav><h2 id="s1">如何复算</h2>
+<p>解压整个目录，保持路径与文件名不变。Windows 用 Python 3.10 或更新版本，在解压目录运行下行。Ubuntu 将 <code>python</code> 换为 <code>python3</code>。不需要串口、设备连接、网络、第三方包或管理权限。</p>
+<pre tabindex="0"><code class="language-text">python -B verify.py
+</code></pre>
+<p>程序核对 <code>SHA256SUMS.txt</code> 及文件集合，在主机临时目录从原始记录复算 <span class="offline-ref">results/derived<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> 内全部数据并逐字节比较。另校验前置测试与实发时脚本摘要、下一轮手工命令顺序与文件长度、工作树目标、HTML 与本地链接。不会执行操作单或调用现场程序。归档目录加入额外文件会触发完整性告警。SHA-256 用于核对文件一致性，不是签名。</p>
+<p>可选项为 <code>python3 -B offline/render.py</code>。它只在内存中重渲染三个中文页面并比对，依赖原主机 Mistune 3.3.3 和 Beautiful Soup 4.10.0。原始 Markdown 始终保留，不需要联网查看 HTML。</p>
+<h2 id="s2">查证路径</h2>
+<div aria-label="要核实的内容" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>要核实的内容</th>
+<th>入口与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>旧 shell 误判</td>
+<td><span class="offline-ref">前次 97 字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">原始回放测试结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">纯判别逻辑<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。真实旧提示符止于第 69 字节。</td>
+</tr>
+<tr>
+<td>重启与引导</td>
+<td><span class="offline-ref">单次请求<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">原始 RX<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">主接收事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">清理文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">分段偏移<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。偏移从零起，结束位置不包含末端。文本移除回车和部分转义，原始二进制为准。</td>
+</tr>
+<tr>
+<td>输入审计</td>
+<td><span class="offline-ref">起始四问<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>与<span class="offline-ref">补查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>分别记录。事件表按主机单调纳秒合并为 <span class="offline-ref">57 条发送记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>，包括 Linux 重启、两组中断键、<span class="offline-ref">53 条查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、一次默认启动。时间戳表征主机处理时点，不是逻辑分析仪的物理线时。</td>
+</tr>
+<tr>
+<td>地址和树</td>
+<td><span class="offline-ref">实测原版交接<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">内存范围<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">地址长度<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">主机解析结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。<code>reference/host-original-three.fdt.xz</code> 仅是前次主机合成的原三项基准，区别于 U-Boot 控制树和 Linux 实收树。没有装入候选插件。</td>
+</tr>
+<tr>
+<td>恢复状态</td>
+<td><span class="offline-ref">预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">重启前最后检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">恢复原始记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">身份读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">安全复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。串口驱动原行缺省的错误字段按零展示，原始行可在<span class="offline-ref">交叉检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>中复核。</td>
+</tr>
+<tr>
+<td>独立监护</td>
+<td><span class="offline-ref">COM5 原始监护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">心跳时序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">COM9 结束状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。保留共享状态读取错误标志，使用独立心跳记录复核。</td>
+</tr>
+<tr>
+<td>继承依据</td>
+<td><span class="offline-ref">归档哈希<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">现场边界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">本轮启动基准说明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">上一轮启动基准<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">本轮基准<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。<code>reference/summary.json</code> 和厂商代码版本描述来自早先只读调查。历史结果与本轮实测分开。</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s3">文件边界</h2>
+<ul>
+<li><code>acquisition/*.py.txt</code> 为现场脚本文本，仅审计用。控制台、一次重启门控及临时补查都已结束。不要改名执行。<code>checks/checked-code.json</code> 中主机采集文件名对应这里的同名加 <code>.txt</code>，<code>offline/bootlogic.py</code> 仍是原判别代码。</li>
+<li><code>raw/</code> 内的 JSONL 每行是一条 JSON 记录，时间主要使用主机带时区时间和单调纳秒。<code>ops/</code> 为已结束的主机进程标记，不是设备状态接口。<code>results/before.json</code>、<code>results/recovery-1.json</code> 为现场摘要。<code>offline/evidence.py</code> 只读归档原件，复算衍生表。</li>
+<li><span class="offline-ref">项目状态前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>与<span class="offline-ref">状态后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>相同，保留原工作区已有改动。没有在项目中准备或修改 PX4 固件。方案文件只给下一次另行授权后使用。</li>
+</ul>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　未放行 K1 或 K3</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 055　M9-C2 · 20261226-review-M9-C2-K-UBOOT.tar.gz</li></ul></aside></body></html>

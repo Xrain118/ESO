@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="default-src 'none'; style-src 'unsafe-inline'" http-equiv="Content-Security-Policy"/>
+<title>PX4 Timesync 周期切换修复 · 离线设计与回放</title><style>*{box-sizing:border-box}html{background:#f1f4f6;color:#142b42;font:16px/1.68 "Segoe UI","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}body{max-width:1040px;margin:26px auto;padding:34px 48px 38px;background:#fff;border-top:5px solid #006d64}a{color:#00695e;text-underline-offset:3px}header{margin-bottom:25px}.kicker,nav{font-size:13px;line-height:1.8;letter-spacing:.04em;color:#435b70}nav{float:right;font-weight:600}h1,h2,h3,p,li,ol,ul{margin:0}h1{font-size:clamp(24px,3.8vw,34px);line-height:1.25;letter-spacing:-.025em;margin:16px 0 10px}h2{border-top:1px solid #ccdae2;margin:26px 0 12px;padding-top:16px;font-size:21px;line-height:1.42}h2 b{font-size:15px;color:#007367;letter-spacing:.04em;margin-right:12px}p{margin:8px 0}.intro{font-size:17px;line-height:1.75}.note,.provenance{font-size:14px;color:#475e70}.flag{border-left:3px solid #ba582b;background:#fff6ef;padding:9px 15px;color:#703717;font-size:14px;margin:12px 0}.em,td:last-child,summary{color:#006b61}table{border-collapse:collapse;text-align:right;width:100%;font-size:15px}td,th{padding:7px 13px;border-bottom:1px solid #dfe6ea}th{font-size:14px;background:#edf3f5}td:first-child,th:first-child{text-align:left}td:last-child{font-weight:650}.key td{background:#e5f5f1;font-weight:700}small{font-size:13px;color:#5a6f81}figure{margin:15px 0 4px}.legend{display:flex;gap:18px;font-size:13px;align-items:center;flex-wrap:wrap}.legend b{margin-right:auto}.old{color:#a3461e}.new{color:#006e65}.legend span:before{content:"";width:18px;display:inline-block;border-top:3px solid;margin-right:5px;vertical-align:middle}svg{font-size:14px;fill:#4e6375;display:block;width:100%;height:auto;margin:4px 0}figcaption{font-size:13px;color:#526677}summary{cursor:pointer;font-weight:650;font-size:15px;line-height:1.55}details{border:1px solid #dbe4ea;padding:11px 15px;margin:12px 0}details[open] summary{margin-bottom:6px}ul,ol{padding-left:1.45rem}li{padding-left:3px;margin:6px 0}li::marker{color:#007368;font-weight:600}code,pre,.math{font-family:Consolas,"Cascadia Mono",monospace}code{font-size:.93em;overflow-wrap:anywhere}.math{border-left:3px solid #008375;padding:9px 15px;margin:11px 0;background:#edf7f6;font-size:14px;line-height:1.72}pre{margin:13px 0 8px;white-space:pre;overflow:auto;tab-size:4;background:#f5f8fb;color:#344959;font-size:13px;line-height:1.52;padding:14px 12px;border:1px solid #d6dfe6;max-height:590px}pre code{font-size:inherit;overflow-wrap:normal}.ins{color:#005e45;background:#ddf4e9}.del{color:#983923;background:#ffe5de}.line{color:#155488}.path{font-weight:700;color:#132f45}footer{font-size:13px;color:#516878;margin-top:15px}#diff{scroll-margin:12px}.tight{font-size:15px}.back{font-size:13px;float:right;font-weight:500;margin:5px 0}
+@media(max-width:680px){html{font-size:15px}body{margin:0;padding:20px 16px}nav{float:none}th,td{padding:7px 5px;font-size:13px}small{display:block;font-size:11px}details{padding:10px}h2{font-size:19px}.legend{gap:9px}.legend b{flex-basis:100%}.intro{font-size:16px}svg{font-size:20px}.math{font-size:13px}.kicker{font-size:12px}pre{font-size:12px}}
+@media print{@page{size:A4;margin:14mm}html{background:white;font-size:10.5pt}body{margin:0;padding:0;max-width:none}h2{break-after:avoid}nav,.back{display:none}p,li,tr,figure,.math{break-inside:avoid}#diff{break-before:page}pre{overflow:visible;max-height:none;white-space:pre-wrap;word-break:break-word;font-size:8pt;line-height:1.34}code{word-break:break-all}.note,figcaption,.flag,details{font-size:10pt}*{print-color-adjust:exact}}</style><style>:root{--viz-series-1:#00776f;--viz-series-2:#b95816;--viz-series-3:#6748b6;--viz-series-4:#2e659c;--viz-series-5:#af3657;--foreground:#173949;--background:#fff;--muted-foreground:#576f7b;--border:#ccdadd;--font-size-base:16px}
+.offline-nav,.offline-notes{font:14px/1.65 system-ui,"Microsoft YaHei",sans-serif;color:#173b49;background:#f1f7f6;border:1px solid #cadfdb;box-sizing:border-box;padding:10px 16px;overflow-wrap:anywhere;border-radius:6px;margin:10px auto;max-width:1240px;text-align:left}
+.offline-nav{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px}.offline-nav strong{color:#096e64}.offline-nav a,.offline-notes a{color:#135e78!important;text-decoration:underline;text-underline-offset:3px;font-size:14px}.offline-nav small{font:inherit;color:#526571}.offline-notes{margin-top:32px}.offline-notes li{margin:6px 0}.offline-ref{font-size:.93em;overflow-wrap:anywhere;opacity:.92}.offline-ref small{font-size:.91em;white-space:normal;color:inherit}.filerows .offline-row{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:13px;border-bottom:1px solid #dee6ea;align-items:start}
+.offline-row,.offline-row small,.offline-notes code{overflow-wrap:anywhere;white-space:normal}.offline-row small{display:block;color:#506675;font:12px/1.45 system-ui}.offline-row i{flex-shrink:0}
+body.reading{max-width:1120px;margin:auto;padding:10px clamp(12px,4vw,44px) 48px;background:white;color:#183342;font:16px/1.75 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+.reading :is(h1,h2,h3){line-height:1.4;color:#123b47}.reading h2{margin-top:1.65em;border-bottom:1px solid #dde8e9;padding-bottom:.35em}.reading a{color:#026a77;text-underline-offset:3px}.reading table{border-collapse:collapse;display:block;overflow:auto;max-width:100%;font-size:14px}.reading :is(td,th){border:1px solid #d6e3e6;padding:7px 12px;text-align:left;min-width:4em}.reading th{background:#edf6f5}.reading pre{background:#f4f7f9;border-left:3px solid #247568;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}.reading img{max-width:100%}.reading button,.reading select{border:1px solid #bad0d4;border-radius:6px;padding:6px 12px;color:#13475a;background:white;cursor:pointer}.reading button[aria-pressed=true]{background:#075e61;color:#fff}.reading .viz-row{display:flex;gap:12px;flex-wrap:wrap}.reading .text-small{font-size:14px}.reading .text-muted{color:#536877}.reading svg{max-width:100%}.reading #r1303 svg{width:100%;height:auto;display:block}.reading #r1303{max-width:960px;margin:auto}.reading .viz-controls{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+@media print{.offline-nav{display:none}}
+.reading{--green:#117363;--orange:#a8570a;--red:#b42e35}
+.reading input[type=range]{width:100%;accent-color:#087b75}
+.reading button[aria-selected=true]{background:#075e61;color:#fff}
+.reading [role=tablist]{display:flex;gap:8px;margin:16px 0}
+.reading [role=tabpanel][hidden]{display:none}
+.reading .viz-controls label{display:grid;gap:6px}
+.reading .viz-controls{align-items:end}
+.reading #df-allocation-review{max-width:900px;margin:auto}
+.reading .df-rule{display:flex;justify-content:space-between}
+.reading .text-muted{color:#546775}
+</style></head>
+<body id="top"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div>
+<header>
+<nav><a href="#design">设计</a>　<a href="#tests">边界测试</a>　<a href="#gate">下一轮</a>　<a href="#diff">完整 diff ↓</a></nav>
+<div class="kicker">M9-C2-K　/　PX4 v1.18.0　/　2026-12-26　/　仅主机离线</div>
+<h1>Timesync 周期切换修复与回放验证</h1>
+<p class="intro"><strong class="em">推荐方案 A，并调整收敛后的跟踪增益。</strong> 在 1.5 Mbit/s + UART0 DMA 原始数据上，沿用 C2-J 原判据和分窗方式，建信后失信由 <strong>11 次降至 0 次</strong>。可以申请下一轮隔离构建和台架验证。</p>
+<div class="flag"><strong>证据边界</strong>　归档首帧在首次读到收敛后约 17.795 秒。最初 500 次快同步和内部频偏未录到，候选结果依赖初始化假设。此次未改源码、未编译、未刷写，未接触设备或打开 COM5 / COM9。</div>
+</header>
+<section><h2><b>01</b>同一批 1,804 帧，原守护逐帧判分</h2>
+<table aria-label="核心指标对照"><thead><tr><th>指标 · 时间量为 ms</th><th>原版实测</th><th>候选回放</th></tr></thead><tbody><tr><td>30 秒残差中位数最低值</td><td>−3.679</td><td>−0.082</td></tr><tr><td>最大绝对残差</td><td>5.811</td><td>2.739</td></tr><tr><td>绝对残差 &gt; 5 ms（次）</td><td>11</td><td>0</td></tr><tr class="key"><td>C2-J 建信后失信（次）</td><td>11</td><td>0</td></tr><tr><td>0–3 分钟中位数 <small>· 160 帧</small></td><td>−1.8995</td><td>+0.1035</td></tr><tr><td>3.4–10.7 分钟中位数 <small>· 437 帧</small></td><td>−3.353</td><td>+0.146</td></tr><tr><td>20–30 分钟中位数 <small>· 599 帧</small></td><td>+0.549</td><td>+0.157</td></tr></tbody></table>
+<p class="note">带符号残差为 observed_offset − estimated_offset。三个时段从首次读到收敛起算，含已录的 5 帧发现期。若按旧表去掉发现期，前 3 分钟 155 帧的中位数为 −1.914 → +0.104 ms。全局指标包含末尾约 28 秒。</p>
+<figure><div class="legend"><b>正式长测 · 每 30 秒残差中位数（ms）</b><span class="old">原版实测</span><span class="new">候选回放</span></div>
+<svg aria-labelledby="figure-title" role="img" viewBox="0 0 877 249" xmlns="http://www.w3.org/2000/svg"><title id="figure-title">连续长测的 60 个半分钟残差中位数。原版于第 12 段降至负 3.679 毫秒，候选最低负 0.082 毫秒。</title><path d="M54 22 H848" stroke="#e0e6eb" stroke-width="1"></path><text text-anchor="end" x="42" y="27">+1</text><path d="M54 61 H848" stroke="#9babb9" stroke-width="1.6"></path><text text-anchor="end" x="42" y="66">0</text><path d="M54 100 H848" stroke="#e0e6eb" stroke-width="1"></path><text text-anchor="end" x="42" y="105">-1</text><path d="M54 139 H848" stroke="#e0e6eb" stroke-width="1"></path><text text-anchor="end" x="42" y="144">-2</text><path d="M54 178 H848" stroke="#e0e6eb" stroke-width="1"></path><text text-anchor="end" x="42" y="183">-3</text><path d="M54 217 H848" stroke="#e0e6eb" stroke-width="1"></path><text text-anchor="end" x="42" y="222">-4</text><text text-anchor="middle" x="54.0" y="240">0</text><text text-anchor="middle" x="186.3" y="240">5</text><text text-anchor="middle" x="318.7" y="240">10</text><text text-anchor="middle" x="451.0" y="240">15</text><text text-anchor="middle" x="583.3" y="240">20</text><text text-anchor="middle" x="715.7" y="240">25</text><text text-anchor="middle" x="848.0" y="240">30</text><polyline fill="none" points="60.6,98.4 73.8,114.5 87.1,133.7 100.3,145.0 113.5,160.2 126.8,171.6 140.0,178.7 153.2,189.6 166.5,189.2 179.7,194.7 192.9,198.9 206.2,204.5 219.4,198.0 232.7,199.1 245.9,194.8 259.1,192.3 272.4,188.7 285.6,184.9 298.8,180.0 312.1,174.6 325.3,172.5 338.5,160.9 351.8,156.9 365.0,147.3 378.2,141.7 391.4,139.7 404.7,125.2 417.9,120.2 431.1,116.5 444.4,106.7 457.6,99.5 470.9,98.1 484.1,94.3 497.3,81.1 510.6,74.7 523.8,71.2 537.0,74.8 550.2,62.5 563.5,57.6 576.7,54.8 590.0,57.5 603.2,46.7 616.4,43.6 629.6,41.6 642.9,38.8 656.1,42.6 669.4,41.7 682.6,33.1 695.8,36.0 709.0,31.0 722.3,30.5 735.5,32.2 748.8,31.2 762.0,32.6 775.2,31.5 788.5,38.6 801.7,36.6 814.9,40.0 828.1,34.0 841.4,41.3" stroke="#ad4c23" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></polyline><circle cx="206.2" cy="204.5" fill="#ad4c23" r="4.5" stroke="white" stroke-width="1.4"></circle><text fill="#ad4c23" font-weight="700" x="215.2" y="223.5">-3.679 ms</text><polyline fill="none" points="60.6,61.9 73.8,53.4 87.1,57.8 100.3,55.7 113.5,56.4 126.8,59.1 140.0,53.0 153.2,60.2 166.5,54.4 179.7,56.0 192.9,56.8 206.2,58.6 219.4,53.9 232.7,52.3 245.9,52.8 259.1,56.6 272.4,55.0 285.6,56.4 298.8,53.9 312.1,55.2 325.3,58.2 338.5,52.1 351.8,52.9 365.0,53.0 378.2,54.1 391.4,57.4 404.7,51.5 417.9,53.7 431.1,57.7 444.4,55.2 457.6,55.8 470.9,56.8 484.1,59.0 497.3,52.7 510.6,53.2 523.8,56.4 537.0,64.2 550.2,55.4 563.5,54.4 576.7,55.9 590.0,60.3 603.2,55.1 616.4,55.4 629.6,54.0 642.9,52.5 656.1,57.8 669.4,58.6 682.6,51.1 695.8,55.5 709.0,53.5 722.3,52.5 735.5,55.6 748.8,54.2 762.0,55.3 775.2,53.0 788.5,60.3 801.7,56.0 814.9,59.4 828.1,53.1 841.4,59.4" stroke="#007368" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6"></polyline><circle cx="537.0" cy="64.2" fill="#007368" r="4.5" stroke="white" stroke-width="1.4"></circle><text fill="#007368" font-weight="700" x="546.0" y="83.2">-0.082 ms</text></svg>
+<figcaption>横轴从正式长测开始计时（分钟），比首次读到收敛晚约 27.93 秒。60 个固定段之间不重置守护。原版最低点在第 12 段，候选在第 37 段。</figcaption></figure>
+<p><strong>分窗会改变失信次数。</strong> 保护窗含发现期 6 帧，长测含发现期 1,798 帧。按原采集边界分别启动守护，两段均在第 2 帧建信。若强行拼接，第 6→7 帧间隔 3.010 秒，超过连续性上限 2.5 秒，结果为 <strong>12 → 1 次</strong>。候选滤波器跨窗一直推进，没有补帧。</p>
+<p><strong>代价可测。</strong> 窗内相邻估计步进绝对值的 P95 从 28 增至 67 µs，峰值从 34 增至 365 µs。候选最小接收时龄 793 µs，未出现未来时间戳。原 11 帧的残差变为 −2.584 至 −1.238 ms，RTT 原样保留，峰值 7.691 ms。</p>
+<details><summary>回放口径、初值敏感性和原版交叉验证</summary>
+<div class="tight">
+<p>按归档原始回调顺序取 2 + 4 + 3 + 1,795 帧。O 为观测偏移，E 为估计偏移，原版使用实测 E。候选以二进制双精度按下方 diff 逐步模拟，输出向零取整。对本批负偏移，PX4 本地交换中点 <code>m = remote_us + O</code>，等价于 <code>now_us − floor(RTT_us / 2)</code>。不使用主机到达间隔代替 dt。</p>
+<p>首帧更新前假设 <code>n = 517，E = O₁，v = 0，m_prev = m₁ − 1 s</code>。第 1 帧创新为零，不用未来数据拟合候选初值。保留本地发布时间，重算 DDS 时间戳 <code>stamp′ = stamp + E原 − E新</code>，保留 remote、O、RTT、接收墙钟和单调时间。假设其余调度及传输时序不变。</p>
+<p>在隔离的本机环境运行既有 C++ <code>c2k_replay</code>，安装、工作区与封存的 <code>source_time_guard.hpp</code> 哈希一致。原版 1,804 帧可信位全部与归档相符。守护第 34、40–51、79、93–97 行同时检查残差、RTT、估计步进、时间连续性及建信，未放宽任何条件。</p>
+<p>仅对原版做独立复算。用长测含发现期前 60 帧筛选 E 的小数部分及每次更新的 V。8 组相符初值的 V 为 −0.251 至 −0.244 µs/次，余下 1,738 帧估计误差均 ≤ 2 µs，11 次失信位置全部吻合。实测 O 的全程线性斜率约 −20.67 ppm。这个结果支持单位错配与慢追踪的解释，无法单独测出晶振真值或单向链路延迟。</p>
+<p>改用首帧原 E 初始化时，候选峰值 2.681 ms，失信仍为零。另扫 126 组初值（n 取 500、515、517、519、525、535，v 取 0、±20、±100、±200 ppm，E 取 O₁ 和 O₁ ± 500 µs），最大绝对残差 3.339 ms，最小时龄仅 95 µs。60 组模拟的 500 快 + 17 慢前序接入同一实测序列，峰值 2.950 ms。两批均无分窗失信，不能替代独立实机启动。</p>
+</div></details>
+</section>
+<section id="design"><h2><b>02</b>改动集中在 DDS 的偏移预测和频偏更新</h2>
+<ul class="tight">
+<li><strong>切换点</strong>　<code>uxrce_dds_client.cpp:75–82, 334–370, 662, 723–726</code>。建链每轮等待应答后休眠 10 ms，参数 1000 是超时毫秒数。<code>Timesync.hpp:65–76, 113</code> 以 500 次有效更新判收敛。随后检查距上次同步 &gt; 1 s，调用超时 10 ms。计时起点为 0，切换后的首个间隔未必有 1 秒。断连在第 410 行复位。</li>
+<li><strong>单位错配</strong>　<code>Timesync.cpp:76–99, 135–153</code>。第 90 行调用后，第 93 行才递增序号。第 148 行预测 E + V，第 151 行用本次 E 的增量更新 V，单位始终为 µs/次。快同步约 12 ms 时，−20 ppm 每步约 −0.24 µs，换到 1 s 应为 −20 µs。原式继续加一次旧 V，且 α、β 已从 0.05 降到 0.003。</li>
+<li><strong>拒样</strong>　<code>Timesync.cpp:45–73, 102–120</code> 和 <code>Timesync.hpp:88–91</code>。RTT ≥ 10 ms 仅计数并发布原观测、RTT 和旧 E，E、V、序号不变。下次即使隔 2–5 秒仍只预测一步。收敛后偏差连续 &gt; 100 ms 的原分支在第 11 次触发复位。无回调超时与收到高 RTT 样本的行为不同。</li>
+</ul>
+<p><strong>A · 推荐</strong>　DDS 保存物理变化率 v（µs/µs）和上次有效中点。<strong>B · 可行</strong>　保留 V，在每次预测前按 <code>V × dt / dt_prev</code> 换算。相同增益和保护下两者可等价，B 还需维护前一有效间隔及其首次赋值和零值保护，只在第 500 次换算会漏掉后续跳包。</p>
+<div class="math">dt = m − m_prev　　e = (O − E) − v × dt<br/>
+E ← E + v × dt + a × e　　v ← clip(v + g × e / dt, ±200 ppm)<br/>
+n &lt; 500　a = α，g = αβ<br/>
+n ≥ 500　τ = min(60 s, 10 s + 0.1 s × (n − 500))<br/>
+　　　　 k = dt / (dt + τ)，a = k(2 − k)，g = k²</div>
+<p class="tight">n 为更新前的有效计数。复位后第一帧以 O 建立 E，重复或倒退中点只发布状态。固定 dt、τ 时两个闭环极点均为 1 − k。前段较快追赶频偏，后段减轻抖动。10–60 秒和 ±200 ppm 是候选设计值。MAVLink 保留原公式，客户端、话题、串口和 C2-J 均不改。</p>
+<p class="tight"><strong>只换单位有多大作用？</strong> 保留旧增益、不加额外跳变保护，同样首观测初始化时，v 为 0 仍失信 16 次，v 为 −20 ppm 则为 0 次。候选的清零依赖所测初值和增益设计，无法据此认定仅改单位就足够。</p>
+<p class="tight"><strong>防止吞掉真实跳变。</strong> 收敛后首次偏离旧 E 超过 5 ms 且不超过 100 ms，保留 E 并照常发布。再次同向越线才进入每次最多 1 ms 的跟踪，期间冻结 v。早期草案将相位跳变计入频偏，在持续 10 ms 跳变下反向超调 1.331 ms。下方修订版消除了该测试中的反向超调。主回放最大预测创新 3.087 ms，未触发跳变保护或频偏限幅。</p>
+</section>
+<section id="tests"><h2><b>03</b>边界测试通过，保留应有的失信</h2>
+<ul class="tight">
+<li><strong>45 组频偏和跳包</strong>　0、±20、±100 ppm × 无噪声、两档抖动 × 正常、高 RTT、静默。每组 500 次快同步后模拟 1,800 秒，共 80,850 个稳态回调。无噪声时估计对真值最大误差 33 µs，无反向越过真值。含噪时最大误差 0.400 ms，有效帧最大绝对残差 1.036 ms。</li>
+<li><strong>连续跳过 1–4 次</strong>　有效 dt 为 2、3、4、5 秒。每组正常流失信 0 次，高 RTT 流按预期 4 次，静默流因 3、4、5 秒超过 2.5 秒而失信 3 次，随后均按两帧规则恢复。逐帧判决与预期一致。</li>
+<li><strong>重连和极值</strong>　10 组断连重置与新实例逐帧一致。75 组切换首间隔从 1 µs 到 5 秒，最大跟踪误差 230 µs。另测零或倒退 dt、RTT 9,999 / 10,000 / 10,001 µs、残差 ±4,999 / 5,000 / 5,001 µs 及连续 11 次大偏差，未观察到除零、发散或错误放行。</li>
+<li><strong>持续相位跳变</strong>　±5.5、±10 ms 在 n = 500 与 1,000 共 8 组。每组守护均失信一次，估计单调追上且步进 ≤ 1 ms。此结论限于所测无噪声阶跃。</li>
+</ul>
+<p class="note">可复核设置　恒定相对频偏，快同步无噪声间隔 12 ms，抖动组间隔 10 ms + RTT。两档观测扰动的快 / 慢上限分别为 ±300 / 350 和 ±750 / 900 µs，伪随机种子 1216、2216。快同步发生在 DDS 发布实体就绪前，仅验证滤波状态。</p>
+</section>
+<section id="gate"><h2><b>04</b>下一轮仅申请台架验收</h2>
+<ol class="tight">
+<li><strong>授权隔离构建。</strong> 从 12 月 16 日对应源码和板级配置建立副本，仅应用下方两文件 diff，编译 V6X 候选，核对板号、构建差异和摘要。先用真实编译产物复核算法及原守护，再进入刷写。</li>
+<li><strong>授权刷写、重启和回退。</strong> 先核验下列唯一回退发行件、当前固件及配置，确认无桨、动力与执行器隔离。单独批准候选刷写、恢复刷写及双端重启次数，旧额度已用完。各次重启前预告。</li>
+<li><strong>授权临时改速与采集。</strong> 独占 COM5 / COM9，临时启用 1.5M + UART0 RAM DMA，沿用原话题和零输出模式，COM9 采窗静默。尽量留存前 500 次及切换状态，先做 4 秒保护窗，再连续测 1,800 秒。不解锁、不进控制闭环、不持久化速率或 DMA。</li>
+<li><strong>通过与恢复。</strong> 原守护建信后零失信、零异常拒绝，|残差| &gt; 5 ms、RTT ≥ 10 ms、五项串口错误增量均为零。复核 RTT ≥ 6 ms、步进及时龄。异常即停，按授权回退，恢复 921600、中断模式和原服务，核对参数及基线文件后释放端口。</li>
+</ol>
+<div class="flag"><strong>唯一回退基准 · 2026-12-16</strong><br/><code>px4-hil-artifacts/m9-c1-dds-build-20261216/release/cuav_fmu-v6x-v1.18.0-c1-dds-hil-20261216.px4</code><br/>SHA-256　<code>a76d93f06bc57a3b648df7aa7301a794bc2c9eec1f694ad163e9eaa823c108a4</code></div>
+</section>
+<section id="diff"><h2><a class="back" href="#top">返回结论 ↑</a><b>附</b>完整补丁预览</h2>
+<p class="note">以本地 v1.18.0 为基线，2 个文件，+51 / −4 行。下方全文已通过 <code>git apply --check --whitespace=error</code>，仅检查能否应用，未写入补丁、未编译。<code>uxrce_dds_client.cpp</code> 无改动。</p>
+<pre aria-label="完整统一格式补丁" tabindex="0"><code id="patch"><span class="path">--- a/src/lib/timesync/Timesync.hpp</span>
+<span class="path">+++ b/src/lib/timesync/Timesync.hpp</span>
+<span class="line">@@ -124,5 +124,5 @@</span>
+         * Online exponential filter to smooth time offset
+         */
+<span class="del">-	void add_sample(int64_t offset_us);</span>
+<span class="ins">+	void add_sample(int64_t offset_us, uint64_t sample_us);</span>
+        uORB::PublicationMulti&lt;timesync_status_s&gt;  _timesync_status_pub{ORB_ID(timesync_status)};
+
+<span class="line">@@ -132,4 +132,7 @@</span>
+        double _time_offset{0};
+        double _time_skew{0};
+<span class="ins">+	uint64_t _last_sample_us{0};</span>
+<span class="ins">+	double _dds_rate{0.0}; // us/us</span>
+<span class="ins">+	int _dds_phase{0}; // 0 normal, +/-1 pending, +/-2 slewing</span>
+
+        // Filter parameters
+<span class="path">--- a/src/lib/timesync/Timesync.cpp</span>
+<span class="path">+++ b/src/lib/timesync/Timesync.cpp</span>
+<span class="line">@@ -59,5 +59,13 @@</span>
+                if (rtt_us &lt; MAX_RTT_SAMPLE) {	// Only use samples with low RTT
+
+<span class="del">-			if (sync_converged() &amp;&amp; (deviation &gt; MAX_DEVIATION_SAMPLE)) {</span>
+<span class="ins">+			const bool dds = _source == timesync_status_s::SOURCE_PROTOCOL_DDS;</span>
+<span class="ins">+			const uint64_t sample_us = now_us - rtt_us / 2;</span>
+<span class="ins">+			const int direction = offset_us &gt; static_cast&lt;int64_t&gt;(_time_offset) ? 1 : -1;</span>
+<span class="ins">+			const bool large = dds &amp;&amp; sync_converged() &amp;&amp; deviation &gt; 5_ms;</span>
+<span class="ins">+</span>
+<span class="ins">+			if (dds &amp;&amp; _sequence &gt; 0 &amp;&amp; sample_us &lt;= _last_sample_us) {</span>
+<span class="ins">+				// Publish status below, but do not advance on a duplicate or reversed midpoint.</span>
+<span class="ins">+</span>
+<span class="ins">+			} else if (sync_converged() &amp;&amp; (deviation &gt; MAX_DEVIATION_SAMPLE)) {</span>
+
+                                // Increment the counter if we have a good estimate and are getting samples far from the estimate
+<span class="line">@@ -72,4 +80,8 @@</span>
+                                }
+
+<span class="ins">+			} else if (large &amp;&amp; _dds_phase * direction &lt;= 0) {</span>
+<span class="ins">+				// Expose the first suspect observation without pulling the estimate towards it.</span>
+<span class="ins">+				_dds_phase = direction;</span>
+<span class="ins">+</span>
+                        } else {
+
+<span class="line">@@ -88,5 +100,16 @@</span>
+
+                                // Perform filter update
+<span class="del">-				add_sample(offset_us);</span>
+<span class="ins">+				if (large || abs(_dds_phase) == 2) {</span>
+<span class="ins">+					// Confirmed phase step: slew by at most 1 ms per update, keeping the rate.</span>
+<span class="ins">+					const double delta = static_cast&lt;double&gt;(offset_us) - _time_offset;</span>
+<span class="ins">+					_time_offset += fmax(-1000.0, fmin(1000.0, delta));</span>
+<span class="ins">+					_dds_phase = fabs(delta) &gt; 1000.0 ? 2 * direction : 0;</span>
+<span class="ins">+</span>
+<span class="ins">+				} else {</span>
+<span class="ins">+					_dds_phase = 0;</span>
+<span class="ins">+					add_sample(offset_us, sample_us);</span>
+<span class="ins">+				}</span>
+<span class="ins">+</span>
+<span class="ins">+				_last_sample_us = sample_us;</span>
+
+                                // Increment sequence counter after filter update
+<span class="line">@@ -133,5 +156,5 @@</span>
+ }
+
+<span class="del">-void Timesync::add_sample(int64_t offset_us)</span>
+<span class="ins">+void Timesync::add_sample(int64_t offset_us, uint64_t sample_us)</span>
+ {
+        // Online exponential smoothing filter. The derivative of the estimate is also
+<span class="line">@@ -144,4 +167,22 @@</span>
+                _time_offset = offset_us;
+
+<span class="ins">+	} else if (_source == timesync_status_s::SOURCE_PROTOCOL_DDS) {</span>
+<span class="ins">+		const double dt = static_cast&lt;double&gt;(sample_us - _last_sample_us);</span>
+<span class="ins">+		double a = _filter_alpha;</span>
+<span class="ins">+		double g = a * _filter_beta;</span>
+<span class="ins">+</span>
+<span class="ins">+		if (sync_converged()) {</span>
+<span class="ins">+			// Increase the tracking horizon from 10 s to 60 s over 500 accepted samples.</span>
+<span class="ins">+			const double tau = fmin(60e6, 10e6 + 1e5 * (_sequence - CONVERGENCE_WINDOW));</span>
+<span class="ins">+			const double k = dt / (dt + tau);</span>
+<span class="ins">+			a = k * (2.0 - k);</span>
+<span class="ins">+			g = k * k;</span>
+<span class="ins">+		}</span>
+<span class="ins">+</span>
+<span class="ins">+		const double step = _dds_rate * dt;</span>
+<span class="ins">+		const double error = (static_cast&lt;double&gt;(offset_us) - _time_offset) - step;</span>
+<span class="ins">+		_time_offset += step + a * error;</span>
+<span class="ins">+		_dds_rate = fmax(-200e-6, fmin(200e-6, _dds_rate + g * error / dt));</span>
+<span class="ins">+</span>
+        } else {
+                // Update the clock offset estimate
+<span class="line">@@ -159,4 +200,7 @@</span>
+        _time_offset = 0.0;
+        _time_skew = 0.0;
+<span class="ins">+	_last_sample_us = 0;</span>
+<span class="ins">+	_dds_rate = 0.0;</span>
+<span class="ins">+	_dds_phase = 0;</span>
+        _filter_alpha = ALPHA_GAIN_INITIAL;
+        _filter_beta = BETA_GAIN_INITIAL;
+</code></pre>
+</section>
+<details class="provenance"><summary>本地证据与版本</summary>
+<p>PX4　<code>PX4-Autopilot-v1.18.0-hil</code>　<code>935addf1d6bec6e955b155494a52e7eb4b750eb3</code>。三份目标源文件与 12 月 16 日构建副本逐字节一致。</p>
+<p>长测　<code>ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.zip</code><br/>SHA-256　<code>554e07c021b8fc0b260311867fccaaf428e3faad709150fc0b3e088821f0a69e</code></p>
+<p>守护　<code>reference/source_time_guard.hpp</code><br/>SHA-256　<code>edae9a38683b140dca1f5f3a47e4f4dc06ca8a0972a19ee3326b55d27a66f9ee</code></p>
+<p>既有回放器　<code>m9-c2-k-1500-quiet-20261225-1402/replay-runtime/c2k_replay</code><br/>SHA-256　<code>39325ed7a3af8ab517f578e70ad1dfa007babde72c53866b25dfab6e89e27fb9</code></p>
+</details>
+<footer>仅评估 TimesyncStatus 对时判决。未验证候选固件的实际运行时序、其他话题的时龄或飞行安全。USB 转 TTL、线束核对及话题限频继续暂停。</footer>
+</body></html>

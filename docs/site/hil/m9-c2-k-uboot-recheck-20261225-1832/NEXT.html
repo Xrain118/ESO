@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>下一轮操作单　UART0 单属性内存试启</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #b35a25;background:#fff2e6;color:#7c3511;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{width:23%;font-weight:600}
+.c3 td:first-child,.c3 th:first-child{width:24%}
+.c3.address td:first-child,.c3.address th:first-child{width:33%}
+.c3.address td:nth-child(2){width:24%}
+.c3,.c4{min-width:610px}
+.c4 td:first-child,.c4 th:first-child{width:13%}
+.c4 td:nth-child(3),.c4 th:nth-child(3){text-align:right}
+.c4 td:last-child,.c4 th:last-child{width:19%}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+.c4.first td:nth-child(2),.c4.first th:nth-child(2){width:14%;text-align:right}
+.c4.first td:nth-child(3),.c4.first th:nth-child(3){text-align:left}
+.c3.first td:nth-child(2),.c3.first th:nth-child(2){width:15%;text-align:right}
+.c4.first td:first-child,.c4.first th:first-child{width:17%}
+.c4.first td:last-child,.c4.first th:last-child{width:11%}
+.c4.files td:first-child,.c4.files th:first-child{width:8%}
+.c4.files td:nth-child(3),.c4.files th:nth-child(3){width:17%}
+.c4.files td:nth-child(2){word-break:break-word}
+.c4.err td:first-child,.c4.err th:first-child{width:21%}
+.c4.err td:last-child,.c4.err th:last-child{width:23%}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="M9-C2-K-UBOOT.html">引导复测</a>　<a href="README.html">证据与复算</a></span></header><h1>下一轮操作单　UART0 单属性内存试启</h1>
+<p class="lead"><strong>待单独授权，当前不得执行。</strong> 仅供本台鲁班猫 4、当前 eMMC 原件和同一套接线。先用 921600 和原业务验证 DMA 真实搬运。没有 TF 卡，必须保留独立 COM5 和原 eMMC 默认启动路径。下列命令分段列出，每一行都要核对后才能继续，禁止整段粘贴。</p>
+<p><a href="M9-C2-K-UBOOT.html">回到本轮报告</a> · <span class="offline-ref">基准摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span> · <span class="offline-ref">文件长度与地址<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span> · <span class="offline-ref">现场命令帮助<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span></p>
+<nav aria-label="目录"><a href="#s1">1　先确认设备、授权和停止条件</a><a href="#s2">2　停在 U-Boot 后复核</a><a href="#s3">3　在 RAM 中重现原版</a><a href="#s4">4　唯一新增属性和内核交接</a><a href="#s5">5　921600 的分层核验</a><a href="#s6">6　停止及恢复顺序</a><a href="#s7">7　下一轮可直接使用的提示词</a></nav><h2 id="s1">1　先确认设备、授权和停止条件</h2>
+<p><strong>目标与变量。</strong> 原运行树已有 DMA 请求，当前缺少名称导致内核回退到中断。只在 RAM 中传给 Linux 的工作树上补 <code>dma-names = "tx", "rx"</code>。预期让驱动按名申请 DMA，降低接收端对逐次中断服务的依赖。能否实际搬运、减少溢出或改变延迟均须另证。消息、频率、PX4、Agent、内核、日志、流控、接线、输出状态与双端 921600 保持不变。</p>
+<ol>
+<li>新授权应明确包含鲁班猫一次正常软重启、易失环境和工作树操作、原速下只读状态核对，以及结束或失败后鲁班猫的原版恢复。无 TF 时事先说清可以采用的回退方式。即使只改 RAM，卡在早期引导时也可能需要人员处理鲁班猫电源。飞控全程不重启。</li>
+<li>现场依次确认飞控独立供电、鲁班猫复位不会使其掉电或反灌、无桨、动力与执行器物理断开、上锁、非 HIL、无 Offboard。<code>CBRK_IO_SAFETY=22027</code>，物理隔离必须持续。确认双口未被终端占用。主机先接管 COM5 做持续心跳监护，核对飞控版本、锁定状态、输出、XRCE、波特率。再接管 COM9，1500000、8N1、无流控。</li>
+<li>在当前 Linux 下核对 boot ID、<span class="offline-ref">17 项摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、原三插件顺序、无覆盖的 Agent 唯一持口、设备树、ESO v1.18 Mode 0、控制输出关闭、零 <code>/fmu/in/*</code> 写端及故障 34。记录本次计数和内核日志。已有 <code>oe</code> 不能清零。若同次复核仍新增错误或存在异常，停止试启并留证。先解决监护文件读取可靠性，读取失败就暂停发令，不能使用缓存的健康状态。</li>
+<li>提前告知现场后，仅正常软重启鲁班猫。COM9 全程单接收线程落原始字节和单调时间。看见主 <code>U-Boot 2017.09</code> 及 <code>Hit key to stop autoboot('CTRL+C')</code> 后发一个 Ctrl+C，见 <code>=&gt;</code> 即停。若已转到启动脚本或内核，只观察原样启动，不再追加按键或第二次尝试。</li>
+<li><strong>发令纪律。</strong> 每行从空 <code>=&gt;</code> 开始，可按每字节至少 2.5 ms 限速。先发送可见字符，不附回车。逐字核对完整回显和最新 COM5 心跳，确认无差异才单发一次 CR。错行只在确定仍是该 CLI 的编辑状态下按 Ctrl+C 取消。禁止空行复发、批处理、盲重试或串口保留触发串。任何超时、错误、地址不符、输出异常、监护中断都进入第 6 节。不要让调试台打印的数据反向成为输入。</li>
+</ol>
+<p>本轮采取的是“不发起写盘命令、不保存环境、不改 eMMC 内容配置”的约束。原 Linux 根分区为 <code>rw</code>。若要求存储介质绝对零写入，原版 Linux 的启动、登录和关机无法提供该保证，此流程应止步。</p>
+<h2 id="s2">2　停在 U-Boot 后复核</h2>
+<pre tabindex="0"><code class="language-uboot">printenv bootdelay bootcmd
+printenv devtype devnum
+printenv kernel_addr_r ramdisk_addr_r
+printenv fdt_addr_r fdtoverlay_addr_r
+bdinfo
+bidram_dump
+sysmem_dump
+fdt addr -c
+mmc list
+mmc info
+mmc part
+fatls mmc 0:1 /
+help fdt
+</code></pre>
+<p>复核默认命令、设备 0 为 eMMC、P1 为原启动分区、文件长度匹配。<span class="offline-ref">实测边界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>不得新增保留区冲突。控制树位于 U-Boot 高端保留区，本机记录 <code>0xeb9f9918</code>。<code>fdt addr -c</code> 永远不带地址。仅选用 <code>0x08300000</code> 作为 Linux 工作树，不能碰控制树。手工路径显式用 <code>mmc 0:1</code>，无需运行会直接交接内核的 <code>boot.scr</code>，也不依赖暂停时未定义的 <code>distro_bootpart</code>。</p>
+<h2 id="s3">3　在 RAM 中重现原版</h2>
+<p>以下 <code>crc32</code> 只给地址和长度，不给写入目的地址。每次 <code>load</code> 先核对实际字节数，再算 CRC，结果与本节对应行一致才能进入下一条。校验值按归档原件离线计算，文件身份仍以前置 SHA-256 为准。<code>env import</code> 和 <code>setenv</code> 在本次内存环境中操作，严禁保存。</p>
+<div aria-label="文件" class="scroll" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th>文件</th>
+<th style="text-align:right">十进制字节</th>
+<th>预期 CRC32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ubuntuEnv.txt</code></td>
+<td style="text-align:right">4,442</td>
+<td><code>4dae208f</code></td>
+</tr>
+<tr>
+<td><code>rk3588s-lubancat-4-v1.dtb</code></td>
+<td style="text-align:right">265,950</td>
+<td><code>99bda30f</code></td>
+</tr>
+<tr>
+<td>DP0</td>
+<td style="text-align:right">805</td>
+<td><code>635753c2</code></td>
+</tr>
+<tr>
+<td>HDMI0</td>
+<td style="text-align:right">1,585</td>
+<td><code>68510a23</code></td>
+</tr>
+<tr>
+<td>UART0 M2</td>
+<td style="text-align:right">345</td>
+<td><code>ff581d3e</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>原环境</h3>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x07000000 /ubuntuEnv.txt
+crc32 0x07000000 0x115a
+env import -t 0x07000000 0x115a
+printenv fdtfile overlays
+printenv bootargs
+setenv bootargs "${bootargs} root=LABEL=writable"
+printenv bootargs
+</code></pre>
+<p>导入后必须是 v1 树、下列三项同序。先检查原 <code>bootargs</code> 与<span class="offline-ref">环境文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>一致且无重复根参数。追加后与<span class="offline-ref">原脚本输出<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>逐字核对。不能把 Linux 运行时又经引导器修正的 <code>/proc/cmdline</code> 整串粘回去。</p>
+<h3>基础树和三个现有插件</h3>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x08300000 /dtbs/rockchip/rk3588s-lubancat-4-v1.dtb
+crc32 0x08300000 0x40ede
+fdt addr 0x08300000
+fdt addr
+fdt header
+fdt resize 0x10000
+fdt header
+</code></pre>
+<p>工作树地址须明确回报 <code>0x08300000</code>，头部 magic 为 <code>0xd00dfeed</code>，原总长度与文件相容。扩容后预计 <code>0x51000</code>，不能越入其它缓冲区。若本机结果与原布局不符，停下复核。接着在同一临时区逐个装入、校验、叠加，上一项完成后再装下一项。</p>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x08200000 /dtbs/rockchip/overlay/rk3588s-lubancat-dp0-in-vp1-overlay.dtbo
+crc32 0x08200000 0x325
+fdt apply 0x08200000
+</code></pre>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x08200000 /dtbs/rockchip/overlay/rk3588s-lubancat-4-hdmi0-overlay.dtbo
+crc32 0x08200000 0x631
+fdt apply 0x08200000
+</code></pre>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x08200000 /dtbs/rockchip/overlay/rk3588-lubancat-uart0-m2-overlay.dtbo
+crc32 0x08200000 0x159
+fdt apply 0x08200000
+fdt addr
+fdt header
+fdt print /__symbols__ uart0
+fdt print /serial@fd890000
+fdt print /pinctrl/uart0/uart0m2-xfer
+</code></pre>
+<p><code>uart0</code> 必须解析到 <code>/serial@fd890000</code>。核对 <code>status="okay"</code>、<code>pinctrl-0=0x417</code>、M2 引脚、<code>dmas=&lt;0x9c 6 0x9c 7&gt;</code>、尚无 <code>dma-names</code>。前三项必须全部成功。若 <code>fdt apply</code> 失败，两份树都按失效处理，不能在失败现场再次叠加或引导。<span class="offline-ref">U-Boot 覆盖失败说明（外部参考 · docs.u-boot.org）</span></p>
+<h2 id="s4">4　唯一新增属性和内核交接</h2>
+<pre tabindex="0"><code class="language-uboot">fdt set /serial@fd890000 dma-names tx rx
+fdt print /serial@fd890000 dma-names
+fdt get size m9n /serial@fd890000 dma-names
+printenv m9n
+fdt print /serial@fd890000
+fdt addr
+fdt header
+</code></pre>
+<p>只允许两个有序字符串 <code>"tx", "rx"</code>，合计 6 B，等价于 <code>74 78 00 72 78 00</code>。若显示为单字符串、方向相反、长度不等于 6、原属性变化或工作地址不符，立即停。<code>m9n</code> 是临时长度变量。<span class="offline-ref">厂商参考解析逻辑（外部参考 · github.com）</span>支持分开的字符串参数，但不能据此宣称在机二进制已验证。以本机 <code>fdt print</code> 加长度和 Linux 字节复读为准。不用裸内存写命令修补，不上传或再应用候选 DTBO。</p>
+<pre tabindex="0"><code class="language-uboot">load mmc 0:1 0x00400000 /vmlinuz
+load mmc 0:1 0x0a200000 /initrd.img
+printenv filesize
+fdt addr
+fdt print /serial@fd890000 dma-names
+</code></pre>
+<p>内核必须读出 <strong>41,165,312 B</strong>，initrd 必须读出 <strong>19,371,678 B</strong>，<code>filesize</code> 数值为十六进制 <code>127969e</code>。最终确认工作树和属性仍在，COM5 新鲜且安全。用已核对的固定大小直接交接，避免其他命令改变 <code>filesize</code>。只在全部条件成立时执行下一行。</p>
+<pre tabindex="0"><code class="language-uboot">booti 0x00400000 0x0a200000:0x127969e 0x08300000
+</code></pre>
+<p><span class="offline-ref">booti 参数定义（外部参考 · docs.u-boot.org）</span>与本机 <code>help booti</code> 一致。此处不能接着走 <code>boot</code> 或重新执行原脚本，它们会重载原树。保留实际交接地址和启动日志，直到新登录页。若内核未启动或命令返回提示符，停止试验。</p>
+<h2 id="s5">5　921600 的分层核验</h2>
+<p>回到 Linux 由现场本机登录，密码不经记录器。先复核新 boot ID、版本、原 17 项摘要、服务和安全状态。确认 <code>/sys/firmware/fdt</code> 与运行树的目标差异，原磁盘文件必须逐项相同。以下示例只读取状态，<code>sudo -n</code> 需要现场已有认证。若无认证，应停在本机确认步骤，不取密码。</p>
+<pre tabindex="0"><code class="language-sh">cat /proc/sys/kernel/random/boot_id
+uname -r
+readlink -f /sys/class/tty/ttyS0/device/of_node
+od -An -tx1 -v /proc/device-tree/serial@fd890000/dma-names
+od -An -tx1 -v /proc/device-tree/serial@fd890000/dmas
+od -An -tx1 -v /proc/device-tree/serial@fd890000/status
+od -An -tx1 -v /proc/device-tree/serial@fd890000/pinctrl-0
+sudo -n /usr/bin/fuser -v /dev/ttyS0
+pgrep -a -x MicroXRCEAgent
+systemctl show eso-xrce-agent eso-onboard -p MainPID,ActiveState,NRestarts,DropInPaths
+cat /sys/class/tty/ttyS0/uartclk
+sudo -n journalctl -k -b 0 -q --no-pager | grep -Ei 'fd890000|ttyS0|pl330|dmaengine'
+sudo -n cat /sys/kernel/debug/dmaengine/summary
+sudo -n ls -la /sys/kernel/debug/dmaengine/fea10000.dma-controller/
+ls -l /sys/class/dma/dma0chan7/
+cat /sys/class/dma/dma0chan6/in_use /sys/class/dma/dma0chan7/in_use
+sudo -n grep '^0:' /proc/tty/driver/serial
+grep -Ei 'fd890000|fea10000|ttyS0|pl330' /proc/interrupts
+</code></pre>
+<ol>
+<li><strong>运行树生效。</strong> <code>dma-names</code> 的字节恰为 <code>74 78 00 72 78 00</code>。<code>dmas</code> 必须是 <code>00 00 00 9c 00 00 00 06 00 00 00 9c 00 00 00 07</code>。<code>status</code> 为 <code>okay</code>，M2 仍是 <code>0x417</code>。以本次内核启动日志匹配 COM9 与 boot ID，不依赖板端日期排序。</li>
+<li><strong>通道分配。</strong> 唯一 Agent 已经打开业务口后，查 <code>fea10000.dma-controller</code>。预期 <code>dma0chan6</code> 属于 <code>fd890000.serial:tx</code>，<code>dma0chan7</code> 属于 <code>fd890000.serial:rx</code>，各 <code>in_use=1</code>。按控制器、端点和方向核对，不单看编号。6、7 是外设请求号，不是固定物理执行线程。<span class="offline-ref">芯片方向依据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span> · <span class="offline-ref">历史空闲状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span></li>
+<li><strong>实际 RX 搬运。</strong> 在自然业务和同一持口 PID 下，优先读现有、可归属到该 RX 描述符的活动状态、环形位置或剩余量。建议至少三个带单调时刻的状态点，同一活动传输能确认两次非零进展，排除重装、错认描述符及静止值。若明确为长度 L 的循环缓冲、剩余量为 r，按 <code>(L-r) mod L</code> 换算位置。未知整圈数时不反推总字节数。结合 <code>/proc/&lt;已核对的PID&gt;/io</code> 的 <code>rchar</code>、串口 RX、IRQ、会话与输入新鲜度交叉核对。<code>rchar</code> 是进程级数据。TX 另列，有 TX 通道也不能断言每个短包都走 DMA。禁止注入测试字节或另开业务口。</li>
+<li><strong>证据不足的处理。</strong> 之前未见直接显示每通道剩余量的调试文件。<code>in_use</code>、<code>bytes_transferred</code>、<code>memcpy_count</code>、共享 IRQ、Agent 流量、未报错均不能单独证明循环 RX。若只能证明分配，结论写“已分配，实际搬运未证”，停在 921600 并按约定恢复。若需补证，另行授权、先评估能否做可归属的短时内核追踪及其负载与撤销方法。禁止 <code>/dev/mem</code>、挂载调试接口或擅自开启追踪。<span class="offline-ref">DMAengine 客户端接口（外部参考 · docs.kernel.org）</span> · <span class="offline-ref">厂商 6.1.99 参考实现（外部参考 · github.com）</span>仅用于解释可能路径，在机内核是 6.1.84。</li>
+<li><strong>链路和保护。</strong> 重启后重新建立计数基线，记录查询前后 boot ID、所有者、计数与原始行，禁止清零或跨启动相减。任一新增 <code>oe/fe/pe/brk/bo</code>、已确认的丢样、异常重连或服务重启均触发停止。COM5 复核飞控未重启、921600、会话和收敛，ESO v1.18 Mode 0 输出关闭、零控制写端。故障 34 保持独立。没有数据证明零丢样或 C2-J 全量合格时标为待证，不用快照替代验收窗。</li>
+</ol>
+<p>本操作单限于引导、状态核对和自然流量下搬运证据。不开正式诊断窗，不切 1.5 Mbaud，不做 K1/K3，不据此上板 C2-J 或闭环。后续若评估 RTT，要重新单独授权，按相同采集方式、隔离启动时段和非静默计数，保持全部 C2-J 原门限。</p>
+<h2 id="s6">6　停止及恢复顺序</h2>
+<div aria-label="所处时点" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>所处时点</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>还未重启</td>
+<td>任何物理隔离、供电、监护、端口、错误计数或原件不符合预期，原地停止并保留记录。</td>
+</tr>
+<tr>
+<td>干净的 U-Boot 提示符，尚未导入或改 RAM</td>
+<td>确认 <code>bootcmd</code> 和介质仍为原样，执行一次 <code>boot</code> 走本轮已测路径，继续录制到登录。</td>
+</tr>
+<tr>
+<td>已导入易失环境、工作树异常、叠加失败或 <code>booti</code> 返回</td>
+<td>放弃该 RAM 状态。不得引导未校验树，不得重复叠加。现场获准且提前告知后，仅对鲁班猫在正常 U-Boot 提示符执行一次 <code>reset</code>，此次不再按键，走原 eMMC 默认启动。该恢复分支本轮未实测。</td>
+</tr>
+<tr>
+<td>试启已进入 Linux</td>
+<td>无论验证结束、结果不确定，还是新增串口错误、输入丢失、失信、会话或输出异常，都停止推进并留证。按预授权提前告知，仅正常软重启鲁班猫一次，不拦截默认启动。若出现危险状态先维持物理隔离并停止发令，恢复操作只在现场安全时进行。</td>
+</tr>
+<tr>
+<td>卡死或失去控制台</td>
+<td>先确认飞控独立供电及 COM5 监护。无可用正常复位路径时，仅在已明确授权且已说明设备和顺序后，由现场处理鲁班猫单板电源。不得动飞控、业务线、eMMC 内容、启动拨码或尝试刷机。未授权就停下等候。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>恢复验收。</strong> 原 eMMC 自动走 <code>/boot.scr</code>，v1 和三插件同序，原工作树无 <code>dma-names</code>、UART0 M2 仍启用。复核新 boot ID、原 17 项摘要和历史运行 FDT，Agent 唯一持口，双端 921600，XRCE 连接且对时收敛，飞控心跳连续，ESO 旁路、输出关闭、零写端、故障 34 独立。恢复计数异常单列，不以恢复启动证明链路无误。不要用缺少 UART0 M2 的旧 <code>.bak</code> 覆盖启动配置。</p>
+<h2 id="s7">7　下一轮可直接使用的提示词</h2>
+<blockquote>
+<p>继续 M9-C2-K。先核验 m9-c2-k-uboot-recheck-20261225-1832 的 COM9 原始字节、恢复证据、监护状态文件告警、非静默 oe 0→1 及 NEXT 操作单。现场暂无 TF 卡。仅授权鲁班猫 4 在 921600 做一次 RAM 工作树试启和自然业务下的只读 DMA 搬运核验。先由我重新确认独立供电、无反灌、无桨、动力及执行器物理断开、飞控上锁、非 HIL、无 Offboard 和双口释放。维持 COM5 连续监护，飞控不重启。每次重启前告知设备、原因与顺序。核对原件、持口、监护和错误基线正常后，仅正常软重启鲁班猫一次，COM9 连续录制，暂停 U-Boot，逐行核对回显后发送回车。仅在 RAM 复现原环境和 v1 加原三插件，给 /serial@fd890000 增加有序的 dma-names = "tx", "rx"，校验后按原地址 booti。禁止保存环境、写启动介质、改服务、改速、改话题、改固件、开第二读者、开追踪、清计数或采诊断窗。分别证明运行树、DMAC0 请求 6 TX 与 7 RX 归属、实际 RX 非零进展，无法证明则如实标待证。故障 34 独立，C2-J 门限不变，ESO v1.18 Mode 0 输出关闭且零控制写端。新增错误、确认丢样、通信或安全异常立即停并留证。授权结束或失败时仅对鲁班猫进行一次原版恢复，Linux 正常软重启或 U-Boot 提示符 reset 二选一，不拦截原启动。若卡死需人工电源操作先征得我确认。恢复后核对原三插件、文件摘要、921600、唯一 Agent、对时与安全状态。禁止 K1/K3、上板 C2-J 和闭环。输出中文报告及可复算归档。</p>
+</blockquote>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　未放行 K1 或 K3</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 121　M9-C2 · WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz</li></ul></aside></body></html>

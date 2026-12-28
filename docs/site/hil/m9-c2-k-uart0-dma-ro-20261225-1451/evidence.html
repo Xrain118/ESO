@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="no-referrer" name="referrer"/><title>UART0 DMA　证据与技术边界</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#1b2d3c;font:16px/1.75 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:#122f41;color:white;letter-spacing:.035em;border-bottom:4px solid #157766}
+header nav{max-width:1120px;margin:0 auto;padding:13px 30px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;font-size:14px}
+nav b{font-family:Consolas,monospace;letter-spacing:.06em;margin-right:auto;color:#d9f4ee}nav a{color:#f0f7fb;text-decoration:none}nav a[aria-current=page]{color:#93e7cb;font-weight:700}
+main{max-width:1060px;margin:28px auto 52px;background:white;padding:42px clamp(20px,5vw,58px);border:1px solid #dbe2e8;border-radius:6px}
+h1,h2{font-weight:700;line-height:1.4;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(24px,3vw,33px);margin:0 0 16px;color:#132f42}
+h2{font-size:23px;color:#123e52;margin:38px 0 16px;padding:13px 0 0;border-top:2px solid #d8e0e5;scroll-margin-top:18px}
+p,li{margin:.75em 0;overflow-wrap:anywhere;text-wrap:pretty}ul{padding-left:1.35em}li::marker{color:#0f7768}a{color:#006962;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:underline;background:#d9f7ee}a:focus-visible{outline:3px solid #dd9e3c}
+.lead{background:#fff3e9;color:#873419;padding:12px 18px;border-left:4px solid #b84820;font-size:18px;line-height:1.6}
+.sub{color:#4d6373;font-size:14px;letter-spacing:.035em}
+.toc{display:flex;flex-wrap:wrap;gap:5px 21px;font-size:14px;padding:12px 0;margin:12px 0;border-top:1px solid #dce6eb;border-bottom:1px solid #dce6eb}
+.toc a{font-weight:600;text-decoration:none}
+div.data{max-width:100%;overflow:auto;margin:16px 0 20px;border:1px solid #d4e0e5;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.62;font-variant-numeric:tabular-nums}
+th{background:#173e51;color:#fff;font-weight:600;text-align:left}td,th{padding:10px 13px;vertical-align:top}td{border-bottom:1px solid #dbe6e9;overflow-wrap:anywhere}td:first-child{font-weight:600;color:#1e3b4d}td strong{color:#963614}
+tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f4f8fa}tbody tr:hover{background:#edf7f3}
+.two td:first-child{width:31%}.three td:first-child{width:22%}.three td:last-child{width:28%}.numbers td:not(:first-child){text-align:right}.numbers{min-width:800px}.numbers td:first-child{font-family:Consolas,monospace;font-size:13px}
+code{font: .91em/1.5 Consolas,"SF Mono",monospace;word-break:break-word;color:#133c57;background:#edf3f5;padding:.08em .28em;border-radius:3px}
+blockquote{background:#edf8f5;border-left:4px solid #17816e;margin:14px 0 0;padding:8px 20px;font-size:15px}
+footer{margin-top:36px;border-top:1px solid #cad9df;padding-top:13px;color:#546977;font-size:13px;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:740px){header nav{padding:10px 16px;gap:8px 14px}main{margin:0 auto;padding:24px 16px;border:0}table{min-width:525px}.two{min-width:335px}th,td{padding:8px}h2{font-size:20px}body{font-size:15px}.lead{font-size:16px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{background:white;color:#122637;font-size:10pt;margin:0;max-width:none;border:0;padding:0}header,footer,.toc{display:none}h1{font-size:19pt}h2{font-size:14pt;margin-top:12pt;break-after:avoid}p,li{orphans:2;widows:2}tr,blockquote{break-inside:avoid}thead{display:table-header-group}table{min-width:0!important;font-size:8.4pt}td,th{padding:4px 6px}th{color:#000;background:#eaf0f2}.numbers td:first-child{font-size:7.6pt}.lead{color:#662713;font-size:12pt}div.data{overflow:visible;border-radius:0}a{color:#164e59}}
+
+nav a[aria-current]{border-bottom:1px solid #97e2ca}
+h3{font-size:19px}ol{padding-left:1.45em}li{padding-left:5px}li::marker{font-weight:700}
+pre{background:#eff4f6;padding:13px 16px;white-space:pre-wrap}pre code{padding:0;background:none}
+a,th,code{overflow-wrap:anywhere}a:focus-visible,.data:focus-visible{outline:3px solid #d88133}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 17px;background:#eff7f5}
+.c2 th:first-child{width:20%}.c3 th:first-child{width:17%}.c3 th:nth-child(2){width:42%}
+.c4,.c5{min-width:670px}.c4 th:first-child,.c5 th:first-child{width:18%}
+.c5 th:not(:first-child){white-space:nowrap}
+@media(max-width:740px){.toc{grid-template-columns:1fr}.c3{min-width:610px}.c2{min-width:360px}.c2 th:first-child{width:26%}nav b{flex-basis:100%}}
+@media print{.toc{display:none}.c4,.c5{min-width:0}h3{break-after:avoid}div.data{border:0}th,td{border:1px solid #b3bdc5}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body id="top"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><header><nav><b>M9-C2-K　 /　TELEM2</b><a href="M9-C2-K-UART0-DMA.html">评估与恢复</a><a aria-current="page" href="evidence.html">技术附录</a><a href="README.html">复核说明</a></nav></header><main><h1>UART0 DMA　证据与技术边界</h1>
+<p><a href="M9-C2-K-UART0-DMA.html">返回评估报告</a>　·　<a href="README.html">离线复核方法</a>　·　<span class="offline-ref">原始查询索引<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span>　·　<span class="offline-ref">离线校验程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p><strong>证据口径</strong>　板端读回、安装镜像静态分析、厂商参考源码和条件估算分别列示。报告中的时间为主机 UTC+8，B10 区间用同一板端单调时钟。板端日历显示 12 月 23 日，主机显示 12 月 25 日。没有调整时钟。读回能描述这些时刻，不能证明无人值守区间的连续状态。</p>
+<div class="toc"><a href="#s1">1　内核、BSP 与启动身份</a> <a href="#s2">2　引导文件、设备树与通道核对</a> <a href="#s3">3　驱动行为与回退条件</a> <a href="#s4">4　如何验证活动，以及哪些数字不能混用</a> <a href="#s5">5　仅当 DMA 路线不可行时的离线备选</a></div><h2 id="s1">1　内核、BSP 与启动身份</h2>
+<div aria-label="对象" class="data" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th scope="col">对象</th>
+<th scope="col">读回与比对</th>
+<th scope="col">可信边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统</td>
+<td>Ubuntu 22.04.5 LTS、aarch64、Embedfire LubanCat-4 V1，boot ID <code>5839c44b-5027-4f66-b9f6-0a044df91251</code></td>
+<td>与 B10 恢复后的鲁班猫相同启动，未重启</td>
+</tr>
+<tr>
+<td>运行内核</td>
+<td><code>6.1.84 #1 SMP Fri Jul 3 10:19:32 CST 2026</code>，构建主机 <code>root@lubancat</code>，GCC 11.4.0、binutils 2.38</td>
+<td>无带仓库标识的版本后缀</td>
+</tr>
+<tr>
+<td>内核包</td>
+<td><code>linux-image-6.1.84</code>、<code>linux-headers-6.1.84</code> 均为 <code>6.1.84-1</code>，软件包 Source 为 <code>linux-upstream</code>。镜像、基础 DTB 有该包归属，板上可见头文件和 <code>System.map</code>，未见完整匹配源码</td>
+<td>自定义软件包标识不足以锁定 Git 提交</td>
+</tr>
+<tr>
+<td>启动镜像</td>
+<td><code>/boot/firmware/vmlinuz</code> 与 <code>/boot/vmlinuz-6.1.84</code> 同为 41,165,312 B 的 ARM64 Image，SHA-256 前缀 <code>f212c3c71beb</code>。两个 initrd 也一致</td>
+<td>按符号表定位的 84 B notes 与运行内核逐字节一致。GNU Build ID <code>6a0e820931e58f6661959ff887ba98846ec1bad6</code>，版本串也相同</td>
+</tr>
+<tr>
+<td>配置</td>
+<td><code>/proc/config.gz</code> 解压结果、<code>/boot/config-6.1.84</code>、headers 的 <code>.config</code> 同 SHA-256，前缀 <code>4fe916c5c6ab</code></td>
+<td>已内建 <code>SERIAL_8250</code>、<code>SERIAL_8250_DW</code>、<code>SERIAL_8250_DMA</code>、<code>DMA_ENGINE</code>、<code>DMA_OF</code>、<code>PL330_DMA</code>，同时启用 <code>ARCH_ROCKCHIP</code>、<code>NO_GKI</code>、<code>DEBUG_FS</code></td>
+</tr>
+<tr>
+<td>引导程序</td>
+<td>已装 <code>u-boot-lubancat-4 2017.09+20230711.gitddc91cd0-2</code>。<code>CONFIG_OF_OVERLAY</code> 未启用</td>
+<td>包版本不能直接证明当次引导二进制版本。覆盖在引导阶段完成，不能假设 Linux configfs 可热加载</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">系统和日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">软件包及启动脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">符号及配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">镜像与 FDT 的交叉读回<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">全部启动摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p><strong>BSP 匹配到安装件和运行身份，精确源码提交留空。</strong> 本机野火 SDK 说明列 5.10.209、6.1.99，可见的 <code>dl.tar.gz</code> 是依赖缓存。<span class="offline-ref" rel="noreferrer">野火 Gen SDK（外部参考 · doc.embedfire.com）</span> 对应公开分支 <code>lbc-develop-6.1</code>。本次固定到 <span class="offline-ref" rel="noreferrer">d841bee 的 Makefile（外部参考 · github.com）</span>，实际为 6.1.99，板级 <span class="offline-ref" rel="noreferrer">V1 DTS（外部参考 · github.com）</span> 名称一致。与本机 6.1.84 安装头文件比对，<code>dmaengine.h</code>、<code>serial_8250.h</code>、<code>serial_reg.h</code> 的 SHA-256 均相同。它们可辅助解释字段，不能证明所有驱动源码相同。未找到可追溯至本次 Build ID 的厂商发布清单。后续需原始镜像对应的 BSP 清单、提交及补丁集，或厂商给出的同构建标识映射。不能直接拿通用 SDK 的 DTB 替换现件。<span class="offline-ref">厂商源码版本索引<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">板上摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">头文件比对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<h2 id="s2">2　引导文件、设备树与通道核对</h2>
+<p>板载 MMC 约 58.7 GiB。<code>mmcblk0p1</code> 为 512 MiB VFAT <code>system-boot</code>，挂载在 <code>/boot/firmware</code>。<code>mmcblk0p2</code> 为 ext4 <code>writable</code>，挂载在根目录。启动脚本使用 <code>root=LABEL=writable</code>，救援时必须独立识别实际根盘。COM5 经 USB 维护 PX4，COM9 映射鲁班猫 <code>/dev/ttyFIQ0</code>。两者都不承担 Agent 的 <code>/dev/ttyS0</code> 数据读取。<span class="offline-ref">端口映射<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref" rel="noreferrer">厂商环境配置说明（外部参考 · doc.embedfire.com）</span></p>
+<p><code>boot.scr</code> 的头部及数据 CRC 均通过，脚本体 1,605 B 与 <code>boot.cmd</code> 逐字节相同。环境中 <code>overlay_prefix=rk3588</code>，下表为唯一启用列表和顺序。脚本对文件名有前缀和后缀候选，当前每项只找到下表一个文件。<code>/boot/firmware/dtbs/rockchip</code> 和 <code>/usr/lib/linux-image-6.1.84/rockchip</code> 两处四个文件均逐一同哈希。</p>
+<div aria-label="次序" class="data" role="region" tabindex="0"><table class="c4">
+<thead>
+<tr>
+<th scope="col">次序</th>
+<th scope="col">路径相对 rockchip 目录</th>
+<th scope="col">SHA-256 前 12 位</th>
+<th scope="col">对 UART0 的观察</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>基础</td>
+<td><code>rk3588s-lubancat-4-v1.dtb</code></td>
+<td><code>40821de83dd7</code></td>
+<td><code>disabled</code>，原引脚句柄 <code>0x9d</code>，已有两项 dmas，缺名称</td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>overlay/rk3588s-lubancat-dp0-in-vp1-overlay.dtbo</code></td>
+<td><code>f07bf8b3c6f9</code></td>
+<td>修正项指向 DP 和显示路由，未检出 UART0 或 DMA 属性</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>overlay/rk3588s-lubancat-4-hdmi0-overlay.dtbo</code></td>
+<td><code>5f5c1d9e4101</code></td>
+<td>显示、GPIO、音频等修正项，未检出 UART0 或 DMA 属性</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>overlay/rk3588-lubancat-uart0-m2-overlay.dtbo</code></td>
+<td><code>922804315b77</code></td>
+<td>仅启用串口并选取默认 M2 引脚，没有提供 DMA 名称</td>
+</tr>
+</tbody>
+</table></div>
+<p>脚本为 FDT 扩容 <code>0x10000</code>，发生覆盖异常时有重新加载基础树的分支。基础树单独使用会丢失 M2 启用及显示配置。脚本有带引号的候选列表和组合返回值，未在此板验证其逐项失败语义。<span class="offline-ref" rel="noreferrer">U-Boot 文档（外部参考 · docs.u-boot.org）</span>也提示叠加失败会使相关树失效。不可依赖启动器自动保留前三项或网络登录。依据配置、运行状态和文件摘要，本次链路高度相符。缺少该次 U-Boot 原始串口记录，没有声称完整还原加载的每一步。<span class="offline-ref">原脚本文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">当前环境原件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">候选名及修正符号<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p><strong>三层设备树核对。</strong> 内核接到的 <code>/sys/firmware/fdt</code> 共 270,464 B，SHA-256 <code>467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1</code>。它包含覆盖及引导修正，与磁盘基础 DTB 分别记录。<code>serial0</code> 和 <code>uart0</code> 均解析到 <code>/serial@fd890000</code>，启动 FDT 和运行树同为 <code>okay</code>、<code>pinctrl-0=0x417</code>。M2 两组单元为 <code>4 4 a 1d2</code>、<code>4 3 a 1d2</code>，与<span class="offline-ref" rel="noreferrer">厂商引脚定义（外部参考 · github.com）</span>中 GPIO4_A4 RX、GPIO4_A3 TX 相符。兼容串是 <code>rockchip,rk3588-uart</code> 和 <code>snps,dw-apb-uart</code>。DW 驱动已绑定。UART0 IRQ 36 当前有效 CPU0，发 FIFO 标称 64 B，<code>rx_trig_bytes=8</code>，非内核控制台。启动日志的 <code>base_baud=1500000</code> 不能代替当前波特率读回。</p>
+<p>三层均有 <code>dmas</code>，原始大端单元为 <code>0000009c 00000006 0000009c 00000007</code>，三层都没有 <code>dma-names</code>。<code>0x9c</code> 解析到 <code>/dma-controller@fea10000</code>，<code>#dma-cells=1</code>。对运行树按控制器解析了 29 个 <code>dmas</code> 节点、48 条有效请求，解析错误 0。还检查了父节点启用情况和未启用节点的 6、7 重复引用，仅 UART0 引用这两个请求。<span class="offline-ref">运行树扫描<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">扫描算法<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref" rel="noreferrer">厂商 SoC 定义（外部参考 · github.com）</span></p>
+<div aria-label="UART0 请求" class="data" role="region" tabindex="0"><table class="c4">
+<thead>
+<tr>
+<th scope="col">UART0 请求</th>
+<th scope="col">方向和含义</th>
+<th scope="col">假设启用时应匹配</th>
+<th scope="col" style="text-align:right">当前 in_use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DMAC0 6</td>
+<td>TX，内存到 UART，鲁班猫发往飞控，高有效</td>
+<td><code>tx</code>，<code>dma0chan6</code></td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>DMAC0 7</td>
+<td>RX，UART 到内存，鲁班猫接收飞控，高有效</td>
+<td><code>rx</code>，<code>dma0chan7</code></td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>方向依据本机 Rockchip RK3588 TRM Part 1 V1.0，<code>1.4</code> 表 1-4 第 27 页、<code>12.1</code> 表 12-1 第 1314 页，两处一致。<span class="offline-ref">手册路径、摘要和查表记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p><strong>请求号、逻辑通道与工作线程应分开。</strong> 每个 PL330 探测为 8 个硬件通道、32 个外设接口、16 个事件。TRM 的 DMAC0 表列 24 个已映射请求。驱动向 DMAengine 注册 32 个逻辑通道，使用第一个参数定位外设逻辑通道，再申请工作线程。<span class="offline-ref" rel="noreferrer">厂商 PL330 翻译与分配（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">通道注册（外部参考 · github.com）</span></p>
+<p>DMA0 当前只见 <code>fe470000.i2s</code> 使用 0、1。DMA1 控制器 <code>fea30000</code> 的 6 是 SPDIF 发送，15、16 为 SPI。DMA2 控制器 <code>fed10000</code> 的 2 为 I²S 发送。DMA1 的 6 不占用 DMA0 的 6。三份分配摘要相符，与 sysfs 客户数一致。尚不能承诺下次启动一定可用，也不能把 6、7 当作两个固定物理工作线程。<span class="offline-ref">分配明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref" rel="noreferrer">sysfs 客户计数实现（外部参考 · github.com）</span></p>
+<h2 id="s3">3　驱动行为与回退条件</h2>
+<p><strong>运行证据。</strong> 内核启动后约 7.902721 s，OF DMA 报告该串口的名称属性缺失或为空。约 7.902782 s，<code>dw-apb-uart fd890000.serial</code> 记录 DMA 申请失败并采用中断模式。结合当前 UART0 没有 DMA 客户，判定当前为 PIO。日志说明了申请失败的直接障碍，无法说明补名后会否遇到其他失败，也无法将 B10 的唯一根因定为中断服务不足。<span class="offline-ref">日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">收尾复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<p><strong>本机证据。</strong> 使用已对上运行身份的磁盘 Image 和 <code>System.map</code>，在只读文件上核对指定函数、调用、字符串和部分条件分支。以 <code>_text</code> 为基准，notes 和内核版本串在文件中的偏移分别为 31,532,476 和 25,580,216 B。未读取物理内存、写寄存器、启用追踪或加载模块。下表的 <code>+</code> 偏移按各函数入口、十六进制计。静态引用表只说明构建中存在相关路径，不能取代实际运行证据。<span class="offline-ref">调用和常量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">分支记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">合并可读文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<div aria-label="环节" class="data" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th scope="col">环节</th>
+<th scope="col">本机核对</th>
+<th scope="col">判断与停止点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动入口</td>
+<td><code>serial8250_do_startup +560</code> 调用 DMA 申请，含禁用内核控制台和失败回退消息。DW 后备过滤函数返回 0</td>
+<td>有 FIFO、非内核控制台是有利条件。名称缺失时无法任取空闲通道顶替。<span class="offline-ref" rel="noreferrer">DW 驱动（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">8250 启动路径（外部参考 · github.com）</span></td>
+</tr>
+<tr>
+<td>RX 申请</td>
+<td><code>serial8250_request_dma +b4/+bc</code> 对应 rx 和申请调用，<code>+cc</code> 查询能力，<code>+e0/+e8/+f0</code> 有三个判定</td>
+<td>RX 申请失败、能力查询失败、缺 pause 或 terminate、仅整描述符精度、接收缓冲分配失败，都不能按 DMA 成功验收。<span class="offline-ref" rel="noreferrer">厂商申请代码（外部参考 · github.com）</span></td>
+</tr>
+<tr>
+<td>PL330 能力</td>
+<td><code>pl330_probe</code> 引用 cyclic、tx_status、slave_sg、config、pause、terminate_all、issue_pending。注册前可见方向掩码 6、粒度枚举 2、最大 burst 16</td>
+<td>与双向从设备、BURST 级剩余量相符。能力是静态条件，资源或配置失败仍可能阻断传输。<span class="offline-ref" rel="noreferrer">能力注册（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">能力读取（外部参考 · github.com）</span></td>
+</tr>
+<tr>
+<td>TX 申请与短包</td>
+<td><code>+140/+15c</code> 为 tx 名称和申请，<code>+164</code> 空值分流，另有只取得 RX 的提示。<code>serial8250_tx_dma +f0</code> 比较 63</td>
+<td>接收必需，发送申请可能单独失败。只有 RX 时仍可能尝试接收。短于 64 B 的连续发送段可能经中断发出，不能把每次 TX 都解释为 DMA。<span class="offline-ref" rel="noreferrer">TX 短包处理（外部参考 · github.com）</span></td>
+</tr>
+<tr>
+<td>映射失败</td>
+<td>TX 映射异常路径包含释放接收缓存、释放 TX 通道和清 TX 指针，随后仍可到达成功提示附近</td>
+<td>不能把该异常当作已验证的安全回退。观察到映射失败、收发停滞或输出矛盾立即留证和恢复，不主动制造该条件。<span class="offline-ref" rel="noreferrer">映射与后续流程（外部参考 · github.com）</span></td>
+</tr>
+<tr>
+<td>循环启动</td>
+<td><code>+218</code> 调用 <code>serial8250_start_rx_dma</code>，后一条立即改写 <code>x0</code>，返回使用先前保留的状态。启动函数存在描述符为空的失败分支</td>
+<td>驱动可能已经记录取得通道，仍不能确认循环接收已启动。需独立的 RX 进度证据。<span class="offline-ref" rel="noreferrer">启动及提交（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">DMAengine 接口（外部参考 · docs.kernel.org）</span></td>
+</tr>
+<tr>
+<td>RX 交付与计错</td>
+<td>IRQ 分支对比 <code>0xc</code>，RX 代码检查剩余量和 burst 对齐，读取 FIFO，向 TTY 交付数据</td>
+<td>Rockchip 路径依赖 RX 超时处理尾部。持续无空闲、环形覆盖、批量交付与未及时推进均须防范。PIO 逐字节计错与 DMA 批量交付路径有别。<span class="offline-ref" rel="noreferrer">IRQ（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">计错（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">RX 处理（外部参考 · github.com）</span></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CONFIG_ARCH_ROCKCHIP=y</code> 且 <code>CONFIG_NO_GKI=y</code>。公开分支的 RX 默认缓存为两页，板上页大小 4,096 B。本机分支有 <code>0x2000</code> 默认值。实际分配和 DMA 搬运本轮均未发生。参考代码采用循环接收，提交时没有设置循环完成回调，按剩余量推算位置，再处理 FIFO 尾字节。<span class="offline-ref" rel="noreferrer">环形位置计算（外部参考 · github.com）</span> · <span class="offline-ref" rel="noreferrer">默认缓存（外部参考 · github.com）</span></p>
+<h2 id="s4">4　如何验证活动，以及哪些数字不能混用</h2>
+<p><strong>分配</strong>　板端现有 <code>/sys/kernel/debug/dmaengine/summary</code>、<code>/sys/class/dma/dma0chan{6,7}/in_use</code> 与启动日志可证明申请及归属。DMAC0 调试子目录当前未枚举出逐通道进度文件。<code>in_use</code> 是客户数。<code>bytes_transferred</code>、<code>memcpy_count</code> 当前为零，不能保证从设备循环传输逐字节更新这些统计。<code>/proc/interrupts</code> 中 IRQ 30、31 由 DMA0 客户共享，36 为 UART0。不能仅靠 IRQ 降低、流量恢复或申请提示断定真实搬运。<span class="offline-ref">本机接口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref" rel="noreferrer">统计代码（外部参考 · github.com）</span></p>
+<p><strong>搬运</strong>　后续若获授权，优先找无需改变配置、可归属到 <code>fd890000.serial:rx</code> 的描述符、剩余量或环形位置进展证据，结合自然业务，确认已经连续产生非零接收进度，核对 IRQ、Agent 读入及接收字节。禁止另开业务口、注入测试字节或从物理内存猜读寄存器。如果仍只能证明分配，记录证据不足并停在原速。需要额外追踪时先单独论证其可用性、额外负载和撤销方法，不能把有追踪的结果与静默窗混算。</p>
+<p><strong>完整性</strong>　若未来获准采窗，保持原版采集程序、话题、频率、QoS、流控、软件版本、诊断 IMU 和日志等级。COM9 窗内静默，板端本地保存起止基数、事件、会话和驱动错误，结束后回收。不能仅依赖 <code>oe</code>。另查 LSR 错误日志、TTY 接收计数、Agent 读写、重连、发布序号和时间戳、八路频率、源年龄、间隔及丢样，保留原版 C2-J 复算。复算失败或任何必需证据缺失均不晋级。维护重启前后分开建账，历史计数不清零。</p>
+<div aria-label="8N1 理想连续满速" class="data" role="region" tabindex="0"><table class="c5">
+<thead>
+<tr>
+<th scope="col">8N1 理想连续满速</th>
+<th scope="col" style="text-align:right">每字节</th>
+<th scope="col" style="text-align:right">累计 64 B</th>
+<th scope="col" style="text-align:right">假设 8 B 触发后再到 56 B</th>
+<th scope="col" style="text-align:right">累计 8 KiB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600</td>
+<td style="text-align:right">10.851 µs</td>
+<td style="text-align:right">0.694 ms</td>
+<td style="text-align:right">0.608 ms</td>
+<td style="text-align:right">88.89 ms</td>
+</tr>
+<tr>
+<td>1500000</td>
+<td style="text-align:right">6.667 µs</td>
+<td style="text-align:right">0.427 ms</td>
+<td style="text-align:right">0.373 ms</td>
+<td style="text-align:right">54.61 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>按 <code>字节数 × 10 / baud</code> 计算。64 B 是 FIFO 量级，8 B 为本轮 sysfs 读值。假设接收 FIFO 从空开始，与 64 B 标称量级一致且触发后不排空，才有表中 56 B 余量。DMA 模式可能另设水线。8 KiB 一列只是默认候选缓冲按满线填一圈的时间。<strong>均不能作为实测中断延迟、溢出时限或 RTT 改善量。</strong> <span class="offline-ref">复算表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<h2 id="s5">5　仅当 DMA 路线不可行时的离线备选</h2>
+<p>对工作区 <code>src</code> 下 45 份源代码、配置和包描述文件及归档的 v1.18 YAML 做名称检索，未找到这两项直接订阅。范围不包括所有外部使用者、动态重映射或历史 K 记录器。上轮补充记录明确需要这两路。移除桥接会失去这些观测，不能继续按完全相同的采集集合比较。飞控内部 uORB 消费者也不能直接当作 DDS 订阅者。<span class="offline-ref">检索范围<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">旧带宽模型<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<div aria-label="原速、其余条件沿用历史模型" class="data" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th scope="col">原速、其余条件沿用历史模型</th>
+<th scope="col" style="text-align:right">估算减少的飞控载荷</th>
+<th scope="col" style="text-align:right">估算飞控到板端线路占用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保留现状</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">69.22%</td>
+</tr>
+<tr>
+<td>单独不桥接里程计</td>
+<td style="text-align:right">11.346 kB/s</td>
+<td style="text-align:right">55.23%</td>
+</tr>
+<tr>
+<td>里程计限 20 Hz、三元组限 1 Hz</td>
+<td style="text-align:right">10.234 kB/s</td>
+<td style="text-align:right">56.71%</td>
+</tr>
+<tr>
+<td>两路均不桥接</td>
+<td style="text-align:right">12.806 kB/s</td>
+<td style="text-align:right">53.57%</td>
+</tr>
+</tbody>
+</table></div>
+<p>里程计贡献大，三元组在去掉里程计后的额外节省约 1.460 kB/s。优先核对里程计的消费者、可接受频率和日志依赖，再单独评估三元组。数值沿用历史估计，含原模型的计量修正，不能直接用 CDR 大小乘上限替代。只减少板端订阅者不能保证降低飞控串口载荷。原七路必需业务突发依旧可出现，本轮没有改变任何桥接或固件。<span class="offline-ref">原始场景<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span> · <span class="offline-ref">摘录复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 118〕</small></span></p>
+<footer><span>2026-12-25　·　只读评估　·　保留 921600</span><a href="#top">返回页首 ↑</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 118　M9-C2 · WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz</li></ul></aside></body></html>

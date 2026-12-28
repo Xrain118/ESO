@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>归档说明与离线复算</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>归档说明与离线复算</h1>
+<p><strong>这是本机只读引导复测的证据包。</strong> 先看<a href="m9-c2-k-uboot-4ae7e59192.html">中文报告</a>，再看<span class="offline-ref">尚未执行的后续操作单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。启动文件、硬件标识、串口原始日志及内核告警仅供本地核查，请勿原样公开。</p>
+<h2>如何复算</h2>
+<p>解压整个目录，保持路径与文件名不变。Windows 用 Python 3.10 或更新版本，在解压目录运行下行。Ubuntu 将 <code>python</code> 换为 <code>python3</code>。不需要串口、设备连接、网络、第三方包或管理权限。</p>
+<pre><code class="language-text">python -B verify.py
+</code></pre>
+<p>程序核对 <code>SHA256SUMS.txt</code> 及文件集合，在主机临时目录从原始记录复算 <span class="offline-ref">results/derived<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span> 内全部数据并逐字节比较。另校验前置测试与实发时脚本摘要、下一轮手工命令顺序与文件长度、工作树目标、HTML 与本地链接。不会执行操作单或调用现场程序。归档目录加入额外文件会触发完整性告警。SHA-256 用于核对文件一致性，不是签名。</p>
+<p>可选项为 <code>python3 -B offline/render.py</code>。它只在内存中重渲染三个中文页面并比对，依赖原主机 Mistune 3.3.3 和 Beautiful Soup 4.10.0。原始 Markdown 始终保留，不需要联网查看 HTML。</p>
+<h2>查证路径</h2>
+<table>
+<thead>
+<tr>
+  <th>要核实的内容</th>
+  <th>入口与说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>旧 shell 误判</td>
+  <td><span class="offline-ref">前次 97 字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">原始回放测试结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">纯判别逻辑<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。真实旧提示符止于第 69 字节。</td>
+</tr>
+<tr>
+  <td>重启与引导</td>
+  <td><span class="offline-ref">单次请求<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">原始 RX<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">主接收事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">清理文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">分段偏移<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。偏移从零起，结束位置不包含末端。文本移除回车和部分转义，原始二进制为准。</td>
+</tr>
+<tr>
+  <td>输入审计</td>
+  <td><span class="offline-ref">起始四问<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>与<span class="offline-ref">补查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>分别记录。事件表按主机单调纳秒合并为 <span class="offline-ref">57 条发送记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>，包括 Linux 重启、两组中断键、<span class="offline-ref">53 条查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、一次默认启动。时间戳表征主机处理时点，不是逻辑分析仪的物理线时。</td>
+</tr>
+<tr>
+  <td>地址和树</td>
+  <td><span class="offline-ref">实测原版交接<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">内存范围<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">地址长度<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">主机解析结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。<code>reference/host-original-three.fdt.xz</code> 仅是前次主机合成的原三项基准，区别于 U-Boot 控制树和 Linux 实收树。没有装入候选插件。</td>
+</tr>
+<tr>
+  <td>恢复状态</td>
+  <td><span class="offline-ref">预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">重启前最后检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">恢复原始记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">身份读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">安全复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。串口驱动原行缺省的错误字段按零展示，原始行可在<span class="offline-ref">交叉检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>中复核。</td>
+</tr>
+<tr>
+  <td>独立监护</td>
+  <td><span class="offline-ref">COM5 原始监护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">心跳时序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">COM9 结束状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。保留共享状态读取错误标志，使用独立心跳记录复核。</td>
+</tr>
+<tr>
+  <td>继承依据</td>
+  <td><span class="offline-ref">归档哈希<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">现场边界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">本轮启动基准说明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">上一轮启动基准<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>、<span class="offline-ref">本轮基准<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>。<code>reference/summary.json</code> 和厂商代码版本描述来自早先只读调查。历史结果与本轮实测分开。</td>
+</tr>
+</tbody>
+</table>
+<h2>文件边界</h2>
+<ul>
+<li><code>acquisition/*.py.txt</code> 为现场脚本文本，仅审计用。控制台、一次重启门控及临时补查都已结束。不要改名执行。<code>checks/checked-code.json</code> 中主机采集文件名对应这里的同名加 <code>.txt</code>，<code>offline/bootlogic.py</code> 仍是原判别代码。</li>
+<li><code>raw/</code> 内的 JSONL 每行是一条 JSON 记录，时间主要使用主机带时区时间和单调纳秒。<code>ops/</code> 为已结束的主机进程标记，不是设备状态接口。<code>results/before.json</code>、<code>results/recovery-1.json</code> 为现场摘要。<code>offline/evidence.py</code> 只读归档原件，复算衍生表。</li>
+<li><span class="offline-ref">项目状态前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>与<span class="offline-ref">状态后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 121〕</small></span>相同，保留原工作区已有改动。没有在项目中准备或修改 PX4 固件。方案文件只给下一次另行授权后使用。</li>
+</ul>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 121　M9-C2 · WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz</li></ul></aside></body></html>

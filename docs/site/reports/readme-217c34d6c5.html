@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K · TELEM2 双向被动测量准备包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K · TELEM2 双向被动测量准备包</h1>
+<p>2026-12-25（北京时间） · <a href="../hil/m9-c2-k-wire-20261225-1110/M9-C2-K-wire-ready.html">复核报告</a> · <a href="../hil/m9-c2-k-wire-20261225-1110/M9-C2-K-wire-plan.html">下轮实验单</a> · <span class="offline-ref">本轮实机状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span></p>
+<p><strong>实机等待仪器。</strong> 现场确认暂时没有逻辑分析仪。4 秒校验未启动，三个 30 秒诊断窗均未启动。此次没有实测波形，未对台架采取操作，无需重启。保持物理隔离、上锁、Mode 0、控制输出关闭。K1 未通过。先看复核报告最后一节，再按采集规程逐项核实。</p>
+<h2>本包的资料范围</h2>
+<ul>
+<li><code>protocol-in.md</code> 是收到缺少仪器的信息之前固定的采集方案，<code>protocol.txt</code> 和 <code>preregister.sha256</code> 保存顺序与摘要。<code>inventory-initial.json</code> 是本机 USB 产品清单，非串口采样。<code>status.json</code> 单列本轮实机状态。</li>
+<li><code>checks/previous-boot/</code> 只留 12 月 25 日较早时那次重启复核的摘要和探针指纹，9 秒旧窗不能计入本轮。<code>checks/inputs.sha256</code> 记录原机绝对路径，<code>observer.sha256</code> 相对于旧重启证据目录。它们仅用于溯源。</li>
+<li><code>history/</code> 是 12 月 24 日五个旧窗口的派生结果。<code>exchanges.csv</code> 为全部 151 次交换，<code>slow.csv</code> 为其中 12 次 ≥6 ms，<code>preceding.csv</code> 为 Agent 填戳前选定范围内的业务写入，<code>sensitivity.csv</code> 为时钟假设对照，<code>summary.json</code> 为索引。缺失计数和每窗首条的占线条件下界留空。</li>
+<li><code>scheduled_max_ns</code> 是在最长往返内可容纳的三个线程运行区间并集上限，<code>envelope_union_ns</code> 是放宽至整个搜索区间的并集。<code>scheduled_share_max_ppm</code> 除以 10000 得百分数，<code>outside_min_ns</code> 是三个线程都未运行的下界。<code>sched_wait_delta_ns</code> 是前后两次完整读取的累计计数差。解释与限制见报告。</li>
+<li><code>fifo_2000_m1000_plus2_us</code> 表示先行载荷通过 FIFO、选取填戳前 2 ms、允许早发 1000 µs、速率放宽 2% 的占线条件下界。<code>release</code> 取消业务帧之间的次序假设。零值不证明无排队。</li>
+<li><code>source/tools/</code> 中是运行本包离线工具所需的 Python 文件。<code>checks/</code> 保存回归输出，构造的时间戳及波形只在临时目录中用于测试。请勿用测试数据替代任何校验窗。</li>
+<li>本包不含旧采集程序和完整原始记录。原始资料在独立的 <code>m9-c2-k-link-20261224-2123</code> 及 <code>m9-c2-k-boot-20261225-1051</code> 证据包中。旧目录下的设备脚本使用当时的端口和进程号，切勿启动。</li>
+</ul>
+<h2>本包独立校验</h2>
+<p>解压后在本目录运行，使用 Ubuntu 或 WSL、Python 3.10 及以上版本。无需安装 ROS、连接串口或加载任何硬件驱动。</p>
+<pre><code class="language-bash">sha256sum --quiet -c SHA256SUMS.txt
+sha256sum --quiet -c preregister.sha256
+python3 -IB source/tools/m9/c2k_link/test_link.py
+python3 -IB source/tools/m9/c2k_link/test_wire_review.py
+</code></pre>
+<h2>使用历史原件重建派生表</h2>
+<p>将旧链路包解压到本包的同级目录。<code>review_history.py</code> 固定核实旧清单指纹，并在复算前后校验旧文件。所有输出写入新建临时目录。<code>crosscheck.py</code> 从原始调度切换按事件顺序重算各区间占用，另用离散穷举检验区间求解。命令全部在本包目录执行。</p>
+<pre><code class="language-bash">old=../m9-c2-k-link-20261224-2123
+work=$(mktemp -d)
+python3 -IB review_history.py "$old" "$work/history"
+diff -qr history "$work/history"
+python3 -IB crosscheck.py "$old" "$work/history"
+python3 -IB source/tools/m9/c2k_link/test_link.py "$old"
+</code></pre>
+<p>应见 2,500 组小规模穷举、453 次调度记录复算、151 条历史记录、16 组占线假设和 151 对人工帧验证通过。日后获取真实的逐字节文件与同窗 DDS 导出后，按<a href="m9-c2-k-wire-ready-c553cf571a.html">复核报告</a>第 2 节做分段。仪器时间精度、接线、时长和监护均需另附证据。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 124　M9-C2 · WSL-m9-c2-k-wire-20261225-1110.tar.gz</li></ul></aside></body></html>

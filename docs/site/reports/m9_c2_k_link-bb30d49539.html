@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 只读链路延迟定位</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 只读链路延迟定位</h1>
+<p>2026-12-24 · CUAV V6X / PX4 v1.18.0 · 鲁班猫 4 · <span class="offline-ref">首轮预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span> · <span class="offline-ref">上轮离线分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span> · <span class="offline-ref">下轮实验单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span></p>
+<p><strong>优先查飞控发出请求前的排队，以及请求进入 Agent 之前的串口负载。</strong> 在合计 150 秒的五个独立诊断窗中，151 次对时有一次往返时间（RTT）达到 10.087 ms。若短时相对漂移不超过 500 ppm 且时钟连续，其中至少 <strong>7.856 ms</strong> 发生在飞控给请求写戳到 Agent 填入回复时间戳之间。该段还包括串口接收、Linux 唤醒和 Agent 排队，现有数据不能把 7.856 ms 全算给飞控。</p>
+<p><strong>保留原保护，K1 仍未通过。</strong> 12 月 24 日收尾时台架运行原版 C2-I。主机回放 C2-J 在 A1 失去对时信任 1.011029 秒，拒绝 510 条业务输入。未开展三次 180 秒验收、上板替换、服务重启、冷启动、K3 或闭环。</p>
+<p><strong>启动边界。</strong> 本报告只覆盖 12 月 24 日。12 月 25 日现场告知将重启飞控和鲁班猫。此后只在主机使用已保存的文件复核。新一次开机的状态、串口持有者、进程号及对时均未核验，不能继承下文结果。</p>
+<h2>1　怎样取得这些证据</h2>
+<p>12 月 24 日采集前，现场重新确认无桨、动力及执行器物理断开、飞控上锁。本次未改变接线，复用原订阅探针和已有单 Agent。COM5 仅读心跳与白名单状态，COM9 用于诊断登录、启动临时观测进程和取回证据。实机 ROS 域 95 仅本机。没有另开 <code>/dev/ttyS0</code>，没有改飞控参数、服务、串口速率、话题、时钟或控制代码。</p>
+<ul>
+<li><strong>A 窗</strong>记录三个 Agent 线程的调度切换和板端双时钟。<strong>B 窗</strong>再读线程收发字节、调用次数、调度计数和 UART0 的 IRQ 36 次数。只采元数据，不捕获任务内存或串口载荷。诊断程序和数据保存在独立的 <code>m9-c1-b-evidence/m9-c2-k-link-20261224-2123</code>，原服务和安装目录未动。</li>
+<li>主试验顺序在采样前写入 <code>plan.txt</code>。B1 还原出每秒另有两次写入、合计 44 字节，使最初的定时触发器反复重新计时。<strong>B1 高频点为零，整窗保留。</strong> 常规约 1.9 ms 周期的计数和调度切换仍可用。</li>
+<li>在读取各窗 DDS 逐条数据前，按 <code>plan-addendum.txt</code> 修正 B2 的观测触发，并在 A2 后补一次 B3。B2、B3 分别有 11,150、11,378 个高频点，相邻高频点间隔中位 117.250、112.291 µs。各覆盖 29/30 次填戳，第一条只有常规采样。B3 单列，未继续等待异常。</li>
+</ul>
+<h3>实测窗</h3>
+<p>时间按主机北京时间排序。每窗从记录器就绪起 30 秒，不用主机与板端的日历差计算延迟。占用为新增观测器的 CPU 时间除以自身运行时长，按一个核折算，未包含共有的订阅记录器。</p>
+<table>
+<thead>
+<tr>
+  <th>窗口</th>
+  <th>主机监护开始</th>
+  <th style="text-align:right">DDS 次数</th>
+  <th style="text-align:right">RTT 中位，ms</th>
+  <th style="text-align:right">峰值，ms</th>
+  <th style="text-align:right">≥10 ms</th>
+  <th style="text-align:right">观测器占单核</th>
+  <th style="text-align:right">C2-J 失信次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1 调度</td>
+  <td>21:30:31</td>
+  <td style="text-align:right">31</td>
+  <td style="text-align:right">2.364</td>
+  <td style="text-align:right"><strong>10.087</strong></td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0.98%</td>
+  <td style="text-align:right">1</td>
+</tr>
+<tr>
+  <td>B1 调度及常规计数</td>
+  <td>21:31:12</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">3.049</td>
+  <td style="text-align:right">7.418</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">2.66%</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>B2 调度及高频计数</td>
+  <td>21:32:45</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">2.3065</td>
+  <td style="text-align:right">9.782</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">3.47%</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>A2 调度</td>
+  <td>21:33:26</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.922</td>
+  <td style="text-align:right">8.771</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0.93%</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>B3 补测</td>
+  <td>21:35:44</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">2.426</td>
+  <td style="text-align:right">8.797</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">3.29%</td>
+  <td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>原定四窗共 121 条，中位 2.383 ms。加上补测后 151 条，中位 2.387 ms，P99 为 9.782 ms，按最近秩计算。五窗系统总忙碌率 6.32%–6.96%。A1 在没有额外字节轮询的条件下也出现了超限。两组都有调度观测开销，B1 与 B2 的采样密度不同，不能据此估计故障概率或证明观测开销为零。</p>
+<h2>2　一次超限的完整过程</h2>
+<p>以下时刻是 A1 记录器的单调秒数。实机运行原版，所有 C2-J 判定均来自主机隔离回放。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:right">时刻，s</th>
+  <th style="text-align:right">事件号</th>
+  <th>实测与离线判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:right">1.738444</td>
+  <td style="text-align:right">999</td>
+  <td>第 2 条合格对时，首次可信</td>
+</tr>
+<tr>
+  <td style="text-align:right">4.759003</td>
+  <td style="text-align:right">2817</td>
+  <td>第 5 条 RTT 10.087 ms，超过 10 ms 边界 87 µs。偏移残差 −3.748 ms。因 RTT 立即清空信任与缓存</td>
+</tr>
+<tr>
+  <td style="text-align:right">4.765544</td>
+  <td style="text-align:right">2823</td>
+  <td>第 6 条 RTT 6.445 ms，作为新锚点，此时距上一条探针回调仅 6.541 ms</td>
+</tr>
+<tr>
+  <td style="text-align:right">5.770032</td>
+  <td style="text-align:right">3430</td>
+  <td>第 7 条 RTT 2.033 ms，恢复时间信任</td>
+</tr>
+<tr>
+  <td style="text-align:right">5.840067</td>
+  <td style="text-align:right">检查拍</td>
+  <td>重新收齐输入并回到故障 34，整体输入仍无效</td>
+</tr>
+</tbody>
+</table>
+<p>A1 首次建信前有 86 个时间故障拍，失信后另有 51 拍。全批 75,046 条业务消息中，预热拒收 3,797 条、再次建信期间拒收 510 条、时间接纳 70,739 条。按当时的时钟逐条复算，C++ 节点临时取时副本与独立整数模型的错误放行和无解释误拒均为零。</p>
+<h3>两次短间隔的差别</h3>
+<p>用匹配的 <code>Timesync.cpp</code> 和 <code>on_time</code> 验证原公式。在本批负偏移条件下，飞控域以微秒计，<code>t3 = remote_timestamp + observed_offset + floor(RTT/2)</code>，<code>t0 = t3 − RTT</code>。全部 151 条按公式还原的飞控发布时刻比处理时刻晚 3–20 µs。跨机器不直接相减。</p>
+<table>
+<thead>
+<tr>
+  <th>交换对</th>
+  <th style="text-align:right">前一条 RTT</th>
+  <th style="text-align:right">两请求写戳相隔</th>
+  <th style="text-align:right">后一请求写戳减前一回复处理时刻</th>
+  <th>一种符合记录的路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>首轮第 28→29 条</td>
+  <td style="text-align:right">10.304 ms</td>
+  <td style="text-align:right">10.159 ms</td>
+  <td style="text-align:right"><strong>−145 µs</strong></td>
+  <td>新请求已发起，旧回复进入下一次等待</td>
+</tr>
+<tr>
+  <td>本轮 A1 第 5→6 条</td>
+  <td style="text-align:right">10.087 ms</td>
+  <td style="text-align:right">12.696 ms</td>
+  <td style="text-align:right"><strong>+2,609 µs</strong></td>
+  <td>超时返回后，普通轮询先处理旧回复，随后再次发起请求</td>
+</tr>
+</tbody>
+</table>
+<p>A1 第 7 次请求距第 6 次处理 1,001,408 µs。原客户端只有对时调用成功且已收敛才更新 1 秒计时。在主机上用匹配的客户端、PX4 滤波和虚拟时钟，构造了第 5 次等待在 10 ms 返回、87 µs 后在普通轮询中处理回复、再过 2,609 µs 请求第 6 次的路径。第 5 条仍被发布，滤波更新为零。第 6、7 次成功。另以延后唤醒方式逐个验证 151 条交换的数据字段。只有实机的消息戳可反推，实际线程调用返回值仍未知。</p>
+<h2>3　延迟落在哪一段</h2>
+<p><code>r</code> 表示 Agent 在处理线程中填写回复的 <code>transmit_timestamp</code>。它早于将回复交给发送线程。在匹配版本中，<code>receive_timestamp</code> 也在处理函数中填写，不能代表串口收齐末字节。在飞控端，RTT 在处理回复时已经确定，之后还要经过状态发布、回传和订阅回调。</p>
+<h3>3.1　用相邻交换约束前后两段</h3>
+<p>填戳时板端减飞控的时钟差在 <code>[r − t3, r − t0]</code> 中。将相邻 2.1 秒内其他交换的区间按最大相对漂移和整数误差外扩，取交集。将每对交换的最大时间距离乘以 ppm，向上取整，另留 3 µs 总取整余量。独立脚本用逐对不等式复核六组漂移假设。表中为不同上限下的条件下界，单位 ms。两段下界之间还有无法分配的时长。</p>
+<table>
+<thead>
+<tr>
+  <th>样本</th>
+  <th style="text-align:right">RTT</th>
+  <th style="text-align:right">填戳前下界，50 ppm</th>
+  <th style="text-align:right">500 ppm</th>
+  <th style="text-align:right">1,000 ppm</th>
+  <th style="text-align:right">2,000 ppm</th>
+  <th style="text-align:right">5,000 ppm</th>
+  <th style="text-align:right">填戳后下界，500 ppm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1 第 5 条</td>
+  <td style="text-align:right">10.087</td>
+  <td style="text-align:right">8.763</td>
+  <td style="text-align:right"><strong>7.856</strong></td>
+  <td style="text-align:right">7.046</td>
+  <td style="text-align:right">6.023</td>
+  <td style="text-align:right">3.430</td>
+  <td style="text-align:right">0.100</td>
+</tr>
+<tr>
+  <td>B2 第 18 条</td>
+  <td style="text-align:right">9.782</td>
+  <td style="text-align:right">7.813</td>
+  <td style="text-align:right"><strong>7.357</strong></td>
+  <td style="text-align:right">6.850</td>
+  <td style="text-align:right">5.837</td>
+  <td style="text-align:right">2.796</td>
+  <td style="text-align:right">0.000</td>
+</tr>
+<tr>
+  <td>B3 第 30 条</td>
+  <td style="text-align:right">8.797</td>
+  <td style="text-align:right">7.475</td>
+  <td style="text-align:right"><strong>6.568</strong></td>
+  <td style="text-align:right">5.561</td>
+  <td style="text-align:right">3.547</td>
+  <td style="text-align:right">0.459</td>
+  <td style="text-align:right">0.000</td>
+</tr>
+<tr>
+  <td>B1 第 4 条</td>
+  <td style="text-align:right">7.418</td>
+  <td style="text-align:right">2.736</td>
+  <td style="text-align:right">1.830</td>
+  <td style="text-align:right">1.050</td>
+  <td style="text-align:right">0.000</td>
+  <td style="text-align:right">0.000</td>
+  <td style="text-align:right"><strong>3.027</strong></td>
+</tr>
+</tbody>
+</table>
+<p>零表示该约束不能给出正下界。500 ppm 是敏感性假设，未测得两机瞬时相对频差。若时钟跳变，相关单向分解不成立。用 6 ms 作为事后长尾描述线，原定四窗 11 条中有 10 条前段下界超过 RTT 的一半，加入 B3 后为 11/12。改为 1,000 ppm 后为 10/12。<strong>控制保护仍按原始 10 ms 门限。</strong></p>
+<h3>3.2　用同一板端的时钟核对处理环节</h3>
+<p>临时观察器以普通账户订阅三个线程的 <span class="offline-ref">Linux 调度切换记录（外部参考 · man7.org）</span>。按本地 Agent <code>Server.cpp</code> 的创建顺序、线程等待位置、收发计数与 DDS 写入戳交叉核对，1079 对应接收、1081 对应处理、1080 对应发送。<code>[切入, 切出)</code> 是调度区间，包含该线程被中断打断等时间。未运行可能表示等数据、等待被唤醒或等待 CPU。</p>
+<ul>
+<li>各窗用单调时钟夹住系统时钟读取，夹持间隔 ≤500 ns 的样本用于拟合每窗常量差。五窗分别计算，合格差值在各窗内极差均为 292 ns。对齐检查留出 ±2.5 µs，包含微秒截断。75,197 个飞控 DDS 写入戳及 151 个填戳点均落入 1081 运行区间。将填戳分别平移 −3、−1.5、+1.5、+3 ms 后，命中降至 7、12、1、4 条。</li>
+<li>每次填戳后 0.5 ms 内均只有一个 1080 运行段。其切入相对填戳的中位数为 78.324 µs，最晚 112.547 µs。切出最晚 208.969 µs。三组 B 的 90 次均对应一次独立写入，84 次 39 字节、4 次 40 字节、2 次 41 字节。它们符合回复长度，未采集写入内容。A 窗无字节计数。</li>
+<li>对 <span class="offline-ref">线程 I/O 计数（外部参考 · man7.org）</span>保留每次读取的起止时刻。下界使用完全位于观察区间内的增量，上界包含两端可能相交的增量。<code>rchar</code> 含已缓冲的数据。<code>wchar</code> 反映写调用返回的字节数。中断次数也不能直接换算成帧数。</li>
+</ul>
+<h3>3.3　对照关键样本</h3>
+<p><strong>A1 第 5 条</strong>　以填戳为 0。处理线程于 −8.416 ms 切出、−0.302 ms 切入，中间相隔 8.114 ms。接收线程在此期间切入 23 次，相邻切入最大间隔 436.333 µs。处理线程恢复后，在填戳前 251–60 µs 内连续写出分配器、位置参考、姿态、本地位置四路 DDS 消息，可见序列化载荷共 390 字节。发送线程在 +94.507 至 +123.674 µs 运行。该记录符合连续收帧后处理业务和对时回复的情形。<strong>8.114 ms 不能当作已完整收帧后等待 CPU 的时长。</strong></p>
+<p><strong>B2 第 18 条</strong>　处理线程在 −10.001 ms 切出，−0.691 ms 再次切入，间隔 9.311 ms。其间接收线程切入 21 次，累计读到 755 字节，到填戳时累计 762 字节。填戳前最后 6 ms 内读到 500 字节、IRQ 增加 15 次，等效 921600、8N1 下约 5.425 ms 的标称传输量。发送线程在 +74.821 至 +131.404 µs 运行，对应一次 39 字节写入。该次远端戳、RTT、协议和两个偏移值也与飞控快照一致。<strong>本批唯一超限的 A1 第 5 条没有对应的飞控快照。</strong></p>
+<p><strong>B3 第 30 条与反例</strong>　该次填戳前 6 ms 内接收线程读到 541 字节、IRQ 增加 16 次。同样宽度下，所有 RTT ≥6 ms 的 12 条均观察到接收线程切入 15–17 次，但 RTT &lt;3 ms 的 93 条中也有 23 条切入至少 15 次。A2 第 18 条切入 15 次，RTT 仅 0.964 ms。需要知道请求插入业务流的相位，不能只按接收繁忙程度判断超限。</p>
+<p><strong>B1 第 4 条</strong>　500 ppm 假设下，填戳后至少 3.027 ms。发送线程最晚在 +138.501 µs 切出，对应一次 39 字节写入。还需检查发送排队、返回线路的传输时间、飞控收包和调度。仅检查正向发送会遗漏这一类样本。</p>
+<h3>3.4　可见业务载荷与 RTT</h3>
+<p>按填戳前 1 ms 内八路业务的板端 DDS 写入时间分组，载荷按对应生成代码计数。300 字节是事后描述分组。其他话题和帧开销未计入。未看见这八路写入的区间也可能有串口数据。</p>
+<table>
+<thead>
+<tr>
+  <th>1 ms 内可见载荷</th>
+  <th style="text-align:right">原定四窗条数</th>
+  <th style="text-align:right">四窗 RTT 中位，ms</th>
+  <th style="text-align:right">含补测条数</th>
+  <th style="text-align:right">五窗 RTT 中位，ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0 字节</td>
+  <td style="text-align:right">64</td>
+  <td style="text-align:right">1.8305</td>
+  <td style="text-align:right">79</td>
+  <td style="text-align:right">1.798</td>
+</tr>
+<tr>
+  <td>1–299 字节</td>
+  <td style="text-align:right">40</td>
+  <td style="text-align:right">3.3195</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">3.1855</td>
+</tr>
+<tr>
+  <td>≥300 字节</td>
+  <td style="text-align:right">17</td>
+  <td style="text-align:right">4.495</td>
+  <td style="text-align:right">22</td>
+  <td style="text-align:right">4.397</td>
+</tr>
+</tbody>
+</table>
+<p>改用 0.5 和 2 ms 范围，三组中位数排序相同。B 窗接收线程累计字节增量折合 63,762–63,808 B/s，约为标称单向 8N1 容量的 69%。飞控 XRCE 报告的载荷速率为 51,473–52,727 B/s。两者统计范围不同，差值不可直接认作丢包或纯帧开销。</p>
+<p><span class="offline-ref">PX4 的板型映射（外部参考 · docs.px4.io）</span>和本机构建将 TELEM2 对应到飞控 UART5、<code>/dev/ttyS4</code>。匹配构建启用了 UART5 发送 DMA，发送缓冲配置值为 10,000 字节。客户端先处理业务订阅和普通会话，再尝试对时。该顺序允许请求排在已有数据之后。配置值不能说明某时刻实际积压量。</p>
+<p>对时状态还会经 DDS 回到探针。该状态从 DDS 写入到探针回调的中位数为 211.458 µs，A1 超限样本为 123.959 µs。最长的一次为 3.093 ms，对应 B1 第 10 条，RTT 为 6.428 ms。这段发生在飞控完成 RTT 计算之后。</p>
+<h2>4　安全、完整性与复核</h2>
+<ul>
+<li>五窗共核对 163 次心跳、各 60 次 <code>commander</code> 和 <code>actuator_armed</code>、293 条飞控状态。全部保持上锁，未见预解锁、Offboard 或失效保护启动。A1、A2 各有一次约 2 秒心跳间隔，最大 2.001 秒，未触发 2.5 秒监护停止线。不能将其表述为每秒都收齐心跳。149 次 XRCE 状态均为已连接、对时收敛。45 次飞控对时快照中，34 次在对应窗内按远端戳、协议、两个偏移值及 RTT 匹配，去重后 33 条。</li>
+<li>604 次图快照未见 <code>/fmu/in/*</code> 写端，五个控制话题收数均为零。7,500 帧实机 ESO 状态全为 Mode 0、输出关闭、控制向量为零、无 Offboard 准备，<code>input_valid=false</code>，故障 34。水平位置和速度无效、分配器力矩未达成的问题仍在。飞控状态中飞前检查均未通过。</li>
+<li>各窗首尾系统级核验仅 Agent 1048 持有 <code>/dev/ttyS0</code>。85 次板端检查均为单 Agent、单 ESO，服务重启计数为零，各窗服务日志无新增。开机标识不变，前后各 1,830 项飞控参数一致，ROS 参数回读各 201 帧，11 个消息定义摘要一致。取回后核对记录器与两个临时观察器均退出，COM5、COM9 已释放。</li>
+<li>90,207 个原始事件含记录边界和检查拍。八路输入、DDS 对时和 ESO 状态未发现交付序列缺口，记录器报告丢失为零。原包逐文件核验，独立构建复算五窗，30 份判定、统计与差异文件逐字节一致。隔离域 93 回放，域 94 回归。通过 13 项 CTest、10 项 K 工具测试、5 项时序测试和 11 项链路测试。链路测试包含 1,500 组人为时钟扰动及次日新增的帧内停顿、回复乱序两个用例。另用客户端内存序列化的 151 对模拟帧核对解码器。</li>
+<li>本机目录 <code>~/px4-hil-artifacts/m9-c2-k-link-20261224-2123/</code>，同级压缩包 <code>ESO-M9-C2-K-link-20261224-2123.zip</code> 和 SHA-256。查看 <code>analysis/windows.csv</code>、<code>analysis/exchanges.csv</code>、<code>analysis/run_intervals.csv</code> 和 <code>analysis/tx_deltas.csv</code>。<code>client/transport.csv</code> 是模拟帧。使用 <code>python3 -IB checks/verify.py</code> 可复核。主机分析入口为<span class="offline-ref">逐条分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span>。</li>
+</ul>
+<h2>5　建议下一步开展 TELEM2 双向被动抓取</h2>
+<p><strong>目标是区分请求发出前、两线之间、回复收完后三段。</strong> 在保持现有软件、流量、安全隔离和输出限制的前提下，由现场人员在确认电气兼容后用同一台高阻、只接收的逻辑分析仪同步观察两根数据线，不接发送器，不启第二个 Agent。若布置测点需要掉电，先通知现场，另记启动条件。</p>
+<ol>
+<li>按新启动标识和实际端口只读复核安全状态与串口独占，再用 4 秒短窗验证方向、时间单位、帧校验和原始时间戳配对。通过后按预先固定的三个独立 30 秒诊断窗采集。保留全部记录，包含异常、漏收与边界，窗口结束后不追加追峰。</li>
+<li>对每个请求量出首尾字节、响应首尾字节及此前 8 ms 的线路繁忙时间。用原始请求戳绑定响应和 DDS 记录。先在同一仪器时钟内求差，再用相邻交换给两端剩余时间划界。</li>
+<li>若请求上线前时间下界较大，优先做主机离线排队与发送相位实验。若两线之间等待较长，查 Linux 收帧和 Agent 队列。若回复结束后时间下界较大，查飞控收包及轮询。证据重叠就保留未定结论，不调整 10 ms 门限。</li>
+</ol>
+<p><span class="offline-ref">下一轮实验单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span>列出测点、数据格式、配对规则、通过与停止条件、复算命令和交接模板。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 108　M9-C2 · WSL-m9-c2-k-boot-20261225-1051.tar.gz</li></ul></aside></body></html>

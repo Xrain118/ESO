@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M0/M1 测试矩阵</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M0/M1 测试矩阵</h1>
+<p>后续硬件阶段见 <a href="t14_acceptance_plan-cff1592d13.html">T14：HIL／无桨验收方案</a>。截至 2026-11-28，该方案为 v0.1 草案，包含 T14-01～T14-15、逐场证据要求和 G6 判定规则；预算未冻结，测试未执行，不计入已有通过数量。</p>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M0-PATCH-01</td>
+  <td>外部基线</td>
+  <td>干净 PX4 v1.16.2 正向检查共用补丁</td>
+  <td><code>git apply --check</code> 成功</td>
+</tr>
+<tr>
+  <td>M0-PATCH-02</td>
+  <td>外部基线</td>
+  <td>当前 PX4 树反向检查共用补丁</td>
+  <td><code>git apply --check --reverse</code> 成功</td>
+</tr>
+<tr>
+  <td>M1-GATE-01</td>
+  <td>gtest</td>
+  <td>模式 0/1</td>
+  <td>永不发布控制</td>
+</tr>
+<tr>
+  <td>M1-GATE-02</td>
+  <td>gtest</td>
+  <td>模式 2/3 双硬门</td>
+  <td>算法未就绪或输出关闭均拒绝</td>
+</tr>
+<tr>
+  <td>M1-GATE-03</td>
+  <td>gtest</td>
+  <td>影子输入缺少参考/原生控制</td>
+  <td>对应故障位逐项置位</td>
+</tr>
+<tr>
+  <td>M1-TIME-01</td>
+  <td>gtest</td>
+  <td>首样、重复、倒退、恢复、零时间戳</td>
+  <td>顺序和锁存语义符合契约</td>
+</tr>
+<tr>
+  <td>M1-CLOCK-01</td>
+  <td>gtest</td>
+  <td>显式许可、仿真时钟、偏移漂移、陈旧</td>
+  <td>四条件缺一即拒绝占位参数</td>
+</tr>
+<tr>
+  <td>M1-PARAM-01</td>
+  <td>gtest</td>
+  <td>参数范围和主题名</td>
+  <td>非法启动配置被拒绝</td>
+</tr>
+<tr>
+  <td>M1-PARAM-02</td>
+  <td>gtest</td>
+  <td>热更新</td>
+  <td>只有 <code>mode</code> 和硬开关允许</td>
+</tr>
+<tr>
+  <td>M1-FIXTURE-01</td>
+  <td>配置测试</td>
+  <td>惯量/质量/几何组合</td>
+  <td>三轴回转半径均在 0.1-0.4 m</td>
+</tr>
+<tr>
+  <td>M1-FIXTURE-02</td>
+  <td>配置测试</td>
+  <td>参数与元数据哈希</td>
+  <td>SHA-256 和水印一致</td>
+</tr>
+<tr>
+  <td>M1-CONTRACT-01</td>
+  <td>源码扫描</td>
+  <td>禁用数据源和执行器主题</td>
+  <td>任一生产源码命中即失败</td>
+</tr>
+<tr>
+  <td>M1-CONTRACT-02</td>
+  <td>配置扫描</td>
+  <td>默认安全值、八路主题、故障常量</td>
+  <td>配置、消息、核心枚举一致</td>
+</tr>
+<tr>
+  <td>M1-NODE-01</td>
+  <td>ROS 2 launch test</td>
+  <td>注入八路有效 PX4 输入，依次请求模式 0-3 并打开硬开关</td>
+  <td>八路有效位齐全；算法未就绪时三个飞控输出主题始终为 0 条消息</td>
+</tr>
+<tr>
+  <td>M1-NODE-02</td>
+  <td>ROS 2 launch test</td>
+  <td>在线修改启动期参数</td>
+  <td>参数服务明确拒绝且节点继续运行</td>
+</tr>
+<tr>
+  <td>M1-BUILD-01</td>
+  <td>工作区</td>
+  <td>完整构建和测试</td>
+  <td>4 包成功，0 失败</td>
+</tr>
+</tbody>
+</table>
+<p>M2 开始后追加公式级黄金向量：位置通道可做完整数值复现；姿态通道在真实惯量到位前只验结构、符号、量纲和合成夹具结果。</p>
+<h2>M2 PR1：包络、预设误差轨迹与变增益</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M2-ENV-01</td>
+  <td>pytest</td>
+  <td><code>t=0</code></td>
+  <td><code>rho(0)=rho0</code>，绝对误差不超过 <code>1e-15</code></td>
+</tr>
+<tr>
+  <td>M2-ENV-02a</td>
+  <td>pytest</td>
+  <td><code>t=10/l</code></td>
+  <td>归一化残差与 <code>exp(-10)</code> 一致</td>
+</tr>
+<tr>
+  <td>M2-ENV-02b</td>
+  <td>pytest</td>
+  <td><code>t=30/l</code></td>
+  <td>论文默认包络绝对残差 <code>&lt;1e-9</code></td>
+</tr>
+<tr>
+  <td>M2-ENV-03</td>
+  <td>pytest</td>
+  <td>单调性</td>
+  <td>采样区间内 <code>rho_dot&lt;0</code> 且 <code>rho</code> 严格递减</td>
+</tr>
+<tr>
+  <td>M2-ENV-04</td>
+  <td>pytest</td>
+  <td>解析导数</td>
+  <td>与五点差分相对误差 <code>&lt;1e-9</code></td>
+</tr>
+<tr>
+  <td>M2-ENV-05</td>
+  <td>pytest</td>
+  <td>非法参数</td>
+  <td><code>rho0&lt;=rho_inf</code>、<code>rho_inf&lt;=0</code>、<code>l&lt;=0</code> 明确拒绝并报告字段名</td>
+</tr>
+<tr>
+  <td>M2-BET-01</td>
+  <td>pytest</td>
+  <td>初值</td>
+  <td><code>beta(0)=beta0</code>、<code>beta_dot(0)=beta_dot0</code></td>
+</tr>
+<tr>
+  <td>M2-BET-02a</td>
+  <td>pytest</td>
+  <td><code>t=10/l</code></td>
+  <td>与独立重排的解析式一致</td>
+</tr>
+<tr>
+  <td>M2-BET-02b</td>
+  <td>pytest</td>
+  <td><code>t=20/l</code></td>
+  <td>默认 <code>c</code>、零初始误差导数下满足渐近阈值</td>
+</tr>
+<tr>
+  <td>M2-BET-03</td>
+  <td>pytest</td>
+  <td>一、二阶解析导数</td>
+  <td>与五点差分相对误差 <code>&lt;1e-9</code></td>
+</tr>
+<tr>
+  <td>M2-BET-04</td>
+  <td>pytest</td>
+  <td><code>c→0</code></td>
+  <td><code>c=1e-8</code> 与可去奇点极限一致且无运行时告警</td>
+</tr>
+<tr>
+  <td>M2-BET-05</td>
+  <td>pytest</td>
+  <td>三轴独立</td>
+  <td>不同 <code>c</code>、<code>b</code> 的逐轴结果与独立标量计算一致</td>
+</tr>
+<tr>
+  <td>M2-BET-06</td>
+  <td>pytest</td>
+  <td>非法输入</td>
+  <td>非正 <code>c/l</code>、负时间和非有限数明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-GAIN-01</td>
+  <td>pytest</td>
+  <td>零点</td>
+  <td><code>g(0)=0</code></td>
+</tr>
+<tr>
+  <td>M2-GAIN-02</td>
+  <td>pytest</td>
+  <td>奇函数</td>
+  <td><code>g(-e)=-g(e)</code></td>
+</tr>
+<tr>
+  <td>M2-GAIN-03</td>
+  <td>pytest</td>
+  <td>大量区</td>
+  <td><code>e=1e3/1e6</code> 时有限且趋近 <code>e/w</code></td>
+</tr>
+<tr>
+  <td>M2-GAIN-04</td>
+  <td>pytest</td>
+  <td>小量区</td>
+  <td><code>e=1e-12</code> 时趋近 <code>e/(w+d/2)</code></td>
+</tr>
+<tr>
+  <td>M2-GAIN-05</td>
+  <td>pytest</td>
+  <td>稳定等价式</td>
+  <td><code>abs(e)&lt;=20</code> 与朴素式一致，大误差不产生非有限数</td>
+</tr>
+<tr>
+  <td>M2-GAIN-06</td>
+  <td>pytest</td>
+  <td>非法参数</td>
+  <td><code>w&lt;=0</code>、<code>d&lt;0</code>、非有限误差明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-LOAD-01</td>
+  <td>pytest</td>
+  <td>参数与哈希</td>
+  <td>论文报告值正确，SHA-256 为 64 位十六进制串</td>
+</tr>
+<tr>
+  <td>M2-LOAD-02</td>
+  <td>pytest</td>
+  <td>反硬编码</td>
+  <td>修改 YAML 副本后加载值和公式输出同步改变</td>
+</tr>
+<tr>
+  <td>M2-SHAPE-01</td>
+  <td>pytest</td>
+  <td>广播与类型</td>
+  <td>标量时间返回 <code>(3,)</code>，批量时间返回 <code>(N,3)</code>，均为 <code>float64</code></td>
+</tr>
+</tbody>
+</table>
+<h2>M2 PR2：位置 ESO 与黄金向量</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M2-ESO-01</td>
+  <td>pytest</td>
+  <td>首样本</td>
+  <td><code>h_v=v</code>、创新和扰动估计为零，不积分</td>
+</tr>
+<tr>
+  <td>M2-ESO-02</td>
+  <td>pytest</td>
+  <td>扰动估计定义</td>
+  <td>在当前 <code>v-h_next</code> 上独立重算并逐元素一致</td>
+</tr>
+<tr>
+  <td>M2-ESO-03</td>
+  <td>pytest</td>
+  <td>零输入/已知输入</td>
+  <td>零场景精确；已知输入的 <code>O(dt)</code> 对齐误差随步长减半</td>
+</tr>
+<tr>
+  <td>M2-ESO-04</td>
+  <td>pytest</td>
+  <td>常值扰动</td>
+  <td>60 s 后最大绝对估计误差 <code>&lt;3e-3 m/s²</code></td>
+</tr>
+<tr>
+  <td>M2-ESO-05</td>
+  <td>pytest</td>
+  <td>阶跃扰动</td>
+  <td>阶跃后单调、无过冲且全部有限</td>
+</tr>
+<tr>
+  <td>M2-ESO-06</td>
+  <td>pytest</td>
+  <td>RK4</td>
+  <td>与线性闭式解一致，步长减半呈四阶误差比例</td>
+</tr>
+<tr>
+  <td>M2-ESO-07</td>
+  <td>pytest</td>
+  <td>时间与样本故障</td>
+  <td>重复、零、倒退、周期、形状、非有限、复位语义正确</td>
+</tr>
+<tr>
+  <td>M2-ESO-08</td>
+  <td>pytest</td>
+  <td>三轴独立</td>
+  <td>与三个独立标量通道一致，<code>rtol=1e-15</code></td>
+</tr>
+<tr>
+  <td>M2-ESO-09</td>
+  <td>pytest</td>
+  <td>大创新</td>
+  <td><code>1e3/1e6</code> 时有限且符合 <code>e/w</code> 大量区</td>
+</tr>
+<tr>
+  <td>M2-ESO-10</td>
+  <td>pytest</td>
+  <td>参数校验</td>
+  <td>非法 <code>alpha/epsilon/w/d/period</code> 报告字段名</td>
+</tr>
+<tr>
+  <td>M2-ESO-11</td>
+  <td>pytest</td>
+  <td>所有权</td>
+  <td>入参不变，有效返回数组只读</td>
+</tr>
+<tr>
+  <td>M2-ESO-12</td>
+  <td>pytest</td>
+  <td>正弦与噪声</td>
+  <td>低频相关性通过；同 seed 逐数组复现</td>
+</tr>
+<tr>
+  <td>M2-GOLD-POS-01</td>
+  <td>pytest</td>
+  <td>CSV schema</td>
+  <td>列、单位、样本数、时间戳和有限性正确</td>
+</tr>
+<tr>
+  <td>M2-GOLD-POS-02</td>
+  <td>pytest</td>
+  <td>可追溯锚点</td>
+  <td>论文、fixture、生成器和 CSV 哈希匹配</td>
+</tr>
+<tr>
+  <td>M2-GOLD-POS-03</td>
+  <td>pytest</td>
+  <td>重新生成</td>
+  <td>临时目录生成的 CSV/JSON 与版本化文件逐字节一致</td>
+</tr>
+</tbody>
+</table>
+<h2>M2 PR3：姿态 ESO 与合成夹具黄金向量</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M2-ATT-01</td>
+  <td>pytest</td>
+  <td>首样本</td>
+  <td><code>h_omega=omega</code>、创新和扰动估计为零，不积分</td>
+</tr>
+<tr>
+  <td>M2-ATT-02</td>
+  <td>pytest</td>
+  <td>唯一 ESO 内核</td>
+  <td>姿态包装与共享式 (3) 状态机逐元素一致</td>
+</tr>
+<tr>
+  <td>M2-ATT-03</td>
+  <td>pytest</td>
+  <td>零角速度</td>
+  <td>式 (13) 化为 <code>solve(I,tau)</code></td>
+</tr>
+<tr>
+  <td>M2-ATT-04</td>
+  <td>pytest</td>
+  <td>陀螺项符号</td>
+  <td><code>omega×(I omega)</code> 三轴展开及负号正确</td>
+</tr>
+<tr>
+  <td>M2-ATT-05</td>
+  <td>pytest</td>
+  <td>惯量缩放</td>
+  <td>零角速度下惯量加倍使角加速度减半</td>
+</tr>
+<tr>
+  <td>M2-ATT-06</td>
+  <td>pytest</td>
+  <td>非法惯量</td>
+  <td>错误形状、非对称、非正定、非有限明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-ATT-07</td>
+  <td>pytest</td>
+  <td>时间与复位</td>
+  <td>重复、倒退、失效锁存和显式复位与共享状态机一致</td>
+</tr>
+<tr>
+  <td>M2-ATT-08</td>
+  <td>pytest</td>
+  <td>常值扰动</td>
+  <td>z 轴单位扰动 10 s 误差 <code>&lt;1.1e-2 rad/s²</code></td>
+</tr>
+<tr>
+  <td>M2-ATT-09</td>
+  <td>pytest</td>
+  <td>阶跃扰动</td>
+  <td>估计单调且不超过已登记的离散稳态</td>
+</tr>
+<tr>
+  <td>M2-ATT-10</td>
+  <td>pytest</td>
+  <td>三轴独立</td>
+  <td>不同 <code>alpha/epsilon</code> 与三个独立通道一致</td>
+</tr>
+<tr>
+  <td>M2-ATT-11</td>
+  <td>pytest</td>
+  <td>正弦与噪声</td>
+  <td>低频相关性 <code>&gt;0.7</code>；固定 seed 可逐数组复现</td>
+</tr>
+<tr>
+  <td>M2-ATT-12</td>
+  <td>pytest</td>
+  <td>参数与所有权</td>
+  <td>使用 <code>epsilon_omega</code>；入参不变且输出只读</td>
+</tr>
+<tr>
+  <td>M2-GOLD-ATT-01</td>
+  <td>pytest</td>
+  <td>CSV schema</td>
+  <td>列、单位、样本数、时间戳、状态和有限性正确</td>
+</tr>
+<tr>
+  <td>M2-GOLD-ATT-02</td>
+  <td>pytest</td>
+  <td>可追溯锚点</td>
+  <td>论文、fixture、metadata、三份源码和 CSV 哈希匹配；惯量占位信息完整</td>
+</tr>
+<tr>
+  <td>M2-GOLD-ATT-03</td>
+  <td>pytest</td>
+  <td>重新生成</td>
+  <td>临时目录生成的姿态 CSV/JSON 与版本化文件逐字节一致</td>
+</tr>
+<tr>
+  <td>M2-GOLD-ATT-04</td>
+  <td>pytest</td>
+  <td>PR2 回归</td>
+  <td>位置黄金 CSV 哈希保持不变</td>
+</tr>
+</tbody>
+</table>
+<h2>M2 PR4：位置/姿态滑模误差与控制律</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M2-CTRL-POS-01</td>
+  <td>pytest</td>
+  <td>位置误差</td>
+  <td><code>p_tilde/z/z_dot/s</code> 与独立定义逐元素一致</td>
+</tr>
+<tr>
+  <td>M2-CTRL-POS-02</td>
+  <td>pytest</td>
+  <td>编号式 (9)</td>
+  <td>总质量、<code>p_d_ddot</code> 与 <code>+K_p s_p</code> 符号正确</td>
+</tr>
+<tr>
+  <td>M2-CTRL-POS-03</td>
+  <td>pytest</td>
+  <td>悬停/质量</td>
+  <td>零误差得到 <code>m g n</code>；质量加倍时力加倍</td>
+</tr>
+<tr>
+  <td>M2-CTRL-POS-04</td>
+  <td>pytest</td>
+  <td>闭环代数</td>
+  <td><code>s_dot=-K_p s+Delta_v-Delta_v_hat</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-POS-05</td>
+  <td>pytest</td>
+  <td>闭环包络</td>
+  <td>12 s 内误差不越界，终值进入 <code>rho_inf+1e-3 m</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-POS-06</td>
+  <td>pytest</td>
+  <td>非法输入</td>
+  <td>形状、非有限、质量及增益错误明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-01</td>
+  <td>pytest</td>
+  <td>式 (15)</td>
+  <td>悬停、偏航和右手基向量约定正确</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-02</td>
+  <td>pytest</td>
+  <td>方向退化</td>
+  <td>零控制力及与偏航参考共线明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-03</td>
+  <td>pytest</td>
+  <td>式 (16)</td>
+  <td>已知轴角的 <code>q0/qv/Q</code> 与 Hamilton 约定一致</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-04</td>
+  <td>pytest</td>
+  <td>姿态奇异</td>
+  <td>非 SO(3) 和 180° 邻域明确拒绝</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-05</td>
+  <td>pytest</td>
+  <td>四元数运动学</td>
+  <td><code>qv_dot</code> 与 SO(3) 中心差分 <code>rtol&lt;1e-8</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-06</td>
+  <td>pytest</td>
+  <td>姿态滑模</td>
+  <td><code>omega_tilde/z/z_dot/s</code> 与独立定义一致</td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-07</td>
+  <td>pytest</td>
+  <td>式 (18)(21)</td>
+  <td><code>f_q</code> 和力矩与独立展开 <code>rtol=1e-13</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-08</td>
+  <td>pytest</td>
+  <td>闭环代数</td>
+  <td><code>s_dot=-K_q s+0.5Q(Delta-Delta_hat)</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-09</td>
+  <td>pytest</td>
+  <td>闭环包络</td>
+  <td>fixture 惯量下 8 s 内不越界，终值进入 <code>rho_inf+1e-3</code></td>
+</tr>
+<tr>
+  <td>M2-CTRL-ATT-10</td>
+  <td>pytest</td>
+  <td>保护/所有权</td>
+  <td>惯量和增益校验；输入不变、输出只读</td>
+</tr>
+<tr>
+  <td>M2-GOLD-CTRL-01</td>
+  <td>pytest</td>
+  <td>CSV schema</td>
+  <td>两份 CSV 的列、单位、算例和有限性正确</td>
+</tr>
+<tr>
+  <td>M2-GOLD-CTRL-02</td>
+  <td>pytest</td>
+  <td>可追溯锚点</td>
+  <td>论文、fixture、placeholder、源码和 CSV 哈希匹配</td>
+</tr>
+<tr>
+  <td>M2-GOLD-CTRL-03</td>
+  <td>pytest</td>
+  <td>重新生成</td>
+  <td>两份 CSV 和 JSON 清单逐字节一致</td>
+</tr>
+<tr>
+  <td>M2-GOLD-CTRL-04</td>
+  <td>pytest</td>
+  <td>PR2/PR3 回归</td>
+  <td>两份 ESO 黄金 CSV 哈希保持不变</td>
+</tr>
+</tbody>
+</table>
+<h2>M2 T06：合成闭环、统一曲线与复现指标</h2>
+<p>| 编号 | 层级 | 场景 | 通过条件 |
+|---|---|---|---|
+| M2-CLOSE-01 | pytest | CSV schema 与时间轴 | 两份 CSV 各 1601 样本、100 Hz、列/状态/有限性正确 |
+| M2-CLOSE-02 | pytest | ESO 初始化 | 首样本严格满足 <code>h=y</code>、创新和扰动估计为零 |
+| M2-CLOSE-03 | pytest | 因果离散顺序 | 代表时刻与前一帧保持 RK4 和当前创新独立重算逐元素一致 |
+| M2-CLOSE-04 | pytest | 误差与滑模定义 | <code>tracking_error/z/z_dot/s</code> 与冻结公式逐元素一致 |
+| M2-CLOSE-05 | pytest | 性能包络 | 位置最小余量 <code>&gt;0.02 m</code>、末误差 <code>&lt;0.01 m</code>；姿态最小余量 <code>&gt;0.05</code>、末 <code>max|qv|&lt;3e-4</code> |
+| M2-CLOSE-06 | pytest | 扰动时序 | 2 s 常值阶跃、8 s 三轴 0.5 Hz 正弦的边界和相位正确 |
+| M2-CLOSE-07 | pytest | 姿态/控制/指标 | <code>R</code> 正交与行列式误差 <code>&lt;1e-10</code>，控制量和清单指标有限且明确为合成数据 |
+| M2-CLOSE-08 | pytest | 哈希和完整再生 | 源码、历史黄金数据哈希匹配；两份闭环 CSV/JSON 逐字节再生 |
+| M2-FIG-01 | pytest | 图形资产 | 四组 PNG/SVG 齐全，PNG 为 <code>1800×900</code>，SVG 画布固定 |
+| M2-FIG-02 | pytest | 强制水印 | 每份 SVG 同时包含合成夹具警告和 fixture 水印 |
+| M2-FIG-03 | pytest | 图形清单 | 后端、尺寸、源码、数据和八份资产哈希全部匹配 |
+| M2-FIG-04 | pytest | 绘图再生 | 从版本化闭环数据重画时 PNG/SVG/JSON 逐字节一致 |
+| M2-FIG-05 | pytest | 全链路再生 | 临时目录内从公式生成数据再生成图，全部产物逐字节一致 |</p>
+<h2>M3：C++ 数学核心</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M3-ESO-01</td>
+  <td>gtest</td>
+  <td>式 (4) 零点、小量斜率、奇函数、单调性和 <code>d=0</code></td>
+  <td>性质阈值满足，<code>d=0</code> 精确退化为 <code>e/w</code></td>
+</tr>
+<tr>
+  <td>M3-ESO-02</td>
+  <td>gtest</td>
+  <td>大误差与极端有限输入</td>
+  <td><code>±1e300</code> 不产生 <code>inf/nan</code></td>
+</tr>
+<tr>
+  <td>M3-ESO-03</td>
+  <td>gtest</td>
+  <td>首样、重复、周期端点、倒退和零时间戳</td>
+  <td>状态、缓存、积分标志和锁存语义符合冻结契约</td>
+</tr>
+<tr>
+  <td>M3-ESO-04</td>
+  <td>gtest</td>
+  <td>非有限输入、非法配置和显式复位</td>
+  <td>故障锁存；复位后重新初始化；非法配置永不积分</td>
+</tr>
+<tr>
+  <td>M3-GOLD-01</td>
+  <td>gtest</td>
+  <td>位置 ESO 1201 样本逐点对齐</td>
+  <td>全部字段满足 <code>1e-12 + 1e-12*abs(expected)</code></td>
+</tr>
+<tr>
+  <td>M3-GOLD-02</td>
+  <td>gtest</td>
+  <td>姿态 ESO 1201 样本逐点对齐</td>
+  <td>复用同一内核且全部字段满足冻结容差</td>
+</tr>
+<tr>
+  <td>M3-GOLD-03</td>
+  <td>Python/C++</td>
+  <td>CSV 哈希、生成器确定性和头文件水印</td>
+  <td>输入哈希匹配；连续生成逐字节一致；参数不硬编码</td>
+</tr>
+<tr>
+  <td>M3-PERF-01</td>
+  <td>gtest</td>
+  <td>Release 连续 200000 次更新</td>
+  <td>平均 <code>&lt;5 us</code>；记录最坏耗时和对象尺寸</td>
+</tr>
+<tr>
+  <td>M3-ENV-01</td>
+  <td>gtest</td>
+  <td>包络初值、渐近值和解析导数</td>
+  <td>初值/导数满足解析式，五点差分相对误差 <code>&lt;=1e-6</code></td>
+</tr>
+<tr>
+  <td>M3-BETA-01</td>
+  <td>gtest</td>
+  <td>预设轨迹初值及一、二阶导数</td>
+  <td>初值误差 <code>&lt;=1e-12</code>，五点差分相对误差 <code>&lt;=1e-6</code></td>
+</tr>
+<tr>
+  <td>M3-BETA-02</td>
+  <td>gtest</td>
+  <td><code>c→0</code> 极限与非法参数</td>
+  <td><code>c=1e-9</code> 相对误差 <code>&lt;1e-8</code>；非正/非有限参数明确拒绝</td>
+</tr>
+</tbody>
+</table>
+<h2>M4／T09 只读影子 ESO</h2>
+<table>
+<thead>
+<tr>
+  <th>层级</th>
+  <th>场景</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>gtest</td>
+  <td>悬停、零推力、倾转、带符号力矩、陀螺项</td>
+  <td>共享换算与手算对齐，非法标定拒绝</td>
+</tr>
+<tr>
+  <td>gtest</td>
+  <td>异步输入、未来指令、重复、倒退、非有限和过期</td>
+  <td>仅使用因果样本，独立更新或作废，并正确恢复</td>
+</tr>
+<tr>
+  <td>gtest</td>
+  <td>两路 ESO 更新预算</td>
+  <td>含匹配和换算的平均耗时小于 50 μs</td>
+</tr>
+<tr>
+  <td>launch</td>
+  <td>模式 0、模式 1 各 10 s，输出开关打开</td>
+  <td>三个飞控输出主题各 0 条，模式 1 两路有效积分，缺参考不影响更新</td>
+</tr>
+<tr>
+  <td>SITL</td>
+  <td>静止、同一原生悬停下切换 0／1、小幅变偏航</td>
+  <td>影子估计持续有效，四电机逐路油门均值差小于 0.01，无影子飞控写入</td>
+</tr>
+<tr>
+  <td>SITL</td>
+  <td>50 Hz 状态与资源</td>
+  <td>发布抖动 p99 小于 2 ms，60 秒平均 CPU 小于单核 20%，状态低于 50 KB/s，rosbag 低于 1 MB/s</td>
+</tr>
+<tr>
+  <td>SITL</td>
+  <td>模式 3 回归</td>
+  <td>位置断流、EKF 重置、持续分配残差仍触发 PX4 降落，输出停止并锁存</td>
+</tr>
+</tbody>
+</table>
+<h2>M5／T10 数据链与物理控制作用</h2>
+<table>
+<thead>
+<tr>
+  <th>层级</th>
+  <th>校核</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ROS 回归</td>
+  <td>PX4 时戳倒退、重复、过期与 EKF 重置</td>
+  <td>明确失效、重置和恢复语义，M5 匹配字段确认因果</td>
+</tr>
+<tr>
+  <td>x500 DDS 录包</td>
+  <td>位置、姿态、角速度、IMU、原生控制、分配反馈和执行器</td>
+  <td>时间单调，三项 ESO 配对落在 0–60 ms，两路有效率 &gt;95%</td>
+</tr>
+<tr>
+  <td>x500 坐标</td>
+  <td>用 ENU／FLU 真值离线对照 NED／FRD</td>
+  <td>逐轴位置相关 &gt;0.95，居中 RMSE &lt;0.06 m，姿态 p99 &lt;0.20 rad，悬停 FRD Z 比力与 −g 相差 &lt;0.25 m/s²</td>
+</tr>
+<tr>
+  <td>x500 分配</td>
+  <td>用电机采样时间匹配两类设定值，用发布时间匹配分配状态</td>
+  <td>配对 &gt;95%，归一化残差绝对值 p99 &lt;0.005</td>
+</tr>
+<tr>
+  <td>x500 物理换算</td>
+  <td>SDF 系数搭配转子关节速度重建推力和力矩</td>
+  <td>悬停推力与 mg 及分配预测的相对差均 &lt;2.5%，三轴稳态力矩变化比在 0.75–1.25</td>
+</tr>
+<tr>
+  <td>x500 ESO</td>
+  <td>两段反向已知外力和力矩，断开真值记录订阅</td>
+  <td>两路符号逐轴一致，向量相对误差 &lt;40%，断开后持续积分，模式 2 请求和 PreGME 控制发布均为 0</td>
+</tr>
+</tbody>
+</table>
+<h2>M6／T11 有限补偿</h2>
+<table>
+<thead>
+<tr>
+  <th>x500 SITL 工况</th>
+  <th>验收条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>已知外力、原生及半积分增益，模式 0／2 成对比较</td>
+  <td>保留四个原生环和四路分配；模式 2 的位置 RMS 和峰值相对同组模式 0 的增加分别 ≤0.06 m 和 ≤0.10 m</td>
+</tr>
+<tr>
+  <td>模式 2 进入、受载切回 0</td>
+  <td>PX4 回传渐入和渐出各约 1 s；回零后逐轴等于原生；切换窗口归一化总指令和电机最大相邻 DDS 样本变化分别 &lt;0.05 和 &lt;0.08</td>
+</tr>
+<tr>
+  <td>限幅与变化率</td>
+  <td>分配器回传每轴修正幅值和实测变化率均在 <a href="m6_t11_report-dc3a6a50ba.html">T11 限值</a> 内</td>
+</tr>
+<tr>
+  <td>角速度延迟、定位重置、补偿链路中断、四电机变化率限制</td>
+  <td>退出补偿且保持原生控制；恢复输入后仍锁存。实际执行器限制产生超过 0.05 并持续至少 250 ms 的分配残差</td>
+</tr>
+<tr>
+  <td>质量标定偏大 5%</td>
+  <td>受载悬停期间补偿保持限幅，切回原生并落地上锁</td>
+</tr>
+</tbody>
+</table>
+<h2>M7／T12 模式 3 控制链</h2>
+<table>
+<thead>
+<tr>
+  <th>校核</th>
+  <th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>控制所有权与四环</td>
+  <td>唯一外部控制源；分配与 Offboard 开启，位置、速度、姿态、角速度环关闭</td>
+</tr>
+<tr>
+  <td>控制输出</td>
+  <td>N／N·m 到归一化命令逐拍重算，绝对误差 &lt;2×10⁻⁶；负 Z、逐轴上限、合成余量及变化率均满足</td>
+</tr>
+<tr>
+  <td>分配和混控</td>
+  <td>每个配对回报与同拍推力、力矩逐分量一致；标称机动残差 &lt;0.005，正常几何重建四路电机误差 &lt;3×10⁻⁵</td>
+</tr>
+<tr>
+  <td>故障与边界</td>
+  <td>断流、重置、越包络、单边指令丢失、持续分配残差及实际电机限速均停止输出、锁存、自动落地上锁</td>
+</tr>
+</tbody>
+</table>
+<p><a href="m7_t12_report-6b98e5b60c.html">验收报告、记录和复现命令</a></p>
+<p>新增 T12 故障后专项要求从故障至上锁全程倾角 ≤90°，上锁时高度差 &lt;0.08 m、速度 &lt;0.2 m/s、倾角 &lt;0.2 rad。另检查首次接管前的落地报告、故障锁存后的输出所有权及降落请求异常时的原生恢复。<a href="t12-6bcb31bb4a.html">专项证据与复验命令</a></p>
+<h3>M8／T13 四模式配对系统验收</h3>
+<p>每个种子从新建的 x500 世界和固件参数开始，顺序验证完整控制、原生、影子和限幅补偿。固定的三轴轨迹、物理偏差、共同载荷和终端故障见 <a href="m8_t13_report-0fd76bcadc.html">T13 验收报告</a>。自动回放以 DDS 包和独立 ULog 真值校核参考、实际控制模式、控制余量、四路电机、分配残差、故障锁存与落地姿态。<a href="sitl_x500-ffb89d2c15.html">采集与回放</a></p>
+<h2>阶段 4 时间配对专项</h2>
+<ul>
+<li>数学／控制：100 ms 测量选择 96 ms 姿态，104 ms 姿态不能提前使用；未来位置等待后续控制拍；重复测量不重复积分；乱序历史、超窗与覆盖不足拒绝；区间内执行器切换按真实生效时间分段积分。</li>
+<li>节点：完整控制配置启动检查；已有无输出、安全门、参数契约回归继续通过。</li>
+<li>新 SITL 合同：由配置中的 <code>full_control.input_match_tolerance_us</code> 标识。逐拍 <code>FullControlPairing</code> 必须存在，未来配对、超窗仍有效、重复积分均为零；任何缺项不可计为通过。限幅公式使用每拍 <code>FullControlLimits</code> 重算，低频状态仍检查已有状态断言。</li>
+<li>录制推力单边断流及反向力矩单边断流，要求无混拍分配、锁存后无重入、故障至上锁全窗正立且落地三项通过；另录位置断流。20／100 Hz 状态发布配置使用同一控制实现。三类输入丢失允许先由明确的 60 ms ESO 配对窗退出，历史录包保留旧超时合同。</li>
+<li>空中首次接管继续拒绝，悬停接管不属于本轮验收范围。完整 T12／T13 与 G5 仍在阶段 6。</li>
+</ul>
+<h2>阶段 6 完整重跑</h2>
+<p>阶段 6 已完成 T12 18/18、定位八场 8/8 和独立正式 T13 二十场重跑；正式 T13 19/20 通过全部检查，G5 未通过，保持未关闭。 回归为 Python 139 项、colcon 77 项；历史 T12 七场指标与历史 T13 二十场逐项判定均不变。测试探针写参期间须持续处理 ROS 回调；位置时序故障分类必须有有效／拒绝配对边界证据。全部原安全、载荷响应、配对与落地阈值保留。<a href="stage6_g5_report-34bfb8fe53.html">报告及复算入口</a></p>
+<h2>G5 v2 完整矩阵（2026-11-28）</h2>
+<p>合同 <code>t13-torque-response-v2.0.0</code> 在首场前冻结：只将力矩响应门槛迁移到实测载荷和扣除电机反馈后的动态残差，保留 v1 精确对照；其它原检查与阶段 6 安全复核不变。全新 1301–1305 × 模式 0–3 共 20 场，新旧判据均 20/20，44/44 力矩事件、20/20 正立和落地、20/20 独立归档复算通过，G5 为 <code>PASS_CLOSED</code>。Python 164 项、ROS/C++ 77 项通过；控制源码未变，继承 T12 18/18 证据。<span class="offline-ref">合同（仓库内 docs/g5_torque_response_v2.md）</span> · <a href="g5_v2_report-0725a3a8eb.html">报告</a></p>
+</body></html>

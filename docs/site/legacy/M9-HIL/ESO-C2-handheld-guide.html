@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>手持飞控响应实验 · 动作卡</title><style>body{margin:auto;max-width:860px;padding:26px 5%;font:16px/1.75 "Microsoft YaHei",sans-serif;color:#193750}h1{font-size:1.7rem}h2{font-size:1.25rem;color:#00655d;margin-top:1.4em;border-top:1px solid #b6c9ce;padding-top:.7em}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:.45em .8em;border-bottom:1px solid #e5edf0}th{background:#16475d;color:white}td:first-child{font-weight:bold;color:#075c5c;white-space:nowrap}tr:nth-child(even){background:#f2f8f8}li{margin:.45em 0}a{color:#075e77}@media print{body{padding:0;font-size:10.3pt}h1{font-size:16pt}h2{font-size:13pt}h2:nth-of-type(3){break-before:page}th{color:#11334b}table,li{break-inside:avoid}}@media(max-width:550px){td:first-child{white-space:normal}td{padding:.45em}}</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><h1>手持飞控响应实验　动作卡与判读表</h1>
+<p>本页是离机、上锁条件下的实验设计。第一轮沿用现有 C2-E 引导顺序，第二轮为建议增加的独立记录。两轮各 120 秒，分别保存。以实际采集启动后的提示为计时起点。</p>
+<h2>准备与停机条件</h2>
+<ul>
+<li>确认飞控与鲁班猫都离机，动力和执行器物理断开。只移动飞控，鲁班猫固定放置。保持上锁、真实传感器、ESO v1.18 Mode 0、控制输出关闭、ROS_DOMAIN_ID=95 和 ROS_LOCALHOST_ONLY=1。保持原有 TELEM2 和 USB 连接。</li>
+<li>手持外壳侧边，避开气压计通气口，箭头向前。提前检查线缆余量，桌面铺软垫。不要抛接、甩动、敲击或转圈。位移以线缆完全松弛为限。</li>
+<li>若线缆绷紧、连接松动，或监测出现解锁、输出启用、失控保护、链路断开，停止动作，轻放飞控，保留记录。不要为取得有效数据而解锁、屏蔽检查或补造位置。</li>
+</ul>
+<h2>第一轮　姿态、角速度与力矩设定</h2>
+<p>按已有 guide.py 动作顺序。使用飞控箭头作为前向。每一步尽量只绕一个轴转动，保持中心位置不变。</p>
+<table>
+<thead>
+<tr>
+<th>秒</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–10</td>
+<td>水平静止，记录初始方向</td>
+</tr>
+<tr>
+<td>10–24 / 24–38</td>
+<td>分别抬高左侧、右侧，横滚约 ±15°</td>
+</tr>
+<tr>
+<td>38–52 / 52–66</td>
+<td>分别抬高箭头端、尾端，俯仰约 ±15°</td>
+</tr>
+<tr>
+<td>66–80 / 80–94</td>
+<td>俯视分别顺时针、逆时针转约 25°，保持水平</td>
+</tr>
+<tr>
+<td>94–107</td>
+<td>缓慢抬高左前角，右倾并抬头各约 10°，随后回正</td>
+</tr>
+<tr>
+<td>107–120</td>
+<td>轻放回原位并静置</td>
+</tr>
+</tbody>
+</table>
+<p>前六个动作各用 4 秒转动、3 秒保持、4 秒回正、3 秒静止。复合动作采用 5 秒转动、3 秒保持、5 秒回正。对照动作记录，检查主轴、正负方向、保持及回正。角速度在转动与回正阶段应出现相反方向的响应，停住后应接近本轮静止水平，此时姿态角仍可能偏离初值。</p>
+<p>记录 PX4 原生归一化力矩设定、分配器未分配力矩、达成标志和 ESO 原生力矩回显。比较每轴正反向动作时的波形、峰值和恢复情况，不预设力矩与姿态角必定反号。不把设定值当作实际电机力矩，不据此判定电机好坏。留意手持移动引起的静止标志切换与估计器复位。</p>
+<h2>第二轮　位置与速度方向</h2>
+<p>本轮单独计时，不叠加在第一轮引导上。起点、上方、前方、右方分别设可见标记。建议使用约 30 cm 位移，线缆余量不足则减小幅度并记录实距。保持机体水平、箭头方向不变。每次从同一起点出发。</p>
+<table>
+<thead>
+<tr>
+<th>秒</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0–15</td>
+<td>手持静止，建立起点</td>
+</tr>
+<tr>
+<td>15–45</td>
+<td>向上移动、停、下降回原位，共 3 次</td>
+</tr>
+<tr>
+<td>45–75</td>
+<td>水平向前移动、停、退回原位，共 3 次</td>
+</tr>
+<tr>
+<td>75–105</td>
+<td>水平向右移动、停、向左回原位，共 3 次</td>
+</tr>
+<tr>
+<td>105–120</td>
+<td>回到起点保持静止，结束后轻放</td>
+</tr>
+</tbody>
+</table>
+<p>每次 10 秒，依次为移动 3 秒、停 2 秒、返回 3 秒、停 2 秒。可用带刻度背景和固定相机记录实际位移与时刻。手动计时和标记只够做粗略核对，精度结论需要独立同步真值。</p>
+<ul>
+<li>垂向采用本地 NED 坐标。z_valid 与 v_z_valid 分开判断。上升阶段 z 通常减小、vz 偏负，下降阶段相反，停稳时 vz 应趋近零。对照每次往返前后局部基线，分别报告三次方向、幅值和回零误差。前一轮长窗气压高度有慢漂，小幅度被漂移或噪声掩盖时记录为无法分辨。</li>
+<li>水平检查 xy_valid、v_xy_valid。无效时保留原始曲线并标注无法验证。NED 的 x、y 分别指北、东，不能把机头前方和右方直接当成北、东。航向不可用时不据此作轴向精度判断。</li>
+<li>手动移动改变运动状态，不会自动生成完整的位置参考。位置参考的 NaN 与本地位置有效标志分开统计。出现复位时按复位计数分段，不把跳变计为实际位移。</li>
+<li>沿用 C2-D 八路、ESO 状态、DDS 会话检查及时间戳匹配。同步保留飞控 ULog 的姿态、角速度、位置、气压、静止判定与复位记录。以传感器响应和回显一致性作判断。input_valid 全真、力矩达成或位置参考变为有效均不作为本次成功条件。</li>
+</ul>
+<h2>判据来源</h2>
+<p><span class="offline-ref">PX4 本地位置与有效位（外部参考 · docs.px4.io）</span> · <span class="offline-ref">机体角速度（外部参考 · docs.px4.io）</span> · <span class="offline-ref">归一化力矩设定（外部参考 · docs.px4.io）</span> · <span class="offline-ref">分配器反馈（外部参考 · docs.px4.io）</span></p>
+</body></html>

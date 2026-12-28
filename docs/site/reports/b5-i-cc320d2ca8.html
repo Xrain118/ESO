@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>B5-I　上锁 HIL 的 USB 传输时序</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>B5-I　上锁 HIL 的 USB 传输时序</h1>
+<p><strong>本轮最明显的一次聚集，最早出现在 WSL 提交之后、Windows UCX 提交时。</strong> 在主窗第 261.5 秒，Java 和 WSL 仍每约 4 ms 送出一次传感器候选传输。UCX 的提交却相隔 13.980 ms，随后 3 笔提交集中在 0.095 ms 内。Windows 完成、WSL 完成也先后聚集，机载 IMU 同期出现本轮最大间隔 16.077 ms。</p>
+<p><strong>H 轮的严重程度没有复现。</strong> H 轮曾见 31.188 ms 的 WSL 完成间隔、34.123 ms 的机载 IMU 间隔和 A/B 约 47 ms 的共同接收间隔。当时没有 Windows 测点，不能用 I 的短事件倒推 H 的根因。I 轮为下一步排查提供了更窄的观测区间。</p>
+<h2>1　实测范围与完整性</h2>
+<p>北京时间 2026 年 12 月 23 日 14:00:43.036 至 14:15:43.036，主窗左闭右开 900 秒，实际监控跨 900.292 秒。现场确认真实动力隔离、飞控完全断电且灯灭后再上电，鲁班猫持续运行。保持 PX4 v1.18.0、原生 jMAVSim 250 Hz、上锁、Mode 0 只读、域 95、本机通信和 H 版预分配观测器。唯一计划增加的测量为 Windows 原生 USB 事件。未改动 USB 或电源策略、转发拓扑、调度、固件、参数、控制器、EKF、DDS 时限和故障判断。</p>
+<p>本轮准备时间长于 H。中断期间飞控重新枚举，重新取得现场确认，运行时间回落至约 31 秒，XRCE 已重连并完成对时。首次开日志前有一次只读查询无回应，程序退出，A/B 均无 IMU，未启动仿真。保留失败记录，修正空回应处理并复核上锁、无历史样本后，启动唯一一次仿真。首次 HIL 写入约在飞控开机后 209.877 秒，早于主窗 15.394 秒。开机等待、环境负载和初态均可能影响跨轮比较。</p>
+<p><span class="offline-ref">现场确认<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">重枚举<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">冷启动复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">空响应记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">接入前复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">采集变更<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">H 离线复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<p><img alt="两轮间隔及逐分钟峰值" loading="eager" src="../figures/h-i-848ae71b42da.png"/></p>
+<h2>2　从主机提交追到机载 IMU</h2>
+<h3>第 261.5 秒，WSL 提交连续，UCX 提交出现空档</h3>
+<p>下表列出主窗相对秒。零点取 run/start.json。行内按各层各自的顺序列示，未跨层绑定请求标识。</p>
+<table>
+<thead>
+<tr>
+  <th>测点</th>
+  <th style="text-align:right">此前间隔或邻域峰值 ms</th>
+  <th style="text-align:right">聚集起点 s</th>
+  <th style="text-align:right">3 笔跨度 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Java 写入</td>
+  <td style="text-align:right">4.167</td>
+  <td style="text-align:right">无聚集</td>
+  <td style="text-align:right">—</td>
+</tr>
+<tr>
+  <td>WSL 提交</td>
+  <td style="text-align:right">4.170</td>
+  <td style="text-align:right">无聚集</td>
+  <td style="text-align:right">—</td>
+</tr>
+<tr>
+  <td>Windows UCX 提交</td>
+  <td style="text-align:right">13.980</td>
+  <td style="text-align:right">261.505764</td>
+  <td style="text-align:right">0.0953</td>
+</tr>
+<tr>
+  <td>Windows UCX 完成</td>
+  <td style="text-align:right">13.963</td>
+  <td style="text-align:right">261.505924</td>
+  <td style="text-align:right">0.1713</td>
+</tr>
+<tr>
+  <td>WSL 完成</td>
+  <td style="text-align:right">13.874</td>
+  <td style="text-align:right">261.506044</td>
+  <td style="text-align:right">0.2060</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="提交和完成逐笔时序" loading="eager" src="../figures/raster-a64a61d01174.png"/></p>
+<p>WSL 在 +261.495826、+261.499660、+261.503666 秒仍有提交。UCX 聚集的三笔请求在其自身提交至完成之间分别仅约 0.160、0.190、0.237 ms。<strong>UCX 收到的提交本身已经成批到达</strong>，这一组约 14 ms 空档无法仅用完成后回传到 WSL 的延迟解释。优先查虚拟总线提交之后的转发、usbipd 用户态调度、Windows 驱动进入 UCX 之前的排队。没有各段独立时间戳，无法在这几项之间定责。</p>
+<p>同一邻域无 JVM 安全点暂停结束记录。Windows 和 WSL 的 250 Hz 唤醒探针最大间隔为 4.208 和 4.048 ms。它们只能约束各自探针线程，不能排除转发线程被延迟。机载 sensor_combined 在 +261.507175 秒出现 16.077 ms 源间隔，对应记录中的陀螺和加速度积分字段仅 453 和 439 µs。日志相邻发布时间与单帧积分长度需分开解释。</p>
+<p><img alt="最大间隔的分层对照" loading="eager" src="../figures/peak-fc-023622ab26b4.png"/></p>
+<h3>第 720.178 秒，Java 写入也出现长间隔</h3>
+<p>这次机载 IMU 间隔为 10.762 ms，Java 写入间隔 10.056 ms，WSL 提交间隔 10.026 ms。附近的 G1CollectForAllocation 安全点暂停 5.729 ms，结束于 +720.176876 秒。Java 写入已有同量级空档，需优先核查仿真线程暂停与写入节奏。仅凭重叠不能认定 GC 为唯一原因，也不应把它与鲁班猫 A 的 Python GC 混同。</p>
+<p><img alt="第 720 秒附近的写入与机载间隔" loading="eager" src="../figures/over10-001-ae21f8bd9d09.png"/></p>
+<p><a href="../metrics/events-fcfe529c60.html">机载超过 10 ms 事件</a> · <span class="offline-ref">JVM 暂停<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">分层对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <a href="../metrics/windows-074a1cfe3d.html">原始窗口索引</a></p>
+<h2>3　Windows 测点和时钟证据</h2>
+<p>Windows x64 上使用 ETW 实时会话，USBXHCI 仅启用 Rundown，UCX 启用 Rundown 和 HeadersBusTrace。按本机 USBXHCI 事件 4 v3 识别唯一 3163:004c 设备，UCX 事件 6 映射端点，26 表示请求下发，27 表示完成回报。本次批量 OUT 端点 0x03，最大包长 64 字节。单个 77 字节请求可涉及多个总线包。只保存目标设备的传输元数据，IRP、URB、管道用本地编号替代。固件实际收包和处理时刻仍不可见。</p>
+<p>全程 831,491 对提交和完成，含 IN 与 OUT。没有未闭合请求、孤立完成、重复活动标识或时间倒序。33 笔非成功完成均为 IN，16 笔在主窗前、17 笔在收尾，状态为 USBD 0xC0010000、NT 0xC0000120，均为零字节。主窗 Windows 和 WSL 均无传输错误。ETW 的事件、文件缓冲与实时缓冲丢失计数均为 0，WSL usbmon 丢弃 0。ETW 会话约 983.77 秒，进程 CPU 时间 9.03 秒（约单核 0.92%），尚未计入内核收集负载。Windows CSV 为 74,587,041 字节。ETW 事件时间与回调、刷盘时间分离，缓冲为每块 64 KiB，64 至 256 块，1 秒刷新。</p>
+<p>Java 全程写入的 237,511 条消息 107 均长 77 字节，所有 77 字节写入也均属于该编号。两侧候选 OUT 总数各为 237,511，首末候选之间包含其他长度的 257,901 条写入和提交长度序列逐项一致。只在此约束下将这一流作为传感器候选。跨层没有共享请求 ID，序列一致不能排除等长互换。未使用最近时间强制匹配。</p>
+<p><strong>主窗中多出的一笔 Windows 提交可由边界解释。</strong> 同一顺序附近 WSL 提交为 −0.176 ms，Windows 为 +0.124 ms。末端 Windows 提交为 899.999887 s，完成为 900.000020 s。以各层事件自身归窗时，Windows 提交 225,001 条、完成 225,000 条，WSL 提交和完成各 225,000 条。全程不存在相应计数差。Windows 本层 77 字节请求提交到完成耗时中位数 0.118 ms，P99 约 0.259 ms，最大 1.293 ms。WSL 本层对应统计为 0.433、0.770、10.218 ms，包含不同的软件路径。</p>
+<p><span class="offline-ref">Windows 原始元数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">健康记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <a href="../metrics/summary-d91c505b7c.html">停止统计</a> · <span class="offline-ref">逐笔配对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">长度与顺序核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">WSL 固定头记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h3>跨时钟对照的精度</h3>
+<p>ETW 的原始时钟为 10 MHz QPC。985 个 QPC 与 Windows Unix 时间锚点覆盖主窗前 34.338 秒至结束后 49.435 秒，斜率偏差约 −0.000016 ppm，残差极值 −0.0057 至 +0.0286 ms。本次没有同轮关闭跟踪的对照，不能估算跟踪开销对长间隔的净影响。</p>
+<p>Windows 和 WSL 唤醒探针的墙钟与单调时间差，最大相邻变化分别为 0.166 和 0.378 ms。两主机按 Unix 时间共用主窗零点，完整长度顺序相同的 OUT 序列按序号比较，UCX 提交减 WSL 提交的中位数为 +0.184 ms，WSL 完成减 UCX 完成中位数为 +0.121 ms。它们包含时钟偏差、排队和不同软件观测位置，不能当作单向时延。</p>
+<p>机载 GPS 对时 9,232 对，拟合内点 9,231 对，偏差 −7.683 ppm，残差 P1 至 P99 为 −0.233 至 +0.578 ms，极值 −0.409 至 +1.019 ms。板端往返中点 271 组保留 260 组，偏差 −12.087 ppm，P1 至 P99 为 −0.341 至 +0.341 ms，极值 −1.120 至 +0.422 ms。本轮按各层本地相邻间隔比较，跨端只作邻域对照。板端日期滞后，不使用板端日历直接对齐。</p>
+<p><span class="offline-ref">QPC 拟合<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">时钟探针<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">GPS 配对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">板端拟合<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">逐分钟序号对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h2>4　正向和反向核查</h2>
+<table>
+<thead>
+<tr>
+  <th>主窗统计</th>
+  <th style="text-align:right">条数</th>
+  <th style="text-align:right">中位数 ms</th>
+  <th style="text-align:right">P99 ms</th>
+  <th style="text-align:right">最大 ms</th>
+  <th style="text-align:right">超过 10 ms</th>
+  <th style="text-align:right">超过 20 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Java 写入</td>
+  <td style="text-align:right">225,000</td>
+  <td style="text-align:right">3.999</td>
+  <td style="text-align:right">4.219</td>
+  <td style="text-align:right">10.056</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>WSL 提交</td>
+  <td style="text-align:right">225,000</td>
+  <td style="text-align:right">3.999</td>
+  <td style="text-align:right">4.222</td>
+  <td style="text-align:right">10.026</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>UCX 提交</td>
+  <td style="text-align:right">225,001</td>
+  <td style="text-align:right">4.001</td>
+  <td style="text-align:right">4.278</td>
+  <td style="text-align:right">13.980</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>UCX 完成</td>
+  <td style="text-align:right">225,000</td>
+  <td style="text-align:right">4.001</td>
+  <td style="text-align:right">4.311</td>
+  <td style="text-align:right">13.963</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>WSL 完成</td>
+  <td style="text-align:right">225,000</td>
+  <td style="text-align:right">4.001</td>
+  <td style="text-align:right">4.413</td>
+  <td style="text-align:right">13.874</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>机载 IMU</td>
+  <td style="text-align:right">224,973</td>
+  <td style="text-align:right">4.000</td>
+  <td style="text-align:right">4.301</td>
+  <td style="text-align:right">16.077</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>A 接收 IMU</td>
+  <td style="text-align:right">224,815</td>
+  <td style="text-align:right">3.609</td>
+  <td style="text-align:right">11.129</td>
+  <td style="text-align:right">17.408</td>
+  <td style="text-align:right">4,874</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>B 接收 IMU</td>
+  <td style="text-align:right">224,815</td>
+  <td style="text-align:right">3.576</td>
+  <td style="text-align:right">10.978</td>
+  <td style="text-align:right">17.255</td>
+  <td style="text-align:right">4,290</td>
+  <td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table>
+<p>各行的相邻间隔数为条数减一。机载 IMU 超过 10 ms 的次数从 H 的 24 降至 2，超过 20 ms 从 5 降至 0。高频回调触发线仍为严格大于 40 ms。以下聚集判据仅用于离线描述，在同层、同方向的成功候选中，从最早满足条件的位置起，1 ms 内至少 3 条计为一组，不重复计数。</p>
+<table>
+<thead>
+<tr>
+  <th>中心 s</th>
+  <th style="text-align:right">Java ms</th>
+  <th style="text-align:right">WSL 提交 ms</th>
+  <th style="text-align:right">UCX 提交 ms</th>
+  <th style="text-align:right">UCX 完成 ms</th>
+  <th style="text-align:right">WSL 完成 ms</th>
+  <th style="text-align:right">机载 ms</th>
+  <th style="text-align:right">A / B 回调 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>149.694</td>
+  <td style="text-align:right">9.312</td>
+  <td style="text-align:right">9.312</td>
+  <td style="text-align:right">9.420</td>
+  <td style="text-align:right">9.406</td>
+  <td style="text-align:right">10.094</td>
+  <td style="text-align:right">9.437</td>
+  <td style="text-align:right">11.596 / 11.761</td>
+</tr>
+<tr>
+  <td>261.507</td>
+  <td style="text-align:right">4.167</td>
+  <td style="text-align:right">4.170</td>
+  <td style="text-align:right">13.980</td>
+  <td style="text-align:right">13.963</td>
+  <td style="text-align:right">13.874</td>
+  <td style="text-align:right">16.077</td>
+  <td style="text-align:right">16.725 / 15.832</td>
+</tr>
+<tr>
+  <td>712.487</td>
+  <td style="text-align:right">4.097</td>
+  <td style="text-align:right">4.099</td>
+  <td style="text-align:right">4.142</td>
+  <td style="text-align:right">4.388</td>
+  <td style="text-align:right">4.374</td>
+  <td style="text-align:right">4.177</td>
+  <td style="text-align:right">17.408 / 17.255</td>
+</tr>
+<tr>
+  <td>720.178</td>
+  <td style="text-align:right">10.056</td>
+  <td style="text-align:right">10.026</td>
+  <td style="text-align:right">10.003</td>
+  <td style="text-align:right">9.963</td>
+  <td style="text-align:right">9.847</td>
+  <td style="text-align:right">10.762</td>
+  <td style="text-align:right">10.020 / 9.795</td>
+</tr>
+<tr>
+  <td>对照中位数</td>
+  <td style="text-align:right">4.137</td>
+  <td style="text-align:right">4.139</td>
+  <td style="text-align:right">4.177</td>
+  <td style="text-align:right">4.196</td>
+  <td style="text-align:right">4.252</td>
+  <td style="text-align:right">4.185</td>
+  <td style="text-align:right">10.769 / 10.693</td>
+</tr>
+</tbody>
+</table>
+<p>主机与机载取中心前后 25 ms，A/B 取前后 100 ms，表列各自峰值。对照按每秒中点取 900 组，剔除机载超过 10 ms 或 A/B IMU 回调超过 40 ms 的邻域后余 899 组。此抽样只作背景比较，不能替代全窗事件搜索。</p>
+<p><strong>从机载回查</strong>，两次超过 10 ms 的间隔附近，UCX 提交均超过 10 ms，仅一次出现完成聚集。另一次的 UCX 提交仅超线约 0.003 ms，应结合 Java 写入和暂停记录判断。<strong>从 USB 反查</strong>，UCX 提交、UCX 完成、WSL 完成各有一组聚集，全都指向第 261.5 秒。WSL 提交没有聚集。WSL 完成的两次超过 10 ms 间隔中，一次没有机载超线，出现在第 149.694 秒。不能将任一层的超线次数直接视作丢包数。</p>
+<p><span class="offline-ref">全层分位数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">聚集明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">共现计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">四个窗口逐项对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">对照抽样<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h2>5　鲁班猫双进程和 ESO 回显</h2>
+<p>第 261.5 秒，A、B 相邻的 IMU 源时间戳均为 1797953348960061 → 1797953348976138 µs，差 16.077 ms。回调间隔分别 16.725 和 15.832 ms。前后 100 ms 内本地 ESO 接收峰值为 20.144 和 20.695 ms。10 条 ESO 状态引用 8 个不同的分配器时间戳。两路主线程相交采样周期等待增量约 0.150、0.136 ms，无循环 GC 或图查询重叠，后 5 秒内绝对 Z 和绝对垂直速度最大为 0.0503 m、0.0107 m/s。</p>
+<p><strong>第 712.487 秒，A、B 接收间隔达到各自全窗最大，USB 和机载却没有同量级空档。</strong> 两路接收同一对相邻源时间戳，源间隔 11.857 ms，随后又相隔 8.016 ms。附近机载 IMU 峰值 4.177 ms，本地 ESO 在 10 条状态中引用 10 个不同分配器时间戳。两路主线程等待增量约 0.105、0.144 ms，未见 GC 或图查询重叠。资源采样约 4 Hz，无法逐次还原调度。</p>
+<p><img alt="接收峰值附近的正常机载序列" loading="eager" src="../figures/peak-rx-ad4644c422a4.png"/></p>
+<p>进一步以机载和 A 侧各自唯一的连续五个整数微秒间隔序列为锚，检查两端对应记录之间的步数。第 712 秒这一段，机载从 937728688 到 937748493 µs 走了 5 步，A 和 B 的已收源时间只走了 2 步，两端区间长度相差 68 µs。第 16、382、615 秒附近也有端点之间机载步数更多的情况。第 261 和 720 秒则均为一对一的长间隔。这个补充方法依赖时间序列特征，没有共享消息编号。它支持排查共同未观测到的中间更新，无法确定是发布选样、传输、Agent 或 DDS 交付造成。</p>
+<p><span class="offline-ref">源间隔核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">源序列脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">第 261 秒原始窗口〔外档 043〕</span> · <span class="offline-ref">第 712 秒原始窗口〔外档 043〕</span></p>
+<table>
+<thead>
+<tr>
+  <th>观测指标</th>
+  <th style="text-align:right">B5-H</th>
+  <th style="text-align:right">B5-I</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A 固定历史使用条数</td>
+  <td style="text-align:right">760,933</td>
+  <td style="text-align:right">761,559</td>
+</tr>
+<tr>
+  <td>A 主窗常驻内存增长 MiB</td>
+  <td style="text-align:right">0.375</td>
+  <td style="text-align:right">0.375</td>
+</tr>
+<tr>
+  <td>A 单核平均 CPU</td>
+  <td style="text-align:right">43.46%</td>
+  <td style="text-align:right">46.11%</td>
+</tr>
+<tr>
+  <td>A 主窗循环 GC 次数</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>A 最长 spin_once ms</td>
+  <td style="text-align:right">19.847</td>
+  <td style="text-align:right">14.801</td>
+</tr>
+<tr>
+  <td>A / B 高频回调超过 40 ms 次数</td>
+  <td style="text-align:right">4 / 1</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>A / B 单侧独有 IMU 条数</td>
+  <td style="text-align:right">0 / 0</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>A 保留 1,050,000 条、17,850,000 字节定长历史，所有缓冲零溢出。A/B 覆盖主窗前约 24 秒至结束后约 35 秒。A 的常驻内存由 167.609 增至 167.984 MiB。3,600 组主窗资源样本中系统平均 CPU 为 14.37%，B、ESO、Agent 分别约占单核 41.82%、10.54%、13.25%。Agent 日志主窗内未增长，未见会话中断证据。串口驱动错误计数不可读。仅板端进程和调度数据不能排除链路问题。</p>
+<p>按 A 的回调归窗、以源时间戳匹配另一侧全记录，224,815 条 IMU、45,000 条分配器、45,001 条 ESO 均有对应帧。B 单独按窗截取分配器为 44,999 条，差异在边界。原八路含两端空窗未越过时限。飞控状态接收峰值 518.102 ms，限值 750 ms。A 的分配器为 36.086 ms，限值 250 ms。其余六路均低于 200 ms。姿态已收源时间有一次 40.348 ms 间隔，回调峰值 38.380 ms，两项区别统计。</p>
+<p><img alt="双观测器接收与主机间隔" loading="eager" src="../figures/g2-37840a529a08.png"/></p>
+<p><span class="offline-ref">逐项统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">双进程配对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <a href="../figures/g3-2f6d07a5b026.png">调度资源图</a> · <a href="../metrics/resource-summary-0d6d94935a.html">资源统计</a> · <span class="offline-ref">A 记录摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">B 记录摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h2>6　分配器逐帧核对</h2>
+<p>45,001 条主窗 ESO 状态按 allocator_timestamp 精确匹配同板分配器 timestamp，引用 42,902 个不同时间戳，重复 2,099 次，最长连续引用两次。其中 1 条引用来自窗外。没有零引用、回退、歧义或未匹配。全记录最初 2 条未匹配，保留未知。</p>
+<p>按位检查 fault_flags &amp; 32 和 validity_flags &amp; 16。<strong>30,360 条含故障位 32，占 67.47%，全部且仅有力矩未达成这一内容条件不满足。</strong> 其中仅报 32 的有 30,215 条，另有 144 条报 34、1 条报 160。input_valid 为真 14,572 条。内容位与故障位判定均零错配。H 为 29,939/45,000，66.53%。ESO 内部接收年龄没有导出，不能排除个别同时超时。</p>
+<p>按 45,000 条独立分配器消息统计，30,337 条力矩未达成，其中 26,842 条前四路至少一路触及下限。已达成组也有 8,206 条触下限，不能用饱和代替故障判据。推力 Z 设定 −0.001。两组残差均以 float32 复算平方和严格小于 1e−6，达成标志无差异。机载约 5 Hz 日志中 3,088/4,500 条力矩未达成，推力均达成，采样率不同的记录不直接逐条匹配。</p>
+<p><img alt="分配器故障与残差" loading="eager" src="../figures/g1-2cce41937e62.png"/></p>
+<p><span class="offline-ref">主窗逐帧表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">全记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">例外<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">复算汇总<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">独立复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h2>7　启动、垂向估计和安全收尾</h2>
+<p>首条 vehicle_imu 角增量与速度增量积分分别约 210.022 和 210.027 秒，H 约为 56.8 秒。两轮开机至首次 HIL 输入的等待不同，这一启动问题仍然存在，单列于连续主窗之外。首次 HIL 写入后约 20.675 秒预检通过，至主窗末的 8,947 条本地位置记录全有效，未新增位置、速度或航向重置。水平位移峰值 3.90 cm，绝对 Z 最大 6.05 cm，绝对垂直速度最大 0.0155 m/s。H 的绝对 Z 曾达 13.3 cm。本次为上锁地面估计，不能据此评价悬停精度或排除历史异常。</p>
+<p>951 条主机心跳和 1,895 条板端飞控状态符合上锁条件，机载状态为 HIL、已落地、无 failsafe。47,939 条 ESO 状态均为请求及实际模式 0、输出关闭。主窗 450 次图查询，未见控制发布端，未收到所监视的控制指令。周期检查不能排除查询之间短暂存在的发布端。未解锁、起飞、切换 Offboard、进入闭环或屏蔽故障 32。</p>
+<p>logger off 后确认 Not logging、上锁、已落地。仿真器按流程终止并输出 missed=0。关闭的 /fs/microsd/log/2026-12-23/06_00_23.ulg 一次回读完成，32,863,354 字节，两端 CRC 均为 0xd35bad74。ULog 无掉段、损坏或参数变更。板端传输包 24,239,385 字节，SHA-256 和还原的 19 个文件哈希全部通过。现场只读复核显示新版服务 enabled、active，NRestarts=0，实际路径与消息库均为 v1.18 工作区，旧版未启动，Agent 继续独占 ttyS0。已停止本次 ETW，恢复 ttyACM0 原归属与 0600 权限，卸载临时加载的 usbmon，交还 USB 到 Windows，释放 COM5 和 COM9。</p>
+<p><span class="offline-ref">ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">回读与 CRC<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">机载分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">估计逐帧<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">收尾记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">飞控复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">板端复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">ROS 图<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">端口状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">板端原始文件〔外档 043〕</span> · <span class="offline-ref">逐文件哈希<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<h2>8　下一步建议</h2>
+<ol>
+<li><strong>先分解 WSL 提交至 Windows UCX 下发的区间。</strong> 若另行批准下一轮，保持现有基线，优先验证能否只增加 usbipd 接收请求和下发驱动的只读时间戳或等价的被动测点。若已有日志不能逐笔关联，先报告可见性缺口。保留 UCX 和两侧时钟，观察第 261 秒这类模式是否重复。</li>
+<li><strong>另查机载连续而两路共同缺少中间更新的情况。</strong> 对第 712 秒这类窗口，优先离线核对 PX4 发布选样、XRCE 发送与 Agent 交付语义。后续若需在链路加入序号，应独立评审和单变量验证。本次未改动设备端代码。</li>
+<li>保留 A 的预分配和所有原时限，继续记录首帧长积分和垂向估计。暂不调整 USB、电源、调度、控制器或 DDS。此次单轮没有复现 H 的严重事件，不能认定已消除，也不能据此放行飞行、影子或闭环。未启动下一轮。</li>
+</ol>
+<p><a href="readme-13c59f7c0c.html">离线复算与数据字典</a> · <span class="offline-ref">Windows 记录器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">配对解析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">跨层分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">H/I 对照表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span> · <span class="offline-ref">校验清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5i-20261223-134545.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 043〕</small></span></p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 043　M9-C1 · WSL-m9-c1-b5i-20261223-134545.tar.gz</li></ul></aside></body></html>

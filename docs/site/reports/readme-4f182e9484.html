@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 首轮本地证据</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 首轮本地证据</h1>
+<p><strong>K1 预检未通过，K2 仅覆盖完整预检窗及离线对照。</strong> 请先读 <a href="../hil/m9-c2-k-20261224-1955/M9-C2-K.html">本轮报告</a> 或 <a href="m9-c2-k-1998fdb992.html">Markdown</a>。本包校验成功表示结果可复核，不能据此放行稳态、上板或闭环。</p>
+<p>归档含飞控及主机标识、参数、串口监护记录与工作区快照。请保留在受限本机目录。根目录的串口及台架脚本是当时的操作记录，<strong>勿执行</strong>。离线复核不连接设备，不需开发板或冷启动。</p>
+<h2>复核步骤</h2>
+<p>在 Ubuntu / WSL 中解包后进入本目录。Python 3.10 的标准库足以完成下列检查。</p>
+<pre><code class="language-bash">sha256sum -c --quiet SHA256SUMS.txt
+python3 -B host/verify.py
+python3 -B source/tools/m9/test_c2k.py -v
+</code></pre>
+<p><code>host/verify.py</code> 将采集原包与 <code>gate/</code> 五个文件逐一比对，直接解码 CDR，复核逐条决策与时序，检查飞控、图和服务证据，并从离线对照的原始 CSV 重新计算结果。标准库审计结果为 <code>audit-final.json</code>。<code>replay-gate/summary.json</code> 中 <code>issues</code> 唯一一项为 <code>sync</code>。</p>
+<p>如需重新编译 C++，使用带 ROS 2 Humble、匹配的 <code>~/px4_ros2_ws_v118/install</code>、colcon 和 Linux 非特权命名空间支持的原主机。下列命令使用新目录，不覆盖原始记录。</p>
+<pre><code class="language-bash">work=$(mktemp -d)
+bash host/rebuild.sh "$work/recheck"
+</code></pre>
+<p>新构建用源码快照还原临时取时及输出拦截点，域 93 隔离回放实测窗和合成夹具，并比较 CSV、JSON 和差异文件。已执行的完整日志见 <code>offline/rebuild.log</code>，其输出可执行文件的路径相关摘要可能因构建位置不同而变化。生成的 C++ 源码及全部判决、统计应一致。三轮旧样本对照的输入和结果在 <code>offline/history.json</code>、<code>offline/control1</code> 到 <code>offline/control3</code>，历史原版对照在 <code>offline/baseline_J</code>，复核入口为 <code>source/tools/m9/c2j_audit.py</code>。仅当另有原始五份 ULog、原校验清单和 pyulog 时，才可用 <code>python3 -B history_k.py ~/px4-hil-artifacts</code> 重算历史旁证。</p>
+<h2>范围与保留记录</h2>
+<ul>
+<li>现场复核已确认无桨、上锁、动力与执行器物理断开、采集期间保持。串口独占经现场核对和当次权限查询确认。主机监护时间以 <code>gate.host</code> 为准，板端原文件日历日期不同，不用于跨机相减。</li>
+<li><code>gate.tgz</code> 为唯一实机预检原包，<code>gate/events.bin</code> 包含全部消息和计时标记。<code>source/tools/m9/c2k_format.py</code> 定义小端 88 字节头，<code>gate/meta.txt</code> 对应通道索引。头内时钟为 ns，消息源戳为 µs。<code>gate/graph.txt</code> 每行依次为序号、单调时间、ESO 数、控制写端总数、11 个观测话题写端数及图查询结束时间。<code>gate/endpoints.txt</code> 含每个端点的角色、类型、GID 与 QoS。实机不运行 C2-J。</li>
+<li><code>origin/</code> 为实验前的选定文件，<code>source/</code> 是复算用工作区快照。保留实验开始前就存在的未提交修改。<code>px4/</code> 只收录解释本次时序所需的对应构建源码片段。<code>schema/</code> 保存消息定义。主机未读取飞控闪存。</li>
+<li><code>offline/first-replay/</code> 及 <code>audit-k.json</code> 为初次离线分析。最终版先在整数纳秒域计算双时钟极差，避免浮点消减误差，并补做原始全窗时戳、回显、边界及两次交换时序核对。四张逐条 CSV 无变化。</li>
+<li><code>offline/recorder-build.log</code>、<code>build-replay.log</code> 保留最初的主机链接和头文件问题，后缀 <code>2.log</code> 为修正后构建。<code>smoke1</code> 合成发送提前结束，记录器按状态超时停止。<code>smoke2</code> 原始字节比较受 CDR 对齐填充影响，<code>smoke3</code> 改为逐消息按类型字段比较后通过，原始 CDR 照存。<code>test1</code> 和 <code>test2</code> 为同一合成窗的离线复算，刻意包含错误协议、停流、时间异常和模拟端点，不能与实测合并。</li>
+<li><code>offline/ctest.log</code> 与 <code>offline/wire.json</code> 为另行运行的隔离域 94 回归及本地固件序列化检查。<code>offline/c2k-unit.log</code> 为采集格式和整数参考模型回归。</li>
+</ul>
+</body></html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit.json</h1><p>results</p><pre>{
+  "scope": "host-only, no device write or reboot",
+  "source": {
+    "files": [
+      {
+        "file": "rk3588s-lubancat-4-v1.dtb",
+        "bytes": 265950,
+        "sha256": "40821de83dd7e57b10c63fdfaac8547b9bf2c24ac25667c812b78b9378eba6f2"
+      },
+      {
+        "file": "overlay/rk3588s-lubancat-dp0-in-vp1-overlay.dtbo",
+        "bytes": 805,
+        "sha256": "f07bf8b3c6f955d5c56fd399e91e0d8014a1c6466e7f414da8642074777332ac"
+      },
+      {
+        "file": "overlay/rk3588s-lubancat-4-hdmi0-overlay.dtbo",
+        "bytes": 1585,
+        "sha256": "5f5c1d9e4101786a181a833d119173337558c5ab1d8986ba53646cecdac38096"
+      },
+      {
+        "file": "overlay/rk3588-lubancat-uart0-m2-overlay.dtbo",
+        "bytes": 345,
+        "sha256": "922804315b77018e0cb40fe3aed837ae9c634ffcf8b1c312ce3d97672ffededa"
+      }
+    ],
+    "total_bytes": 268685,
+    "compressed_bytes": 36080,
+    "wire_sha256": "48d203f3ad830142f2cc5c488be97868993fd0b22397469823a47cbc077200b4",
+    "start": "2026-12-25T16:02:09.810+08:00",
+    "end": "2026-12-25T16:02:28.999+08:00"
+  },
+  "safety": {
+    "fc_disarmed": true,
+    "non_HIL": true,
+    "offboard": false,
+    "agent_pid": 5003,
+    "rate": 921600,
+    "sudo_inherited": false,
+    "owner_scope": "operator reports system; 4 separate unprivileged checks",
+    "error_delta": null,
+    "passive_guard": {
+      "start": "2026-12-25T16:02:07.732+08:00",
+      "heartbeats": 21,
+      "heartbeat_fault": null,
+      "end": "2026-12-25T16:02:29.234+08:00"
+    },
+    "state": {
+      "params": {
+        "mode": 0,
+        "enable_control_output": false,
+        "use_sim_time": false,
+        "allow_placeholder_in_sitl": false,
+        "state_timeout_ms": 200,
+        "allocator_timeout_ms": 250
+      },
+      "vehicle": [
+        1,
+        4,
+        4,
+        0,
+        false,
+        false,
+        false
+      ],
+      "flags": [
+        0,
+        0,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fault": 34,
+      "mask": 206,
+      "valid": false,
+      "visible_in": 38,
+      "writers": [],
+      "control_nodes": 1
+    }
+  },
+  "plugin": {
+    "sha256": "28deec4ef403e766d9824af16ea182ab11e310c205b6cff530757521a0d1cde5",
+    "bytes": 227,
+    "nodes": 4,
+    "properties": 3,
+    "dma_names": 1,
+    "header": [
+      17,
+      16,
+      0
+    ],
+    "reserve": []
+  },
+  "reference_base": {
+    "sha256": "40821de83dd7e57b10c63fdfaac8547b9bf2c24ac25667c812b78b9378eba6f2",
+    "bytes": 265950,
+    "nodes": 1509,
+    "properties": 8076,
+    "dma_names": 19,
+    "header": [
+      17,
+      16,
+      0
+    ],
+    "reserve": []
+  },
+  "before": {
+    "sha256": "361822d9e1ccc3dd3077f39f37f009018fd6621e7a2bc7190b267d71072d42b2",
+    "bytes": 265959,
+    "nodes": 1509,
+    "properties": 8077,
+    "dma_names": 19,
+    "header": [
+      17,
+      16,
+      0
+    ],
+    "reserve": []
+  },
+  "after": {
+    "sha256": "9b3f64249ce233b6237a88c5480568fd944f04749e8ff7dacbe36f7416de3043",
+    "bytes": 265979,
+    "nodes": 1509,
+    "properties": 8078,
+    "dma_names": 20,
+    "header": [
+      17,
+      16,
+      0
+    ],
+    "reserve": []
+  },
+  "delta": [
+    [
+      "/serial@fd890000",
+      "dma-names",
+      null,
+      "747800727800"
+    ]
+  ],
+  "clients": {
+    "dmas_nodes": 29,
+    "requests": 48,
+    "dmac0_6_7": [
+      [
+        "/serial@fd890000",
+        6
+      ],
+      [
+        "/serial@fd890000",
+        7
+      ]
+    ]
+  },
+  "uart_nodes_missing_names_base": 10,
+  "uart_nodes_missing_names_control": 10,
+  "uart_nodes_missing_names_candidate": 9,
+  "current_rate": 921600,
+  "installed": false,
+  "bootloader_capabilities_verified": false,
+  "dma_active_proven": false,
+  "baud_1500000_tested": false,
+  "k1_admitted": false
+}</pre></body></html>

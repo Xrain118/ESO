@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>verification.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>verification.json</h1><p>m9-c2-f-20261223-171000</p><pre>{
+  "reference": {
+    "rx": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "ry": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "rz": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "rvx": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "rvy": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "rvz": {
+      "nan": 15000,
+      "inf": 0,
+      "min": null,
+      "max": null
+    },
+    "rax": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "ray": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "raz": {
+      "nan": 0,
+      "inf": 0,
+      "min": 100.0,
+      "max": 100.0
+    },
+    "yaw": {
+      "nan": 0,
+      "inf": 0,
+      "min": 2.403570413589477,
+      "max": 2.406582832336426
+    },
+    "yawspeed": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    }
+  },
+  "thrust": {
+    "thx": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "thy": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "thz": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0010000000474974,
+      "max": -0.0010000000474974
+    }
+  },
+  "torque": {
+    "tqx": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0044645541347563,
+      "max": 0.00147587840911
+    },
+    "tqy": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0239926874637603,
+      "max": 0.0028748428449034
+    },
+    "tqz": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0008542171563021,
+      "max": 0.0001313984248554
+    }
+  },
+  "residual": {
+    "ux": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "uy": {
+      "nan": 0,
+      "inf": 0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "uz": {
+      "nan": 0,
+      "inf": 0,
+      "min": -2.3283064365386963e-10,
+      "max": 3.4924596548080444e-10
+    },
+    "tx": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0039786570705473,
+      "max": 0.0055334293283522
+    },
+    "ty": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0111479125916957,
+      "max": 2.3283064365386963e-10
+    },
+    "tz": {
+      "nan": 0,
+      "inf": 0,
+      "min": -0.0007233611540868,
+      "max": 0.0001320130832027
+    }
+  },
+  "checks": 216,
+  "deep_main": 22,
+  "status_match": {
+    "vehicle_local_position_v1": {
+      "pre": 1,
+      "post": 0,
+      "inside": 14999,
+      "unique_main_only": 14997,
+      "same_as_previous": 2,
+      "missing": 0
+    },
+    "vehicle_attitude": {
+      "pre": 1,
+      "post": 0,
+      "inside": 14999,
+      "unique_main_only": 14956,
+      "same_as_previous": 43,
+      "missing": 0,
+      "binary_values_equal": 15000
+    },
+    "vehicle_angular_velocity": {
+      "pre": 0,
+      "post": 0,
+      "inside": 15000,
+      "unique_main_only": 14998,
+      "same_as_previous": 2,
+      "missing": 0,
+      "binary_values_equal": 15000
+    },
+    "vehicle_status_v4": {
+      "pre": 14,
+      "post": 0,
+      "inside": 14986,
+      "unique_main_only": 590,
+      "same_as_previous": 14409,
+      "missing": 0
+    },
+    "control_allocator_status": {
+      "pre": 1,
+      "post": 0,
+      "inside": 14999,
+      "unique_main_only": 14886,
+      "same_as_previous": 113,
+      "missing": 0
+    },
+    "vehicle_local_position_setpoint": {
+      "pre": 1,
+      "post": 0,
+      "inside": 14999,
+      "unique_main_only": 14996,
+      "same_as_previous": 3,
+      "missing": 0
+    },
+    "vehicle_thrust_setpoint": {
+      "pre": 0,
+      "post": 0,
+      "inside": 15000,
+      "unique_main_only": 14997,
+      "same_as_previous": 3,
+      "missing": 0
+    },
+    "vehicle_torque_setpoint": {
+      "pre": 0,
+      "post": 0,
+      "inside": 15000,
+      "unique_main_only": 14997,
+      "same_as_previous": 3,
+      "missing": 0
+    }
+  },
+  "rate_check": {
+    "vehicle_local_position_v1": [
+      15000,
+      15000
+    ],
+    "vehicle_attitude": [
+      15000,
+      15000
+    ],
+    "vehicle_angular_velocity": [
+      29997,
+      29997
+    ],
+    "vehicle_status_v4": [
+      590,
+      590
+    ],
+    "control_allocator_status": [
+      15000,
+      15000
+    ],
+    "vehicle_local_position_setpoint": [
+      15000,
+      15000
+    ],
+    "vehicle_thrust_setpoint": [
+      29997,
+      29997
+    ],
+    "vehicle_torque_setpoint": [
+      29997,
+      29997
+    ],
+    "eso": [
+      15000,
+      15000
+    ]
+  },
+  "heartbeats": 312,
+  "base_modes": [
+    29
+  ],
+  "board_sha256": "47ebee86df0c8a2e895457ef6c8412fb69ddba26088509d3c2296789fccf94a2"
+}</pre></body></html>

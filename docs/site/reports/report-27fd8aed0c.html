@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K / M0 离机只读封板</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K / M0 离机只读封板</h1>
+<p>2026-12-27 · CUAV V6X 7001 · 鲁班猫 4 · <strong>PASS_CLOSED</strong></p>
+<p>M9-C2-K 和 M9-C2 / M0 离机只读阶段按修订的启动判据通过并关闭。保留方案 A 固件 <strong>13D198E5</strong>、TELEM2 与 UART0 <strong>1500000</strong>、UART0 DMA 和 <strong>C2-J</strong>，未回滚。仅限无桨、动力及执行器断开的 Mode 0。控制输出关闭，故障 34 保留。无解锁、闭环或飞行授权。</p>
+<h2>本轮独立 180 秒 K1</h2>
+<ul>
+<li>179 帧正式 DDS 对时，最大 RTT <strong>6.083 ms</strong>，最大绝对残差 <strong>1.536 ms</strong>，最大绝对估计步进 <strong>0.072 ms</strong>。建信后窗内 0 失信、0 异常拒绝。</li>
+<li>9,004 帧 ESO 状态均为 Mode 0、输出关闭、故障 34。719 次 ROS 图检查未发现 <code>/fmu/in/*</code> 写端。八路合计 90,367 次业务回调，0 超龄、0 未来戳、0 时间顺序错误。</li>
+<li>正式窗 COM9 双向静默，板端本地落盘。UART0 收 11,486,725 字节、发 14,874 字节，首尾及中间共 37 次读数，Δoe、Δfe、Δpe、Δbrk、Δbo 均为 0。</li>
+</ul>
+<p>时龄采用板端独立订阅的接收时刻，单位 ms。飞控状态、分配器、位置参考使用发布戳，其余五路使用采样戳。</p>
+<table>
+<thead>
+<tr>
+  <th>话题</th>
+  <th style="text-align:right">帧数</th>
+  <th style="text-align:right">P50</th>
+  <th style="text-align:right">P95</th>
+  <th style="text-align:right">P99</th>
+  <th style="text-align:right">最大</th>
+  <th style="text-align:right">上限</th>
+  <th style="text-align:right">超龄 / 未来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>vehicle_local_position_v1</td>
+  <td style="text-align:right">9004</td>
+  <td style="text-align:right">9.816</td>
+  <td style="text-align:right">14.346</td>
+  <td style="text-align:right">16.515</td>
+  <td style="text-align:right">83.128</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_attitude</td>
+  <td style="text-align:right">9004</td>
+  <td style="text-align:right">6.864</td>
+  <td style="text-align:right">10.458</td>
+  <td style="text-align:right">12.873</td>
+  <td style="text-align:right">83.230</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_angular_velocity</td>
+  <td style="text-align:right">17999</td>
+  <td style="text-align:right">3.033</td>
+  <td style="text-align:right">4.050</td>
+  <td style="text-align:right">7.138</td>
+  <td style="text-align:right">46.316</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_status_v4</td>
+  <td style="text-align:right">354</td>
+  <td style="text-align:right">3.425</td>
+  <td style="text-align:right">7.651</td>
+  <td style="text-align:right">9.598</td>
+  <td style="text-align:right">15.074</td>
+  <td style="text-align:right">750.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>control_allocator_status</td>
+  <td style="text-align:right">9004</td>
+  <td style="text-align:right">7.712</td>
+  <td style="text-align:right">11.584</td>
+  <td style="text-align:right">14.574</td>
+  <td style="text-align:right">85.707</td>
+  <td style="text-align:right">250.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_local_position_setpoint</td>
+  <td style="text-align:right">9004</td>
+  <td style="text-align:right">9.029</td>
+  <td style="text-align:right">13.722</td>
+  <td style="text-align:right">16.262</td>
+  <td style="text-align:right">82.227</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_thrust_setpoint</td>
+  <td style="text-align:right">17999</td>
+  <td style="text-align:right">3.173</td>
+  <td style="text-align:right">5.167</td>
+  <td style="text-align:right">9.232</td>
+  <td style="text-align:right">45.845</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>vehicle_torque_setpoint</td>
+  <td style="text-align:right">17999</td>
+  <td style="text-align:right">3.438</td>
+  <td style="text-align:right">5.538</td>
+  <td style="text-align:right">10.109</td>
+  <td style="text-align:right">46.758</td>
+  <td style="text-align:right">200.000</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<h2>启动与持久化</h2>
+<p>鲁班猫软重启 1 次。按原三插件顺序追加单属性插件，运行 FDT 的 UART0 含 <code>dma-names = "tx", "rx"</code>，dma0chan6/7 均绑定 fd890000.serial。Agent 于启动后 5.144 秒启动，C2-J 进程于 17.915 秒启动，均早于登录。Agent 唯一持口，双服务 enabled、active、重启计数均为 0，未使用 Agent 运行时覆盖。</p>
+<p>监听到两条建信前瞬态，RTT 为 <strong>12.241 和 18.006 ms</strong>，残差 −5.669 和 −7.808 ms。飞控均排除，估计步进 0。两条记录比 C2-J 进程启动早约 3.7 秒，不能作为本次节点直接拒绝两帧的证据。随后六条约 1 Hz，最大绝对残差 1.452 ms。本轮按启动后故障 34、实际守护状态及持续稳态验收。上轮飞控和 Agent 重连原件另经 C++ 回放，两次均在积压旧帧和高 RTT 帧后等待两个合格样本才建信。未放宽守护阈值，未假定 COM5 无漏采。</p>
+<p>本轮主机日期为 12 月 27 日，板端系统日期为 12 月 24 日，未改系统时钟。启动先后以板端同一时钟域复核，180 秒以单调时钟计量。COM5 共记录 1,424 次心跳，刷写期间发生计划内 USB 重枚举。飞控检查均为上锁、非 HIL、无 Offboard、无 failsafe，CBRK_IO_SAFETY 保持 22027。</p>
+<p>引导器实测刷前 CRC AFD16A59、刷后 13D198E5。终检用同一启动周期的版本、身份、运行时间及连续监护复核，未额外重启飞控读取 CRC。通过 COM5 执行参数保存，最终 1,830 项仅 SER_TEL2_BAUD 从 921600 改为 1500000。17 项原摘要中仅启动环境、Agent 服务和 ESO 进程发生预期变化。COM5、COM9 均已释放。</p>
+<h2>交接与支撑证据</h2>
+<p>本机归档位于 <code>~/px4-hil-artifacts/</code>。以下记录各自独立，历史结果未并入新窗口。</p>
+<ul>
+<li><code>ESO-M9-C2-K-M0-SEAL-20261227-1206.zip</code> 为本轮证据。解压后运行 <code>python3 -B audit/verify.py --cpp</code>，需要 g++。不加 <code>--cpp</code> 仅需 Python 3.10 以上标准库。</li>
+<li><code>ESO-M9-C2-K-M0-20261227-1026.zip</code> 支撑 570 秒 K1、28,499 帧 ESO、286,050 次八路回调及鲁班猫、飞控、Agent 三类自动恢复。保留旧归档当时的未通过结论。此次只修订建信前判定和 COM5 覆盖要求。旧版 921600 无 DMA 回退复核曾见 oe 从 1 增到 2。</li>
+<li><code>ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip</code> 支撑方案 A 与 1,803 帧历史对时试验。</li>
+<li>方案 A 镜像 SHA-256 为 <code>05c5de71234da6a1c720dc6da221fe3d8ad3b32e49a9e308eb7d2fe6bfa907ce</code>。C2-J 运行二进制 SHA-256 为 <code>c19587d957bbba4b777d106d9b296fbe610f605df03d48ea11ff080ca0f2b722</code>。部署的是已验证二进制，不以工作区源码重建。</li>
+<li>唯一回退固件为 12 月 16 日 AFD16A59，SHA-256 为 <code>a76d93f06bc57a3b648df7aa7301a794bc2c9eec1f694ad163e9eaa823c108a4</code>。板端备份 <code>~/m0-20261227-1026/original</code> 已复核，保留 U-Boot 串口救援。板端 sudo 策略由现场管理，本轮未改动。</li>
+</ul>
+<h3>归档 SHA-256</h3>
+<p>本轮封板包已在独立目录解压，139 个文件的摘要校验与 C++ 回放均通过。</p>
+<ul>
+<li><code>ESO-M9-C2-K-M0-SEAL-20261227-1206.zip</code>
+<code>09a7f7b2ce50d52369df6dad51b90380ee0d1300a676e7cb1ed1e83016746e1d</code></li>
+<li><code>ESO-M9-C2-K-M0-20261227-1026.zip</code>
+<code>f1c76b4f083f6615de86ef48a5bc290a0a33a6285da39b7416c387d668e74ee0</code></li>
+<li><code>ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip</code>
+<code>be7ff010b5d3d1cb177d2023d39f456b9eec11b76e76691309e1f2eca0852e7b</code></li>
+</ul>
+</body></html>

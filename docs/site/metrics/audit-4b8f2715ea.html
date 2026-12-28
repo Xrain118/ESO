@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit.json</h1><p>m9-c2-d-20261223-163100</p><pre>{
+  "wall_minus_mono_ns": 1797945664469538560,
+  "params_diff": {},
+  "clock_offset_span_ns": 2625,
+  "uorb_checks": 18,
+  "client_checks": 38,
+  "connected": 38,
+  "sync": 38,
+  "tx": [
+    51745,
+    53125
+  ],
+  "rx": [
+    0,
+    0
+  ],
+  "graph_checks": 180,
+  "eso_count": [
+    1,
+    1
+  ],
+  "controls": [],
+  "agent": [
+    [
+      17001650667889,
+      946122,
+      375269
+    ],
+    [
+      17187113249357,
+      946122,
+      375269
+    ]
+  ],
+  "deep": 16,
+  "status": {
+    "requested": {
+      "0": 9000
+    },
+    "active": {
+      "0": 9000
+    },
+    "output": {
+      "0": 9000
+    },
+    "input_valid": {
+      "0": 9000
+    },
+    "validity": {
+      "206": 9000
+    },
+    "fault": {
+      "34": 9000
+    },
+    "reset_count": {
+      "40": 9000
+    },
+    "reset_reason": {
+      "5": 9000
+    }
+  },
+  "fields": [
+    {
+      "xy_valid": {
+        "0": 8999
+      },
+      "z_valid": {
+        "1": 8999
+      },
+      "v_xy_valid": {
+        "0": 8999
+      },
+      "v_z_valid": {
+        "1": 8999
+      },
+      "xy_reset": {
+        "27": 8999
+      },
+      "z_reset": {
+        "1": 8999
+      },
+      "vxy_reset": {
+        "28": 8999
+      },
+      "vz_reset": {
+        "1": 8999
+      }
+    },
+    {
+      "arming_state": {
+        "1": 354
+      },
+      "hil_state": {
+        "0": 354
+      },
+      "failsafe": {
+        "0": 354
+      },
+      "preflight": {
+        "0": 354
+      },
+      "nav_state": {
+        "4": 354
+      }
+    },
+    {
+      "torque_ok": {
+        "0": 8999
+      },
+      "thrust_ok": {
+        "1": 8999
+      },
+      "failure_mask": {
+        "0": 8999
+      },
+      "stop_mask": {
+        "0": 8999
+      },
+      "test_active": {
+        "0": 8999
+      }
+    }
+  ],
+  "nonfinite": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "vx": 0,
+      "vy": 0,
+      "vz": 0
+    },
+    {
+      "qw": 0,
+      "qx": 0,
+      "qy": 0,
+      "qz": 0
+    },
+    {
+      "wx": 0,
+      "wy": 0,
+      "wz": 0
+    },
+    {},
+    {
+      "ux": 0,
+      "uy": 0,
+      "uz": 0,
+      "tx": 0,
+      "ty": 0,
+      "tz": 0
+    },
+    {
+      "rx": 8999,
+      "ry": 8999,
+      "rz": 8999,
+      "rvx": 8999,
+      "rvy": 8999,
+      "rvz": 8999,
+      "rax": 0,
+      "ray": 0,
+      "raz": 0,
+      "yaw": 0,
+      "yawspeed": 0
+    },
+    {
+      "thx": 0,
+      "thy": 0,
+      "thz": 0
+    },
+    {
+      "tqx": 0,
+      "tqy": 0,
+      "tqz": 0
+    }
+  ],
+  "by_topic": {
+    "vehicle_local_position_v1": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000040030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleLocalPosition"
+      ],
+      "min_edge_ns": 14700622,
+      "uorb": [
+        102,
+        103
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006120462339,
+        17186090544296
+      ],
+      "pub_span_hz": 49.99779843879545,
+      "take_span_hz": 49.997198990829375,
+      "rx_span_hz": 49.99779738532079,
+      "deliv_us": [
+        18.083,
+        200.083
+      ],
+      "cb_us": [
+        284.958,
+        14560.293
+      ]
+    },
+    "vehicle_attitude": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd0100030000003b030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleAttitude"
+      ],
+      "min_edge_ns": 14718414,
+      "uorb": [
+        205,
+        205
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006120574630,
+        17186090919963
+      ],
+      "pub_span_hz": 49.99778523091568,
+      "take_span_hz": 49.99712582287353,
+      "rx_span_hz": 49.99779544089339,
+      "deliv_us": [
+        16.333,
+        184.333
+      ],
+      "cb_us": [
+        145.833,
+        12617.21
+      ]
+    },
+    "vehicle_angular_velocity": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000035030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleAngularVelocity"
+      ],
+      "min_edge_ns": 1130210,
+      "uorb": [
+        819,
+        821
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006103746629,
+        17186096325714
+      ],
+      "pub_span_hz": 99.99874779222358,
+      "take_span_hz": 99.99856711592605,
+      "rx_span_hz": 99.99875524578489,
+      "deliv_us": [
+        23.042,
+        277.959
+      ],
+      "cb_us": [
+        123.083,
+        13294.459
+      ]
+    },
+    "vehicle_status_v4": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000042030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleStatus"
+      ],
+      "min_edge_ns": 152662469,
+      "uorb": [
+        2,
+        2
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006543233506,
+        17185951724074
+      ],
+      "pub_span_hz": 1.9675958686482296,
+      "take_span_hz": 1.967576890493958,
+      "rx_span_hz": 1.9675959934005212,
+      "deliv_us": [
+        22.166,
+        220.792
+      ],
+      "cb_us": [
+        275.333,
+        3040.042
+      ]
+    },
+    "control_allocator_status": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000036030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/ControlAllocatorStatus"
+      ],
+      "min_edge_ns": 14763039,
+      "uorb": [
+        163,
+        164
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006119723255,
+        17186088052004
+      ],
+      "pub_span_hz": 49.99774585068371,
+      "take_span_hz": 49.99768605146864,
+      "rx_span_hz": 49.997764487596484,
+      "deliv_us": [
+        31.208,
+        389.083
+      ],
+      "cb_us": [
+        157.792,
+        13203.752
+      ]
+    },
+    "vehicle_local_position_setpoint": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000037030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleLocalPositionSetpoint"
+      ],
+      "min_edge_ns": 14735039,
+      "uorb": [
+        102,
+        103
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006119873172,
+        17186088493296
+      ],
+      "pub_span_hz": 49.99776497377217,
+      "take_span_hz": 49.99760510360249,
+      "rx_span_hz": 49.99776651342118,
+      "deliv_us": [
+        19.542,
+        206.792
+      ],
+      "cb_us": [
+        195.417,
+        13601.584
+      ]
+    },
+    "vehicle_thrust_setpoint": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000038030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleThrustSetpoint"
+      ],
+      "min_edge_ns": 1192918,
+      "uorb": [
+        819,
+        820
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006107032837,
+        17186096616214
+      ],
+      "pub_span_hz": 99.99876107929744,
+      "take_span_hz": 100.00023147061745,
+      "rx_span_hz": 99.99875524578489,
+      "deliv_us": [
+        15.166,
+        224.875
+      ],
+      "cb_us": [
+        126.0,
+        13583.793
+      ]
+    },
+    "vehicle_torque_setpoint": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f014107c2cd01000300000039030000000000000000"
+      ],
+      "eso_sub": [
+        1,
+        1
+      ],
+      "bad_qos": 0,
+      "types": [
+        "px4_msgs/msg/VehicleTorqueSetpoint"
+      ],
+      "min_edge_ns": 1247168,
+      "uorb": [
+        819,
+        820
+      ],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006107144254,
+        17186096898547
+      ],
+      "pub_span_hz": 99.99878036267243,
+      "take_span_hz": 100.0001365116592,
+      "rx_span_hz": 99.99875557023928,
+      "deliv_us": [
+        13.416,
+        204.459
+      ],
+      "cb_us": [
+        144.958,
+        13852.126
+      ]
+    },
+    "eso": {
+      "pubcounts": [
+        1,
+        1
+      ],
+      "missing_checks": 0,
+      "writers": [
+        "010f7f01ec07ae8800000000000020030000000000000000"
+      ],
+      "eso_sub": [
+        0,
+        0
+      ],
+      "bad_qos": 0,
+      "types": [
+        "eso_interfaces/msg/PregmeStatus"
+      ],
+      "min_edge_ns": 4603413,
+      "uorb": [],
+      "timestamp": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "key": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_source": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "dds_received": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "zero_master": {
+        "zero": 0,
+        "repeat": 0,
+        "back": 0
+      },
+      "first_last": [
+        17006118169838,
+        17186098975797
+      ],
+      "pub_span_hz": 49.99999908545396,
+      "take_span_hz": 49.9997760986246,
+      "rx_span_hz": 50.000002002444795,
+      "deliv_us": [
+        52.5,
+        230.125
+      ],
+      "cb_us": [
+        328.417,
+        4510.333
+      ]
+    }
+  }
+}</pre></body></html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K · 波特率预检证据索引</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K · 波特率预检证据索引</h1>
+<p>2026-12-25。优先在完整解压后打开 <a href="../hil/m9-c2-k-baud-aba-20261225-1301/preflight-package/M9-C2-K-TELEM2-preflight.html">中文报告</a>，另有 <span class="offline-ref">Markdown<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 106〕</small></span>。所有设备读数均为 921600 原速。<strong>只完成第一阶段，未执行 A1、B1、A2，未批准写入或放行。</strong> 资料含设备标识、运行细节、日志、参数和代码，仅供项目内部使用。</p>
+<h2>按证据定位</h2>
+<table>
+<thead>
+<tr>
+  <th>文件</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>on-site.txt、owner-onsite.txt、passive1.json</td>
+  <td>现场确认、两端 USB 枚举及被动飞控心跳。COM9 只做提示符识别</td>
+</tr>
+<tr>
+  <td>fc1、detail2、detail1、ports1、fd、inspect1-fc、groups、fc2 的 .jsonl</td>
+  <td>按实际时间顺序列出 USB 状态。每行含主机时间、单调 ns、类别、读数。两次参数原文在 fc1/fc2，任务组文件表在 groups，已有 USB/UDP 错误读数在 ports1</td>
+</tr>
+<tr>
+  <td>board1/2/3、uart1/2、extra1、read1/2 的 .jsonl</td>
+  <td>每条含主机请求起止、命令和答复。key 只在对应脚本中定义。首次系统查询缺权限已保留。uart1 含 4 个 base64 文件副本，按线上摘要校验。read1/2 含带单调时钟夹持的元数据</td>
+</tr>
+<tr>
+  <td>inspect1-serial.jsonl、inspect1.json、observer.sha256</td>
+  <td>9 秒安全抽查的控制台回传及内容。读取 ROS 参数和订阅状态，无控制写端。回调采样期间并行监护见 inspect1-fc</td>
+</tr>
+<tr>
+  <td>backup/</td>
+  <td>飞控版本、原始参数显示、全表及 38 项差异、板端四份文件副本。非整机镜像，勿部署或整表写回</td>
+</tr>
+<tr>
+  <td>results/</td>
+  <td>本次预检摘要、飞控载荷读数、任务组、UART 累计、ROS 回调和对时。sync 中时间和偏移均为 µs。uart 中空值为驱动没有打印</td>
+</tr>
+<tr>
+  <td>plan/</td>
+  <td>仅供评审的拟议差异、未安装的 .proposed 文件以及 WSL 本地解析检查。系统单元的 Description 仍写原速</td>
+</tr>
+<tr>
+  <td>before/</td>
+  <td>上次启动证据与源文件，bandwidth/ 含上一轮完整带宽报告及相对路径附件。其清单按该子目录解释。before/summary.json 与 proof/summary.json 均为历史副本</td>
+</tr>
+<tr>
+  <td>proof/</td>
+  <td>源归档指纹、历史核验、前后仓库状态、离线单元解析、预检校验与失败分支测试。initial-scaffold.py.txt 只记录审计脚本的初始生成过程，最终复算直接用根目录 verify.py</td>
+</tr>
+</tbody>
+</table>
+<p>设备访问脚本为审阅快照，沿用本批端口与 PID，<strong>勿在台架复跑</strong>。封存后 benchio.py 会因清单存在而拒绝启动。inspect_ros.py 只作为已检查的观察器源码存档。没有安装或执行用于调速的脚本。</p>
+<h2>在本目录离线复算</h2>
+<p>WSL Ubuntu，Python 3.10+ 标准库，校验过程不需要串口、ROS、网络或设备权限。对原表、启动、状态、订阅回传、协议与时基、驱动、流量、文件和拟议差异进行复算，逐字节核对输出。负例仅更改内存副本。已封存时不要用导出选项。</p>
+<pre><code class="language-bash">set -euo pipefail
+sha256sum --quiet -c SHA256SUMS.txt
+python3 -IB verify.py
+python3 -IB negative.py
+(cd before/bandwidth &amp;&amp; sha256sum --quiet -c SHA256SUMS.txt)
+</code></pre>
+<p>可选在同系列 systemd 249 的 WSL 主机执行 <code>bash plan/check-dropin.sh</code>，只在临时目录解析备份和拟议覆盖，无服务操作。报告重排需 Mistune 3 和 Beautiful Soup 4，执行 <code>python3 -B render.py --check</code>。外部来源索引 proof/sources.sha256 需要旧归档仍位于原主机。采集过程中先用系统级 fuser 检查全面独占，审计负例还补充覆盖了普通账户视野下的异常。进程与线程统计分别核算，保留非原子采样差值。</p>
+<p>ZIP 校验在其父目录以同名 .zip.sha256 执行，内部 SHA256SUMS.txt 除自身外覆盖本批所有文件。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 106　M9-C2 · WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz</li></ul></aside></body></html>

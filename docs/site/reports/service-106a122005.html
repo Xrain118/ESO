@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>鲁班猫 ESO 启动版本变更记录</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>鲁班猫 ESO 启动版本变更记录</h1>
+<p>2026-12-23，时间以 Windows 和 WSL 为准。用户在 B5-G 准备期间追加要求，暂停旧版并让新版随系统启动。该要求更新了原先关于自启动的限制。仅切换 ESO，Agent 仍是独立的手动进程。</p>
+<h2>变更前</h2>
+<p>鲁班猫本次开机运行的是 ~/ESO-onboard，消息库来自旧工作区，交接记录为 px4_msgs v1.16.2。旧进程使用域 0 和 ROS_LOCALHOST_ONLY=0。Agent 未运行，飞控 XRCE 客户端断开。核对服务主进程、同组成员和 cgroup 后，按既有操作发送 SIGINT 使旧 ros2 launch 正常退出。服务退出码 0，NRestarts=0。未删除任何旧工作区文件。</p>
+<h2>当前启动配置</h2>
+<ul>
+<li>复用 eso-onboard.service 的多用户启动目标和 User=cat。原 /etc/systemd/system/eso-onboard.service 文件 SHA-256 在变更前后均为 bbf4993d6a803db645e5d8746d6d2f31fb7b532c26302a0767fa39fa8c96c7c2。板端本轮证据目录另存 original.service。</li>
+<li>增加 /etc/systemd/system/eso-onboard.service.d/v118.conf，由 root 拥有，0644。见本目录 <span class="offline-ref">配置副本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span>。清空原 ExecStart 与 Environment，依次加载 Humble、px4_ros2_ws_v118、ESO-onboard-v118。设置域 95、仅本机、Fast DDS。新版 launch 按构建标记选择 px4_v118_readonly.yaml。</li>
+<li>服务管理器重新加载后，先让临时新版实例退出，再由 systemd 启动唯一实例。启动时主进程 2013、子进程 2028，实际工作区、参数文件、动态库、运行参数与发布端均已检查。启动项 enabled，服务 active。未重启板卡，尚未实测下一次开机。若板卡以后重启，需另行确认 Agent 运行和 XRCE 会话。</li>
+<li>现场恢复要核验服务实际 WorkingDirectory、ExecStart、节点工作区和消息库。仅看到服务名和 enabled 无法判断版本。严禁同时启动旧版与新版。</li>
+</ul>
+<h2>回退说明</h2>
+<p>当前未回退。后续如确需回退，先结束 HIL 并隔离真实飞控数据链，确认没有飞行或控制任务。停止该服务，将本次 v118.conf 移出该服务的 .d 目录保存，重新加载 systemd，复核已恢复原 ExecStart、工作目录和域配置。原启动目标仍然有效。旧版会创建控制发布端，须在确保隔离后另行决定是否启动。禁止在本轮结束后自动恢复旧版。</p>
+<p><span class="offline-ref">变更前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span> · <span class="offline-ref">隔离结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span> · <span class="offline-ref">配置生效<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span> · <span class="offline-ref">实际启动<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span> · <span class="offline-ref">冷启动后节点复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5g-20261223-115627.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 040〕</small></span></p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 040　M9-C1 · WSL-m9-c1-b5g-20261223-115627.tar.gz</li></ul></aside></body></html>

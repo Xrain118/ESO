@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K　重启后的只读基线复核</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#213443;background:#fff;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:67rem;margin:0 auto;padding:2rem 3.5vw 5rem}
+a{color:#006861;text-underline-offset:.2em}
+h1,h2,h3{line-height:1.35;letter-spacing:.005em;color:#12364a}
+h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.5rem 0}
+h2{font-size:1.38rem;margin:2rem 0 1rem;border-top:1px solid #cbd7de;padding-top:1.6rem}
+h3{font-size:1.15rem;margin:1.7rem 0 .5rem}
+h1+p{color:#546875;font-size:.9rem}
+h1+p+p{background:#fff3e4;border-left:4px solid #b65016;padding:.9rem 1.1rem;color:#71310e}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;border-bottom:2px solid #008176;padding:0 0 .7rem;margin-bottom:1.2rem}
+.wide{overflow-x:auto;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.892rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.57rem .65rem;border-bottom:1px solid #d2dce1}
+th{color:#183948;background:#e9f2f4;font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:#f7f9fb}
+td[style*="right"]{white-space:nowrap}
+li{margin:.6rem 0}
+li,p,td{overflow-wrap:anywhere}
+code{font: .9em/1.4 "Cascadia Mono",Consolas,monospace;background:#eff4f5;padding:.15em .3em;border-radius:.2rem}
+pre{padding:1rem;background:#eff4f5;overflow:auto}
+@media(max-width:600px){body{font-size:15px}main{padding-top:1rem}table{min-width:35rem}li{margin:.9rem 0}ol,ul{padding-left:1.4rem}}
+@media print{main{max-width:none;padding:0}body{font-size:10.5pt}h1,h2,h3{break-after:avoid}table{font-size:8.3pt}.wide{overflow:visible}th,td{padding:3pt}tr{break-inside:avoid}nav{display:none}}
+
+h1+p+p+p{background:#fff2e2;color:#672c04;border-left:4px solid #99450d;padding:.8rem 1rem}
+h1+p+p{background:#eaf6f3;color:#113d3c;border-left-color:#25756a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:.6rem 1rem;margin:1rem 0;background:#f4f8f9}
+summary{font-weight:600;color:#154654;cursor:pointer}
+@media print{table{font-size:8pt}th,td{white-space:normal!important}tr{break-inside:avoid}details{display:none}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><nav><a href="M9-C2-K-boot.html">重启复核</a><a href="M9-C2-K-wire-plan.html">下轮实验单</a><a href="../../reports/m9-c2-k-boot-251fe263e9.html">Markdown 版</a><span class="offline-ref">9 次对时<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span><a href="../../metrics/summary-a6e42ebf1e.html">核验摘要</a><a href="../../reports/readme-2746b5120c.html">证据索引</a></nav><h1>M9-C2-K　重启后的只读基线复核</h1>
+<p>2026-12-25 · CUAV V6X / PX4 v1.18.0 · 鲁班猫 4 · <a href="../../reports/m9_c2_k_link-bb30d49539.html">上轮定位</a> · <a href="M9-C2-K-wire-plan.html">下一轮实验单</a></p>
+<p><strong>两端重启后，原版 C2-I 的只读通信已恢复。</strong> 9.005 秒短窗中，八路输入均有新消息，450 帧 ESO 状态均为 Mode 0，输出关闭，控制向量为零。9 条 DDS 对时都匹配到飞控快照。<strong>K1 仍未通过。</strong> 故障 34 持续，飞前检查未通过。未开始稳态验收、线路抓取、K3 或闭环。</p>
+<p><strong>继续保持物理隔离。</strong> 飞控 <code>armed=false</code>、<code>prearmed=false</code>。独立的 IO 安全开关保护处于禁用状态，<code>safety_off=true</code>、<code>CBRK_IO_SAFETY=22027</code>，与前一批一致。不能依赖这个开关防止误输出。参见 <span class="offline-ref">PX4 v1.18 安全开关参数（外部参考 · docs.px4.io）</span>、<span class="offline-ref">执行器状态字段（外部参考 · docs.px4.io）</span>和<span class="offline-ref">飞控状态字段（外部参考 · docs.px4.io）</span>。</p>
+<h2>1　启动身份与安全状态</h2>
+<p>主机北京时间 10:52:21 至 10:58:59 分段检查。现场已确认无桨、动力及执行器物理断开、飞控上锁并保持。COM5 是飞控 USB，COM9 连接鲁班猫调试台。飞控侧仅读取心跳和限定的状态、参数、日志。板端仅检查系统状态并在域 95、仅本机的环境中运行短时订阅和参数查询。未另开 <code>/dev/ttyS0</code>，未改参数、时钟、服务、固件或控制代码。观察节点已销毁，两个 Windows 端口均已释放。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">项目</th>
+<th scope="col">复核结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>飞控身份</td>
+<td>GUID、硬件、固件及构建时间均与 12 月 24 日一致。PX4 提交 <code>935addf1d6be</code>。<code>actuator_armed</code> 首末启动时间戳约 271.696 和 501.614 秒，上轮结束时约 18,516 秒</td>
+</tr>
+<tr>
+<td>飞控状态</td>
+<td>6 个分段合计 28 条心跳。20 组 <code>commander</code> 和 <code>actuator_armed</code> 检查均上锁、未预解锁。Hold，非 HIL，未进入 Offboard，未见失效保护启动。两次 <code>vehicle_control_mode</code> 均显示 <code>flag_control_offboard_enabled=false</code></td>
+</tr>
+<tr>
+<td>板端身份</td>
+<td>新 boot ID 前缀 <code>5839c44b</code>，上轮为 <code>1cf0d47b</code>。Agent PID 1032，ESO 启动服务 PID 1204，控制节点 PID 1352。服务均运行，自动重启计数均为 0</td>
+</tr>
+<tr>
+<td>串口与服务</td>
+<td>首次系统级查询提示需要本机授权。现场复核后，主机独立读取的 4 次系统级 <code>fuser</code> 结果也都只有 PID 1032。进程、服务、配置和 11 个消息定义共 17 项文件摘要与上轮相符，运行进程的可执行文件也匹配</td>
+</tr>
+<tr>
+<td>通信</td>
+<td>20 次 XRCE 查询均为串口已连接、对时已收敛。开始检查时已经收敛，无法从本轮记录确定开机至首次收敛耗时</td>
+</tr>
+</tbody>
+</table></div>
+<p>检查期间有主动释放端口的间隔，心跳覆盖仅限已打开的分段。9 秒订阅短窗包含在一次连续监护中，对应 12 条心跳、12 组上锁及 XRCE 检查，最大心跳间隔 1.0021 秒。两端由现场重启，未记录断电过程，不据此评价冷启动可靠性。</p>
+<h2>2　ROS 实收与时间保护</h2>
+<p>只读观察进程运行于板端，不创建控制发布器。以 250 ms 为间隔做了 36 次图检查。每次均见一个 <code>pregme_control</code> 节点，八路输入、对时和 ESO 状态每路只有一个写端，各路端点标识在抽查中保持唯一。未发现 <code>/fmu/in/*</code> 写端，订阅的五个控制话题均未收到消息。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">数据</th>
+<th scope="col" style="text-align:right">数量</th>
+<th scope="col">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地位置、姿态、角速度、飞控状态</td>
+<td style="text-align:right">450、451、900、18</td>
+<td>本地位置的 <code>xy_valid</code> 和 <code>v_xy_valid</code> 均为假。飞控状态均为上锁、非 HIL、飞前检查未通过</td>
+</tr>
+<tr>
+<td>分配器、位置参考、原生推力、原生力矩</td>
+<td style="text-align:right">451、450、900、900</td>
+<td>451 帧均显示力矩未达成，推力已达成。原生输入与 ESO 输出分别核对</td>
+</tr>
+<tr>
+<td>ESO 状态</td>
+<td style="text-align:right">450</td>
+<td>请求和实际模式均为 0，输出、Offboard 准备均关闭，推力与力矩控制向量为零。<code>input_valid=false</code>、<code>fault_flags=34</code>、<code>validity_flags=206</code></td>
+</tr>
+<tr>
+<td>对时</td>
+<td style="text-align:right">9</td>
+<td><span class="offline-ref">DDS 协议值为 2（外部参考 · docs.px4.io）</span>。RTT 最小 1.066 ms、中位 1.860 ms、最大 5.400 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>共收到 4,520 条业务输入。ESO 状态回调最大间隔 20.662 ms，飞控状态最大间隔 513.247 ms。<code>mode=0</code>、<code>enable_control_output=false</code>、<code>use_sim_time=false</code>、<code>allow_placeholder_in_sitl=false</code>，状态及分配器超时分别为 200 和 250 ms，与上次相同。故障 34 可分解为本地位置 2 和分配器 32，对应上述观察。</p>
+<p>用远端时间戳、观测偏移、估计偏移、RTT 和协议匹配飞控与板端数据。9 条均相符，其中最后一条被飞控重复查询，按同一个交换计数。原整数模型离线检查这 9 条，首条建立锚点，随后 8 条时间可信。第 2 条偏移残差绝对值最大，为 <strong>4.786 ms</strong>，距 5 ms 边界仅 0.214 ms。保留原有保护。</p>
+<p>本次用短时 Python 订阅器保存回调统计、状态分布、图快照和每条对时。未保存八路业务的全部序列化载荷，未执行完整 K2 业务回放。不能据此证明无丢包或长期稳定。飞控分段查询另见一次 7.191 ms 的快照，发生在短窗之外，未混入这 9 条。</p>
+<details><summary>展开 9 次对时及飞控匹配结果</summary><div class="wide" tabindex="0"><table><thead><tr><th scope="col">次序</th><th scope="col">RTT，ms</th><th scope="col">偏移残差，ms</th><th scope="col">匹配快照数</th><th scope="col">仅对时复算</th></tr></thead><tbody><tr><td>1</td><td>1.363</td><td>-2.669</td><td>1</td><td>建立锚点</td></tr><tr><td>2</td><td>5.400</td><td>-4.786</td><td>1</td><td>可信</td></tr><tr><td>3</td><td>1.598</td><td>-2.997</td><td>1</td><td>可信</td></tr><tr><td>4</td><td>2.830</td><td>-3.201</td><td>1</td><td>可信</td></tr><tr><td>5</td><td>1.940</td><td>-3.027</td><td>1</td><td>可信</td></tr><tr><td>6</td><td>1.860</td><td>-3.008</td><td>1</td><td>可信</td></tr><tr><td>7</td><td>3.997</td><td>-4.119</td><td>1</td><td>可信</td></tr><tr><td>8</td><td>1.066</td><td>-2.647</td><td>1</td><td>可信</td></tr><tr><td>9</td><td>1.332</td><td>-2.608</td><td>2</td><td>可信</td></tr></tbody></table></div></details><h2>3　与上轮的差异</h2>
+<p><strong>三项陀螺仪零偏。</strong> 10:55:10 和 10:58:57 两次完整参数读数一致。与 12 月 24 日 21:36 的 1,830 项读数相比，按 <code>param show -a</code> 的显示精度有以下三处差异，单位 rad/s。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">参数</th>
+<th scope="col" style="text-align:right">上轮结束</th>
+<th scope="col" style="text-align:right">本轮两次</th>
+<th scope="col" style="text-align:right">差值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CAL_GYRO1_XOFF</code></td>
+<td style="text-align:right">0.0032</td>
+<td style="text-align:right">0.0087</td>
+<td style="text-align:right">+0.0055</td>
+</tr>
+<tr>
+<td><code>CAL_GYRO1_YOFF</code></td>
+<td style="text-align:right">0.0046</td>
+<td style="text-align:right">0.0025</td>
+<td style="text-align:right">−0.0021</td>
+</tr>
+<tr>
+<td><code>CAL_GYRO1_ZOFF</code></td>
+<td style="text-align:right">−0.0081</td>
+<td style="text-align:right">0.0002</td>
+<td style="text-align:right">+0.0083</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>CAL_GYRO1_ID=2818066</code> 与选用的陀螺仪设备 ID 相同。本次它是 <code>sensor_gyro</code> 的实例 0，校准槽号与消息实例号不同。两次读取的三个陀螺仪错误及削顶计数均为零。<code>IMU_GYRO_CAL_EN=1</code>，两次 <code>gyro_calibration status</code> 均报告本次启动以来更新 0 次。<code>parameter_update</code> 的最后时间戳为启动后 0.676029 秒，两次读取的计数相同。上轮结束到本轮首次读数间没有连续记录，无法确定零偏变化的时刻、来源或与重启的因果关系。没有执行校准或写回旧值。</p>
+<p><strong>两条 Fast DDS 日志。</strong> 鲁班猫启动后 7.380 和 64.261 秒各出现一次 <code>udp_localhost</code> 传输 ID 重复注册错误。三次读取到的服务日志内容一致，观察期间无新增。当前只有一个 Agent，不能从这两条日志推断有两个进程，也无法据此认定对时超限的根因。</p>
+<p><strong>日历时钟不一致。</strong> 主机显示 12 月 25 日，鲁班猫显示 12 月 23 日，两端均标注 UTC+8。未手动校时。使用本次启动各自的单调时钟、同一交换字段和板端的接收时钟核对，未跨机器相减日历时间，也未把昨晚末条与今天首条当作相邻交换。</p>
+<h2>4　证据与下一步</h2>
+<p>证据目录为 <code>~/px4-hil-artifacts/m9-c2-k-boot-20261225-1051/</code>。在本目录运行 <code>python3 -IB verify.py</code> 可离线核对。<code>summary.json</code> 为摘要，<code>sync.csv</code> 为九条逐次匹配结果。归档中的设备访问脚本仅供审阅，封存后禁止原地运行。</p>
+<ol>
+<li>保持无桨、物理隔离、上锁、Mode 0 和输出关闭。下一次实测前先复核三轴零偏、陀螺仪 ID 和更新计数。若仍变化，先保留新的参数快照与温度记录，单独排查，不把不同参数状态混入同组对照。</li>
+<li>在仪器和接线条件核实后，按<a href="M9-C2-K-wire-plan.html">双向被动抓取实验单</a>先录 4 秒核对方向、CRC、时基和原戳配对，再决定是否进行三个 30 秒诊断窗。若布置测点需要断电，事先告知现场并重新建立启动基线。</li>
+<li>依据请求上线前、请求结束到回复开始、回复结束到飞控处理三段的证据决定后续离线实验。暂不放宽门限，不开始 K1 稳态验收。</li>
+</ol>
+</main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 108　M9-C2 · WSL-m9-c2-k-boot-20261225-1051.tar.gz</li></ul></aside></body></html>

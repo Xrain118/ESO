@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　主机离线核验说明</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　主机离线核验说明</h1>
+<p>阅读 <a href="../hil/m9-c2-k-uart0-dtbo-host-20261225-1556/M9-C2-K-UART0-DTBO.html">评估报告</a> 或 <a href="m9-c2-k-uart0-dtbo-f4dc68c020.html">Markdown 原文</a>。本目录对应 2026-12-25 UTC+8 的文件回读和主机离线合成，未经实机试启。</p>
+<h2>仅核对证据</h2>
+<p>在完整解压后的本目录执行下列命令。Python 3.10 或更高版本，标准库即可。两项均不会打开 COM 口、访问开发板、写入引导文件或联网。</p>
+<pre><code class="language-sh">python3 -B verify.py
+python3 -B test_offline.py
+</code></pre>
+<p>第一项检查封存清单、上轮摘要、现场记录和原件，重解码 COM9 传输，解析原始 FDT 与两份离线快照，复核 10 路串口与全部节点属性的差异。第二项包含一个正常回归和 14 个异常测试，全部在主机内存中进行。不要在封存目录中修改换行、另存或添加文件。输出的通过状态仅针对文件和离线检查。</p>
+<h2>重编并合成</h2>
+<p>可选的重建指令适用于带 <code>dtc</code>、<code>fdtoverlay</code>、<code>fdtget</code> 和 <code>libfdt.so.1</code> 的 Ubuntu 主机。已使用 Ubuntu Jammy 的 <code>device-tree-compiler</code>、<code>libfdt1</code> 1.6.1-1 在临时目录解包核验，未全局安装。若用其他版本，编译结果可能不逐字节相同。只读核验不依赖这些工具。</p>
+<pre><code class="language-sh">python3 -B offline/rebuild.py
+</code></pre>
+<p>脚本在主机临时目录重新编译与合成，重复比较参考树、试验树、遗漏新插件、重复追加、仅有新插件、内存直接设值和普通工具的结果。该脚本需要 libfdt 运行库，未调用本机 U-Boot。可另查 <span class="offline-ref">Ubuntu 包摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 与 <span class="offline-ref">所用工具摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span>。</p>
+<h2>文件索引</h2>
+<table>
+<thead>
+<tr>
+  <th>位置</th>
+  <th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="offline-ref">output 中唯一新 DTBO<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 和 <span class="offline-ref">源码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+  <td>候选插件，无任何自动安装或启用逻辑。仅为当前 V1 原件核验。必须依赖原 UART0 M2 插件</td>
+</tr>
+<tr>
+  <td><code>input/</code></td>
+  <td>从本机启动分区取回的四份完整二进制原件。三个旧插件位于 <code>input/overlay/</code>，与新插件分开</td>
+</tr>
+<tr>
+  <td><a href="../metrics/audit-b42cab9dc8.html">results/audit.json</a></td>
+  <td>文件摘要、固件与安全检查、属性原始字节和设备树比较。错误增量 <code>null</code> 表示无法读取</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/uart0-9.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">base-name-owners.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+  <td>逐 UART 路径、控制器、两项请求、三种树状态，基础树内原有的全部名称属性</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">results/host-rebuild.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">uart0-only.diff<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+  <td>重建和回退检查、排序后的 DTS 结构文本差异</td>
+</tr>
+<tr>
+  <td><code>results/control.fdt.xz</code> 与 <code>results/trial.fdt.xz</code></td>
+  <td>两份主机离线证据快照，不包含全部引导期修正。禁止作为启动文件使用</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">raw/transfer.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">raw/manifest.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+  <td>COM9 读取身份、普通权限持口查询、文件摘要、一次性的内存压缩流及权限失败原文。<code>entry.jsonl</code> 为初次系统权限检查</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">FC 前查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 和 <span class="offline-ref">FC 后查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+  <td>COM5 安全状态和速率读回。<code>transfer-safety.json</code> 仅保留文件传输期间的被动心跳检查结果</td>
+</tr>
+<tr>
+  <td><code>retrieval/*.py.txt</code></td>
+  <td>取回时的主机只读程序和内存查询原文，作为审计文本保存，离线校验不运行它们</td>
+</tr>
+<tr>
+  <td><code>reference/</code></td>
+  <td>上轮封存清单和与本次有关的原件。<code>summary.json</code>、<code>safety.json</code>、<code>on-site.txt</code> 和控制台计数属于上轮，本次现场确认单列在根目录 <span class="offline-ref">on-site.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+</tr>
+<tr>
+  <td><code>receipts/</code></td>
+  <td>重建、测试、工具和输出摘要，开发仓工作树状态前后记录</td>
+</tr>
+</tbody>
+</table>
+<p>旧包 <code>ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.zip</code> 的 SHA-256 为 <code>6fbce8f4636d86bca2ba3b2c7f044e8abc267f67cfe2aefad09b6ed5ef9256bb</code>。本次只用原件与现行加载链检验插件，未追溯内核精确提交，未修改固件、服务、波特率或任何板端启动配置。归档包含台架标识及路径，供内部复核。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 119　M9-C2 · WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz</li></ul></aside></body></html>

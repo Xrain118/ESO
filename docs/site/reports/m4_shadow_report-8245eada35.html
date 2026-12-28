@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M4／T09 影子模式验收</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M4／T09 影子模式验收</h1>
+<h2>实现与适用范围</h2>
+<p>模式 1 在速度、角速度输入回调中运行两路 ESO，并以 50 Hz 发布快照。它使用时间对齐的 PX4 原生推力和力矩。模式 3 沿用已发送的限幅指令，两种模式共用物理量换算。x500 影子配置带水印 <code>FIXTURE:shadow_x500_v1:84fdfb1ada13</code>，质量、惯量和物理比例与 x500 完整控制配置一致。T10 将进一步标定和核对实际分配前后的控制作用。</p>
+<h2>x500 SITL 结果</h2>
+<p>使用 ROS 2 Humble、PX4 v1.16.2 的本地工作树和标准 x500。使用同一架次、同一悬停设定值，先采集模式 0 的 10 秒样本，再打开模式 1 采集 60 秒。测试探针从 PX4 位置 Offboard 层给定参考，两段都由 PX4 原生环路驱动标准分配器。ROS launch 用例在独立环境下另行订阅三个飞控输出主题，模式 0 和模式 1 各验证 10 秒，打开总输出开关后仍分别为 0 条。</p>
+<table>
+<thead>
+<tr>
+  <th>项目</th>
+  <th style="text-align:right">实测</th>
+  <th style="text-align:right">门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>四路归一化电机指令均值最大差</td>
+  <td style="text-align:right">0.000205</td>
+  <td style="text-align:right">&lt;0.01</td>
+</tr>
+<tr>
+  <td>位置与姿态同时有效的悬停状态帧</td>
+  <td style="text-align:right">3000／3000</td>
+  <td style="text-align:right">&gt;80%</td>
+</tr>
+<tr>
+  <td>两路更新平均耗时，含对齐和换算</td>
+  <td style="text-align:right">0.270 μs</td>
+  <td style="text-align:right">&lt;50 μs</td>
+</tr>
+<tr>
+  <td>节点 60 秒平均 CPU</td>
+  <td style="text-align:right">8.650% 单核</td>
+  <td style="text-align:right">&lt;20%</td>
+</tr>
+<tr>
+  <td>50 Hz 发布间隔误差 p99</td>
+  <td style="text-align:right">0.101 ms</td>
+  <td style="text-align:right">&lt;2 ms</td>
+</tr>
+<tr>
+  <td>状态序列化带宽</td>
+  <td style="text-align:right">29.8 KB/s</td>
+  <td style="text-align:right">&lt;50 KB/s</td>
+</tr>
+<tr>
+  <td>rosbag 数据文件大小除以录制时间</td>
+  <td style="text-align:right">117.2 KB/s</td>
+  <td style="text-align:right">&lt;1 MB/s</td>
+</tr>
+</tbody>
+</table>
+<p>静止着陆阶段的 NED Z 扰动均值为 −6.6062 m/s²，含地面支撑效应。悬停阶段均值为 +0.0016 m/s²。偏航实际变化为 0.180 rad，偏航工况 402／402 个状态帧的两路估计有效。上述量纲和幅值依赖仿真标定以及分配前指令，物理解释以 T10 的校核结果为准。</p>
+<h2>复现</h2>
+<p>按 <a href="sitl_x500-ffb89d2c15.html">x500 SITL</a> 启动独立仿真、DDS Agent、ROS 仿真时钟和地面站。启动影子节点后，将节点 PID 传给探针。探针驱动并对比原生悬停，统计节点 CPU、发布抖动与状态带宽，最后请求 PX4 降落。</p>
+<pre><code class="language-bash">ros2 run pregme_control pregme_control_node --ros-args --params-file config/shadow_x500.yaml
+python3 tools/verify_shadow_x500.py --node-pid &lt;控制节点PID&gt;
+</code></pre>
+<p>rosbag 录制 <code>/eso/pregme/status</code>、<code>/eso/pregme/safety_event</code> 及 <span class="offline-ref">uORB 契约（仓库内 docs/uorb_contract.md）</span> 中的八路输入。本次录制覆盖 105.46 秒，共 79,258 条消息。</p>
+<h2>回归与后续验收</h2>
+<p>57 项 C++／ROS 测试和 124 项 Python 回归全部通过。复跑模式 3 的位置断流、EKF 位置重置和持续分配残差注入，三个场景均停止设定值与心跳，由 PX4 进入降落并锁存输出。T09 在 x500 SITL 收口。G3 还需完成 T10 的 DDS 时序和物理量校核。</p>
+<p>后续的 DDS、坐标、分配前后物理换算和已知扰动校核已在 x500 SITL 完成，结果见 <a href="m5_t10_report-f821b4a7cf.html">M5／T10 验收</a>。</p>
+</body></html>

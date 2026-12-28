@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C1-B5-D ｜ 上锁 HIL 时序复现与定位</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C1-B5-D ｜ 上锁 HIL 时序复现与定位</h1>
+<p>2026-12-22 · CUAV V6X · PX4 v1.18.0 HIL · jMAVSim 250 Hz · TELEM2 921600 · 鲁班猫 DDS 域 95 本机通信 · ESO Mode 0</p>
+<p><a href="../hil/m9-c1-b5d-20261222-201024/B5-D.html">交互时间线</a> · <a href="../metrics/events-9c55e85ef3.html">三次事件</a> · <span class="offline-ref">全窗及分段统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">峰值附近统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <a href="b5-c-cd91418839.html">上次 B5-C</a></p>
+<p><strong>本轮 300 秒没有复现 116.881 ms，B5-B 根因仍未确定。</strong> 本轮最长的两次飞控间隔发生时，主机仍按约 4 ms 写入 HIL_SENSOR。两次间隔均与飞控自动保存参数的预期时刻接近，优先关注飞控侧处理和 USB 收发队列。第三次较短的间隔伴随主机抖动。不能将三次短停顿归于同一原因。</p>
+<p><strong>另有独立的热接入风险。</strong> 停仿较长时间后直接重接，位置估计出现极端异常，且预检通过标志早于位置收敛。此次全程上锁，不应据此认定可进入飞行或 ESO 控制阶段。</p>
+<h2>运行和退出状态</h2>
+<ul>
+<li>原有飞控及板端软件不变。没有重启或解锁，没有发送起飞、模式切换、参数写入、控制设定或执行器指令。首次检查 SYS_HITL=1、SDLOG_MODE=0。使用 PX4 现有 logger on / off 临时记录上锁 ULog，结束后恢复 Not logging。不得把此处的日志开关理解为飞控解锁。</li>
+<li><span class="offline-ref">日志控制及状态查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">飞控控制台回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">试验前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">试验后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。机载 639 条 vehicle_status 均为 HIL、上锁、无 failsafe，着陆检测始终为已着陆。地面记录 384 条心跳均为上锁 HIL。仿真退出、串口属主和权限恢复，USB 回到 Windows COM5。退出后 ready_to_arm 为 false。</li>
+<li><span class="offline-ref">板端试验前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">试验中<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">试验后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。原服务 inactive，开机自启 enabled。新版 ESO Mode 0，输出关闭，Agent 在 /dev/ttyS0，客户端连接与时间同步正常。另在 165 秒<span class="offline-ref">板端被动观测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>内收到 8,250 条 ESO 状态，均为请求模式 0、实际模式 0、输出关闭，未发现 /fmu/in 发布端。仅 9 条 input_valid 为真，其余多带分配器状态故障位，部分还带本地位置或估计器重置位。本轮不判为八路健康通过。该窗口共 41,180 条 sensor_combined，板端接收间隔最大 30.798 ms，所收样本的源时间间隔最大 20.994 ms。与 ULog 采样集合不同，不据此计算丢包或单向延迟。</li>
+<li><strong>自动变化</strong>　ULog 记录 PX4 对仿真陀螺仪 CAL_GYRO3 的三轴零偏做了两轮更新，后续已保存。未手动回写。控制器、EKF、DDS 超时阈值均未调整。详见下表和<span class="offline-ref">当前参数回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。</li>
+</ul>
+<h2>时钟和记录方式</h2>
+<p>主统计窗口为 20:16:00.450 起的 [0,300) s，时区 UTC+8，避开前后控制台查询。未切换锁步，保持 -serial、-r 250、-no-gui 和原 JVM GCTimeRatio。只在独立 JAR 副本替换带计时点的两个类并加入 TraceD。原始 JAR SHA-256 仍为 3dfc8f2c61b9b7225a604ade848dfb0911b944121cc0e318a7ccf2d7b2990961。探针对 JVM 内存、调度和热身有影响，本轮为单次上锁工况。</p>
+<ol>
+<li>JVM 以 System.nanoTime 记录循环起止、查询待读字节、实际读、写及 MAVLink 消息 ID。预分配缓冲区，退出后保存，整段 557,160 条事件，无缓冲溢出。另有 <span class="offline-ref">JFR<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>、<span class="offline-ref">JVM 日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>、<span class="offline-ref">暂停表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。Windows 与 WSL 均独立运行 4 ms 周期探针，各分两段，尾部有重叠。Windows 与 WSL 通过墙钟作近似比较。</li>
+<li><span class="offline-ref">机载 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> 共 11,139,607 字节，读回 CRC 0x95d7138c 与飞控一致，无 ULog dropout。PX4 在 mavlink_receiver.cpp 的 handle_message_hil_sensor 解码后用 hrt_absolute_time 给虚拟陀螺仪与加速度计打时间戳。VehicleIMU.cpp 使用末次陀螺采样时间，voted_sensors_update.cpp 继续传给 sensor_combined。高频记录的是<strong>经过 IMU 处理保留下来的飞控接收采样时间</strong>，无法逐包覆盖驱动接收、解析或每次中间发布，也不能以两端样本数之差推断丢帧。</li>
+<li>HIL_GPS 的 time_usec 来自仿真循环，飞控保留在 vehicle_gps_position.time_utc_usec。共匹配 3,230 对，其中 3,228 对进入稳健线性拟合，估算时钟斜率偏差 −6.745 ppm。配对残差第 1、99 百分位为 −0.245、+0.511 ms。拟合截距包含固定传输延迟，只比较事件附近的间隔和顺序。GPS 机载记录有降采样。串口写调用完成只表明主机接口返回。</li>
+<li><span class="offline-ref">循环<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">串口调用<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">HIL_SENSOR 发送<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">飞控采样<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">GPS 对齐<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> · <span class="offline-ref">遥测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。io.csv 的 kind 1 至 4 分别为循环、输入队列检查、读、写。写操作的 value 是消息 ID，extra 为字节数。</li>
+</ol>
+<h2>300 秒结果</h2>
+<table>
+<thead>
+<tr>
+  <th>指标，单位 ms</th>
+  <th style="text-align:right">中位数</th>
+  <th style="text-align:right">P99</th>
+  <th style="text-align:right">最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>仿真循环起始间隔</td>
+  <td style="text-align:right">4.000</td>
+  <td style="text-align:right">4.109</td>
+  <td style="text-align:right">8.372</td>
+</tr>
+<tr>
+  <td>仿真循环执行耗时</td>
+  <td style="text-align:right">0.093</td>
+  <td style="text-align:right">0.312</td>
+  <td style="text-align:right">5.017</td>
+</tr>
+<tr>
+  <td>HIL_SENSOR 写入间隔</td>
+  <td style="text-align:right">3.999</td>
+  <td style="text-align:right">4.228</td>
+  <td style="text-align:right">9.744</td>
+</tr>
+<tr>
+  <td>串口读调用耗时</td>
+  <td style="text-align:right">0.005</td>
+  <td style="text-align:right">0.019</td>
+  <td style="text-align:right">3.290</td>
+</tr>
+<tr>
+  <td>串口写调用耗时</td>
+  <td style="text-align:right">0.019</td>
+  <td style="text-align:right">0.067</td>
+  <td style="text-align:right">2.112</td>
+</tr>
+<tr>
+  <td>飞控 sensor_combined 间隔</td>
+  <td style="text-align:right">4.001</td>
+  <td style="text-align:right">4.307</td>
+  <td style="text-align:right"><strong>16.747</strong></td>
+</tr>
+<tr>
+  <td>电脑汇总遥测接收间隔</td>
+  <td style="text-align:right">0.093</td>
+  <td style="text-align:right">19.784</td>
+  <td style="text-align:right">31.710</td>
+</tr>
+</tbody>
+</table>
+<p>主窗口内 75,000 次仿真更新，75,000 次 HIL_SENSOR 写调用，74,979 条飞控 IMU 记录。飞控间隔超过 10 ms 共 3 次，超过 20 ms 为 0 次。10、20 ms 仅用于离线计数。JVM 共 22 次安全点暂停，其中 4 次 GC，最长全线程暂停 3.891 ms，最长 GC 3.596 ms，两者有重叠。第 116.484 秒附近，最长读调用与安全点暂停重叠，不能将整个读调用耗时归于 USB。</p>
+<table>
+<thead>
+<tr>
+  <th>连续分段</th>
+  <th style="text-align:right">JVM 暂停峰值 ms</th>
+  <th style="text-align:right">循环间隔峰值 ms</th>
+  <th style="text-align:right">HIL_SENSOR 间隔峰值 ms</th>
+  <th style="text-align:right">飞控 IMU 间隔峰值 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0–100 s</td>
+  <td style="text-align:right">3.891</td>
+  <td style="text-align:right">8.372</td>
+  <td style="text-align:right">8.748</td>
+  <td style="text-align:right">16.282</td>
+</tr>
+<tr>
+  <td>100–200 s</td>
+  <td style="text-align:right">3.099</td>
+  <td style="text-align:right">5.407</td>
+  <td style="text-align:right">7.379</td>
+  <td style="text-align:right">16.747</td>
+</tr>
+<tr>
+  <td>200–300 s</td>
+  <td style="text-align:right">2.838</td>
+  <td style="text-align:right">7.554</td>
+  <td style="text-align:right">9.744</td>
+  <td style="text-align:right">12.217</td>
+</tr>
+</tbody>
+</table>
+<h3>事件定位</h3>
+<ul>
+<li><strong>97.091–97.108 s 与 102.128–102.144 s</strong>　飞控间隔分别为 16.282、16.747 ms。以间隔终点前后 25 ms 检查，HIL_SENSOR 写入最大间隔分别只有 4.150、4.091 ms，写调用最大耗时 0.072、0.049 ms，无 JVM 安全点暂停。反向串口连续两次读到数据相隔约 20 ms，第二次事件后一次读到 686 字节。飞控恢复后的首个陀螺积分时长只有 941、418 µs。支持发送之后的排队或飞控处理延迟，缺少总线逐包与飞控任务跟踪，无法区分 USB、接收调度、IMU 处理和记录环节。</li>
+<li><strong>296.155–296.168 s</strong>　飞控间隔 12.217 ms。附近仿真循环执行达到 5.017 ms，HIL_SENSOR 写入间隔 9.744 ms，Windows 和 WSL 唤醒间隔分别达到 7.568 和 6.204 ms。未见 JVM 暂停，主机调度或循环执行抖动可能参与。</li>
+<li>对照 <a href="b5-b-8defa36100.html">B5-B</a>，当时仿真 GPS 源时间跨度 147 ms，飞控 IMU 116.881 ms，返程遥测 123.390 ms。本次仿真 GPS 写入间隔最大 55.057 ms。上锁与悬停负载不同，不能用本轮结果排除历史 JVM、主机或 USB 停顿。</li>
+</ul>
+<h3>自动校准与保存的时间关系</h3>
+<table>
+<thead>
+<tr>
+  <th>CAL_GYRO3，rad/s</th>
+  <th style="text-align:right">XOFF</th>
+  <th style="text-align:right">YOFF</th>
+  <th style="text-align:right">ZOFF</th>
+  <th style="text-align:right">至短间隔起点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>ULog 起始值</td>
+  <td style="text-align:right">+0.000400</td>
+  <td style="text-align:right">−0.000215</td>
+  <td style="text-align:right">+0.000966</td>
+  <td style="text-align:right">—</td>
+</tr>
+<tr>
+  <td>96.788 s</td>
+  <td style="text-align:right">+0.008605</td>
+  <td style="text-align:right">−0.004559</td>
+  <td style="text-align:right">+0.030928</td>
+  <td style="text-align:right">303.901 ms</td>
+</tr>
+<tr>
+  <td>101.824 s</td>
+  <td style="text-align:right">−0.000172</td>
+  <td style="text-align:right">+0.000778</td>
+  <td style="text-align:right">+0.000782</td>
+  <td style="text-align:right">303.220 ms</td>
+</tr>
+</tbody>
+</table>
+<p>CAL_GYRO3_ID=1310988 与 HIL 虚拟陀螺仪相符。PX4 本地源码 src/modules/gyro_calibration/GyroCalibration.cpp 第 100、200、270 行显示，解锁时此模块退出更新，上锁时满足条件才保存零偏。src/lib/parameters/autosave.cpp 第 56–72 行将自动保存请求至少延后 300 ms。param status 显示自动保存已开，主存储 /fs/mtd_params，备份位于 SD 卡。pyulog 使用前一记录的时间标记参数变更，未直接测量存储事务。两次时间关系都吻合，尚不足以证明存储写入造成停顿。B5-B 飞行 ULog 没有对应的零偏变更，不能套用这一解释。</p>
+<h2>热接入时的独立问题</h2>
+<p>本次未重启飞控。仿真从长时间停止状态恢复后，本地位置记录出现约 135.46 s 的时间戳间隔，跨度包含统计窗口前的约 49.43 s，不能解释为整机或 IMU 停顿。窗口前 86.04 s 的 IMU 最大间隔仅 9.283 ms。位置恢复发布后，水平距离估计一度达到约 1.12×10⁷ m，GPS 高度在全日志内仅 487.967–488.036 m，GPS 经纬度也未出现相应跳变。该异常反映估计不可信。</p>
+<ul>
+<li>86.228 s 左右，位置与速度有效位短暂转为无效，约 0.2 s 后又恢复。水平位置重置计数 3→6，垂向位置 2→4，垂速 1→3。</li>
+<li>88.220、94.472、96.544 s 收到水平速度、水平位置、水平速度不稳定三条预检告警，均早于第一段 16 ms 间隔。</li>
+<li>99.180 s，pre_flight_checks_pass 转为真。随后首个位置样本水平距离仍约 3.63 km，垂向位置约 −453 m。到 117.236 s 仍有水平距离超过 1 m 的样本。140–300 s 最大水平距离 3.57 cm，垂向位置绝对值最大 4.11 cm，水平速度最大 3.64 cm/s。详见<span class="offline-ref">位置记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。</li>
+</ul>
+<p><strong>后续优先项</strong>　继续保持上锁。下一轮建议在单独授权的冷启动条件下对照热接入，并同步采集 USB 转发时间、飞控 MAVLink 接收和参数保存起止。在评估任何进一步实验前，分别核对位置实际数值、速度、估计器重置计数、仿真传感器一致性及持续稳定性。预检标志和话题有效位单独使用都可能过早给出通过结果。本轮未调整任何门限。</p>
+<h2>复算</h2>
+<p>在本目录使用既有 WSL HIL Python 环境依次运行 <span class="offline-ref">analyze.py<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>、<span class="offline-ref">make_view.py<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span> 即可离线重建统计与图表。依赖 <span class="offline-ref">live.py<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>，原始事件在 events.bin。另存有 <span class="offline-ref">测点差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>、<span class="offline-ref">内存记录器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>、<span class="offline-ref">JVM 启动参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5d-20261222-201024.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 037〕</small></span>。无需启动硬件或再次运行在线脚本。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 037　M9-C1 · WSL-m9-c1-b5d-20261222-201024.tar.gz</li></ul></aside></body></html>

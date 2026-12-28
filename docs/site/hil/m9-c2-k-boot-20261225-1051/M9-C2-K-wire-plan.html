@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>下一轮实验单 · TELEM2 双向被动抓取与请求配对</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#213443;background:#fff;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:67rem;margin:0 auto;padding:2rem 3.5vw 5rem}
+a{color:#006861;text-underline-offset:.2em}
+h1,h2,h3{line-height:1.35;letter-spacing:.005em;color:#12364a}
+h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.5rem 0}
+h2{font-size:1.38rem;margin:2rem 0 1rem;border-top:1px solid #cbd7de;padding-top:1.6rem}
+h3{font-size:1.15rem;margin:1.7rem 0 .5rem}
+h1+p{color:#546875;font-size:.9rem}
+h1+p+p{background:#fff3e4;border-left:4px solid #b65016;padding:.9rem 1.1rem;color:#71310e}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;border-bottom:2px solid #008176;padding:0 0 .7rem;margin-bottom:1.2rem}
+.wide{overflow-x:auto;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.892rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.57rem .65rem;border-bottom:1px solid #d2dce1}
+th{color:#183948;background:#e9f2f4;font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:#f7f9fb}
+td[style*="right"]{white-space:nowrap}
+li{margin:.6rem 0}
+li,p,td{overflow-wrap:anywhere}
+code{font: .9em/1.4 "Cascadia Mono",Consolas,monospace;background:#eff4f5;padding:.15em .3em;border-radius:.2rem}
+pre{padding:1rem;background:#eff4f5;overflow:auto}
+@media(max-width:600px){body{font-size:15px}main{padding-top:1rem}table{min-width:35rem}li{margin:.9rem 0}ol,ul{padding-left:1.4rem}}
+@media print{main{max-width:none;padding:0}body{font-size:10.5pt}h1,h2,h3{break-after:avoid}table{font-size:8.3pt}.wide{overflow:visible}th,td{padding:3pt}tr{break-inside:avoid}nav{display:none}}
+
+h1+p+p+p{background:#fff2e2;color:#672c04;border-left:4px solid #99450d;padding:.8rem 1rem}
+h1+p+p{background:#eaf6f3;color:#113d3c;border-left-color:#25756a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:.6rem 1rem;margin:1rem 0;background:#f4f8f9}
+summary{font-weight:600;color:#154654;cursor:pointer}
+@media print{table{font-size:8pt}th,td{white-space:normal!important}tr{break-inside:avoid}details{display:none}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><nav><a href="M9-C2-K-boot.html">重启复核</a><a href="M9-C2-K-wire-plan.html">下轮实验单</a><a href="../../reports/m9-c2-k-wire-plan-97f7b96ebd.html">Markdown 版</a><span class="offline-ref">9 次对时<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span><a href="../../metrics/summary-a6e42ebf1e.html">核验摘要</a><a href="../../reports/readme-2746b5120c.html">证据索引</a></nav><h1>下一轮实验单 · TELEM2 双向被动抓取与请求配对</h1>
+<p>M9-C2-K · 供下轮交接 · <strong>建议方案，尚未接线、抓取或放行</strong> · <a href="../../reports/m9_c2_k_link-bb30d49539.html">本轮证据</a> · <a href="../../reports/m9_c2_k_plan-77f80fc384.html">原阶段准入条件</a></p>
+<p><strong>首要问题是飞控给请求写戳之后，真正等了多久才把第一个字节送上线。</strong> 本轮 A1 第 5 条 RTT 为 10.087 ms，填戳后仅过 0.124 ms，关联发送线程已切出。B2 第 18 条 RTT 为 9.782 ms，填戳前 6 ms 读到 500 字节。B1 第 4 条提示返回方向也会拖慢。下轮用同一仪器同时观察两条线，尽量不改变原有流量。</p>
+<h2>一、把一次 RTT 拆开</h2>
+<p>以下各符号只指同一请求，按实际顺序读取。即使下一请求已经开始，仍按原请求写戳配对。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">记号</th>
+<th scope="col">测量来源</th>
+<th scope="col">含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t0</code></td>
+<td>请求载荷及飞控反推</td>
+<td>飞控为 TIMESTAMP 请求写入的原始时间戳</td>
+</tr>
+<tr>
+<td><code>q0、q1</code></td>
+<td>同一台仪器的 F2A 通道</td>
+<td>请求帧第一个起始位开始、最后一个停止位结束</td>
+</tr>
+<tr>
+<td><code>r</code></td>
+<td>回复载荷和 DDS</td>
+<td>Agent 填入回复的发送时间字段，此时尚未开始在线路上发送</td>
+</tr>
+<tr>
+<td><code>a0、a1</code></td>
+<td>同一台仪器的 A2F 通道</td>
+<td>回复帧第一个起始位开始、最后一个停止位结束</td>
+</tr>
+<tr>
+<td><code>t3</code></td>
+<td>飞控 RTT 和原请求写戳</td>
+<td>飞控处理该回复的时刻，微秒精度</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>先用同一仪器的四个边沿直接求差。</strong> 请求线时为 <code>q1−q0</code>，从请求收完到回复开始的间隔为 <code>a0−q1</code>，回复线时为 <code>a1−a0</code>。中间间隔包含 Linux 接收、组帧、调度、Agent 处理和回复开始发出前的等待。回复内的两个 Agent 时间字段都由处理函数填写，不能拿它们之差当作完整处理时间。</p>
+<p><strong>再估两端尚未解释的总时长。</strong> 把仪器跨度 <code>a1−q0</code> 按时基误差换算为区间，从飞控 RTT 扣除。剩下的是请求写戳到上线的等待和回复下线到飞控处理的等待之和。没有可信的相对时钟约束时，只报告合计及仪器直接测出的三段。不要直接拿飞控秒数减分析仪秒数。</p>
+<p><strong>最后才分开两端。</strong> 设仪器与飞控时钟差为 <code>d = 仪器 − 飞控</code>。请求不可能先于写戳上线，因此起点有 <code>d ≤ q0−t0</code>。飞控不可能在回复结束之前处理完，因此终点有 <code>d ≥ a1−t3</code>。在 2.1 秒相邻范围内按短时漂移上限、边沿误差和飞控微秒取整误差向外扩展，再取交集。分别在起点和终点计算范围，允许两端钟差变化。区间为空时记录冲突，先查配对、时间单位和时钟跳变。</p>
+<h2>二、设备与现场检查</h2>
+<ol>
+<li><strong>隔离保持不变。</strong> 现场复核无桨、动力和执行器物理断开、上锁，保持非 HIL、无 Offboard、ESO v1.18 Mode 0、控制输出关闭。先核实操作人可随时终止观察。只读诊断不要求冷启动。若增加测点必须断电，先通知现场并在确认后操作，重新开机另记启动标识、收敛状态和新基线。</li>
+<li><strong>先确认能安全旁路。</strong> 使用同一时基的两路高阻数字输入及合适的无源分接点。由现场人员依设备和实际线束核实引脚、电平、输入范围、地参考以及 USB 地环路。禁止以线色识别，禁止在参考地不明时跨接，禁止接分析仪电源、主动 TX、内部上拉或任何回驱信号。需要隔离而条件不具备就停止。可核对 <span class="offline-ref">PX4 板型映射（外部参考 · docs.px4.io）</span>及<span class="offline-ref">仪器接地与输入隔离说明示例（外部参考 · www.saleae.com）</span>，实际限制以所用仪器手册为准。</li>
+<li><strong>通道命名。</strong> F2A 旁听飞控 TELEM2 TX 到鲁班猫 RX，A2F 旁听鲁班猫 TX 到飞控 TELEM2 RX。不得增加主动串口读者或第二个 Agent。保留 COM5 监护、COM9 诊断。板端 <code>/dev/ttyS0</code> 只由原 Agent 使用，核对服务、PID、可执行文件摘要、域 95 和仅本机设置。</li>
+<li><strong>采样建议。</strong> 根据实机 921600、8N1 设置解码，核对极性和位宽，约 1.085 µs/位、10.851 µs/字节。建议两路同时至少 10 MS/s，容量允许时取 20 MS/s，核对双通道持续速率、主机存储及采集溢出。10 MS/s 对应约 10.85 点/位。该值是试验建议，需按<span class="offline-ref">仪器数字采样能力（外部参考 · www.saleae.com）</span>复核。采样周期并不等于两端对时精度。</li>
+<li><strong>不改变被测系统。</strong> 不调波特率，不改话题和优先级，不升日志等级，不改固件或服务，不重启 Agent，不开放控制写端。继续使用原订阅探针和原监护规则。新一轮应按当次启动重新确定线程身份，严禁复用上轮写死的 PID、目录和串口脚本。</li>
+</ol>
+<h3>重启后先建立新基线</h3>
+<p>12 月 25 日已完成<a href="M9-C2-K-boot.html">双端重启后的只读复核</a>。后续采集前仍要按当次现场和启动状态核对下表。以两台设备各自的启动标识划分批次，设备只重启一台也要分批。不要把重启消息视作已完成重启或已验证冷启动。无需为复算昨天的记录再重启。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">复核项</th>
+<th scope="col">本次需要留下的只读证据</th>
+<th scope="col">不能继续时怎样处理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现场与端口</td>
+<td>当次隔离确认、实际设备与端口映射、两端启动标识或运行时长、当前时间和时区</td>
+<td>只保存已确认信息，映射不清时不打开端口</td>
+</tr>
+<tr>
+<td>飞控端</td>
+<td>上锁、未预解锁、非 Offboard、非 HIL、心跳连续、XRCE 已连接且对时收敛、固件与关键参数摘要</td>
+<td>先封存异常，不发模式切换、解锁或修复命令</td>
+</tr>
+<tr>
+<td>鲁班猫端</td>
+<td>仅原 Agent 持有目标串口、单个原版 ESO、服务重启计数、当前 PID 和线程、可执行文件摘要、域配置</td>
+<td>多持有者或服务异常时不启动第二个进程，不用昨天的 PID 判断</td>
+</tr>
+<tr>
+<td>ROS 与输出</td>
+<td>核验 Mode 0、控制输出关闭、控制向量为零、无控制写端及控制消息，单列输入有效性与故障码</td>
+<td>任一输出或模式不符立即停止。故障 34 仍须留证，不能据此放行</td>
+</tr>
+<tr>
+<td>时基与窗口</td>
+<td>核对 DDS 来源，记录首次收敛与稳定情况，新目录、新观察器标识、新时钟映射</td>
+<td>跨重启、时钟跳变、序号重置均单列，禁止把昨天最后一条与今天第一条配成相邻交换</td>
+</tr>
+</tbody>
+</table></div>
+<p>仅在复核完成后决定能否继续诊断。若布置仪器导致又一次断电，按新的启动状态从头复核。没有满足电气条件的仪器时，只做主机离线分析，保留未定位的时间段。</p>
+<h2>三、建议在开采前冻结的流程</h2>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">阶段</th>
+<th scope="col">窗口</th>
+<th scope="col">工作内容</th>
+<th scope="col">进入下一步的条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主机准备</td>
+<td>不连设备</td>
+<td>检查存储、解码器和模拟帧回归，确认能导出逐字节起止时间</td>
+<td>合成正反对照通过，输出目录全新</td>
+</tr>
+<tr>
+<td>方向和时基检查</td>
+<td>1 × 4 秒</td>
+<td>仪器先录至少 2 秒，原只读记录器录 4 秒，仪器再多录至少 2 秒</td>
+<td>至少 2 对唯一匹配，方向、单位、校验、时基正常，监护完整</td>
+</tr>
+<tr>
+<td>正式诊断</td>
+<td><strong>3 × 30 秒</strong></td>
+<td>独立重开记录器，每窗前后各留 ≥2 秒仪器余量。固定台架、话题、监护节奏和软件，不主动制造延迟</td>
+<td>每窗检查并保留全量，不通过即停止推进</td>
+</tr>
+<tr>
+<td>复核</td>
+<td>完全离线</td>
+<td>先按原序审计每窗，再做线级配对、区间分解和快慢对照</td>
+<td>配对率、异常、不可辨识段与反例均已登记</td>
+</tr>
+</tbody>
+</table></div>
+<p>正式诊断窗不计入原 3 × 180 秒稳态验收。建议使用同一种已经复核的旁路采样设置。若对齐仍需要板端收发计数，应在三窗都使用同一设置，并记录观测开销。避免在同一批中同时改变负载和观测方式。对比本轮 A 的单核约 1% 和高频 B 的约 3.3%–3.5%，在设备许可时可只保留低开销观察。</p>
+<p><strong>即停条件</strong>　物理隔离或上锁证据变化、意外模式、Offboard 准备、控制写端或输出、心跳间隔达到既定 2.5 秒监护时限、原服务或串口持有者变化、探针或仪器丢失数据、串口电气异常。停止观测并留证，不尝试发送飞控修复命令。若出现 RTT 超限而安全监护完整，保留异常前后和完整当窗，立即暂停准入推进，复核原因。未经确认不转入其他阶段。</p>
+<h2>四、数据合同与配对</h2>
+<p>每窗保留仪器原始工程、双向原始采样、解码器设置、采样率与时基精度、丢样/溢出计数、导出脚本、<code>events.bin</code>、<code>meta.txt</code>、图快照、飞控与板端监护日志、离线复算 <code>sync.csv</code>，逐文件做 SHA-256。记录仪器解码的时间究竟指起始位、字节中心还是停止位。只有起始时间时，必须根据经过验证的解码时基还原停止位结束并增大误差预算，禁止默认为零时长。</p>
+<p>归一化为单个 UTF-8 CSV，每个实际传输字节一行，<strong>保留 7E 起始标记、转义字节、地址、长度、数据和 CRC</strong>。两路使用同一分析仪时间原点，同一方向内各字节时间递增且不重叠。可以交错排列。下例只有格式意义，不能作为完整帧输入。</p>
+<pre><code class="language-csv">direction,start_ns,end_ns,byte_hex,error
+F2A,10000000,10010851,7e,0
+F2A,10010851,10021702,01,0
+A2F,10600000,10610851,7e,0
+</code></pre>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">字段</th>
+<th scope="col">要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>direction</code></td>
+<td>F2A 或 A2F，不能用字符含义猜测方向</td>
+</tr>
+<tr>
+<td><code>start_ns、end_ns</code></td>
+<td>同一仪器时基的整数纳秒，左闭右开。时长包含起始位、8 个数据位和停止位</td>
+</tr>
+<tr>
+<td><code>byte_hex</code></td>
+<td>两位十六进制，不加前缀</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>0 为正常。保留帧错、溢出等非零标记，当前工具遇到错误即拒绝作分段结论</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">离线解码工具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 108〕</small></span>只读取文件。适用于本次匹配客户端的稳定 <code>0x81</code> 会话、串口地址 1→0 和 0→1、独立小端 TIMESTAMP / TIMESTAMP_REPLY 消息。校验帧长、转义、CRC 和完整请求原戳。回复必须与请求纳秒值相同，再用请求微秒值和回复的发送戳微秒值同时匹配 DDS。对时回复的顺序允许变化。工具保留 DDS 原始事件顺序，分别记录回复和 DDS 流中相邻请求原戳逆序的次数。不能按第几个包、最近回调或唯一发布者直接配对。重复、冲突、中间漏收、非连续时钟或不支持的帧型应保留原件并分析。</p>
+<p>在解压后的本次证据目录或项目根目录运行。项目根目录下将 <code>d</code> 改为 <code>tools/m9/c2k_link</code>。<code>NEXT</code> 指下轮单窗目录，输出目标必须不存在。</p>
+<pre><code class="language-bash">d=source/tools/m9/c2k_link
+: "${NEXT:?请先指定单窗目录}"
+python3 -IB "$d/test_link.py"
+python3 -IB "$d/wire.py" "$NEXT/uart.csv" "$NEXT/replay/sync.csv" \
+  "$NEXT/wire-500" --ppm 500 --edge-ns 500
+</code></pre>
+<p><code>500 ppm</code> 与每个边沿 <code>500 ns</code> 是演示假设，必须按所用仪器和数据重新核实。分别在可信范围内改变漂移与边沿误差，输出到不同目录。时基不明时只报告同一仪器的直接量，不能把演示假设当测量值。<code>quality.json</code> 记录输入摘要、两路帧数、边界片段、窗口外原戳和有完整前 8 ms 覆盖的数量。<code>wire_pairs.csv</code> 保留全部原戳与时间段上下界。任何窗口外记录都需核对仪器前后余量，不能自动视作多余。使用原始工程另行检查采样连续性，CRC 正确本身不能证明没有漏掉整帧。</p>
+<h2>五、分析与决策规则</h2>
+<ul>
+<li><strong>质量门槛。</strong> 监护全覆盖、无控制输出或控制写端、无仪器溢出，目标窗 DDS 对时与线上的请求及回复逐个唯一匹配。分别报告两方向帧总数、CRC/解码错误、重复、缺失、歧义、边界片段及丢失计数。若任一目标交换不完整，列出失败样本并暂停整窗归因，不得通过删去异常点提高匹配率。</li>
+<li><strong>比较方法。</strong> 每窗和合计分别列出 RTT、请求线时、两线间隔、回复线时、两端合计残差的中位、P99、最大值。单列 ≥10 ms 超限。另预先用 &lt;3 ms、3–&lt;6 ms、≥6 ms 描述快、中、慢，不改变控制保护门限。对每个慢样本保留同窗时间上最近的快样本，同时比较此前 8 ms 的占线时间、上一帧结束到请求起点的空闲、帧长、连续业务帧数以及业务写入相位。无快样本就记缺失，不跨窗拼接。</li>
+<li><strong>判别方法。</strong> 对单个慢样本，只有在所有可信时基设定下某一段的下界都超过该次 RTT 的一半时，才称该段主导。下界达不到时给出范围并保留多种解释。跨窗口结论至少要求两个独立窗口出现同向证据，按每窗列出例外。单个超限只解释该事件，不能写成普遍故障概率。没有超限就报告覆盖不足，不能替代验收。</li>
+</ul>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">证据形态</th>
+<th scope="col">最适合继续做的实验</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>请求上线前下界较大，前序业务连续占线</td>
+<td>用已捕获的帧长和相位做主机 FIFO 排队回放，离线比较对时先后顺序，记录业务年龄与丢弃代价</td>
+</tr>
+<tr>
+<td>请求末位到回复首位间隔较长</td>
+<td>对齐 Linux 收帧、处理线程切入与发送调用，区分组帧、工作队列和驱动排队</td>
+</tr>
+<tr>
+<td>回复末位到飞控处理下界较大</td>
+<td>用客户端虚拟时钟回放等待、普通轮询与下一请求，检查迟到回复处理</td>
+</tr>
+<tr>
+<td>两端边界重叠或观察不同步</td>
+<td>收紧测量误差、复核配对和时基，不调整门限，不认定单一根因</td>
+</tr>
+</tbody>
+</table></div>
+<h2>六、交接时应提交的记录</h2>
+<p>每个窗口写明现场复核人和时间、设备及接线版本、原始文件摘要、采样设置、时基误差、异常与停止原因。每个关键交换保留窗口、DDS 事件号、原请求戳、方向、帧长、四个边沿、前序占线、RTT、三个仪器直接分段、两端合计残差、两端上下界、配对质量和备选解释。附快慢对照、原保护复算、日志增量和收尾检查。采集结束后仍保持原安全隔离、Mode 0、输出关闭。<strong>先依据分段证据决定下一项离线实验，暂不重做准入。</strong></p>
+</main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 108　M9-C2 · WSL-m9-c2-k-boot-20261225-1051.tar.gz</li></ul></aside></body></html>

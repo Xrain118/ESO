@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>离线复算与证据索引</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>离线复算与证据索引</h1>
+<p><strong>本包只用于主机核验。</strong> 不接收物理端口名，不启动 Agent 或 ROS 节点，不操作飞控、鲁班猫和项目源码。请在完整解压的副本内运行，额外笔记和现场记录放在包外。归档中的旧操作脚本只作证据保留。</p>
+<p><a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/M9-C2-K-USB-TTL.html">评估报告</a> · <a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/NEXT.html">下一步操作单</a> · <span class="offline-ref">校验清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">验证入口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h2>1　标准复算</h2>
+<p>在 Ubuntu / WSL 的归档父目录，先核对与压缩包同级的 <code>.sha256</code> 文件。以下示例假定本轮目录已存在，解压时避免覆盖已有目录。默认使用 Linux Python 3.10 和标准库，建议保留 <code>-B</code>，以免生成额外缓存。</p>
+<pre><code class="language-bash">sha256sum -c ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.zip.sha256
+cd m9-c2-k-usb-ttl-offline-20261226-1217
+python3 -B verify.py
+</code></pre>
+<p>验证器拒绝多余文件、漏项、符号链接、路径冲突和摘要变化。对三个入口页检查本地目标、页内锚点与外链语法，不联网验证外站。它核验内嵌的<span class="offline-ref">上轮原包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>，在私有临时目录中重建 <code>results</code>、<code>profiles</code> 和 <code>candidate</code> 并逐字节比较。清单本身由外层 ZIP 摘要覆盖，摘要用于一致性核对，不能替代可信来源。</p>
+<p>默认复算使用封存的历史资料、CDR 解码、主机快照与伪终端结果。它会重跑合成采集和异常断言，并用模板差异检查候选，不会在默认模式调用原 PX4 生成器。核验通过仅说明离线证据可重复。</p>
+<h2>2　可选增强检查</h2>
+<table>
+<thead>
+<tr>
+  <th>参数</th>
+  <th>实际动作与环境要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>--cpp</code></td>
+  <td>用主机 g++ 和 C++17 临时编译<span class="offline-ref">回放程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>，对照未改的 C2-J 头文件，覆盖 3,938 个历史回调状态和合成边界</td>
+</tr>
+<tr>
+  <td><code>--generate</code></td>
+  <td>在临时目录三次执行归档话题表生成器，比较基准、两项限频和还原结果。实测使用 Empy 3.3.4、PyYAML 5.4.1，不构建固件</td>
+</tr>
+<tr>
+  <td><code>--ram</code></td>
+  <td>四场虚拟时间采集使用 Linux <code>/dev/shm</code> 下新建的 0700 私有目录及 0600 文件，验证压缩、索引、读回、清理。默认主序列使用内存，临时夹具另行隔离</td>
+</tr>
+<tr>
+  <td><code>--ros</code></td>
+  <td>使用本地 ROS 2 Humble、匹配的 px4_msgs 和 eso_interfaces 从<span class="offline-ref">12 月 24 日原始记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>反序列化。不调用 <code>rclpy.init</code>，不发现节点或订阅现场</td>
+</tr>
+<tr>
+  <td><code>--pty</code></td>
+  <td>仅运行<span class="offline-ref">新建的 Linux 伪终端<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。校验固定帧量、九种短包、断开和新端点。软件耗时随宿主负载变化，不要求逐字节复制计时</td>
+</tr>
+<tr>
+  <td><code>--host</code></td>
+  <td>仅读本机已有 PX4 构建目录、ESO 源码及历史归档，复核本地镜像、消息定义和录制工具。路径在<span class="offline-ref">主机清查器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>中列出。异机或项目更新后不应期望快照相同</td>
+</tr>
+<tr>
+  <td><code>--render</code></td>
+  <td>用 Mistune 3.3.3 和 Beautiful Soup 4.10.0 重新生成三页静态 HTML，逐字节比较。图表直接读取封存的 CSV，无远程脚本</td>
+</tr>
+</tbody>
+</table>
+<p>在本轮原 WSL 环境使用以下命令运行全部检查。其他环境可选用已有依赖对应的开关。</p>
+<pre><code class="language-bash">source /opt/ros/humble/setup.bash
+source px4_ros2_ws_v118/install/local_setup.bash
+source ESO-simple-quadcopter/install/eso_interfaces/share/eso_interfaces/local_setup.bash
+python3 -B verify.py --cpp --generate --ram --ros --pty --host --render
+</code></pre>
+<h2>3　证据分层</h2>
+<table>
+<thead>
+<tr>
+  <th>来源</th>
+  <th>文件与复核入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>原始历史证据</td>
+  <td><span class="offline-ref">上轮摘要校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">恢复记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">固件和流量核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">历史扩展记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">历史事件归档<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。旧操作单的相对链接请在其原 ZIP 内使用</td>
+</tr>
+<tr>
+  <td>主机只读清查</td>
+  <td><span class="offline-ref">Windows PnP 端口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">内核历史记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">两份本地镜像<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">源码摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">消费者扫描<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">录制脚本对应行<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+</tr>
+<tr>
+  <td>本轮分析</td>
+  <td><span class="offline-ref">基线提取<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">时钟回放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">失信明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">复位关联<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">流量计算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">候选差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+</tr>
+<tr>
+  <td>采集准备</td>
+  <td><span class="offline-ref">公共约束<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">原版 A<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">USB B<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">实物空表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">抓取状态机<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">离线设备解析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">端口证据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">窗口交集<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+</tr>
+<tr>
+  <td>软件测试</td>
+  <td><span class="offline-ref">合成夹具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">反例<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">阈值和中止测试<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">各项预期结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">虚拟时间序列<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">伪终端记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">执行摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+</tr>
+<tr>
+  <td>工作区边界</td>
+  <td><span class="offline-ref">开始<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>和<span class="offline-ref">结束<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>的项目 Git 状态与 HEAD 用于核对已有改动清单。本包位于同级归档目录，未清理或提交项目里的已有改动</td>
+</tr>
+</tbody>
+</table>
+<h2>4　判读约束</h2>
+<ul>
+<li><code>offline</code> 下的检查器处理快照。现场的持口全量清查、设备监视、COM5 安全监护、供电和隔离证据仍需另行取得。模拟中的身份、PID、路径和通过标志都不能移作实物数据。</li>
+<li><code>rejected</code> 表示故意输入的错误被拒绝，<code>flagged</code> 表示按预期保留复核标记。<code>complete</code> 只表示对应记录阶段封存完成。<code>clock_pass</code> 只说明该段回放的时钟检查，不能代替串口检查、复位来源和物理安全准入。</li>
+<li><code>after_observed_convergence_s</code> 与 <code>after_long_start_ns</code> 的零点和单位不同。交集采用左闭右开区间。<code>bracket_invariant_ns</code> 是假设两次配对间时钟关系线性、保留配对上下界后，仍在两路覆盖内的时长。</li>
+<li>本次主机侧验证没有新增供电、端口、重启、构建或刷写授权。下次现场核对需建立新证据目录，不能把本包的历史值写成新读数。</li>
+</ul>
+<p><a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/M9-C2-K-USB-TTL.html">返回报告</a> · <a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/NEXT.html">进入操作单</a></p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 123　M9-C2 · WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz</li></ul></aside></body></html>

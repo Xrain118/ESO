@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K　USB 转 TTL 离线评估</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K　USB 转 TTL 离线评估</h1>
+<p><strong>先保留 COM9，暂不接入飞控。</strong> 现有唯一一只 CH340 用于鲁班猫调试。候选业务链路还缺独立适配器、V6X 底板修订和 TELEM2 线束证据。上轮四次软重启额度已用完。按原操作单停止 UART0 DMA，后续硬件试验需新授权。</p>
+<p>主机侧完成了归档核验、A/B 采集配置、复位溯源回放和两项限频候选验证。本次没有打开 COM5 或 COM9，没有换线、通断电、重启、操作板端服务、构建 PX4 或刷写固件。硬件回环和硬件对照的实测次数均为 <strong>0</strong>。<a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/NEXT.html">下一步操作单</a> · <a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/README.html">复算说明</a> · <a href="../metrics/summary-7329d28694.html">结果摘要</a></p>
+<h2>1　先把上轮结论固定下来</h2>
+<p><span class="offline-ref">上轮压缩包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>的<span class="offline-ref">外部 SHA-256<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、ZIP 完整性及内部 405 项校验全部通过。上轮复算器重建的 62 份结果逐字节一致，34 个反例按预期被拒绝。此次另用<span class="offline-ref">原版 C2-J 时钟判断<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>复核 3,938 个回调状态，包含历史窗口和带发现期的重叠回放，不能当作独立样本总数。<span class="offline-ref">核验记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">基线摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>历史对照项</th>
+  <th>下次需要重新核实的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>飞控与客户端</td>
+  <td><span class="offline-ref">CUAV_FMU_V6X<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>，FMUM <code>0x001</code>、BASE <code>0x002</code>，PX4 v1.18.0，12 月 16 日构建。恢复记录中<span class="offline-ref">客户端<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>回到 <code>/dev/ttyS4</code>、921600</td>
+</tr>
+<tr>
+  <td>参数</td>
+  <td><span class="offline-ref">1,830 项参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>全量逐项比较。重点有 <code>UXRCE_DDS_CFG=102</code>、<code>SER_TEL2_BAUD=921600</code>、<code>UXRCE_DDS_FLCTRL=0</code>、<code>UXRCE_DDS_SYNCT=1</code>、<code>UXRCE_DDS_DOM_ID=95</code>、<code>SYS_HITL=0</code>、<code>SYS_AUTOSTART=4001</code>、<code>CBRK_IO_SAFETY=22027</code></td>
+</tr>
+<tr>
+  <td>鲁班猫</td>
+  <td><span class="offline-ref">17 项原件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">运行设备树<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>和<span class="offline-ref">恢复状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>分开核对。归一化设备树摘要以 <code>9cfdd9e2</code> 开头，UART0 已无 <code>dma-names</code>。恢复后曾在测窗外看到 <code>oe</code> 从 2 到 3，不能归入长测或未来 A 窗</td>
+</tr>
+<tr>
+  <td>隔离</td>
+  <td>上一轮为上锁、非 HIL、无 Offboard、无 failsafe，ESO Mode 0、零输出和零写端。输入无效，<code>validity_flags=206</code>，常见故障 34 涉及本地位置与分配器状态。以上仅作历史基线，不能代替重新检查</td>
+</tr>
+</tbody>
+</table>
+<h3>失信原因需要逐条看残差</h3>
+<p>12 月 26 日的 1,500,000 波特 DMA 长测持续 1,800 秒，1,795 个正式样本中有 14 个 RTT ≥6 ms，最大 7.691 ms，达到 10 ms 的为 0。绝对残差 &gt;5 ms 共 11 次，建信后失信 11 次，之后均重新建信。<strong>其中 8 次失信的 RTT 低于 6 ms。</strong> 只复核慢包会漏掉大部分失信。</p>
+<p><span class="offline-ref">首次失信<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>发生在第 179 个样本，距首次观察到收敛 207.335413 秒，距长测开始 179.407978 秒。RTT 为 6.819 ms，观测偏移减估计偏移为 −5.805 ms。窗内串口错误增量为零也不能证明对时可靠。继续保留原判据，6 ms 为复核线，10 ms 为 RTT 拒绝线，残差边界严格为绝对值大于 5 ms。<span class="offline-ref">分窗统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">逐条复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">首次触发与缺项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h2>2　独立适配器的筛选与限制</h2>
+<p><span class="offline-ref">Windows 只读设备清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>列出 CH340 对应的 COM9 和飞控 COM5。用户确认只有该只 CH340。Windows 端口号不能推断鲁班猫 Linux 节点，也不能证明模块 TX 逻辑电平。业务链路需要鲁班猫侧独立的 <span class="offline-ref">USB Host 口（外部参考 · doc.embedfire.com）</span>和另一只器件。</p>
+<p><strong>建议优先核对 <span class="offline-ref">FTDI TTL-232R-RPi（外部参考 · ftdichip.com）</span>。</strong> 选择理由是三线输出不带 VCC 引线，标称 3.3 V TTL，支持最高 3 Mbaud，且 Linux 驱动有部分错误计数维护路径。这里仅完成选型，未下单，也未确认实物电平裕量、驱动、线速或时延。<span class="offline-ref">接口资料（外部参考 · ftdichip.com）</span></p>
+<table>
+<thead>
+<tr>
+  <th>事项</th>
+  <th>资料给出的边界</th>
+  <th>现场仍缺的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>唯一身份</td>
+  <td><span class="offline-ref">器件默认值（外部参考 · ftdichip.com）</span>按 <code>0403:6001</code>、接口 00、<code>ftdi_sio</code> 筛选。相同 VID/PID 可对应多只器件</td>
+  <td>型号、唯一序列号、<code>by-id</code> 与 <code>by-path</code> 同指同一字符设备，核对设备号、USB 拓扑、接口驱动、内核与枚举代次</td>
+</tr>
+<tr>
+  <td>速率</td>
+  <td>目标为双向 921600、8N1、无软硬流控。按<span class="offline-ref">上游 FT232R 分频（外部参考 · github.com）</span>计算，八分之一分频单位约为 26，理论约 923,077 baud，偏差 +0.16%</td>
+  <td>唯一持口进程回读真实配置。自身回环共用时钟，独立线速及与飞控的时钟容差仍需独立证据</td>
+</tr>
+<tr>
+  <td>缓冲与延时</td>
+  <td><span class="offline-ref">FT232R 芯片资料（外部参考 · www.ftdichip.com）</span>中 USB 到 UART 为 128 B，UART 到 USB 为 256 B。与 USB 包长、驱动请求块和应用缓冲分开记录。<span class="offline-ref">厂商常见延时定时器（外部参考 · www.ftdichip.com）</span>为 16 ms</td>
+  <td>核对 Full Speed、批量端点、<code>latency_timer</code>、节能设置和实测分布。16 ms 不能当作固定附加延时，不自行改低延时或 EEPROM</td>
+</tr>
+<tr>
+  <td>驱动与计数</td>
+  <td><span class="offline-ref">归档内核配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>来自 12 月 22 日 LubanCat 4 V1、6.1.84 aarch64，FTDI、CH341、CP210x 配置为模块</td>
+  <td>尚未确认现场模块文件、实际绑定、厂商内核实现和有效计数。缺读数时保留空值</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">上游 Linux v6.1 FTDI 接收路径（外部参考 · github.com）</span>按 USB 包状态维护 overrun、break、frame、parity 等信息，<span class="offline-ref">驱动注册表（外部参考 · github.com）</span>提供计数接口。不能推定与 UART0 的逐字节错误或缓冲溢出 <code>bo</code> 等价。同期 <span class="offline-ref">CH341 驱动（外部参考 · github.com）</span>没有登记相同的计数回调，<span class="offline-ref">USB 串口核心（外部参考 · github.com）</span>在缺失时可返回 <code>ENOTTY</code>。这些只说明需要验证什么，不能代替板厂内核的实际结果。</p>
+<h3>TELEM2 核对范围</h3>
+<p><span class="offline-ref">PX4 v1.18 的 V6X 对照表（外部参考 · docs.px4.io）</span>和<span class="offline-ref">归档板级配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>共同确认 TELEM2 对应 UART5、<code>/dev/ttyS4</code>。该节点在飞控侧，与鲁班猫的 <code>/dev/ttyS0</code> 或 USB 动态节点分属两台设备。参考<a href="../figures/pixhawk_v6x_pinouts-570ca1f328b2.png">项目存档接口图</a>、<span class="offline-ref">CUAV 手册第 6 页（外部参考 · manual.cuav.net）</span>及 <span class="offline-ref">PX4 伴随计算机文档（外部参考 · docs.px4.io）</span>。</p>
+<table>
+<thead>
+<tr>
+  <th>图纸信号，按飞控视角</th>
+  <th>需核对的条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1 为 +5 V</td>
+  <td>供电脚单独绝缘，不经信号线束供电</td>
+</tr>
+<tr>
+  <td>2 为 TX 输出，3 为 RX 输入</td>
+  <td>核实插头视角、定位面、收发方向和逐芯通断，任一信号线只允许一端驱动，禁止双 TX 并接</td>
+</tr>
+<tr>
+  <td>4 为 CTS，5 为 RTS</td>
+  <td>原配置不使用流控，两线各自隔离</td>
+</tr>
+<tr>
+  <td>6 为 GND</td>
+  <td>核实参考地、电源域、USB 地回路、任一侧失电时的注入和反灌风险</td>
+</tr>
+</tbody>
+</table>
+<p><strong>上述针号只供核图。</strong> <span class="offline-ref">FTDI 数据表第 6 页（外部参考 · ftdichip.com）</span>在指定负载下给出 VOH 最低 2.2 V（3 mA）、VOL 最高 0.6 V（8 mA）。仍需将双向输出保证值与该底板接收门限、允许输入范围及掉电规格逐项比对。不能仅凭“3.3 V”、线色或历史 BASE ID 放行接线。缺项保留在<span class="offline-ref">实物核对空表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。</p>
+<h2>3　两路采集怎样保持可比</h2>
+<p><span class="offline-ref">共同配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>固定原固件、话题、921600、域 95、仅本机和原 Agent 2.4.3。两路统一新增安全事件订阅，便于复位归因。相对上轮旧采集器，订阅负载已经变化，旧数据只作历史参考。两路配置均禁止硬件启动。</p>
+<table>
+<thead>
+<tr>
+  <th>检查</th>
+  <th><span class="offline-ref">A 原版中断<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></th>
+  <th><span class="offline-ref">B 独立 USB<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>选口与绑定</td>
+  <td><code>/dev/ttyS0</code>、16550A、MMIO <code>0xFD890000</code>、IRQ 36，核对原服务和设备树</td>
+  <td>依据独立实物和<span class="offline-ref">离线快照解析器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>确定完整别名、设备号及驱动。<code>observed_binding</code> 尚为空，不沿用 ttyS0、IRQ 36 或 DMA 断言</td>
+</tr>
+<tr>
+  <td>边界证据</td>
+  <td>记录 <span class="offline-ref">serial_core（外部参考 · github.com）</span> 串口行与各核中断，强制 TX、RX、IRQ 推进，错误项 <code>oe/fe/pe/brk/bo</code> 不增长、不回退</td>
+  <td>记录实际身份和枚举连续性。业务期间尚无获证的非侵入计数来源，所有字节与错误字段为 <code>null</code>。不能用 A 路的省略零值规则</td>
+</tr>
+<tr>
+  <td>独占与异常</td>
+  <td>核对原件、二进制、进程启动时刻、服务实例、唯一 FD、锁设备号和 inode</td>
+  <td>同一独占锁，同等持口检查。监视设备变动、事件溢出与重枚举，即使 tty 名没变也要停止并保留未完成区间</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">原服务定义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>的 <code>BindsTo</code>、<code>After</code>、<code>ExecCondition</code>、三项端口预检、启动与启动后 FD 检查均绑定 ttyS0。只改 <code>ExecStart</code> 仍然依赖旧设备，<span class="offline-ref">systemd 的普通补充配置（外部参考 · www.freedesktop.org）</span>也不能删除既有依赖。未来如获准，B 需另审仅运行期存在的独立服务，保持原程序、参数、隔离和 <code>/run/eso-xrce-agent/owner.lock</code>，禁止断线自动续窗。没有创建、安装或修改任何服务。</p>
+<p><strong>计数原则。</strong> 单独台架可由唯一持口进程核验 <code>TIOCGICOUNT</code> 和 termios。Agent 持有业务口时不另开串口、不复制 FD、也不通过 <code>stty</code> 查询。未证明计数可比性前，B 只能报告可观察的对时、连续性和异常，不能据此判定串口零错误。<span class="offline-ref">持口和边界检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h3>同一采集负载</h3>
+<table>
+<thead>
+<tr>
+  <th>数据流</th>
+  <th>记录约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>/fmu/out/timesync_status</code></td>
+  <td>仅 DDS 协议 2。保存入回调单调时刻、墙钟、双时间戳、观测偏移、估计偏移和 RTT，超时 2.5 s</td>
+</tr>
+<tr>
+  <td><code>/fmu/out/vehicle_status_v4</code></td>
+  <td>监看上锁、模式与意图、HIL、failsafe 和 Offboard 接收状态，超时 1.5 s</td>
+</tr>
+<tr>
+  <td><code>/eso/pregme/status</code></td>
+  <td>Mode 0、输出、输入有效性、故障、复位计数、<code>reset_reason_flags</code>，超时 300 ms</td>
+</tr>
+<tr>
+  <td><code>/eso/pregme/safety_event</code></td>
+  <td>事件序号、来源、采样时间、复位计数、当次原因和故障。可靠、易失、深度 10，无周期事件要求，前三路使用传感器 QoS</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">回调和消息类型核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>核对<span class="offline-ref">四种定义及构建摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。<span class="offline-ref">离线采集器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>只处理归档或合成的监护证据，未提供面向实机的启动入口。采集前仍需检查现场的程序、类型支持和实时发布关系，主机侧定义一致不能替代这一步。</p>
+<ul>
+<li><strong>监护。</strong> 核查唯一控制节点、四路发布端身份连续和 38 个 <code>/fmu/in/*</code> 输入零写端。目标监测周期 250 ms，长于规定间隔就拒绝该窗。独占 COM5，心跳年龄小于 2.25 s，监护状态年龄小于 400 ms。COM9 窗内零发送，采集数据只存<span class="offline-ref">私有 tmpfs<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>。</li>
+<li><strong>时间。</strong> 保留启动、发现和首次正载荷。以 COM5 首次观察到收敛为零点，用前后两组单调时钟配对记录不确定区间。先过 4 s 保护窗，再连续 600 s 或 1,800 s。相邻 30 s 只读一次共享边界，主回放不重置时钟判断，另列分阶段诊断。</li>
+<li><strong>中止。</strong> 监护、设备、持口或可见错误计数异常时停止，封存未完成数据。不得把不完整段补齐。<span class="offline-ref">合成示例<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>中 A 提前停止，B 起步晚 0.5 s，保护窗交集只有 3.5 s，长测交集只有 29.5 s。在线性映射、两路各 ±1 µs 的示例条件下，所有允许的对齐方式都覆盖的长测区间为 29.499998 s。整轮不能评为完整对照。<span class="offline-ref">对齐方法<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></li>
+</ul>
+<h2>4　复位标志能说明什么</h2>
+<p><strong>12 月 26 日第 26 段仍不能归因。</strong> 旧记录只有 13 列，复位计数从 2 增到 3，故障从 34 变为 162，即增加 128 位。缺少该次原因和事件来源，无法判断是位置、速度、姿态或时间变化。不能用另一场试验的结果回填。<span class="offline-ref">原始状态片段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">缺项记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<p><span class="offline-ref">板载 C2-I 源码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>中，<span class="offline-ref">状态消息<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>保留最近原因，<span class="offline-ref">安全事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>报告待处理原因和来源。按<span class="offline-ref">位定义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>，1、2、4、8、16、32 分别表示水平位置、垂向位置、水平速度、垂向速度、姿态和 PX4 时间纪元。来源码 1、2、4 分别对应本地位置、姿态和飞控状态。来源描述上报路径，不能单独证明根因。</p>
+<p><span class="offline-ref">新关联逻辑<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>按复位计数增量配对，允许状态和事件先后到达。序号跳变、计数跨越、原因不一致、来源冲突、组合来源不明、缺对或回调相隔超过 300 ms 均列为待核。300 ms 是本轮离线关联的保守检查值，与 C2-J 的对时阈值分开。首个事件之前是否漏报仍不可知。</p>
+<h3>用另一段真实历史数据验证关联</h3>
+<p>12 月 24 日的<span class="offline-ref">独立归档<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>保留了完整二进制。离线反序列化 1,497 条 ESO 状态、59 条飞控状态、30 条对时及 2 条事件，另取 1,496 条已录制的本地位置计数用于交叉验证，没有为新 A/B 增加第五路订阅。</p>
+<ul>
+<li>计数 14 → 15，事件 36 报告来源 1，原因 5，对应水平位置与水平速度。位置样本 850 的 XY 计数 16 → 17，VXY 17 → 18，Z 和 VZ 不变。<code>timestamp_sample</code> 与事件相同，回调相隔约 5.44 ms。</li>
+<li>后续事件 37 的复位原因已归零，故障恢复为 34，状态仍保留 5。单看状态值会把旧原因当成本次事件。该窗另有第 28 条时钟拒绝，不能据此断言两者存在因果联系。</li>
+</ul>
+<p><span class="offline-ref">历史校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">CDR 解码器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">配对结果与原始计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h2>5　主机验证覆盖了哪些情况</h2>
+<table>
+<thead>
+<tr>
+  <th>离线验证</th>
+  <th>已得到的结果</th>
+  <th>无法据此判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="offline-ref">两路合成回放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+  <td>A、B 分别完成 600 s 和 1,800 s 的虚拟时间序列，共 160 个 30 s 段。每轮有 22 或 62 个边界，含保护窗和发现期记录</td>
+  <td>实机调度、监护时延、USB 稳定性和真实通过率</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">异常与边界测试<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+  <td>227 项均符合预期，209 项拒绝，18 项标记复核。覆盖争口、锁、重枚举、图变化、信息陈旧、复位歧义、时钟阈值和提前停止等，13 项检查中止后的证据保留</td>
+  <td>现场是否具备全部观测手段</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">Linux 伪终端<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></td>
+  <td>新建虚拟端点，回读 B921600、8N1、无流控。序号、长度与 CRC 校验通过 37,500 × 1,024 B，另测 9 种短包各 200 次。检测挂断并拒绝旧句柄，新端点再过 100 包</td>
+  <td>未经过 USB、UART、电缆或飞控。38.4 MB 是测试字节量，不能折算为 600 秒通电。伪终端计数接口返回 ENOTTY</td>
+</tr>
+</tbody>
+</table>
+<p><a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/NEXT.html#s2">台架方案及待补字段</a>保留真实的持续吞吐、空闲与背景负载短包时延、断开恢复等要求。任何虚拟数据都不填入实物空表。</p>
+<h2>6　缺少独立适配器时的降载备选</h2>
+<p><strong>优先级由历史流量排序。</strong> 飞控到 Agent 方向，921600、8N1 的名义上限是 92,160 B/s。按<span class="offline-ref">149 次有效载荷读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>和<span class="offline-ref">三个前向字节计数窗<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>复算，原条件约 63,791 B/s。两项都限频时估计约 52,266 B/s，减少约 11.53 kB/s，名义占用下降 <strong>12.51 个百分点</strong>。其中主要贡献来自里程计。实际 USB 和实际限频效果均未知。</p>
+<table>
+<thead>
+<tr>
+  <th>离线方案</th>
+  <th>里程计上限</th>
+  <th>三点设定值上限</th>
+  <th>估算前向 B/s</th>
+  <th>名义占用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>历史基准</td>
+  <td>100 Hz</td>
+  <td>5 Hz</td>
+  <td>63,791</td>
+  <td>69.22%</td>
+</tr>
+<tr>
+  <td>仅限里程计</td>
+  <td>20 Hz</td>
+  <td>5 Hz</td>
+  <td>53,488</td>
+  <td>58.04%</td>
+</tr>
+<tr>
+  <td>仅限三点设定值</td>
+  <td>100 Hz</td>
+  <td>1 Hz</td>
+  <td>62,623</td>
+  <td>67.95%</td>
+</tr>
+<tr>
+  <td>两项同时限频</td>
+  <td>20 Hz</td>
+  <td>1 Hz</td>
+  <td>52,266</td>
+  <td>56.71%</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">四种方案原值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">逐话题算术<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">模型摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">历史带宽报告复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<p><strong>估算口径。</strong> <code>vehicle_odometry</code> 每条载荷 114 B，减少 80 条/s，<code>position_setpoint_triplet</code> 每条 292 B，减少 4 条/s，直接合计 10,288 B/s。原实测载荷与逐话题名义相加相差 −53.89 B/s，所以历史模型相对实测基准的载荷差为 10,234.11 B/s。再计四字节对齐和每条平均约 13.46 B 的拟合开销，得到约 11,525 B/s 的线上差值。这些开销随拼包方式而变。</p>
+<p>若同样长度的消息仍同时到达，原七条共 559 B 的串行占时约 6.07 ms，再加三条共 1,039 B 时约 11.27 ms。限频只能减少部分报文出现的次数，不能缩短同长度报文的串行时间。以上均不能换算成 RTT 或残差改善值。<span class="offline-ref">原场景表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h3>已验证的改动范围</h3>
+<p>按 <span class="offline-ref">PX4 v1.18 DDS 构建机制（外部参考 · docs.px4.io）</span>，在独立临时目录用<span class="offline-ref">归档生成器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>依次生成原表、候选表、恢复表。首尾与 12 月 16 日<span class="offline-ref">原发布头文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>逐字节相同。中间版本只把两项发布间隔从 10 改为 50 ms、从 200 改为 1,000 ms。生成代码按发送端订阅调用 <code>orb_set_interval</code>，这两个数是速率限制，不能保证实际发布频率。</p>
+<p>36 个发布中其余 34 个、38 个接收全未改动。保留核心八路、对时、安全状态与 <code>sensor_combined</code>。<code>vehicle_local_position_setpoint</code> 与三点设定值不同，保留原样。入向的视觉与动捕里程计同样不变。<span class="offline-ref">配置差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">生成差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">74 项接口对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">生成结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h3>已经找到真实依赖</h3>
+<table>
+<thead>
+<tr>
+  <th>范围</th>
+  <th>核对结论与限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>运行节点与控制</td>
+  <td><span class="offline-ref">C2-I 历史图<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>的 9 路订阅未含这两项。<span class="offline-ref">指定目录 254 个文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>未见目标话题或类型直接引用。不能排除现场动态订阅、重映射或外部节点</td>
+</tr>
+<tr>
+  <td>录制与分析</td>
+  <td>逐项检查 <span class="offline-ref">5 个 rosbag 相关脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>的固定列表、循环、条件项、读过滤和等待条件，未见这两项。标准 K 录制和上轮长测也未直接订阅</td>
+</tr>
+<tr>
+  <td>扩展诊断</td>
+  <td><span class="offline-ref">A/B/A<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> 和 <span class="offline-ref">B10<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> 扩展记录器在第 58、59 行订阅两项。<span class="offline-ref">测试数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>、<span class="offline-ref">相位复盘<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>与<span class="offline-ref">中止分析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>使用相关通道。新限制会改变样本数量、间隔与成组关系，旧窗口判据不可直接套用</td>
+</tr>
+<tr>
+  <td>历史实证</td>
+  <td><span class="offline-ref">B10 二进制复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>有里程计 186 条、三点设定值 9 条、IMU 377 条。该窗是 1,500,000 波特且因 <code>oe</code> 增长提前中止，只证明录制依赖，未用于拟合 921600 的模型</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">消费者明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">覆盖范围与缺口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span> · <span class="offline-ref">扩展记录归档校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<h3>回退基准只认归档发行件</h3>
+<p>主机上<span class="offline-ref">原始固件清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>与<span class="offline-ref">本地校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span>相符。12 月 16 日归档发行件与当次构建产物完全相同，板号 7001，解压镜像 1,954,848 B。记录的原文件路径和 SHA-256 如下。</p>
+<pre><code class="language-text">px4-hil-artifacts/m9-c1-dds-build-20261216/release/cuav_fmu-v6x-v1.18.0-c1-dds-hil-20261216.px4
+a76d93f06bc57a3b648df7aa7301a794bc2c9eec1f694ad163e9eaa823c108a4
+</code></pre>
+<p><strong>避免误用 12 月 13 日的本地构建。</strong> 即使版本号和 DDS 头文件一致，本地另一个镜像只有 1,954,744 B，摘要也不同。本轮没有读回飞控闪存，复算包未另附可刷写的候选镜像。改变固件、构建或话题前仍需单独授权。</p>
+<h2>7　当前决策</h2>
+<p>保持原接线和 921600，COM9 继续用于调试。先核对独立器件、底板和线束资料。完成独立回环并另获硬件授权后，才具备评审双路对照的条件。若继续评估降载，先核对现场所有订阅和扩展录制的采样要求，保持原链路，不把换线和限频叠加在同一次试验里。</p>
+<p><a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/NEXT.html">下一步操作单</a> · <a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/README.html">复算和验证</a> · <span class="offline-ref">封存清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 123〕</small></span></p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 123　M9-C2 · WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz</li></ul></aside></body></html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 只读链路延迟诊断证据</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 只读链路延迟诊断证据</h1>
+<p>2026-12-24（北京时间）采集，2026-12-25 主机离线复核。请先打开<a href="../hil/m9-c2-k-link-20261224-2123/M9-C2-K-link.html">定位报告</a>和<a href="../hil/m9-c2-k-link-20261224-2123/M9-C2-K-wire-plan.html">下轮实验单</a>。另有对应的 <a href="m9-c2-k-link-235f03945e.html">Markdown 报告</a>和 <a href="m9-c2-k-wire-plan-2627d4c9da.html">Markdown 实验单</a>。报告仅记载 12 月 24 日该批台架状态。次日现场告知准备重启两台设备，未在本包中采集或确认重启后状态。</p>
+<p><strong>K1 未通过。</strong> 本批为诊断观察。未更改保护、参数、服务和控制程序，未做 3 × 180 秒验收、上板替换或闭环。实机使用 C2-I。C2-J 判定仅来自主机隔离回放。实验单所述同步双通道物理抓取尚未进行。归档含本机路径、设备标识、运行日志、参数和源码，请按实验资料管理。</p>
+<h2>快速复核</h2>
+<p>在 Ubuntu / WSL 的本目录执行以下命令。前两个 Python 入口只读取已归档数据，临时文件在系统临时目录创建。用 Python 3.10 或更新版本，无需 ROS、网络或实机。先在压缩包所在目录用同名 <code>.zip.sha256</code> 校验压缩包。</p>
+<pre><code class="language-bash">cd ~/px4-hil-artifacts/m9-c2-k-link-20261224-2123
+sha256sum --quiet -c SHA256SUMS.txt
+python3 -IB checks/verify.py
+python3 -IB source/tools/m9/c2k_link/test_link.py .
+</code></pre>
+<p>核对 5 × 30 秒、151 次交换、1 次 RTT 超限、90,207 个原始事件、7,500 帧 Mode 0 状态、510 条再次建信期间的时间拒收、0 条误放与 0 条无解释误拒。测试中的 151 对帧使用人工构造的线上时刻，不能用作线时证据。</p>
+<p><strong>切勿执行根目录的台架脚本。</strong> 特别是 <code>acquire*.py</code>、<code>desk*.py</code>、<code>watch*.py</code>、<code>board.py</code>、<code>real.py</code>、<code>fetch*.py</code> 等存在上一启动批次的固定端口、目录、进程号或线程号，仅供审计。下一批次的设备身份、物理隔离和输出状态都需要独立复核。不要复用 PID 1048 或上次板端的时钟差。</p>
+<h2>复算与取证索引</h2>
+<ul>
+<li><code>plan.txt</code>、<code>plan-addendum.txt</code>、<code>现场确认.txt</code> 分别记录采样安排、触发器修正与独立 B3 补测、现场隔离确认。<code>checks/preregister.sha256</code>、<code>checks/acquire.sha256</code> 和 <code>checks/addendum.sha256</code> 记录当时版本。B1 高频点为零，未剔除该窗。</li>
+<li><code>a1 b1 b2 a2 b3</code> 依采集顺序存放各窗 7 份板端原始记录。对应 <code>.tgz</code> 是板端传回的原包，<code>.parts</code> 记录传输核查，<code>.host</code> 和 <code>-link.log</code> 是主机监护。<code>begin-*</code>、<code>end-*</code>、<code>owner-*</code>、<code>readback*</code> 与 <code>post-transfer.txt</code> 为前后证据。板端临时程序和记录当时保留在独立证据目录，没有常驻观察服务。</li>
+<li><code>events.bin</code> 由 <code>source/tools/m9/c2k_format.py</code> 解释。<code>switch.bin</code> 为小端 <code>&lt;IHHIIQII</code>，32 字节一条，按线程分开后检查切入与切出。<code>counters.bin</code> 为小端 <code>&lt;22Q</code>，176 字节一条。字段和夹持时刻见 <code>linkmon.c</code>、<code>linkmon2.c</code> 及 <code>source/tools/m9/c2k_link/analyze.py</code>。线程计数的时间区间不能替代字节的物理时间。</li>
+<li><code>analysis/windows.csv</code> 逐窗概览，<code>analysis/exchanges.csv</code> 逐次对时。<code>rtt</code>、<code>t0</code>、<code>t3</code> 和 <code>pre_min_*ppm</code>、<code>post_min_*ppm</code> 以微秒计，<code>remote</code> 为另一时钟域。A 窗的字节数为空，不能当作 0。<code>run_intervals.csv</code>、<code>prior_writes.csv</code>、<code>tx_deltas.csv</code> 给出线程、业务与写入证据，<code>summary.json</code> 分列原定四窗及补测后统计。</li>
+<li><code>replay-*/</code> 为隔离回放，含 <code>decisions.csv</code>、<code>sync.csv</code>、<code>ticks.csv</code>、<code>channels.csv</code>、<code>summary.json</code> 和 <code>differences.txt</code>。<code>checks/audit-*.json</code> 为独立审计。<code>checks/first-host</code> 保留最初主机源码快照缺少导入辅助文件的错误，使用已核对的同版辅助文件后全部重跑。</li>
+<li><code>client/transport.csv</code> 与 <code>client/path.log</code> 为主机内存模拟。<code>inputs/</code> 存放匹配的上轮原始数据、构建记录和选取的源码。<code>source/</code> 是复算所需源码及文档快照，未包含整个仓库。<code>checks/first-decoder</code> 保留 12 月 24 日解码器和测试，正式归档版本补测帧内停顿和乱序，原始数据与原算法的 151 条分析不变。</li>
+</ul>
+<h2>可选的主机重建</h2>
+<p>Ubuntu 22.04，ROS 2 Humble，现有 <code>~/px4_ros2_ws_v118/install</code> 和匹配的编译工具链。需支持用户命名空间与 <code>unshare</code>。仅在独立临时目录构建，回放使用隔离的网络、IPC 与共享内存和 ROS 域 93。隔离条件不满足时停止，不退回实机域。此操作不需要接入任何设备。</p>
+<pre><code class="language-bash">work=$(mktemp -d)
+bash checks/rebuild.sh "$work/recheck"
+</code></pre>
+<p>重建会逐字节比较五窗共 30 份结果和客户端内存实验文件。<code>checks/rebuild.log</code>、<code>checks/ctest.log</code>、<code>checks/regression/</code> 及各测试日志保留原复核过程。<code>checks/render.py</code> 使用 Mistune 和 Beautiful Soup 生成两份离线阅读页，重新排版时只在归档副本上运行。<code>SHA256SUMS.txt</code> 覆盖除自身外所有归档文件。</p>
+</body></html>

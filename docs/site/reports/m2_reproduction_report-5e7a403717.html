@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M2 PreGME 公式复现报告</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M2 PreGME 公式复现报告</h1>
+<blockquote>
+<p>状态：PR1–PR4 / T02–T05，公式基础、两路 ESO 与两路控制律黄金数据
+初始实现基线：<code>5e738e6</code>；PR3 基线：<code>1c435ab</code>（最终提交以 <code>git rev-parse HEAD</code> 输出为准）</p>
+</blockquote>
+<h2>复现目标</h2>
+<p>本阶段以双精度离线 Python 实现核对论文式 (4)、式 (5) 和性能包络定义，
+为后续位置/姿态 ESO 黄金向量提供唯一参考接口。本阶段不实现 ESO 积分器、
+控制律、ROS 节点或飞行输出，也不使用 M2 夹具中的惯量和周期占位值。</p>
+<h2>来源与可追溯锚点</h2>
+<table>
+<thead>
+<tr>
+  <th>项目</th>
+  <th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>论文</td>
+  <td><code>arXiv:2512.22957v1</code></td>
+</tr>
+<tr>
+  <td>论文原文 SHA-256</td>
+  <td><code>790069c4f56680fa0b937d67854beaff2057f74de847f159d3a825d2b63aa4a9</code></td>
+</tr>
+<tr>
+  <td><code>config/paper_default.yaml</code> SHA-256</td>
+  <td><code>6f7559bad4f0f3e28a81b2cbfa0d552bc51c8b024d6b509a1bb0bd7780b2bf8b</code></td>
+</tr>
+<tr>
+  <td>M2 fixture 水印</td>
+  <td><code>FIXTURE:m2_fixture_v1:072d67e9ccfb</code></td>
+</tr>
+<tr>
+  <td>Python</td>
+  <td>3.10.12</td>
+</tr>
+<tr>
+  <td>NumPy</td>
+  <td>1.21.5</td>
+</tr>
+<tr>
+  <td>Matplotlib</td>
+  <td>3.5.1（PR1 不调用，仅冻结后续绘图环境）</td>
+</tr>
+<tr>
+  <td>PyYAML</td>
+  <td>5.4.1</td>
+</tr>
+<tr>
+  <td>pytest</td>
+  <td>6.2.5</td>
+</tr>
+</tbody>
+</table>
+<p><code>paper_default_sha256()</code> 对参数文件原始字节计算摘要；黄金数据和正式图表还必须
+在生成时记录 <code>git rev-parse HEAD</code>，避免把工作树状态误当成已提交版本。</p>
+<h2>假设与数值约定</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>约定</th>
+  <th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A-01</td>
+  <td>按论文把带单位误差的 SI 数值直接代入指数函数，不另加归一化尺度</td>
+  <td>保持式 (4) 与论文一致，但不主张其指数自变量量纲严格</td>
+</tr>
+<tr>
+  <td>A-02</td>
+  <td>重力常量固定为 <code>9.80665 m/s²</code></td>
+  <td>与 PX4 <code>CONSTANTS_ONE_G</code> 对齐；PR1 公式尚不使用该常量</td>
+</tr>
+<tr>
+  <td>A-03</td>
+  <td>仅当 <code>0&lt;c&lt;1e-6</code> 时采用 <code>c→0</code> 可去奇点极限；<code>c≤0</code> 仍为非法参数</td>
+  <td>避免消减误差，同时保持冻结参数域</td>
+</tr>
+</tbody>
+</table>
+<p>生产参考代码中的论文数值只从 <code>paper_default.yaml</code> 读取，没有兜底默认值。
+<code>beta0</code> 和 <code>beta_dot0</code> 必须由调用者分别设置为初始误差及其导数。</p>
+<h2>解析式登记</h2>
+<p>令 <code>b=l*beta0+beta_dot0</code>，则：</p>
+<pre><code class="language-text">beta_dot = -l*beta0*exp(-l*t)
+           + b*exp(-(l+c)*t)
+           - (b*l/c)*(1-exp(-c*t))*exp(-l*t)
+
+beta_ddot = l^2*beta0*exp(-l*t)
+            - b*(2*l+c)*exp(-(l+c)*t)
+            + (b*l^2/c)*(1-exp(-c*t))*exp(-l*t)
+</code></pre>
+<p>小 <code>c</code> 分支直接使用：</p>
+<pre><code class="language-text">beta       = (beta0+b*t)*exp(-l*t)
+beta_dot   = (b-l*(beta0+b*t))*exp(-l*t)
+beta_ddot  = (l^2*(beta0+b*t)-2*l*b)*exp(-l*t)
+</code></pre>
+<p>变增益采用不计算正指数的等价式：</p>
+<pre><code class="language-text">sech(e) = 2*exp(-abs(e))/(1+exp(-2*abs(e)))
+g(e)    = e/(w+(d/2)*sech(e))
+</code></pre>
+<p>因此式 (4) 的小量斜率为 <code>1/(w+d/2)</code>。</p>
+<h2>容差与独立对照</h2>
+<table>
+<thead>
+<tr>
+  <th>检查</th>
+  <th>容差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>包络初值</td>
+  <td>绝对误差 <code>1e-15</code></td>
+</tr>
+<tr>
+  <td>轨迹初值/初始导数</td>
+  <td>分别为 <code>1e-12</code> / <code>1e-9</code></td>
+</tr>
+<tr>
+  <td>五点差分对照</td>
+  <td>相对误差 <code>1e-9</code>，并设置 <code>1e-12</code>～<code>1e-10</code> 绝对误差地板</td>
+</tr>
+<tr>
+  <td>变增益奇函数/稳定等价式</td>
+  <td>相对误差 <code>1e-12</code> 或更严</td>
+</tr>
+<tr>
+  <td>三轴独立及形状一致性</td>
+  <td>数组逐元素精确或 <code>1e-15</code> 量级</td>
+</tr>
+</tbody>
+</table>
+<p>解析导数使用五点中心差分独立核对，步长为
+<code>h=1e-6*max(1,t)</code>；采样点避开 <code>t=0</code> 和导数零点，防止相对误差分母失真。</p>
+<h2>任务文本勘误</h2>
+<ol>
+<li><code>t=10/l</code> 时包络归一化残差严格等于 <code>exp(-10)</code>，不是 <code>&lt;1e-9</code>。
+测试拆为十个时间常数的恒等式检查，以及 <code>t=30/l</code> 的绝对渐近检查。</li>
+<li>对默认 <code>l=1,c=5,beta_dot0=0</code>，<code>t=10/l</code> 的轨迹残差约为
+<code>5.45e-5*beta0</code>，不能满足 <code>1e-6</code>。测试在 <code>t=10/l</code> 校验重排解析式，
+在 <code>t=20/l</code> 校验给定初值条件下的渐近阈值。</li>
+<li>论文式 (4) 在零点附近的斜率为 <code>1/(w+d/2)</code>，不是 <code>1/(w+d)</code>。</li>
+</ol>
+<p>这些修正不改变冻结公式或论文参数，也没有通过放宽容差掩盖公式错误。</p>
+<h2>重跑方法</h2>
+<p>系统的 <code>~/.local</code> 中存在与 Ubuntu Matplotlib ABI 不兼容的 NumPy 2.x，因此使用
+仓库外的 venv，并显式禁用 user-site；不修改或卸载系统/用户包：</p>
+<pre><code class="language-bash">python3 -m venv --system-site-packages .venvs/eso-simple-quadcopter-m2
+export PYTHONNOUSERSITE=1
+source .venvs/eso-simple-quadcopter-m2/bin/activate
+cd ESO-simple-quadcopter
+
+python3 -m pytest test/pregme -q
+python3 -m pytest test/pregme -q -W error::RuntimeWarning
+git status --porcelain=v1
+git diff --stat
+</code></pre>
+<h2>已知偏差与未决项</h2>
+<ul>
+<li>惯量矩阵、论文控制周期和饱和/期望姿态导数策略仍按 M1 记录为缺参；PR1
+不消费这些值。</li>
+<li>姿态通道只能在后续 PR3 使用合成夹具验证结构、符号和量纲，不能宣称力矩
+幅值复现。</li>
+<li>PR2 才实现位置 ESO、RK4 时间推进和黄金数据；PR1 不提供伪实现。</li>
+</ul>
+<h2>PR2 位置 ESO 参考实现</h2>
+<h3>复现目标与接口</h3>
+<p>PR2 实现论文式 (3) 通用变增益 ESO 内核和式 (7) 的 NED 三轴位置实例。
+位置通道不依赖缺失的惯量矩阵，因此可声明公式与数值实现完整；本阶段只接收
+式 (6) 的已知加速度输入 <code>u_v</code>，不构造推力或位置控制律。</p>
+<p>通用实现拆成两个纯函数：RK4 函数只推进 <code>h</code>，估计函数在指定的 <code>h,y</code> 上
+解析计算创新和 <code>Delta_hat</code>。<code>PositionEso</code> 负责微秒时间戳、前一帧零阶保持、
+初始化、重复消息和锁存失效。PR3 姿态 ESO 必须复用这两个纯函数。</p>
+<h3>离散和失效决定</h3>
+<ul>
+<li>区间 <code>[t[k-1],t[k]]</code> 使用 <code>v[k-1],u_v[k-1]</code> 进行四阶 RK 积分；输出
+<code>Delta_v_hat[k]</code> 在 <code>v[k]-h_v[k]</code> 上求值，不通过状态差分反推。</li>
+<li>首样本严格执行 <code>h_v=v</code>，创新和扰动估计为零，不推进积分器。</li>
+<li>相等时间戳为良性重复，不消费载荷；零值、倒退、周期越界、错误形状和
+非有限输入锁存失效。失效后必须显式 <code>reset()</code> 才能重新初始化。</li>
+<li>前一帧测量保持会产生 <code>O(dt)</code> 对齐误差：论文参数、<code>dt=0.01 s</code>、单位
+常值扰动下，稳态估计约为 <code>1.00277019 m/s²</code>。因此验收界设为
+<code>max|Delta_hat-Delta|&lt;3e-3 m/s²</code>，不采用不可达的 <code>1e-6</code> 相对误差。</li>
+<li>只有零输入/零扰动场景能保持逐元素精确零；非零已知输入场景通过步长减半
+验证对齐误差约减半，不把该离散效应误判成公式错误。</li>
+</ul>
+<h3>黄金数据</h3>
+<p>版本化产物为 <code>test/pregme/data/position_eso_v1.csv</code> 与对应 JSON 清单，共
+1201 个 100 Hz 样本。复合场景包含非零初始速度、静止、已知输入、阶跃扰动
+和确定性正弦扰动，不包含随机噪声。CSV 使用 17 位有效数字；JSON 记录：</p>
+<ul>
+<li>论文参数文件 SHA-256：<code>6f7559bad4f0f3e28a81b2cbfa0d552bc51c8b024d6b509a1bb0bd7780b2bf8b</code>；</li>
+<li>fixture 文件 SHA-256：<code>d776911e54a1f35c2c61e876298bfb9ce9de9735159efd05a93998e7de1769fe</code>；</li>
+<li>fixture 水印：<code>FIXTURE:m2_fixture_v1:072d67e9ccfb</code>；</li>
+<li>实现基线、生成器源码 SHA-256、CSV SHA-256、参数、列、单位和保持语义。</li>
+</ul>
+<p>静止、已知输入、常值、阶跃、正弦、固定种子噪声和非零初始速度的完整场景
+矩阵由 pytest 动态生成。噪声标准差为 <code>1e-3 m/s</code>，默认种子为 <code>20261118</code>。</p>
+<h3>PR2 容差与重跑</h3>
+<table>
+<thead>
+<tr>
+  <th>检查</th>
+  <th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>常值扰动</td>
+  <td>60 s 末端最大绝对估计误差 <code>&lt;3e-3 m/s²</code></td>
+</tr>
+<tr>
+  <td>阶跃扰动</td>
+  <td>阶跃后逐样本单调且不超过目标值</td>
+</tr>
+<tr>
+  <td>RK4</td>
+  <td>线性闭式解绝对误差 <code>&lt;1e-10</code>，步长减半误差比接近 <code>1/16</code></td>
+</tr>
+<tr>
+  <td>三轴独立</td>
+  <td><code>rtol=1e-15, atol=0</code></td>
+</tr>
+<tr>
+  <td>大创新</td>
+  <td>有限且大量区近似 <code>rtol=1e-12</code></td>
+</tr>
+<tr>
+  <td>CSV 时间列</td>
+  <td>整数时间戳精确；十进制回读步长绝对误差 <code>&lt;2e-15 s</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">export PYTHONNOUSERSITE=1
+source .venvs/eso-simple-quadcopter-m2/bin/activate
+cd ESO-simple-quadcopter
+python3 -m tools.pregme_reference.generate_golden_vectors \
+  --scenario composite --seed 20261118 --output-dir test/pregme/data
+python3 -m pytest test/pregme -q
+python3 -m pytest test/pregme -q -W error::RuntimeWarning
+</code></pre>
+<p>控制周期仍是 M2 fixture 的工程占位，论文未报告实际控制器周期；PR2 不据此
+宣称论文时序保真度，也不启用任何生产控制路径。</p>
+<h2>PR3 姿态 ESO 与合成夹具黄金向量</h2>
+<h3>实现范围与唯一公式内核</h3>
+<p>PR3 完成论文式 (13) 的刚体已知角加速度和式 (14) 的机体 FRD 三轴姿态
+ESO。姿态状态机通过组合 <code>PositionEso</code> 复用 PR2 的式 (3) RK4、变增益、
+前一帧保持、重复样本和失效锁存逻辑；姿态层只把字段映射为
+<code>h_omega</code>、角速度创新和 <code>Delta_omega_hat</code>，没有第二份观测器数学实现。</p>
+<p>已知角加速度使用：</p>
+<pre><code class="language-text">u_omega = solve(I, tau - omega × (I omega))
+</code></pre>
+<p>全部量沿机体 FRD，<code>omega</code> 为 rad/s，<code>tau</code> 为 N·m，<code>I</code> 为 kg·m²，
+<code>u_omega</code> 为 rad/s²。实现不显式求逆，并在计算前检查惯量有限、对称和正定。
+姿态配置读取论文式 (14) 的 <code>epsilon_omega=[0.25,0.25,0.25]</code>；测试明确证明
+没有误用位置通道 <code>epsilon</code>。</p>
+<h3>合成惯量边界</h3>
+<p>姿态黄金向量使用 M2 fixture 的
+<code>diag(0.48,0.48,0.70) kg·m²</code>。该矩阵状态为 <code>placeholder</code>，来源是按论文
+报告质量和轴距约束量级的合成夹具，论文永久缺失真实惯量。JSON 清单逐字
+记录它的来源、FRD 坐标、替换条件和失效后果：HIL/硬件控制前必须换成实测
+惯量；当前结果阻塞力矩幅值和饱和结论，但不阻塞式 (13)/(14) 的结构与符号
+验证。所有黄金输出继续携带水印 <code>FIXTURE:m2_fixture_v1:072d67e9ccfb</code>。</p>
+<h3>场景、真值与离散偏差</h3>
+<p>版本化 <code>attitude_eso_v1.csv</code> 为 12 s、100 Hz、1201 样本的无噪声复合场景：
+非零初始角速度 <code>[0.12,-0.08,0.05] rad/s</code>，依次覆盖零输入、已知力矩、
+三轴阶跃扰动和确定性正弦扰动。CSV 同时记录力矩和由式 (13) 得到的已知角
+加速度，便于审阅符号与惯量换算。</p>
+<p>真值不调用 ESO RK4，而以显式欧拉独立推进：</p>
+<pre><code class="language-text">u_omega[k] = solve(I, tau[k] - omega[k] × (I omega[k]))
+omega[k+1] = omega[k] + dt*(u_omega[k] + Delta_omega[k])
+</code></pre>
+<p>观测器仍在区间内保持上一帧 <code>omega,u_omega</code>，并在当前创新上求值。默认姿态
+增益下，z 轴单位常值扰动在 10 s 的估计约为 <code>1.01013229 rad/s²</code>；0.5 到
+1.5 阶跃的离散稳态约为 <code>1.51933958 rad/s²</code>。测试要求单调且不超过离散
+稳态，而不把前一帧保持产生的 <code>O(dt)</code> 偏差误判成瞬态过冲。</p>
+<h3>黄金锚点和重跑</h3>
+<p>姿态清单记录论文/fixture/metadata 哈希、惯量占位说明、共享 ESO、姿态包装、
+生成器及 CSV 的源码/数据哈希、基线提交 <code>1c435ab</code>、环境和种子。PR3 不修改
+PR2 位置生成器或位置黄金文件，回归测试固定位置 CSV SHA-256 为
+<code>04de6cc179b16698d32ef10338aff0855afbb903a482e648b2aa8c7e51916d14</code>。</p>
+<pre><code class="language-bash">export PYTHONNOUSERSITE=1
+source .venvs/eso-simple-quadcopter-m2/bin/activate
+cd ESO-simple-quadcopter
+python3 -m tools.pregme_reference.generate_attitude_golden_vectors \
+  --scenario composite --seed 20261118 --output-dir test/pregme/data
+python3 -m pytest test/pregme -q
+python3 -m pytest test/pregme -q -W error::RuntimeWarning
+</code></pre>
+<p>PR3 不实现姿态误差、期望姿态、滑模或控制律，不修改 C++、ROS、PX4 接口或
+飞行输出，<code>pregme::algorithm_ready()</code> 继续保持 <code>false</code>。</p>
+<h2>PR4 位置/姿态滑模误差与控制律</h2>
+<h3>公式实现边界</h3>
+<p>位置通道实现式 (8)、编号式 (9) 和式 (6) 的已知输入换算。总质量严格为
+YAML 中 <code>m_B+m_R=7.72 kg</code>，采用 <code>p_d_ddot</code> 与 <code>+K_p s_p</code>，没有采用论文
+图 2 中已判定错误的速度项和负反馈符号。</p>
+<p>姿态通道实现式 (15)–(21)：由 NED 控制力和偏航构造期望姿态，计算 Hamilton
+四元数误差、<code>Q/Q_dot</code>、姿态滑模量、非线性项 <code>f_q</code> 和 FRD 力矩。所有矩阵
+求解均使用 <code>numpy.linalg.solve</code>；输入旋转矩阵不满足 SO(3)、控制力方向退化
+或 <code>q0&lt;=1e-8</code> 时明确失败，不返回非有限控制量。</p>
+<p>PR4 不实现期望姿态导数状态机。<code>omega_d</code> 和 <code>omega_d_dot</code> 是控制律的显式
+输入；黄金算例直接给定它们，闭环包络测试使用恒定期望姿态和零导数。这样
+既完整验证连续式 (17)–(21)，又不替论文缺失的差分滤波细节做静默选择。</p>
+<h3>合成惯量与控制输出限制</h3>
+<p>姿态力矩继续使用水印 fixture 的
+<code>diag(0.48,0.48,0.70) kg·m²</code>。它仅证明结构、符号、量纲和确定性数值结果；
+真实惯量缺失仍阻塞力矩幅值、饱和和硬件结论。PR4 输出的是论文物理量
+<code>T_vec [N]</code> 和 <code>tau [N·m]</code>，没有 PX4 归一化、控制分配、补偿限幅或飞行输出。</p>
+<h3>黄金数据与容差</h3>
+<p>黄金产物包含三组位置规范算例和三组姿态规范算例：</p>
+<ul>
+<li><code>position_control_v1.csv</code>：悬停零误差、一般三轴跟踪、扰动补偿；</li>
+<li><code>attitude_control_v1.csv</code>：单位姿态静止、单轴误差、三轴耦合运动；</li>
+<li><code>control_v1_manifest.json</code>：列、单位、坐标、参数、placeholder、源码和数据哈希。</li>
+</ul>
+<p>位置代数恒等式使用 <code>1e-14</code> 量级绝对容差，姿态式 (21) 独立展开使用
+<code>rtol=1e-13,atol=1e-14</code>，SO(3) 中心差分使用 <code>rtol=1e-8</code>。闭环测试使用
+精确扰动估计隔离控制律：位置以 <code>dt=0.002 s</code> 积分 12 s，姿态以
+<code>dt=0.001 s</code> 积分 8 s；两路误差始终在论文包络内且终值进入
+<code>rho_inf+1e-3</code>。这些是离线公式级验证，不是论文曲线、SITL 或实机证据。</p>
+<p>当前黄金摘要：</p>
+<table>
+<thead>
+<tr>
+  <th>产物</th>
+  <th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>position_control_v1.csv</code></td>
+  <td><code>9b65638bef0180b28dacd707eff9b2b2bc1394c27c65a85bf1c5318a325579b7</code></td>
+</tr>
+<tr>
+  <td><code>attitude_control_v1.csv</code></td>
+  <td><code>fee1adc1165376eb3b8049a5b8b76e9ddc98cd8bf996c4840182a3e36d6e022b</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-bash">export PYTHONNOUSERSITE=1
+source .venvs/eso-simple-quadcopter-m2/bin/activate
+cd ESO-simple-quadcopter
+python3 -m tools.pregme_reference.generate_control_golden_vectors \
+  --output-dir test/pregme/data
+python3 -m pytest test/pregme -q
+python3 -m pytest test/pregme -q -W error::RuntimeWarning
+</code></pre>
+<p>PR4 不修改已有位置/姿态 ESO 黄金数据，<code>pregme::algorithm_ready()</code> 继续保持
+<code>false</code>。统一闭环曲线、论文同类图和期望姿态导数策略属于后续 PR5。</p>
+<h2>T06 统一合成闭环曲线与指标</h2>
+<h3>证据边界</h3>
+<p>T06 是公式级、合成、离线复现，不是论文实验复现。它没有导入论文实验数据，
+也没有作者控制周期、真实惯量、饱和器、PX4 分配器、SITL、HIL 或实机数据。
+因此本节只能证明 PR1–PR4 的公式在冻结离散语义下可组成确定性闭环，并且
+误差保持在预设包络内，不能证明与论文图中瞬态、稳态或硬件性能一致。</p>
+<h3>场景与因果顺序</h3>
+<p>版本化场景为 16 s、100 Hz、1601 样本。位置初值为
+<code>[0,0,-1.5] m</code>，目标为 <code>[0.8,-0.8,-0.7] m</code>；期望姿态为单位阵，初始姿态
+绕 FRD x 轴旋转 <code>0.3 rad</code>。扰动在 2 s 加入常值，在 8 s 切换为带常值偏置
+的 0.5 Hz 三轴正弦。</p>
+<p>每个样本严格按以下因果顺序处理：</p>
+<ol>
+<li>用上一帧测量和已知输入推进 ESO；</li>
+<li>在当前测量上解析计算创新与扰动估计；</li>
+<li>计算当前物理力/力矩；</li>
+<li>推进下一帧合成真值。</li>
+</ol>
+<p>位置真值用恒加速度 ZOH 解析更新；角速度用保持力矩/扰动的独立 RK4；旋转
+矩阵按 A-07 用区间端点角速度平均值和 SO(3) 指数映射更新。场景没有随机数。</p>
+<h3>结果摘要</h3>
+<table>
+<thead>
+<tr>
+  <th>指标</th>
+  <th style="text-align:right">结果</th>
+  <th>解释</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>位置最小包络余量</td>
+  <td style="text-align:right"><code>0.0283554 m</code></td>
+  <td>全时段严格大于零</td>
+</tr>
+<tr>
+  <td>位置末端最大绝对误差</td>
+  <td style="text-align:right"><code>0.0055623 m</code></td>
+  <td>小于 <code>0.01 m</code> 验收线</td>
+</tr>
+<tr>
+  <td>姿态最小包络余量</td>
+  <td style="text-align:right"><code>0.0598314</code></td>
+  <td>四元数向量全时段严格在包络内</td>
+</tr>
+<tr>
+  <td>姿态末端最大绝对 <code>qv</code></td>
+  <td style="text-align:right"><code>0.000160104</code></td>
+  <td>小于 <code>3e-4</code> 验收线</td>
+</tr>
+<tr>
+  <td>最大旋转正交误差</td>
+  <td style="text-align:right"><code>9.88098e-15</code></td>
+  <td>小于 <code>1e-10</code></td>
+</tr>
+<tr>
+  <td>最大旋转行列式误差</td>
+  <td style="text-align:right"><code>5.44009e-15</code></td>
+  <td>小于 <code>1e-10</code></td>
+</tr>
+<tr>
+  <td>最大绝对位置力</td>
+  <td style="text-align:right"><code>78.7808 N</code></td>
+  <td>仅记录，不作硬件验收</td>
+</tr>
+<tr>
+  <td>最大绝对姿态力矩</td>
+  <td style="text-align:right"><code>0.870539 N·m</code></td>
+  <td>仅记录，占位惯量下无硬件含义</td>
+</tr>
+</tbody>
+</table>
+<p>0.5 Hz 正弦段存在观测器相位滞后，所以没有用相关系数替代误差指标；清单逐轴
+记录全时段 RMSE。位置为
+<code>[0.1803169,0.1390235,0.1072423] m/s²</code>，姿态为
+<code>[0.0386724,0.0295829,0.0239860] rad/s²</code>。这些数值用于回归，不作为控制器
+优劣结论。</p>
+<h3>产物与重跑</h3>
+<ul>
+<li><code>test/pregme/data/closed_loop_position_v1.csv</code></li>
+<li><code>test/pregme/data/closed_loop_attitude_v1.csv</code></li>
+<li><code>test/pregme/data/closed_loop_v1_manifest.json</code></li>
+<li><code>docs/figures/m2/m2_tracking_envelopes.{png,svg}</code></li>
+<li><code>docs/figures/m2/m2_eso_estimates.{png,svg}</code></li>
+<li><code>docs/figures/m2/m2_sliding_vectors.{png,svg}</code></li>
+<li><code>docs/figures/m2/m2_control_inputs.{png,svg}</code></li>
+<li><code>docs/figures/m2/m2_plot_manifest.json</code></li>
+</ul>
+<p>每张图同时显示 <code>SYNTHETIC M2 FIXTURE — NOT PAPER EXPERIMENT</code> 和 fixture
+水印。数据、生成器、绘图脚本及资产哈希由两个 JSON 清单固定。</p>
+<pre><code class="language-bash">export PYTHONNOUSERSITE=1
+source .venvs/eso-simple-quadcopter-m2/bin/activate
+cd ESO-simple-quadcopter
+python3 -m tools.pregme_reference.generate_closed_loop_vectors \
+  --output-dir test/pregme/data
+python3 -m tools.pregme_reference.plot_reproduction \
+  --data-dir test/pregme/data --output-dir docs/figures/m2
+python3 -m pytest test/pregme -q
+python3 -m pytest test/pregme -q -W error::RuntimeWarning
+</code></pre>
+<p>T06 不修改 C++、ROS、PX4 接口、配置或飞行输出，<code>algorithm_ready()</code> 仍为
+<code>false</code>。下一步 T08 才进入无 ROS 依赖的 C++ 数学核心。</p>
+</body></html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>1302／模式 3 力矩撤载响应比排查与修复</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>1302／模式 3 力矩撤载响应比排查与修复</h1>
+<blockquote>
+<p>归档存储更新（2026-11-30）：录包已迁到仓库外。执行本报告的解包或复算命令前，请按<span class="offline-ref">归档索引与恢复方法（仓库内 docs/artifacts.md）</span>恢复所需文件；历史指标与结论保持不变。</p>
+</blockquote>
+<blockquote>
+<p>后续工作已完成：基于本次根因分析发布 v2.0.0 验收合同，重新执行完整二十场矩阵并关闭 G5，见 <a href="g5_v2_report-0725a3a8eb.html">G5 v2 报告</a>。下文保留根因专项当时的证据与“尚未关闭”边界。</p>
+</blockquote>
+<p>2026-11-28（Asia/Shanghai）</p>
+<h2>结论</h2>
+<p>原始 <code>0.013773487699492352 &lt; 0.1</code> 已从阶段 6 归档精确复现。问题是旧检查把<strong>闭环净角加速度变化</strong>当作<strong>外载力矩变化</strong>：撤载前后 15–90 ms 内电机反馈已经显著改变，反向贡献接近 −1，抵消了预期为 +1 的外载变化。这个指标不能独立判断载荷是否正确撤除。</p>
+<p>本次修复测量与诊断链路，增加逐物理步的实际受力、实际关节转速记录及电机贡献分离，纠正分析器原先“能够独立检测未施加载荷”的说明。未修改控制器、ESO 增益、限幅、脉冲、原验收窗口或原阈值。历史失败不改判；<strong>G5 仍未关闭</strong>，本次四场专项不是完整四模式二十场矩阵。</p>
+<h2>原始失败的具体来源</h2>
+<p>原检查对角速度分别作两侧线性拟合，再投影到预期外载角加速度：</p>
+<p><code>r_raw = projection(slope_after(ω) − slope_before(ω), J⁻¹ Δτ_external)</code>。</p>
+<p>但闭环动力学包含 <code>τ_motor + τ_external − ω×Jω</code>，所以 <code>r_raw</code> 同时含有电机反馈。原记录在撤载时刻 <code>32.328 s</code> 前后，投影角速度斜率分别为 <code>1.0386175401</code> 和 <code>1.0523910278</code>，二者几乎相同，得到 <code>0.0137734877</code>。这不是直接测出的撤载幅值。</p>
+<p>对同一原始 ULog 的电机指令，按原模型的升／降速时间常数和 4 ms 步长重建转速，再由推力系数、力臂和反扭矩系数重建电机力矩：采用模型合成惯量时，净响应比为 <code>0.0129634841</code>，电机贡献为 <code>−1.0714002354</code>，外载残差比为 <code>1.0843637195</code>。合成惯量替代旧近似对净比仅产生约 <code>0.00081</code> 的变化，不能解释原失败。</p>
+<p>**历史重建的证据边界：**原 ULog 的 <code>esc_status.esc_rpm</code> 在此 Gazebo 桥中存放的是电机命令 rad/s，不是实际转速测量；上述数值明确标记为 <code>command_motor_model_estimate_only</code>，不作为历史飞行重新通过的依据。原包未记录实际撤载生效步，不能事后声称直接测到了那个历史时刻。下面的独立复飞用于检验该机制。</p>
+<h2>实际受力验证</h2>
+<p>固定完成四场 <code>1302／3</code>，固件使用阶段 6 归档 ELF（<code>55a38970…79db</code>），节点实际使用同源重编译 ELF（<code>4b352bc8…56d4</code>）。归档核验发现阶段 6 的节点条目是指向构建目录的符号链接，并非报告中 <code>2bfbcced…df77</code> 的独立 ELF，因此本次不宣称节点二进制与历史一致。与阶段 6 正式源码快照比较，66 个控制源码及配置文件逐字节一致；四场使用的实际节点哈希一致，模型／参数哈希也与原场完全一致。此次已保存实际实体 ELF，后续 <code>--runtime-binaries</code> 拒绝符号链接。新场均使用正式 0.5 s Offboard 超时。</p>
+<table>
+<thead>
+<tr>
+  <th>专项</th>
+  <th style="text-align:right">原冻结净响应比</th>
+  <th style="text-align:right">实际电机贡献比</th>
+  <th style="text-align:right">扣除电机后的外载残差比</th>
+  <th style="text-align:right">直接记录的撤载幅值比</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1（audited_r2）</td>
+  <td style="text-align:right">0.24609</td>
+  <td style="text-align:right">−0.78276</td>
+  <td style="text-align:right">1.02860</td>
+  <td style="text-align:right">1.00000</td>
+</tr>
+<tr>
+  <td>2（audited_）</td>
+  <td style="text-align:right">0.13482</td>
+  <td style="text-align:right">−0.86018</td>
+  <td style="text-align:right">0.99404</td>
+  <td style="text-align:right">1.00000</td>
+</tr>
+<tr>
+  <td>3（audited_r4）</td>
+  <td style="text-align:right">0.38295</td>
+  <td style="text-align:right">−0.57625</td>
+  <td style="text-align:right">0.95801</td>
+  <td style="text-align:right">1.00000</td>
+</tr>
+<tr>
+  <td>4（audited_r5）</td>
+  <td style="text-align:right">0.12314</td>
+  <td style="text-align:right">−0.96717</td>
+  <td style="text-align:right">1.09088</td>
+  <td style="text-align:right">1.00000</td>
+</tr>
+</tbody>
+</table>
+<p>电机贡献和残差采用模型合成惯量；原净比单独精确保留旧惯量和旧四元数运算，因此不直接用表中不同口径列做精确加减。</p>
+<p>四场均直接记录到世界 ENU 力矩从 <code>[0.012, −0.014, 0.010] N·m</code> 变为零。撤载在请求所对应的下一个 4 ms 物理积分区间生效；记录的区间起点与请求时间差均为 0 ms，区间终点晚 4 ms。未观测到晚撤、漏撤或幅值错误。实测外载积分对同一 50 Hz 真值样本和同一 15–90 ms 窗口的响应比为 <code>0.99956–1.00007</code>；扣除电机及外载后的投影剩余量为 <code>−0.04155–0.09082</code>。</p>
+<p>四场原回放检查和新增物理检查全部通过；原净指标仍大幅波动，最小仅 0.12314，不能凭四场通过宣称原判据已稳健，更不能用它们替换历史失败场。</p>
+<h2>实现与防止误报</h2>
+<ul>
+<li><code>tools/gz_wrench_audit</code>：只读 Gazebo 插件，以 250 Hz 记录实际物理步、外力／外力矩、姿态、角速度和四个关节实际转速。<code>ApplyLinkWrench</code> 优先级设为 −10，记录器为 −9，电机及 Physics 保持 0；在电机写入叠加力矩前读取外载分量，不通过请求发送成功推断生效。</li>
+<li><code>tools/analyze_torque_response.py</code>：把实测转速转换为电机力矩，对其角加速度逐物理步积分，在原真值时间点取样，再使用原窗口拟合并扣除电机贡献。实际外载幅值／方向、残差动态响应和力矩平衡必须同时一致。</li>
+<li><code>tools/analyze_x500_t13.py</code>：带审计清单的新录包增加 <code>external_torque_physics_response</code>；声明审计却缺文件时失败。原 <code>external_torque_response</code> 始终保留，历史包不增加字段，所有旧判定保持一致。</li>
+<li>补充物理检查要求实测力矩变化与请求向量逐轴一致（绝对容差 <code>1e−8 N·m</code>）、残差响应仍在 <code>(0.1, 2.5)</code>，且投影平衡误差绝对值 <code>&lt;0.15</code>。最后一项是新增诊断容差，覆盖未建模的气动／陀螺项等；不是对旧验收放宽。该诊断不是完整刚体参数辨识。</li>
+</ul>
+<p>修复后的使用原则：用实际受力和动态残差确认注入有效，用原净响应比描述闭环瞬态。不能为让净响应超过 0.1 而减弱控制器反馈，也不能平移窗口或挑选复飞记录消除失败。若后续需要关闭 G5，应正式版本化验收合同并重新执行完整配对矩阵，本报告不执行这种改判。</p>
+<h2>回归与证据</h2>
+<ul>
+<li>Python：148 项通过，含 9 项新增测试，覆盖完全闭环抵消、漏载、反向、幅值错误、动态不匹配、非有限值、样本／覆盖缺失和归档节点符号链接。</li>
+<li>C++／ROS：77 项通过，0 错误／失败／跳过；四个 ROS 包重新构建成功。</li>
+<li>阶段 6 历史二十场：全部指标逐项相同，仍为 19/20 飞行验收通过。</li>
+<li>四场专项：原回放全部通过，8 个加／撤载边沿的附加物理验证全部通过。</li>
+</ul>
+<p>初次启动因归档固件所在目录不含 <code>px4-alias.sh</code> 而未飞行，已修正诊断启动路径并保留失败日志；固定重复验证的 shell 驱动曾因路径变量展开错误撞到已有目录，已有数据未覆盖，改用 Python 驱动完成剩余两场。全部四场有效数据均保留，没有筛选。</p>
+<p>机器可读结果、验证日志、原始专项归档和复算入口见 <span class="offline-ref">证据目录（仓库内 docs/evidence/torque_unload_20261128/README.md）</span>。</p>
+</body></html>

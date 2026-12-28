@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M3/T08 pregme_core 数学核心报告</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M3/T08 pregme_core 数学核心报告</h1>
+<h2>实现范围</h2>
+<ul>
+<li>在无 ROS 依赖的 C++17 <code>pregme_core</code> 中实现论文式 (3)(4) 的三轴变增益 ESO。</li>
+<li>位置式 (7) 与姿态式 (14) 共享同一数值内核和状态机，仅配置不同。</li>
+<li>新增冻结 CSV 到 constexpr C++ 夹具的确定性生成器；未修改或重新生成 M2 CSV/YAML。</li>
+<li>实现性能包络和预设误差轨迹的一、二阶解析导数，并覆盖 <code>c→0</code> 可去奇点。</li>
+<li>本阶段未实现控制律、ROS 接入、PX4 输出或控制分配；<code>algorithm_ready()</code> 保持 <code>false</code>。</li>
+</ul>
+<h2>离散和故障语义</h2>
+<p>区间内对上一帧测量与已知输入作零阶保持，以固定运算顺序执行 RK4；到达当前
+时间戳后，用更新状态和当前测量解析计算创新与扰动估计。首样令 <code>h=y</code> 且不积分。
+重复时间戳返回缓存且不消费载荷。零时间戳、倒退、周期越界和非有限输入会清空
+缓存并锁存失效，直到显式 <code>reset()</code>；非法配置固定返回 <code>InvalidConfiguration=8</code>。</p>
+<h2>数值对齐</h2>
+<p>验收容差固定为 <code>abs(actual-expected) &lt;= 1e-12 + 1e-12*abs(expected)</code>。
+RelWithDebInfo、GCC 11.4.0 下逐样本实测最大绝对偏差：</p>
+<table>
+<thead>
+<tr>
+  <th>通道</th>
+  <th style="text-align:right"><code>h</code></th>
+  <th style="text-align:right">innovation</th>
+  <th style="text-align:right">disturbance estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>位置（1201 样本）</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right"><code>1.3877787807814457e-17</code></td>
+</tr>
+<tr>
+  <td>姿态（1201 样本）</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right"><code>5.5511151231257827e-17</code></td>
+</tr>
+</tbody>
+</table>
+<p>差异只出现在扰动估计的末位舍入，远低于冻结容差。两个生成头连续生成两次的
+SHA-256 校验一致，未包含时间戳或不稳定排序。</p>
+<h2>性能与内存</h2>
+<p>在当前 WSL2 主机的 Release 构建中连续执行 200000 次 <code>update()</code>：平均
+<code>0.276256 us/次</code>，观测到的最坏值 <code>89.851 us/次</code>。平均值通过 <code>&lt;5 us/次</code>
+门槛；最坏值只记录，不作为受宿主调度影响的硬门槛。</p>
+<ul>
+<li><code>sizeof(VariableGainEso) = 216</code> 字节（门槛不超过 256 字节）。</li>
+<li><code>sizeof(EsoEstimate) = 72</code> 字节。</li>
+<li><code>y=±1e300</code> 的状态、创新和扰动估计均保持有限。</li>
+</ul>
+<h2>未覆盖项</h2>
+<ul>
+<li>未做单精度、SIMD、定点化或硬实时最坏执行时间证明。</li>
+<li>未接入 <code>pregme_control</code>、ROS 参数/状态主题、PX4 或实际控制输出。</li>
+<li>未验证 ROS 调度、SITL、HIL 或实机闭环性能；这些属于后续里程碑。</li>
+</ul>
+</body></html>

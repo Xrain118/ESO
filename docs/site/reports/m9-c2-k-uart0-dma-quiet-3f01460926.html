@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>921600 下的 UART0 DMA 静默短窗</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>921600 下的 UART0 DMA 静默短窗</h1>
+<p><strong>两窗均未见 UART 错误增长，原版恢复通过。</strong> RTT 峰值从历史 10.304 降到 9.337 ms，P95 从 6.937 升到 7.377 ms。两窗均有对时残差超限。建议暂停板载 UART0 升速，先评估同速 USB 转 TTL 对照，保留临时 1.5M 诊断操作单。</p>
+<p>2026-12-25，现场时间 UTC+8。鲁班猫 4 已恢复原版 921600 中断模式。飞控未重启。COM9、COM5 均已释放。一次试启与一次恢复均已使用。<span class="offline-ref">下一轮选项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span> · <span class="offline-ref">证据与复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<h2>1　两窗实测与历史对照</h2>
+<table>
+<thead>
+<tr>
+  <th>921600 组别</th>
+  <th style="text-align:right">Δoe</th>
+  <th style="text-align:right">Δfe / pe / brk / bo</th>
+  <th style="text-align:right">ΔIRQ 36</th>
+  <th style="text-align:right">IRQ 频率</th>
+  <th style="text-align:right">RX 增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>原版，另次非静默预检</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0 / 0 / 0 / 0</td>
+  <td style="text-align:right">52,458</td>
+  <td style="text-align:right">1,850.51 Hz</td>
+  <td style="text-align:right">1,810,745</td>
+</tr>
+<tr>
+  <td>DMA 窗 1</td>
+  <td style="text-align:right"><strong>0</strong></td>
+  <td style="text-align:right">0 / 0 / 0 / 0</td>
+  <td style="text-align:right">4,521</td>
+  <td style="text-align:right">150.51 Hz</td>
+  <td style="text-align:right">1,911,695</td>
+</tr>
+<tr>
+  <td>DMA 窗 2</td>
+  <td style="text-align:right"><strong>0</strong></td>
+  <td style="text-align:right">0 / 0 / 0 / 0</td>
+  <td style="text-align:right">4,733</td>
+  <td style="text-align:right">157.57 Hz</td>
+  <td style="text-align:right">1,922,677</td>
+</tr>
+<tr>
+  <td>DMA 两窗合计</td>
+  <td style="text-align:right"><strong>0</strong></td>
+  <td style="text-align:right">0 / 0 / 0 / 0</td>
+  <td style="text-align:right">9,254</td>
+  <td style="text-align:right"><strong>154.04 Hz</strong></td>
+  <td style="text-align:right">3,834,372</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">四次原始边界读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>显示 IRQ 36 分别为 26,124 → 30,645 和 31,339 → 36,072。合计 TX 增加 4,987。按八核总计数差除以两次 IRQ 读取中点的间隔，两窗合并计时 60.073792 s，较历史非静默读数低 91.68%。这支持 DMA 配置显著减轻中断负担。没有逐字节跟踪，不能据此断言零丢包。</p>
+<p><strong>历史六个 RTT 窗缺少同期 oe 边界值，Δoe 未知。</strong> 表中原版行来自另一组<span class="offline-ref">预检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，12:48 先后读到 1、1，IRQ 间隔 28.348 s。此后同启动<span class="offline-ref">非静默记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>从 1 增到 5，包含未监测间隙，<span class="offline-ref">计划中的 A/B/A 窗<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>均未开始。本次恢复后另见 1 → 1 → 2。三者均不能替代同负载、同长度的静默对照，不能计算 DMA 消除了多少次溢出。</p>
+<table>
+<thead>
+<tr>
+  <th>uXRCE-DDS RTT</th>
+  <th style="text-align:right">样本数</th>
+  <th style="text-align:right">中位数 ms</th>
+  <th style="text-align:right">P95 ms</th>
+  <th style="text-align:right">最大 ms</th>
+  <th style="text-align:right">≥10 ms 次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>历史 921600 无 DMA，6 窗</td>
+  <td style="text-align:right">181</td>
+  <td style="text-align:right">2.387</td>
+  <td style="text-align:right">6.937</td>
+  <td style="text-align:right">10.304</td>
+  <td style="text-align:right">2</td>
+</tr>
+<tr>
+  <td>DMA 窗 1</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">3.415</td>
+  <td style="text-align:right">9.166</td>
+  <td style="text-align:right">9.337</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td>DMA 窗 2</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.9565</td>
+  <td style="text-align:right">5.987</td>
+  <td style="text-align:right">6.976</td>
+  <td style="text-align:right">0</td>
+</tr>
+<tr>
+  <td><strong>DMA 两窗合并</strong></td>
+  <td style="text-align:right"><strong>60</strong></td>
+  <td style="text-align:right"><strong>2.679</strong></td>
+  <td style="text-align:right"><strong>7.377</strong></td>
+  <td style="text-align:right"><strong>9.337</strong></td>
+  <td style="text-align:right"><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>按 <span class="offline-ref">TimesyncStatus 字段（外部参考 · docs.px4.io）</span>只取协议 2 的 <code>round_trip_time</code>。保存整数微秒，中位数用中间值或中间两值的均值，P95 取升序第 <code>ceil(0.95 × n)</code> 项。合并时重排全部样本。<span class="offline-ref">逐窗分布<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span> · <span class="offline-ref">241 次原始字段和判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<p><strong>RTT 变化不一致。</strong> 合并中位数增加 0.292 ms，P95 增加 0.440 ms，峰值下降 0.967 ms。窗 1 有 7 次 ≥6 ms，窗 2 有 1 次。六个历史窗两两合并的 <span class="offline-ref">15 组参照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>各有 60 或 61 个样本，中位数 2.0205–2.741 ms，P95 为 5.345–7.978 ms，≥6 ms 为 3–7 次。本轮合计 8 次。组合复用了旧样本，只描述波动范围。两批启动、订阅和记录负载不同，不能从 0/60 断言长尾已消失，也没有充分证据把短包延迟归因于 RX DMA。</p>
+<p><a href="../figures/timing-14caca5a2435.svg">查看逐点图</a></p>
+<h2>2　对时质量仍有限制</h2>
+<p><strong>60 次交换均满足 RTT &lt;10 ms，但 6 次观测偏移与估计偏移之差的绝对值超过 5 ms。</strong> 这是保留的 <span class="offline-ref">C2-J 源时钟保护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>中的独立条件。历史六窗此项为 0/181。本轮 60 个带符号残差均为负，中位数 −2.864 ms，历史中位数 +0.251 ms。相邻估计偏移变化峰值仅 23 µs。<span class="offline-ref">残差统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>窗与序号</th>
+  <th style="text-align:right">RTT ms</th>
+  <th style="text-align:right">观测减估计 ms</th>
+  <th>此次交换的离线结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1 · 01</td>
+  <td style="text-align:right">7.087</td>
+  <td style="text-align:right">−5.082</td>
+  <td>初始未建信</td>
+</tr>
+<tr>
+  <td>1 · 05</td>
+  <td style="text-align:right">7.377</td>
+  <td style="text-align:right">−5.225</td>
+  <td>已建信后失信</td>
+</tr>
+<tr>
+  <td>1 · 23</td>
+  <td style="text-align:right">8.639</td>
+  <td style="text-align:right">−5.851</td>
+  <td>已建信后失信</td>
+</tr>
+<tr>
+  <td>1 · 27</td>
+  <td style="text-align:right">9.166</td>
+  <td style="text-align:right">−6.342</td>
+  <td>已建信后失信</td>
+</tr>
+<tr>
+  <td>1 · 30</td>
+  <td style="text-align:right">9.337</td>
+  <td style="text-align:right">−6.414</td>
+  <td>窗末失信</td>
+</tr>
+<tr>
+  <td>2 · 16</td>
+  <td style="text-align:right">6.976</td>
+  <td style="text-align:right">−5.454</td>
+  <td>失信，随后重建</td>
+</tr>
+</tbody>
+</table>
+<p>每窗独立从未建信状态开始，用板端接收时钟重放对时回调。窗 1 已建信后失信 4 次，结束时未重建。窗 2 失信 1 次，结束时已重建。历史六窗合计 2 次，均由 RTT 达到 10 ms 触发。<span class="offline-ref">C++ 原版判断<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>与独立计算逐条相符。<span class="offline-ref">分窗状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>中的 5 次失信是离线回放结果。实测未见 Agent 掉线。本轮没有运行完整 C2-J 回放，也没有将时钟保护部署到实机。PX4 报告已收敛与这一保护判断可以同时成立。</p>
+<h3>慢交换能定位到哪里</h3>
+<p>在 RTT ≥6 ms 的样本中，历史残差超限 0/15，本轮 6/8。RTT &lt;3 ms 的样本也有明显偏移变化，残差中位数从 +0.612 变为 −2.497 ms。消息 <code>timestamp − remote_timestamp</code> 的中位数从 +1.292 变为 −1.7115 ms，本轮 59/60 为负。两个字段受偏移估计和时间域换算影响，负值不能解读为负的链路耗时。<span class="offline-ref">分层对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<p>沿用<span class="offline-ref">历史时序推算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，若相邻交换时钟连续、2.1 s 邻域内相对漂移不超过 500 ppm，8 次 ≥6 ms 的交换都有超过一半时间发生在飞控写请求时间戳至 Agent 填回复时间戳之间。历史同类交换为 14/15。最慢一次的条件下界是 7.667 ms，放宽到 1,000、2,000、5,000 ppm 分别为 7.161、6.150、3.115 ms。未独立测漂移。这一段包括飞控排队、线时、板端接收与 Agent 调度，无法单独量出 DMA 等待时间。<span class="offline-ref">逐条区间<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span> · <span class="offline-ref">推算方法<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<p><strong>决策。</strong> 本轮达成静默零错误目标。RTT 没有显示一致恶化，也不足以确认无退化。既有 6 ms 工程目标与 10 ms RTT 拒绝门限分开保留。鉴于两窗都触发残差门限，建议暂停 UART0 DMA 升速，先比较同速传输路径及冗余负载。没有把 PL330 字节计数、原始 FDT 摘要或恢复窗外 oe 当作阻塞项。</p>
+<h2>3　静默范围与业务状态</h2>
+<p>板端以 <code>cat</code> 身份在已核验的私有 tmpfs 目录 <code>/dev/shm/m9dq_7659f810e62a47ea</code> 运行<span class="offline-ref">采集程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>。每窗只在进入前、退出后各读一次 UART0 驱动行及 IRQ 36。窗口内没有 COM9 指令、保活或传输，也没有 COM5 状态查询。COM5 监护进程持续接收心跳。<span class="offline-ref">静默证据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span> · <a href="../metrics/windows-7a72ea5bcd.html">窗口边界</a></p>
+<table>
+<thead>
+<tr>
+  <th>现场记录</th>
+  <th style="text-align:right">窗 1</th>
+  <th style="text-align:right">窗 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>COM9 最后终端应答至首个输出</td>
+  <td style="text-align:right">20:23:53.253–20:24:27.026</td>
+  <td style="text-align:right">20:24:27.888–20:25:01.478</td>
+</tr>
+<tr>
+  <td>无收发间隔</td>
+  <td style="text-align:right">33.773402 s</td>
+  <td style="text-align:right">33.590590 s</td>
+</tr>
+<tr>
+  <td>板端循环实长</td>
+  <td style="text-align:right">30.000238 s</td>
+  <td style="text-align:right">30.000159 s</td>
+</tr>
+<tr>
+  <td>UART 读取间隔可能范围</td>
+  <td style="text-align:right">30.00145–30.07158 s</td>
+  <td style="text-align:right">30.00137–30.06994 s</td>
+</tr>
+<tr>
+  <td>静默间隔内 COM5 心跳</td>
+  <td style="text-align:right">34</td>
+  <td style="text-align:right">33</td>
+</tr>
+<tr>
+  <td>ROS 图检查 / ESO 状态 / 飞行状态</td>
+  <td style="text-align:right">119 / 1,505 / 59</td>
+  <td style="text-align:right">119 / 1,505 / 59</td>
+</tr>
+<tr>
+  <td>板端压缩包</td>
+  <td style="text-align:right"><span class="offline-ref">20,871 B<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></td>
+  <td style="text-align:right"><span class="offline-ref">20,800 B<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></td>
+</tr>
+</tbody>
+</table>
+<p>每窗只收取板端单调时间起点至 30 s 之前的回调，两窗之间间隔 4.494 s。预热与结束处理也在静默区间内。两窗结束后才经 COM9 分块回传，长度、SHA-256 及解压内容均一致。驱动行省略为零的错误字段，四行均未打印五项错误，按同一驱动格式解析为零。计数区间略宽于业务窗，未检测到计数回退。</p>
+<ul>
+<li><strong>链路。</strong> 双端保持 921600。试启 Agent 2.4.3 PID 1042 唯一持有 <code>/dev/ttyS0</code>。试启阶段 5 次系统级<span class="offline-ref">持口检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>及两窗前后 4 次均一致。板内检查进程起始标识、描述符与设备目录打开关闭事件。三个只读订阅的发布端标识保持一致，未发现重连或数据中断。</li>
+<li><strong>控制。</strong> <span class="offline-ref">3,010 条 ESO 状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>全部请求和实际 Mode 0，输出与 Offboard 准备关闭，推力和力矩指令为零，复位数为零。238 次窗内图检查均见 38 个 <code>/fmu/in/*</code> 话题、零写端。118 条飞行状态均未解锁、非 HIL、无 Offboard。故障 34 仍为本地位置与参考输入两位，<code>validity_flags=206</code>、<code>input_valid=false</code>，继续单列。<span class="offline-ref">状态字段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></li>
+<li><strong>飞控。</strong> 现场确认独立供电、无反灌、无桨、动力和执行器均物理隔离。COM5 共 <span class="offline-ref">1,242 次心跳<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，最大间隔 1,004.966 ms。9 组<span class="offline-ref">状态检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>均为上锁、非 HIL、无 Offboard，XRCE 已连接且对时收敛。飞控与主机经过时间分别为 1,176.750 和 1,176.771 s。<code>pre_flight_checks_pass=false</code>，<span class="offline-ref">CBRK_IO_SAFETY（外部参考 · docs.px4.io）</span> 为 22027，继续保持物理隔离。此次无飞行或控制准入。</li>
+</ul>
+<h2>4　试启和恢复验收</h2>
+<p>已先复验<span class="offline-ref">上轮 ZIP 与清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，原版启动 ID 与上轮结束一致。每次重启均提前告知。<span class="offline-ref">试启通知<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>在 20:14:03.626，发出软重启为 20:14:09.954。<span class="offline-ref">恢复通知<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>在 20:25:18.445，发出软重启为 20:25:20.918。</p>
+<p>试启沿用 <a href="next-563e862117.html">54 行操作单</a>。一次打断倒数，逐条节流并在回车前核对<span class="offline-ref">原始回显<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，最短字符间隔 4.606 ms。7 次加载、5 项 CRC32 和原三插件次序相符。只查询控制树地址。在 <code>0x08300000</code> 工作树第 42 行仅为 <code>/serial@fd890000</code> 增加 <code>dma-names = "tx", "rx"</code>，长度 6 B，映射请求 6、7。已核对节点其余属性与 M2 引脚。第 54 行交接内核。<span class="offline-ref">逐行应答<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>恢复判据与关联项</th>
+  <th>试启前</th>
+  <th>RAM 试启</th>
+  <th>自动恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>启动 ID 前缀</td>
+  <td>494b6857</td>
+  <td>7659f810</td>
+  <td>4732b946</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">17 项 SHA-256<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></td>
+  <td>17/17</td>
+  <td>17/17</td>
+  <td><strong>17/17</strong></td>
+</tr>
+<tr>
+  <td><span class="offline-ref">FDT 语义摘要前缀<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></td>
+  <td>9cfdd9e26760</td>
+  <td>9cfdd9e26760</td>
+  <td>9cfdd9e26760</td>
+</tr>
+<tr>
+  <td>UART0 dma-names</td>
+  <td>无</td>
+  <td>tx、rx</td>
+  <td><strong>无</strong></td>
+</tr>
+<tr>
+  <td>dma0chan6 / 7 占用</td>
+  <td>0 / 0</td>
+  <td>1 / 1，均属 fd890000.serial</td>
+  <td>0 / 0</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">UART0 驱动日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span></td>
+  <td>中断</td>
+  <td>已获得 RX、TX 通道</td>
+  <td><strong>中断</strong></td>
+</tr>
+<tr>
+  <td>Agent / ESO PID</td>
+  <td>1035 / 1354</td>
+  <td>1042 / 1355</td>
+  <td>1037 / 1360</td>
+</tr>
+<tr>
+  <td>原始 FDT 摘要前缀，仅记录</td>
+  <td>f9bb4d97cb1a</td>
+  <td>3e27d1e7a7e8</td>
+  <td>f9bb4d97cb1a</td>
+</tr>
+</tbody>
+</table>
+<p>恢复时 COM9 未打断倒数、未发 U-Boot 命令。自动经 <code>/boot.scr</code>、v1、DP0、HDMI0、UART0 M2 到达 Ubuntu 登录页。<span class="offline-ref">默认启动轨迹<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>。FDT 语义核验覆盖 1,510 个节点和 8,083 个其他属性，UART0 名称另核。恢复后驱动明确报告名称缺失并回到中断模式。<strong>三项验收全部通过。</strong></p>
+<p><span class="offline-ref">非静默计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>在试启前为 2 → 2 → 2，恢复后为 1 → 1 → 2，末次增加 1 仅记录。未跨启动求差。未发起介质写入、未执行 <code>saveenv</code>、未改服务、固件、话题或速率，未开启 debugfs 或 ftrace。原版根分区 rw 运行，正常系统写入在已确认范围内。未进入 K1、K3。</p>
+<h2>5　需要保留的现场记录</h2>
+<ul>
+<li>鲁班猫墙钟显示 12 月 23 日，主机为 12 月 25 日。没有校时。现场顺序采用主机日志，板端持续时间采用单调时钟。飞控客户端历史最大循环间隔在鲁班猫试启前后从 386.240 s 变为 425.080 s，两个业务窗前后保持该值。此累计指标不能代替 RTT，也不能证明重启期间业务一直在线。</li>
+<li>倒计时前有既有 MMC 和 DTB 探测错误，另有 watchdog、OP-TEE 等提示。对两次原始启动记录按错误、失败、未找到和警告等关键词提取，剔除内核时间前缀后各 34 条，内容与次数均同上轮对应路径。DTB 探测提示早于本次手动加载和 CRC 核验。原版恢复启动又记录到一次 <span class="offline-ref">Fast DDS 的 udp_localhost 重复注册<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>。两服务均活动，重启计数均为零，未改配置。</li>
+<li>恢复核验时终端为 180 列，一条较长的只读 ROS 查询触发换行校验。未回车，已<span class="offline-ref">重绘并取消<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span>，确认列宽后重新核验。最终 COM9 于 20:27:23.832 释放，COM5 于 20:27:34.132 关闭。<span class="offline-ref">会话索引<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 117〕</small></span> · <a href="../metrics/summary-1af12e4527.html">摘要</a></li>
+</ul>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 117　M9-C2 · WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz</li></ul></aside></body></html>

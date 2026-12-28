@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-J 离线证据</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-J 离线证据</h1>
+<p>打开 <a href="../hil/m9-c2-j-20261224/M9-C2-J.html">回放结果与边界</a>。本包保存本机离线实验使用的源文件摘录、日志和只读数据，仅供复核。未包含可部署的固件或 ROS 工作区。</p>
+<ul>
+<li>baseline 为旧版复现。trial1 为基准对齐问题导致的未完成试跑。trial2、trial3、trial4 为正式回放。</li>
+<li>before 保留本轮部分文件的初始版本。source 为最终实现、测试与复核工具。tests 保存 72 个 C++ 用例的 XML 和本机构建环境脚本。</li>
+<li>comparison.json 根据 CSV 独立复算。historical.json 只使用 C2-H 和 C2-I 记录中的源戳、发布戳、接收时间，无法验证对时来源。</li>
+<li>在解包根目录，使用 Python 3.10 或以上版本，无需 ROS 即可复核三次回放。</li>
+</ul>
+<pre><code class="language-bash">sha256sum --quiet -c SHA256SUMS.txt
+python3 -B source/tools/m9/c2j_audit.py baseline trial2 trial3 trial4 | cmp - comparison.json
+</code></pre>
+</body></html>

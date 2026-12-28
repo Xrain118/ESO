@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="no-referrer" name="referrer"/><title>M9-C2-K　TELEM2 1.5 Mbaud 静默短窗实测</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#1b2d3c;font:16px/1.75 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:#122f41;color:white;letter-spacing:.035em;border-bottom:4px solid #157766}
+header nav{max-width:1120px;margin:0 auto;padding:13px 30px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;font-size:14px}
+nav b{font-family:Consolas,monospace;letter-spacing:.06em;margin-right:auto;color:#d9f4ee}nav a{color:#f0f7fb;text-decoration:none}nav a[aria-current=page]{color:#93e7cb;font-weight:700}
+main{max-width:1060px;margin:28px auto 52px;background:white;padding:42px clamp(20px,5vw,58px);border:1px solid #dbe2e8;border-radius:6px}
+h1,h2{font-weight:700;line-height:1.4;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(24px,3vw,33px);margin:0 0 16px;color:#132f42}
+h2{font-size:23px;color:#123e52;margin:38px 0 16px;padding:13px 0 0;border-top:2px solid #d8e0e5;scroll-margin-top:18px}
+p,li{margin:.75em 0;overflow-wrap:anywhere;text-wrap:pretty}ul{padding-left:1.35em}li::marker{color:#0f7768}a{color:#006962;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:underline;background:#d9f7ee}a:focus-visible{outline:3px solid #dd9e3c}
+.lead{background:#fff3e9;color:#873419;padding:12px 18px;border-left:4px solid #b84820;font-size:18px;line-height:1.6}
+.sub{color:#4d6373;font-size:14px;letter-spacing:.035em}
+.toc{display:flex;flex-wrap:wrap;gap:5px 21px;font-size:14px;padding:12px 0;margin:12px 0;border-top:1px solid #dce6eb;border-bottom:1px solid #dce6eb}
+.toc a{font-weight:600;text-decoration:none}
+div.data{max-width:100%;overflow:auto;margin:16px 0 20px;border:1px solid #d4e0e5;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.62;font-variant-numeric:tabular-nums}
+th{background:#173e51;color:#fff;font-weight:600;text-align:left}td,th{padding:10px 13px;vertical-align:top}td{border-bottom:1px solid #dbe6e9;overflow-wrap:anywhere}td:first-child{font-weight:600;color:#1e3b4d}td strong{color:#963614}
+tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f4f8fa}tbody tr:hover{background:#edf7f3}
+.two td:first-child{width:31%}.three td:first-child{width:22%}.three td:last-child{width:28%}.numbers td:not(:first-child){text-align:right}.numbers{min-width:800px}.numbers td:first-child{font-family:Consolas,monospace;font-size:13px}
+code{font: .91em/1.5 Consolas,"SF Mono",monospace;word-break:break-word;color:#133c57;background:#edf3f5;padding:.08em .28em;border-radius:3px}
+blockquote{background:#edf8f5;border-left:4px solid #17816e;margin:14px 0 0;padding:8px 20px;font-size:15px}
+footer{margin-top:36px;border-top:1px solid #cad9df;padding-top:13px;color:#546977;font-size:13px;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:740px){header nav{padding:10px 16px;gap:8px 14px}main{margin:0 auto;padding:24px 16px;border:0}table{min-width:525px}.two{min-width:335px}th,td{padding:8px}h2{font-size:20px}body{font-size:15px}.lead{font-size:16px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{background:white;color:#122637;font-size:10pt;margin:0;max-width:none;border:0;padding:0}header,footer,.toc{display:none}h1{font-size:19pt}h2{font-size:14pt;margin-top:12pt;break-after:avoid}p,li{orphans:2;widows:2}tr,blockquote{break-inside:avoid}thead{display:table-header-group}table{min-width:0!important;font-size:8.4pt}td,th{padding:4px 6px}th{color:#000;background:#eaf0f2}.numbers td:first-child{font-size:7.6pt}.lead{color:#662713;font-size:12pt}div.data{overflow:visible;border-radius:0}a{color:#164e59}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body id="top"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><header><nav><b>M9-C2-K　/　TELEM2</b><a aria-current="page" href="M9-C2-K-TELEM2-1500-quiet.html">实验结论</a><a href="evidence.html">技术附录</a><a href="../../reports/readme-5f0019f663.html">证据索引</a></nav></header><main><h1>M9-C2-K　TELEM2 1.5 Mbaud 静默短窗实测</h1>
+<p class="lead"><strong>1.5M 能建链，未通过 4 秒完整性校验。双端已恢复 921600。</strong></p>
+<p class="sub">2026-12-25 · 主机时间 UTC+8 · 仅限物理隔离台架 · 停止于 B10</p>
+<div class="data" tabindex="0"><table class="three">
+<thead>
+<tr>
+<th scope="col">判据</th>
+<th scope="col">现场证据</th>
+<th scope="col">结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.5M 建链</td>
+<td>飞控 ttyS4 以 1500000 初始化。唯一 Agent 4387，UART0 时钟 24 MHz，协议 2 收敛</td>
+<td>成功建立会话</td>
+</tr>
+<tr>
+<td>静默窗零串口错误</td>
+<td>实际记录 <strong>1.944654 s</strong>。接收溢出计数 <strong>7 → 8</strong>，其余四项未见新增</td>
+<td><strong>触发硬停止</strong></td>
+</tr>
+<tr>
+<td>RTT 峰值 ≤6 ms、零失信</td>
+<td>仅两次回复 1.443、3.212 ms。首次建信后仅剩 0.389 s</td>
+<td>无完整窗口，无法判断收益</td>
+</tr>
+<tr>
+<td>后续计划</td>
+<td>3 个 30 秒窗均未启动，未做 A1、A2、旧速干扰归因或正式 K1</td>
+<td>不放行后续阶段</td>
+</tr>
+<tr>
+<td>回滚</td>
+<td>全部 1,830 项显示值恢复。临时覆盖已删除，原服务 PID 5003 独占，921600 已收敛</td>
+<td><strong>回滚核验通过，接收风险仍在</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="evidence.html">技术附录</a> · <a href="../../metrics/summary-7b4f1bdd80.html">原版 C2-J 复算</a> · <span class="offline-ref">驱动原行<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span> · <a href="../../metrics/summary-44f93f17fe.html">短窗统计</a> · <span class="offline-ref">变更与回滚<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span> · <a href="../../reports/readme-5f0019f663.html">归档与复算说明</a></p>
+<div class="toc"><a href="#sec1">1　哪些证据决定了停止</a> <a href="#sec2">2　RTT、业务与安全</a> <a href="#sec3">3　七个决策问题</a> <a href="#sec4">4　下一步建议与可复用提示词</a></div><h2 id="sec1">1　哪些证据决定了停止</h2>
+<p>COM9 只在窗前提交本地命令。主机记录到命令回显、终端模式切换及结束提示符，中间 4.083 秒没有收到数据，也未发保活、摘要或文件。板端约每 25 ms 读取驱动统计并维护本地停止信号。COM5 独立监护，未增开 UART0 读者。</p>
+<p><span class="offline-ref">第 92、93 次读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>将 oe 变化限定在记录开始后 <strong>1.907228–1.933450 秒</strong>。这一区间全部位于 DDS 实录中。首个异常读数结束后约 <strong>11.204 ms</strong>，采集器已停止。不能把检测时刻当作硬件错误的精确时刻。</p>
+<p>准备期 oe 从 5 到 7，静默窗从 7 到 8，回滚建链期间从 8 到 9，回收及收尾检查期间从 9 到 10。全程未清零。<span class="offline-ref">窗外记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>单列。原速恢复只说明配置与通信恢复，仍不能保证零新增错误。</p>
+<h2 id="sec2">2　RTT、业务与安全</h2>
+<p>原版离线复算返回 <code>window</code>、<code>graph</code>。中止时尚未到 2 秒发现期结束点，缺少发现期后的图快照。已记录的 8 次图快照均未见控制写端。C2-J 在第 2 次回复建立信任，随后未见失信。独立模型与 C++ 结果相符，未放宽判据。<strong>本轮没有可用于尾部或失信概率比较的合格窗口。</strong></p>
+<p>八路输入共 930 条，另有里程计 186 条、位置三元组 9 条、诊断 IMU 377 条。已交付序号内部无缺口，未见必需输入年龄超限。中止位置截断了观测，不能排除 UART 或 DDS 发布前的损失。<span class="offline-ref">逐路数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>和<span class="offline-ref">序号检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>可复查。</p>
+<p>现场全程保持无桨、动力和执行器物理断开。飞控抽查均上锁、非 HIL、无 Offboard，ESO v1.18 Mode 0，输出关闭。实机残段 <strong>98/98 帧故障 34</strong>，输入无效，单独保留。维护断流期间还出现 46、62，升速重连附近有 1 帧 162。两次飞控启动均记录 tinybson 负长度错误，随后主参数区完整解码。两类异常均已留证，未宣告解决。</p>
+<h2 id="sec3">3　七个决策问题</h2>
+<div class="data" tabindex="0"><table class="two">
+<thead>
+<tr>
+<th scope="col">问题</th>
+<th scope="col">判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>现有接线能否稳定运行 1.5M</td>
+<td>当前组合未达零溢出要求。无法把故障唯一归因于速率、接线或驱动</td>
+</tr>
+<tr>
+<td>峰值和尾延迟改善多少</td>
+<td>无法量化。旧速六窗的 181 个历史样本仅作背景，不能与两次残段回复计算改善比例</td>
+</tr>
+<tr>
+<td>飞控串口发送排队是否为主瓶颈</td>
+<td>暂不能确认。Agent 读入约 63.74 kB/s，折算 8N1 占用约 42.49%。平均占用下降仍可伴随瞬时接收溢出</td>
+</tr>
+<tr>
+<td>有无误码、丢包、调度或接收压力</td>
+<td>确认 1 次新增接收溢出。未见新增 fe、pe、brk、bo 或可确认的 DDS 序号缺口。无法定量证明比特错误率或调度压力变化</td>
+</tr>
+<tr>
+<td>是否提升至 2M</td>
+<td>暂不建议。1.5M 已触发接收侧硬停止，提速会进一步压缩连续字节到达间隔</td>
+</tr>
+<tr>
+<td>是否精简里程计和位置三元组</td>
+<td>保留备选。按旧模型，原速同时移除两项可把平均占用降至约 53.57%。应先核对消费者需求，不能与 DMA 同轮改动</td>
+</tr>
+<tr>
+<td>距正式 K1 还缺什么</td>
+<td>先消除静默窗新增错误并复验 4 秒及 3×30 秒。另行授权后才能做 K1 的 30 秒准入与 3×180 秒稳态。故障 34 仍需单独处理</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sec4">4　下一步建议与可复用提示词</h2>
+<p><strong>优先离线核对鲁班猫 UART0 DMA。</strong> <span class="offline-ref">板端只读证据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 103〕</small></span>显示内核已编入 8250 DMA 和 PL330，设备树有两个 DMA 请求项，缺少 <code>dma-names</code>。内核明确记录请求失败并回退中断模式。DMA 可能减少接收搬运对及时中断服务的依赖，具体收益仍需实测。<a href="evidence.html">技术附录</a>列出驱动依据与局限。</p>
+<p>下一轮先核准板级 BSP、实际启动 DTB、通道方向与冲突、回退介质和维护通道。若获得单独授权，先验证 DMA 确实工作，再在相同 1.5M、相同桥接与监护条件下检验接收路径。保留本次失败作为历史参照，不强行重造故障。防范启动失败、通道冲突、短包等待、重连和新抖动。出现配置不符、失去维护通道、安全异常、串口错误、确认丢样、通信失效或失信即停。先保障隔离和恢复能力，再按授权回退。</p>
+<blockquote>
+<p>继续 M9-C2-K。先读 m9-c2-k-1500-quiet-20261225-1402 报告和证据，复核 B10 窗内 oe 7→8 及双端已恢复 921600。本轮仅做鲁班猫 UART0 DMA 只读可行性评估。核对运行内核、匹配 BSP、启动 DTB、UART0 的 dmas 与 dma-names、PL330 通道方向及占用、驱动能力与回退条件。给出最小可逆方案、现场设备及操作顺序、验收和回滚门槛。全程物理隔离、上锁、非 HIL、无 Offboard、ESO v1.18 Mode 0、输出关闭、零控制写端，故障 34 独立记录，C2-J 原门限不变。不得开第二串口读者、清零计数、改话题、重编或刷写飞控固件。未另获授权不得写设备树、修改服务或波特率、重启、再采窗或进入 K1/K3。若 DMA 不可行，仅离线评估精简里程计和位置三元组。</p>
+</blockquote>
+<footer><span>2026-12-25　·　隔离台架　·　已回滚 921600</span><a href="#top">返回页首 ↑</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 103　M9-C2 · WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz</li></ul></aside></body></html>

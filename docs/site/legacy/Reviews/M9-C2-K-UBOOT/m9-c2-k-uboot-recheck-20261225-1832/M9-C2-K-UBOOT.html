@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K　鲁班猫 4 引导复测与恢复核验</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #b35a25;background:#fff2e6;color:#7c3511;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{width:23%;font-weight:600}
+.c3 td:first-child,.c3 th:first-child{width:24%}
+.c3.address td:first-child,.c3.address th:first-child{width:33%}
+.c3.address td:nth-child(2){width:24%}
+.c3,.c4{min-width:610px}
+.c4 td:first-child,.c4 th:first-child{width:13%}
+.c4 td:nth-child(3),.c4 th:nth-child(3){text-align:right}
+.c4 td:last-child,.c4 th:last-child{width:19%}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+.c4.first td:nth-child(2),.c4.first th:nth-child(2){width:14%;text-align:right}
+.c4.first td:nth-child(3),.c4.first th:nth-child(3){text-align:left}
+.c3.first td:nth-child(2),.c3.first th:nth-child(2){width:15%;text-align:right}
+.c4.first td:first-child,.c4.first th:first-child{width:17%}
+.c4.first td:last-child,.c4.first th:last-child{width:11%}
+.c4.files td:first-child,.c4.files th:first-child{width:8%}
+.c4.files td:nth-child(3),.c4.files th:nth-child(3){width:17%}
+.c4.files td:nth-child(2){word-break:break-word}
+.c4.err td:first-child,.c4.err th:first-child{width:21%}
+.c4.err td:last-child,.c4.err th:last-child{width:23%}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../../index.html">实验首页</a><a href="../../../../reports.html">全部报告</a><a href="../../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="NEXT.html">下一轮操作单</a>　<a href="README.html">证据与复算</a></span></header><h1>M9-C2-K　鲁班猫 4 引导复测与恢复核验</h1>
+<p class="lead"><strong>可以暂停 U-Boot，具备只在 RAM 中准备 Linux 工作树所需的命令和地址空间。</strong> 本次在真实板上进入 <code>=&gt;</code>，核对 99 个命令入口和原启动链，执行一次 <code>boot</code> 后原样进入 Ubuntu。建议下轮仅在 <strong>921600</strong> 试验 UART0 的 <code>dma-names</code>。本轮没有试写工作树，DMA 实际搬运、试启后的回退与 1.5 Mbaud 稳定性仍待验证。</p><div class="bench"><div><b>91,658 B</b><small>COM9 原始接收</small></div><div><b>2 秒</b><small>自动引导倒计时</small></div><div><b>1041</b><small>恢复后唯一 Agent PID</small></div><div><b>+1</b><small>恢复核对期 Δoe</small></div></div>
+<p><a href="NEXT.html">下一轮最小操作单</a> · <span class="offline-ref">原始串口记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">引导时间线<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">逐条回显<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <a href="README.html">离线复算说明</a></p>
+<blockquote>
+<p>2026-12-25，主机时间 UTC+8。只对鲁班猫 4 发出一次正常软重启命令。飞控全程独立供电，COM5 持续监护。没有执行手工写盘、保存环境、安装插件、改服务、改速或 PX4 准备。已释放两口。恢复检查发现一次新接收溢出，故障 34 仍在。本轮不作通信质量验收。</p>
+</blockquote>
+<nav aria-label="目录"><a href="#s1">1　上一轮证据为何不足</a><a href="#s2">2　一次重启的原始证据</a><a href="#s3">3　引导器和启动介质</a><a href="#s4">4　原启动链与可用内存</a><a href="#s5">5　Linux 与飞控恢复</a><a href="#s6">6　结论和下一步</a></nav><h2 id="s1">1　上一轮证据为何不足</h2>
+<p>复核了 16:23 归档和 15:56 主机合成归档。<span class="offline-ref">归档核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>中前一包的 SHA-256 为 <code>1526e29dfbff86ba97a04bc44f0c2256232a41ca2c54eb0156cb4f8fbb2369be</code>。上次抓取的 <span class="offline-ref">97 B<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> 与本次连续流的前 97 B 完全相同。旧 Linux 提示符在第 69 字节结束，随后还有终端控制序列。<strong>把旧提示符当作重启完成造成了截断。</strong> 撤回据此转向里程计 20 Hz 的建议。双话题移除评估条件也没有触发。</p>
+<p>重启前用真实 97 B 的全部 98 个前缀、分段引导标识、两种换行、自动继续以及查询器失败场景做了<span class="offline-ref">离线测试<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。接收线程先于重启命令开始，独立于查询器。新登录页完整判定依次要求主 U-Boot、内核、新 Ubuntu 横幅和登录提示符，随后留出静默时间。本次走完整分支。事后按真实到达顺序回放登录提示符之前的 <strong>3,090 个接收块末端</strong>，即使模拟每处长时间静默，也没有一处满足结束条件。<span class="offline-ref">启动前代码摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>与<span class="offline-ref">请求时摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>一致。</p>
+<h2 id="s2">2　一次重启的原始证据</h2>
+<div aria-label="主机时刻" class="scroll" role="region" tabindex="0"><table class="c3 first">
+<thead>
+<tr>
+<th>主机时刻</th>
+<th style="text-align:right">首字节偏移</th>
+<th>实测事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18:42:12.070</td>
+<td style="text-align:right">0</td>
+<td>COM9 单接收线程就绪，1500000、8N1、无流控，仅用于调试台</td>
+</tr>
+<tr>
+<td>18:42:12.185</td>
+<td style="text-align:right">0</td>
+<td>发送一次 <code>sudo -n /usr/bin/systemctl reboot</code>，旧 shell 随即回显</td>
+</tr>
+<tr>
+<td>18:42:13.408</td>
+<td style="text-align:right">97</td>
+<td>旧系统关机日志开始，含 watchdog 和内核告警</td>
+</tr>
+<tr>
+<td>18:42:14.646</td>
+<td style="text-align:right">61229</td>
+<td>DDR 初始化，随后 SPL、BL31</td>
+</tr>
+<tr>
+<td>18:42:15.101</td>
+<td style="text-align:right">64503</td>
+<td>主 U-Boot 标识出现</td>
+</tr>
+<tr>
+<td>18:42:15.245</td>
+<td style="text-align:right">65561</td>
+<td>接收倒计时提示，显示 Ctrl+C、2 → 0，进入 <code>=&gt;</code></td>
+</tr>
+<tr>
+<td>18:42:15.493</td>
+<td style="text-align:right">65658</td>
+<td>首条只读查询开始，随后保留了全部 53 条问答</td>
+</tr>
+<tr>
+<td>18:46:29.388</td>
+<td style="text-align:right">84890</td>
+<td>已核对默认链，发一次 <code>boot</code>，回显于 29.389</td>
+</tr>
+<tr>
+<td>18:46:29.420</td>
+<td style="text-align:right">85024</td>
+<td>真正发现 <code>/boot.scr</code></td>
+</tr>
+<tr>
+<td>18:46:29.964</td>
+<td style="text-align:right">86850</td>
+<td><code>Starting kernel ...</code></td>
+</tr>
+<tr>
+<td>18:46:47.461</td>
+<td style="text-align:right">91603</td>
+<td>Ubuntu 22.04.5 LTS 新横幅，47.463 出现登录提示符</td>
+</tr>
+<tr>
+<td>18:46:48.534</td>
+<td style="text-align:right">91658</td>
+<td>接收完成，关闭 COM9，交还现场登录</td>
+</tr>
+</tbody>
+</table></div>
+<p>总计 <strong>91,658 B / 3,091 个主机接收块</strong>。增量偏移连续，内存接收与落盘逐字节相同。SHA-256 为 <code>1aef36e6996eb0b76c82ec9347254ab9beb532f50d80e842127e4b7dac0d1b97</code>。这是接收端完整性证据，不能保证物理线上每字节均无误。主机从发 <code>boot</code> 到新横幅约 18.073 s，整段包含约 254 s 暂停核查，不能用来推算正常冷启动用时。</p>
+<p><strong>按键时点。</strong> 两组各 3 个 Ctrl+C 在主 U-Boot 标识之后、倒计时文字到达主机之前发出。串口记录为 18:42:15.119 和 15.148，随后见倒计时结束及三条多余的 <code>&lt;INTERRUPT&gt;</code>。没有在旧 Linux、SPL 或内核发送暂停键。下次应在实测提示出现后先发单个 Ctrl+C，看到提示符立即停止按键。<span class="offline-ref">主程序输出<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">全部发送事件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></p>
+<h3>记录中的三个例外</h3>
+<ol>
+<li>第 4 条长 <code>printenv</code> 的回显将 <code>bootcmd_mmc0</code> 显示为 <code>bootcmd_mm0</code>。原查询器停止，接收线程保持运行。补查复用同一 COM9 设备对象的只写句柄，没有再开读口。在间隔约 2.5 ms/字节的 49 条较短命令中，49 条均与回显一致，包含对该变量的独立复查。53 条合计 52 条完全一致。未判定差异源于哪一端。原进程记录 8 条发送事件，加上补查 49 条，共 57 条。<span class="offline-ref">补查日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">逐条比较<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">句柄语义（外部参考 · learn.microsoft.com）</span></li>
+<li>18:43:35.464 COM9 侧读取主机共享监护状态文件时遇到一次 <code>PermissionError(13)</code>，原记录保留 <code>com5_alarm=true</code>。当时自动查询已暂停。独立 COM5 在 35.456 收到正常心跳，前后每秒均有记录。补查前和逐条发送前重新检查监护状态。下次在状态文件不可读时停止发令，独立接收继续，复核新鲜心跳后才可恢复。<span class="offline-ref">状态交叉验证<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></li>
+<li>18:45:48.828 的中间标记 <code>observed boot-path</code> 被环境变量中显示的脚本字符串触发。它没有触发结束。复算把真正的启动识别限定在 <code>boot</code> 发送之后，要求实际路径、连续读数、内核与新登录页。时间表以原始字节及发送位置为准。<span class="offline-ref">交叉检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></li>
+</ol>
+<h2 id="s3">3　引导器和启动介质</h2>
+<p>主程序报告 <code>U-Boot 2017.09</code>，构建于 2026-07-02 02:56:42 UTC，板型 <code>lubancat-4</code>，内存 8 GiB，提示使用默认环境。<code>bootdelay=2</code>，<code>bootcmd</code> 已重复核对。下行是变量值，仅用于说明，不能整行粘贴执行。</p>
+<pre tabindex="0"><code class="language-text">run distro_bootcmd;boot_android ${devtype} ${devnum};boot_fit;bootrkp;
+</code></pre>
+<ul>
+<li>SPL 先试 MMC2 无卡，再试 MMC1，读取扇区 <code>0x4000</code> 的 FIT，进入 BL31 并转到主程序。SPL 编号和 U-Boot 命令编号分开记录。</li>
+<li>主程序 <code>Bootdev(atags)</code> 为 <code>mmc 0</code>。<code>mmc list/info/part</code>、<code>fatls mmc 0:1 /</code> 和 Linux 挂载相互印证。<code>mmc@fe2e0000</code> 为 58.7 GiB eMMC，MMC 5.1、HS200、8 位，分区表 EFI/GPT。P1 为 LBA <code>0x8000–0x107fff</code>，512 MiB VFAT 对应 <code>/boot/firmware</code>。P2 对应 ext4 根文件系统。<code>mmc@fe2c0000</code> 为设备 1，现场无 TF 卡。</li>
+<li><code>distro_bootcmd</code> 搜索顺序为 <code>mmc1 mmc0 mtd2 mtd1 mtd0 usb0 pxe dhcp</code>。优先可启动分区，无列表时用 1。依次查 <code>/</code>、<code>/boot/</code>，各前缀先查 extlinux，后查 <code>boot.scr.uimg</code>、<code>boot.scr</code>。本次命中 <code>mmc 0:1 /boot.scr</code> 后启动成功。Android、FIT 等后续分支未执行。</li>
+<li>只读核查后，未改环境的空提示符直接执行 <code>boot</code> 已实测恢复。其语义与现场 <code>help boot</code> 和 <span class="offline-ref">U-Boot 默认启动说明（外部参考 · docs.u-boot.org）</span>相符。这个结果不覆盖下轮已导入临时环境或树损坏时的回退。</li>
+</ul>
+<p><span class="offline-ref">实际变量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">现场帮助和介质问答<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">原样启动全文<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></p>
+<h3>实测支持的命令</h3>
+<div aria-label="用途" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>用途</th>
+<th>现场能力和边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备树</td>
+<td><code>fdt addr</code>、<code>header</code>、<code>print</code>、<code>get size</code>、<code>get addr</code>、<code>resize</code>、<code>apply</code> 和 <code>set</code> 均见帮助。仅执行无地址的工作树、控制树查询。</td>
+</tr>
+<tr>
+<td>文件与 RAM</td>
+<td>列有 <code>load</code>、<code>fatload</code>、<code>ext4load</code>、<code>md</code>、<code>mw</code>、<code>mm</code>、<code>nm</code>、<code>cp</code>、<code>crc32</code>。未见 <code>loadb/loadx/loady/loads</code>。下一轮可直接使用原文件和工作树命令，无需上传第四个插件。</td>
+</tr>
+<tr>
+<td>启动与边界</td>
+<td><code>env import</code>、<code>setenv</code>、<code>run</code>、<code>source</code>、<code>booti</code>、<code>boot</code>、<code>bdinfo</code>、<code>bidram_dump</code>、<code>sysmem_dump</code> 可用。<code>saveenv</code> 等持久化命令未执行。</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">完整 99 项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>。帮助中的名字证明接口存在。原路径已实际加载文件、叠加三项并引导 Linux。单独的 <code>fdt set</code>、手工装载及试启没有在本轮执行。</p>
+<h2 id="s4">4　原启动链与可用内存</h2>
+<p><code>boot.scr</code> 先从启动分区读取 <code>ubuntuEnv.txt</code>，导入后才确定真实树名。提示符处默认的 <code>rockchip/rk3588s-lubancat-4.dtb</code> 没有用于本次最终启动。实际使用 <strong>rk3588s-lubancat-4-v1.dtb</strong>。导入后追加一次 <code>root=LABEL=writable</code>，工作树扩容 <code>0x10000</code>，再依次加载原三个插件、内核和 initrd。<span class="offline-ref">boot.cmd 原文<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>摘要匹配原机文件，执行次序由 <span class="offline-ref">COM9 实录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>确认。没有把脚本文本当作二进制 <code>boot.scr</code> 的独立反编译结果。</p>
+<div aria-label="顺序" class="scroll" role="region" tabindex="0"><table class="c4 files">
+<thead>
+<tr>
+<th>顺序</th>
+<th>文件或对象</th>
+<th style="text-align:right">实读字节</th>
+<th>地址</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/boot.scr</code></td>
+<td style="text-align:right">1,677</td>
+<td><code>0x00500000</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/ubuntuEnv.txt</code></td>
+<td style="text-align:right">4,442</td>
+<td><code>0x07000000</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>rk3588s-lubancat-4-v1.dtb</code></td>
+<td style="text-align:right">265,950</td>
+<td><code>0x08300000</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>rk3588s-lubancat-dp0-in-vp1-overlay.dtbo</code></td>
+<td style="text-align:right">805</td>
+<td><code>0x08200000</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>rk3588s-lubancat-4-hdmi0-overlay.dtbo</code></td>
+<td style="text-align:right">1,585</td>
+<td><code>0x08200000</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>rk3588-lubancat-uart0-m2-overlay.dtbo</code></td>
+<td style="text-align:right">345</td>
+<td><code>0x08200000</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>/vmlinuz</code></td>
+<td style="text-align:right">41,165,312</td>
+<td><code>0x00400000</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>/initrd.img</code></td>
+<td style="text-align:right">19,371,678</td>
+<td><code>0x0a200000</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>工作树与控制树必须分开。</strong> <code>fdt addr -c</code> 只查询，得到 <code>0xeb9f9918</code>，与 <code>bdinfo</code> 和重定位日志相符。执行原脚本前，裸 <code>fdt addr</code> 未返回有效工作树地址。工作树要由文件加载后明确选择。此次实测 Linux 使用 <code>0x08300000</code> 原位工作树，绝不能将控制树指针用作工作树地址。<span class="offline-ref">U-Boot 两类 FDT 的定义（外部参考 · docs.u-boot.org）</span></p>
+<p>下表按 <strong>左闭右开</strong> 列出范围。地址来自本机环境、<code>boot.cmd</code>、现场帮助、启动输出和 Linux <code>/chosen</code>。装入大小按文件长度复算，保留范围按日志取较大边界。</p>
+<div aria-label="内存范围" class="scroll" role="region" tabindex="0"><table class="c3 address">
+<thead>
+<tr>
+<th>内存范围</th>
+<th>用途</th>
+<th>操作限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[0, 0x00200000)</code></td>
+<td>ATF 和 SHM</td>
+<td>不触碰。低地址 DRAM 可用段从 <code>0x00200000</code> 起。</td>
+</tr>
+<tr>
+<td><code>[0x00400000, 0x02b42200)</code></td>
+<td>内核文件装入范围</td>
+<td>后续运行期范围可能更大。<code>0x00500000</code> 脚本地址和 <code>0x00600000</code> PXE 地址都落在其中，按阶段复用。不得在此寄存仍需执行的自制脚本。</td>
+</tr>
+<tr>
+<td><code>[0x07000000, 0x0700115a)</code></td>
+<td>环境文件</td>
+<td>导入前校验长度和校验值，仅改易失环境。</td>
+</tr>
+<tr>
+<td><code>[0x08200000, 0x08200631)</code></td>
+<td>三个原插件共用的装入区</td>
+<td>一次只装一项，校验和叠加成功再复用。</td>
+</tr>
+<tr>
+<td><code>[0x08300000, 0x08354000)</code></td>
+<td>传给 Linux 的树及交接预留</td>
+<td>日志先显示 <code>size=0x51000</code>，最终原位末地址 <code>0x08353fff</code>。整段按占用处理。</td>
+</tr>
+<tr>
+<td><code>[0x0a200000, 0x0b47969e)</code></td>
+<td>initrd</td>
+<td>长度 <code>0x127969e</code>，与 Linux <code>/chosen/linux,initrd-start/end</code> 一致。</td>
+</tr>
+<tr>
+<td><code>[0xeb7f9900, 0xeb9f9900)</code></td>
+<td>栈</td>
+<td>保留。</td>
+</tr>
+<tr>
+<td><code>[0xeb9f9900, 0xf0000000)</code></td>
+<td>U-Boot 和控制树</td>
+<td>重定位地址 <code>0xedc1e000</code>，控制树 <code>[0xeb9f9918, 0xeb9fecd8)</code>，均不得改写。</td>
+</tr>
+</tbody>
+</table></div>
+<p>上述核对只覆盖原方案要同时存活的缓冲区。<code>kernel_addr_c=0x05480000</code> 和其余未列地址不能据此推断为空闲。真实下轮必须重查现场内存表。<span class="offline-ref">文件地址、摘要及 CRC32<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">范围复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></p>
+<p><strong>只加一项的容量估算。</strong> 重新只读解析前次主机的原三插件基准副本，共 1,509 节点、8,077 属性，紧凑大小 265,959 B。<code>serial0</code>、<code>uart0</code> 均指向 <code>/serial@fd890000</code>。原 <code>pinctrl-0=0x417</code> 指向 <code>/pinctrl/uart0/uart0m2-xfer</code>，<code>dmas=&lt;0x9c 6 0x9c 7&gt;</code>。字符串表已有属性名，新增属性头 12 B，两个带终止符的字符串占 6 B，对齐后 8 B，预计共增 <strong>20 B</strong>。按原日志 <code>0x51000</code> 比较，紧凑模型还差 65,797 B 才触及该边界。这是容量估计，实际工作树仍需现场 <code>fdt header</code> 和节点读回。<span class="offline-ref">原三项复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">此前主机单属性差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></p>
+<h2 id="s5">5　Linux 与飞控恢复</h2>
+<div aria-label="项目" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>项目</th>
+<th>恢复证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动身份</td>
+<td>旧 <code>5113b9c1-d67e-4fc2-9913-6fbe93135fb0</code>，新 <code>8e7f2f64-c073-4138-ab41-a4cf47d9b85e</code>。用户说明归档后的上电属于现场准备，前 5 次、后 3 次读取在各自系统内一致。端口映射与前次相同。</td>
+</tr>
+<tr>
+<td>文件</td>
+<td>原三插件、基础 DTB、脚本、环境、内核、initrd、服务与进程等共 <strong>17 组</strong>摘要逐项相同。另查恢复后 <code>/sys/firmware/fdt</code>，270,464 B，SHA-256 <code>467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1</code>，与历史原版一致。</td>
+</tr>
+<tr>
+<td>Linux 与 UART0</td>
+<td>Embedfire LubanCat-4 V1，<code>6.1.84 aarch64</code>。节点 <code>okay</code>，仍缺 <code>dma-names</code>。新启动串口日志出现缺名信息，同一内核时标的日志显示 DMA 请求失败、使用中断。<code>dma0chan6/7</code> 的 <code>in_use</code> 都为 0。</td>
+</tr>
+<tr>
+<td>TELEM2</td>
+<td>飞控 <code>SER_TEL2_BAUD=921600</code>，Agent 2.4.3 实际命令行为 <code>-b 921600 -v 3</code>。<code>uartclk=14745584</code>，<code>sclk_uart0=14745599</code> Hz，与原速吻合。探测时 <code>base_baud=1500000</code> 和调试台的 1500000 均不能代表这条业务链的速率。</td>
+</tr>
+<tr>
+<td>Agent 持口</td>
+<td>原 PID 1043，恢复后 PID <strong>1041</strong>。系统级 <code>fuser -v</code> 两次仅见该进程，服务 active、enabled，<code>NRestarts=0</code>，无波特率覆盖。仅 Agent 读 <code>/dev/ttyS0</code>。</td>
+</tr>
+<tr>
+<td>飞控</td>
+<td>CUAV FMU V6X，PX4 1.18.0，<code>935addf1d6be</code>。上锁、未预解锁、非 HIL、未进 Offboard，<code>CBRK_IO_SAFETY=22027</code>。COM5 从 18:41:53.452 至 18:48:02.458 收到 370 次心跳，最大间隔 1,002.384 ms。</td>
+</tr>
+<tr>
+<td>会话与对时</td>
+<td>启动前后均见串口 XRCE 已连接。恢复后 18:47:35.560 读到 <code>timesync converged: true</code>，飞控报告 Payload tx 52,263 B/s。未测首次收敛用时。</td>
+</tr>
+<tr>
+<td>ESO</td>
+<td>v1.18，原 <code>v118.conf</code>，进程 1366 → 1352。<code>mode=0</code>、<code>enable_control_output=false</code>、<code>use_sim_time=false</code>。原配置保持。恢复快照可见 38 个 <code>/fmu/in/*</code> 话题，写端 0。<strong>故障 34、mask 206、input_valid=false</strong> 独立保留。</td>
+</tr>
+</tbody>
+</table></div>
+<p>飞控 <code>actuator_armed</code> 时间戳加消息年龄的前后差为 342.004158 s，主机单调时钟差为 342.006992 s，结合连续心跳支持飞控未重启。XRCE 客户端累计最大循环间隔由 16.845601 s 增至 269.089395 s，覆盖了一次伴随板停机和暂停引导的时期。该计数不是对时 RTT，伴随板重启期间没有持续对时或持续 ROS 图可见性保证。写端、安全参数和会话状态按实际快照报告。</p>
+<p><span class="offline-ref">飞控只读记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">逐心跳复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">启动身份<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">17 项对比<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <span class="offline-ref">恢复原始查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <a href="../../../../metrics/recovery-1-fd351d64a6.html">恢复快照</a></p>
+<h3>需跟踪的异常</h3>
+<div aria-label="主机时刻" class="scroll" role="region" tabindex="0"><table class="c4 err">
+<thead>
+<tr>
+<th>主机时刻</th>
+<th>启动身份</th>
+<th>TX / RX</th>
+<th style="text-align:right">oe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18:41:46.549</td>
+<td>旧</td>
+<td>62,907 / 28,456,795</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>18:42:11.962</td>
+<td>旧</td>
+<td>64,987 / 30,081,565</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>18:47:48.923</td>
+<td>新</td>
+<td>31,400 / 4,110,519</td>
+<td style="text-align:right">0，原行省略字段</td>
+</tr>
+<tr>
+<td>18:47:55.324</td>
+<td>新</td>
+<td>31,942 / 4,519,828</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>同一新启动内，6.401 s 两次状态读取之间新增一次接收溢出。</strong> 期间 RX 增加 409,309、TX 增加 542。其余 <code>fe/pe/brk/bo</code> 字段均未见非零报告，未清计数，不跨 boot ID 作差。当时正在执行 COM9 恢复核对，不属于静默实验。不能归因为 COM9、DMA、改速或某一条指令，也不能从一次溢出推出确定的丢帧数。此次没有再次采窗或重启。与此前 1.5 Mbaud B10 静默窗 <code>oe 7→8</code> 各自保留。<span class="offline-ref">计数原表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span> · <a href="../../../../metrics/summary-d48aba5c15.html">此前 B10 复核摘要</a></p>
+<ul>
+<li>旧内核关机有两条 <code>watchdog did not stop!</code>，在 <code>Restarting system</code> 后还有 CPU3 的 <code>tick-broadcast.c:737</code> 告警，后续见 trace 结束、DDR 和正常启动。未见 kernel panic。保留现场，不判定根因或用重启成功消除告警。</li>
+<li>SPL 后报告未提供 OP-TEE。主程序进入命令行前有缺失 misc、resource、初次取 DTB 失败等信息。后续已从 P1 实际读到 v1 树和三插件。内核还有显示、调试中断、PCIe 等提示，原文全部保留，未修改相关配置。<span class="offline-ref">清理终端控制码后的全程文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></li>
+<li>板端日期为 12 月 23 日，主机为 12 月 25 日。<code>journalctl --list-boots</code> 尾部列出的 3 个 ID 都与本轮两次实际启动身份不符，<code>-b -1</code> 的停止日志不作为本次关机证据。当前内核日志用 COM9 相同的 <code>260.486415</code> 缺名事件交叉核对。时间线使用主机单调时钟和字节位置。</li>
+<li><span class="offline-ref">现场确认<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>独立供电、无反灌、无桨、动力及执行器均物理断开。软件只能补充状态核查。没有发起写 eMMC、修改环境持久存储或启动文件的操作。原系统根分区按 <code>rw</code> 启动，常规关机、登录及系统日志可能产生系统自身写入。摘要一致不能证明整个 eMMC 物理零写入。</li>
+</ul>
+<h2 id="s6">6　结论和下一步</h2>
+<p><strong>保留现有 PX4 和全部话题。</strong> 已证实可以暂停、读取引导环境，并按原路径恢复。建议下一轮只在原树的 RAM 副本上补 <code>dma-names = "tx", "rx"</code>，使用原 921600 和自然业务，先核对运行树与通道归属，再核对实际 RX 进度。仅凭 <code>in_use=1</code> 或不再报错无法验收。若新启动继续增加错误、监护异常、服务失效或没有足够进度证据，停止推进并按授权恢复原版。</p>
+<p>C2-J 仍保持协议 2、RTT 严格小于 10 ms、残差与估计阶跃各不超过 5 ms、双样本建信、至少 100 ms 进展、2.5 s 连续性、时间段隔离及八路年龄上限。状态 750 ms，分配器 250 ms，其余六路 200 ms。<span class="offline-ref">保护实现存档<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>只用于核对。本轮无对时诊断窗，没有上板 C2-J，没有 K1、K3 或闭环放行。</p>
+<p><a href="NEXT.html">下一轮最小步骤、验收条件、失败恢复和可复用提示词</a>均未执行。当前授权的单次软重启已用完。</p>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　未放行 K1 或 K3</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 055　M9-C2 · 20261226-review-M9-C2-K-UBOOT.tar.gz</li></ul></aside></body></html>

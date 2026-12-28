@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 对时专项复核包</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 对时专项复核包</h1>
+<p>2026-12-24 · 主机离线排查与现行保护验证</p>
+<p>先看 <a href="../hil/m9-c2-k-offline-20261224-2042/M9-C2-K-offline.html">报告</a> 或 <a href="m9-c2-k-offline-8270b0beb8.html">Markdown 版</a>。K1 连续性仍未通过。本包不包含新的实机采样，不能据此进入稳态采集、部署或闭环。本轮没有访问台架、打开串口、重启设备或改变控制输出。现场隔离与 Mode 0 的要求沿用首轮，本次没有重新核验物理状态。</p>
+<h2>最短复核路径</h2>
+<p>将 ZIP 解压到独立目录，进入含本文件的文件夹。使用 Linux、GNU coreutils 与 Python 3.10，以下步骤不加载 ROS。</p>
+<pre><code class="language-bash">sha256sum --check --quiet SHA256SUMS.txt
+python3 -IB source/tools/m9/c2k_offline/verify.py
+python3 -IB source/tools/m9/c2k_offline/test_diagnose.py
+python3 -IB source/tools/m9/test_c2k.py
+</code></pre>
+<p>ZIP 同级的 <code>.zip.sha256</code> 可在解压前从其所在目录用 <code>sha256sum -c ESO-M9-C2-K-offline-20261224-2042.zip.sha256</code> 核验。包内清单覆盖除自身外的所有文件。复核程序重新计算时序、检查内存实验返回值、重审三轮回归，并在临时目录重建 144 组输入及参考判定。输出末行的 <code>K1 continuity still FAILED</code> 表示首轮预检结论保留。脚本执行成功表示原结论可复核。</p>
+<h2>输入和证据边界</h2>
+<ul>
+<li><code>inputs/gate</code> 是首轮 30 秒采集的原始事件和元数据。<code>inputs/first</code> 是首轮离线判定。首轮压缩包 <code>ESO-M9-C2-K-20261224-1955.zip</code> 仍单独保存。<code>inputs/fixture</code>、<code>inputs/baseline_J</code> 和 <code>inputs/c2j-history.json</code> 用于构造和回归，不能当作本轮实测数据。</li>
+<li><code>inputs/history_index.json</code> 列出 13 份既有 ULog 及校验方式。<code>inputs/history.csv</code> 仅保留 DDS 对时字段。原始 ULog 留在各自目录。B5-B 仅有此前的设备传输 CRC32 对照。其余 12 份按历史 SHA-256 校验。HIL 和非 HIL 分组统计。</li>
+<li><code>checks/provenance.json</code> 中 E、P、X、A 分别对应项目、PX4、Micro XRCE-DDS Client 和本机 Agent 参考源码的 Git 提交。项目工作区在开始时已有修改，见 <code>initial-status.txt</code>。实际复核以本包源码快照、构建摘要和文件清单为准。匹配源码与生成文件不能证明板上二进制逐字节一致。</li>
+<li><code>inputs/px4</code>、<code>inputs/vendor</code>、<code>inputs/agent</code> 是核对此次时序所需的源文件或摘录。内存实验只编译客户端、Micro CDR、飞控对时滤波及回调，替换时钟、收发和 uORB。未启动 Agent。<code>transport</code> 中的模拟交换不提供实机逐包证据。</li>
+<li><code>protection/recorded</code> 的输入来自 <code>inputs/gate</code>。其余各组含人为构造变化，汇总见 <code>protection/suite.json</code>。三轮原回归单列于 <code>controls</code>。首轮和本轮的计数分开保存。时序假设和合成恢复区间的适用范围见报告。</li>
+<li><code>source</code> 是本次离线构建与复核所需的项目文件，并保留部分历史上下文。使用下列离线入口即可。<code>checks</code> 中的日志、构建时临时取时副本与测试脚本用于审计，其中的本机临时路径仅指向当次运行。</li>
+</ul>
+<h2>按需重建</h2>
+<p>在解压目录的同一个 Bash 会话中运行。工作路径使用新目录，避免改写证据。C/C++ 部分使用本机 Ubuntu、GCC 11、GNU 工具、iproute2 和 util-linux，要求可创建非特权用户、网络、挂载与 IPC 命名空间。脚本只在隔离环境中运行试验，隔离失败即停止。</p>
+<pre><code class="language-bash">set -eo pipefail
+umask 077
+work=$(mktemp -d)
+d=source/tools/m9/c2k_offline
+python3 -IB "$d/diagnose.py" inputs "$work/timing"
+diff -qr timing "$work/timing"
+bash "$d/run_transport.sh" inputs "$work/timing" "$work/transport" &gt;"$work/transport.log"
+cmp transport/transport.csv "$work/transport/transport.csv"
+</code></pre>
+<p>完整 C++ 回放还依赖本机 ROS 2 Humble、colcon、Fast DDS 和匹配的 <code>~/px4_ros2_ws_v118/install</code>。回放校验消息摘要，使用隔离域 93。三轮原回归依赖主机调度，新鲜帧计数可能随调度变化，需检查误接纳数和各组正对照。确定性回放可按 290 个文件逐一比对。</p>
+<pre><code class="language-bash">bash "$d/rebuild_controls.sh" source inputs "$work/build"
+bash "$d/run_protection.sh" "$work/build/v118/install" inputs "$work/protection"
+python3 -IB - "$work/protection" &lt;&lt;'PY'
+import hashlib, json, pathlib, sys
+ref = json.loads(pathlib.Path('checks/repeat-digests.json').read_text())
+base = pathlib.Path(sys.argv[1])
+assert len(ref) == 290
+for rel, digest in ref.items():
+    assert hashlib.sha256((base / rel).read_bytes()).hexdigest() == digest, rel
+print(len(ref), 'files matched')
+PY
+</code></pre>
+<p>如需复核 13 份原始 ULog 的提取过程，还需本机各历史归档和 pyulog 1.2.4。标准库复核无需这些外部文件。</p>
+<pre><code class="language-bash">mkdir "$work/history"
+python3 -B "$d/history.py" "$HOME/px4-hil-artifacts" "$work/history"
+cmp inputs/history_index.json "$work/history/history_index.json"
+cmp inputs/history.csv "$work/history/history.csv"
+</code></pre>
+<p><code>checks/ctest.log</code> 保留 13 项 CTest 结果，<code>checks/regression</code> 保留协议与注入复核。<code>checks/render.py</code> 用 mistune 和 Beautiful Soup 生成报告展示副本。若需再生成展示文件，请在工作副本上操作。</p>
+</body></html>

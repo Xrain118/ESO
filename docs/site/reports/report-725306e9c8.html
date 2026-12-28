@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>实验数据核验与缺口</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>实验数据核验与缺口</h1>
+<p>2026-12-27 · 截至 M9-C2-K-M0-SEAL · <a href="../index.html">离线检索</a> · <a href="readme-b335630551.html">中文总目录</a> · <a href="../metrics/report-42e3adc43c.html">实验路径表</a></p>
+<p><strong>M9-C2 / M0 离机只读阶段已收口。</strong> <a href="../M0/index.html">封板报告</a> · <a href="report-27fd8aed0c.html">Markdown</a> · <span class="offline-ref">数据总包（290.5 MiB）<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M0-M9-C2-20261227.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 059〕</small></span> · <span class="offline-ref">总包校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M0-M9-C2-20261227.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 059〕</small></span> · <a href="../metrics/report-c5d6909fa1.html">33 项实验</a> · <a href="../metrics/report-d72f2ae975.html">31 份 ZIP 清单</a></p>
+<p>12 月 27 日 12:06 批次通过，保留 13D198E5、双端 1.5M、UART0 DMA 和 C2-J。10:26 批次按原启动口径回退。570 秒历史稳态与 180 秒封板窗口分别记录，以下历史判决按当时配置保留。仅限 Mode 0 只读，故障 34 保留。</p>
+<p>总包位置为 <code>px4-hil-artifacts/ESO-M0-M9-C2-20261227.zip</code>，SHA-256 为 <code>892cd871de09c36cfbfa5542a8e5c5f8386a03101dd743a8fd62a4af95351510</code>。归档外的补充材料见<a href="../metrics/report-0409a87a3f.html">25 项清单</a>。原包与总包分开列示，实验数不重复累计。</p>
+<p><strong>12 月 26 日快照共 69 项实验与资料。</strong> 新增 5 个实验 ZIP。1,404 条内部校验和 5 份清单自身，均与展开文件逐项一致。另收录<a href="../index.html#c2-k-clock-diagnosis">时钟诊断</a>的 15 个文件和<a href="../index.html#c2-k-timesync-design">修复设计</a>。C2 与 B5-G、H、I 共 32 份主实验 ZIP，合计 1,009,103,529 字节、9,147 个普通成员。恢复包单独计数。</p>
+<p><strong>12 月 24 日的首轮结论。</strong> C2-I 实机通信恢复，原版本离线旧样本防护未通过。C2-J 的修复在隔离回放中通过指定对照。C2-K 首轮预检连续性未通过，K2 只复算了 30 秒预检窗及相应离线对照，三个 180 秒稳态窗口未启动，K3 暂停。归档核验未连接台架。</p>
+<p><strong>K-link 采集与复核范围。</strong> 12 月 24 日采集五个诊断窗，12 月 25 日使用已保存的数据在主机离线复核。该记录不反映设备后续启动状态。<a href="../hil/m9-c2-k-link-20261224-2123/M9-C2-K-wire-plan.html">下一轮实验单</a>列为计划，未计入已完成实验。</p>
+<p><strong>12 月 25 日前 11 轮记录。</strong> <a href="../hil/m9-c2-k-uart0-ram-20261225-1916/M9-C2-K-UART0-RAM.html">M9-C2-K-UART0-RAM</a> 记录了试启和恢复过程。已按原版启动，运行设备树原始摘要和接收溢出计数两项未通过恢复验收。<a href="../hil/m9-c2-k-1500-quiet-20261225-1402/M9-C2-K-TELEM2-1500-quiet.html">1.5 Mbaud 短窗</a>仅取得两次对时，未能评估提速收益。各轮状态见<a href="../index.html#dec25">按时间查看</a>。</p>
+<ul>
+<li><a href="../index.html#c2-k-wire">线侧抓取准备</a>未产生新波形。<a href="../index.html#c2-k-bandwidth">带宽分析</a>使用历史记录估算排队时间，双端只读检查的数据未并入历史窗口。<a href="../index.html#c2-k-baud-aba">变速对照</a>在 A1 前停止。截至 14:02 这轮，只有 B10 建立了 1.5 Mbaud 会话。静默窗记录 1.944654 秒后因接收溢出中止。B10 的板端 TGZ 与分片记录中的摘要相符，16 个普通成员均与展开文件一致。</li>
+<li><a href="../index.html#c2-k-uboot-ro">U-Boot 初查</a>和<a href="../index.html#c2-k-uboot-recheck">复测</a>都叫 <code>M9-C2-K-UBOOT.html</code>。前者在 97 字节处截断，后者证实可以暂停。试启包的 <code>reference/</code> 内嵌复测 ZIP 与正式复测包一致，归档路径表保留两条，轮次只计一次。</li>
+<li>保留两份 <code>preflight-package/</code>，各含 468 个已纳入当轮清单的文件。保留所有实验原件、工作区依赖、源码快照、固件、构建树、独有试跑数据及 <code>verified-at</code> 指向的带宽验收目录。此前未封包的 <a href="../index.html#c2-k-uart0-dma-quiet">20:05 静默短窗</a>现已归档。</li>
+</ul>
+<h2>12 月 26 日核验和清理</h2>
+<p><strong>最新收录 7 项。</strong> 其中 5 项有 ZIP，另有独立时钟诊断和设计报告。<a href="../index.html#dec26">查看长测对比</a>或<a href="../hil/m9-c2-k-timesync-v6x-20261226-1422/M9-C2-K-Timesync-V6X-20261226-1422.html">打开 V6X 原报告</a>。原版 30 分钟长测出现 11 次失信。候选在原输入上回放失信 0 次，后续独立台架实测也为 0 次。两次实测条件有差异，不能把差异全部归因于补丁。实机已回退，飞前检查仍未通过。</p>
+<p><strong>Windows 资料已迁移。</strong> <span>E 盘归档</span>的<span>路径对照</span>覆盖旧索引的全部 1,803 个 Windows 文件。已逐项核对迁移后的内容，保留历次清理时的原始路径。</p>
+<p><strong>12 月 26 日清理 2,532 个重复文件。</strong> 移除 501,627,326 字节，新增去重恢复包 169,637,998 字节。两者相抵约 316.6 MiB，详见<a href="../index.html#recovery">清理与恢复</a>。</p>
+<p><span class="offline-ref">WSL 记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>新增以下三组。均检查路径、文件类型、链接数、占用、大小和 SHA-256。删除前分别从保留文件及 ZIP 向两个新目录导出，逐字节比对原文件。</p>
+<table>
+<thead>
+<tr>
+  <th>范围</th>
+  <th style="text-align:right">重复数</th>
+  <th style="text-align:right">逻辑字节</th>
+  <th>保留及恢复来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>V6X 废弃构建</td>
+  <td style="text-align:right">2,517</td>
+  <td style="text-align:right">501,447,220</td>
+  <td>仅 <code>rejected/{control,px4}/build</code> 中相同的 .obj、.o 和 .a。对应保留构建的同路径文件及<span class="offline-ref">独立恢复包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-Recovery-V6X-20261226.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 091〕</small></span></td>
+</tr>
+<tr>
+  <td>带宽复算</td>
+  <td style="text-align:right">11</td>
+  <td style="text-align:right">141,659</td>
+  <td>USB 评估临时 review 目录，对应带宽实验 analysis/review 及整包</td>
+</tr>
+<tr>
+  <td>USB 离线核查</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">38,447</td>
+  <td>临时 scan3 结果，对应 USB 轮次 checks 及整包</td>
+</tr>
+</tbody>
+</table>
+<p>构建恢复包按摘要合并为 2,410 个成员。保留废弃版本的 WHY、代码、固件、ELF、日志和不同内容的产物。各轮 reference 中的 4 个嵌套 ZIP 与前序整包一致，属于正式清单，原样保留。Windows 原有 456 项和 WSL 累计 4,187 项均可核验。统计不含索引自身变化，未测量磁盘实际释放量。</p>
+<p>在索引目录中运行<span class="offline-ref">恢复工具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>。默认只校验。导出目标须为新目录，本轮内容位于其 <code>tmp/px4-hil-artifacts/</code> 下，保留相对路径，不覆盖原件。若对应构建已更新，可单用 ZIP 恢复。</p>
+<pre><code class="language-bash">python3 -B 恢复副本.py --date 2026-12-26
+python3 -B 恢复副本.py --date 2026-12-26 --source zip --export "$HOME/ESO-恢复副本-20261226"
+</code></pre>
+<h2>2026 年 12 月 25 日清理与恢复</h2>
+<table>
+<thead>
+<tr>
+  <th>已核对的临时资料</th>
+  <th style="text-align:right">重复路径数</th>
+  <th style="text-align:right">逻辑字节</th>
+  <th>保留依据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>K-link</td>
+  <td style="text-align:right">33</td>
+  <td style="text-align:right">11,743,992</td>
+  <td>五个回放窗、两份传输表及六份分析输出，保留构建环境</td>
+</tr>
+<tr>
+  <td>K-wire</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">134,986</td>
+  <td>历史对照表和汇总，正式目录 <code>history/</code> 完整</td>
+</tr>
+<tr>
+  <td>K-bandwidth</td>
+  <td style="text-align:right">21</td>
+  <td style="text-align:right">191,409</td>
+  <td>只清理 <code>expanded2/</code> 与 <code>reviewhist/</code> 中完整对应的复算输出</td>
+</tr>
+<tr>
+  <td>K-baud-aba</td>
+  <td style="text-align:right">795</td>
+  <td style="text-align:right">30,482,463</td>
+  <td>验证解压副本 785 个（含 6 个空文件），两组重复回放各 5 个</td>
+</tr>
+<tr>
+  <td><strong>合计</strong></td>
+  <td style="text-align:right"><strong>854</strong></td>
+  <td style="text-align:right"><strong>42,552,850</strong></td>
+  <td><strong>约 40.6 MiB，按原文件长度计算</strong></td>
+</tr>
+</tbody>
+</table>
+<p>在 WSL 中复核路径、文件类型、链接数、使用情况及内容。每个临时文件均有独立的正式文件和 ZIP 成员，长度与 SHA-256 一致。分别从这两个来源向空目录试导出全部 854 项，再比对导出结果。实际释放空间未测。未改 Windows 下载目录或回收站。</p>
+<p><span class="offline-ref">临时恢复清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>累计 1,655 项，加上 <span class="offline-ref">Windows 清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>共 2,111 项，全部通过双来源复核。<span class="offline-ref">恢复工具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>默认只读。指定 <code>--export</code> 时只写入不存在的新目录，按原相对路径恢复内容。原 <code>/tmp/</code> 文件放入 <code>tmp/</code>，ABA 构建区中的临时副本放入 <code>tmp/px4-hil-artifacts/.build-m9-c2-k-baud-aba-20261225-1301/</code>。不覆盖原路径。</p>
+<pre><code class="language-bash">python3 -B 恢复副本.py --date 2026-12-25
+python3 -B 恢复副本.py --date 2026-12-25 --source zip --export "$HOME/ESO-恢复副本-20261225"
+</code></pre>
+<h2>2026 年 12 月 24 日清理与恢复</h2>
+<p>按实验、路径、文件长度和 SHA-256 核对待清理文件、保留的 WSL 文件及 ZIP 成员。检查归档摘要和内部清单，并排除报告链接目标与所链接目录中的资料。保留实验原件、参数、整包、板端 TGZ、所有图表、源码快照和独有数据。对临时复算目录只处理已确认的 CSV、BIN 和结果 JSON，逐项确认是普通文件、无符号链接或硬链接、检查时没有同用户进程打开。</p>
+<table>
+<thead>
+<tr>
+  <th>范围</th>
+  <th style="text-align:right">重复路径数</th>
+  <th style="text-align:right">逻辑字节</th>
+  <th>清理与恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span>Windows C2-I 浏览目录</span></td>
+  <td style="text-align:right">153</td>
+  <td style="text-align:right">36,239,219</td>
+  <td>采样、写端、接收分片与回放逐帧记录。保留 285 个包内文件及恢复说明</td>
+</tr>
+<tr>
+  <td><span>Windows C2-J 浏览目录</span></td>
+  <td style="text-align:right">24</td>
+  <td style="text-align:right">13,369,992</td>
+  <td>基线及四次试跑的 CSV，保留 81 个包内文件及恢复说明</td>
+</tr>
+<tr>
+  <td>WSL 临时 C2-I 对照</td>
+  <td style="text-align:right">24</td>
+  <td style="text-align:right">4,190,866</td>
+  <td>手动与服务窗口的复算表。两份压缩字节不同的文件保留</td>
+</tr>
+<tr>
+  <td>WSL 临时 C2-K 重建结果</td>
+  <td style="text-align:right">10</td>
+  <td style="text-align:right">2,633,743</td>
+  <td>预检和合成回放的逐条表与汇总</td>
+</tr>
+<tr>
+  <td>WSL 临时 K 离线排查</td>
+  <td style="text-align:right">767</td>
+  <td style="text-align:right">104,832,408</td>
+  <td>时序分析、模拟结果与保护回放的重复数据，保留不同内容的试跑记录</td>
+</tr>
+<tr>
+  <td><strong>本次合计</strong></td>
+  <td style="text-align:right"><strong>978</strong></td>
+  <td style="text-align:right"><strong>161,266,228</strong></td>
+  <td>约 153.8 MiB，按移除路径的原长度计算</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span class="offline-ref">Windows 清理记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>按日期保留 12 月 23 日的 279 项和本次 177 项，共 456 项。新增的 49,609,211 字节已移入回收站，逐项核对了回收站中的原路径、长度和实际内容摘要。未清空回收站。</li>
+<li><span class="offline-ref">WSL 临时清理记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>中，12 月 24 日直接删除的 801 项共 111,657,017 字节，均在已完成轮次的 <code>/tmp</code> 复算目录内。这部分临时文件不在下方常规盘点范围内。未测量 NTFS 或 WSL 虚拟磁盘实际释放量。</li>
+<li>截至 12 月 24 日，两份清单合计 1,257 条，均可在保留的 WSL 文件和 ZIP 成员中找到相同内容。在两个空目录中分别从 WSL 与 ZIP 试导出本次全部 978 项，两套结果逐文件一致。浏览目录内的原始校验清单描述完整归档，需在 WSL 或独立完整解压目录验证。</li>
+<li>可按记录手工还原，也可在本索引目录使用 <span class="offline-ref">恢复副本.py<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>。默认只校验。导出时指定尚不存在的目录，工具会分别放入 <code>windows/</code> 和 <code>tmp/</code> 子目录，不会写回原位。若只剩一个来源，可指定 <code>--source wsl</code> 或 <code>--source zip</code>。支持按 <code>--experiment M9-C2-I</code> 或日期筛选。</li>
+</ul>
+<pre><code class="language-bash">python3 -B 恢复副本.py
+python3 -B 恢复副本.py --date 2026-12-24 --export "$HOME/ESO-恢复副本-20261224"
+</code></pre>
+<h2>盘点范围</h2>
+<table>
+<thead>
+<tr>
+  <th>路径</th>
+  <th style="text-align:right">普通文件数</th>
+  <th style="text-align:right">逻辑字节</th>
+  <th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>WSL <code>~/px4-hil-artifacts</code></td>
+  <td style="text-align:right">226,008</td>
+  <td style="text-align:right">12,731,069,007</td>
+  <td>实验、构建、运行环境及归档，含恢复包</td>
+</tr>
+<tr>
+  <td>WSL <code>~/ESO-artifacts</code></td>
+  <td style="text-align:right">111</td>
+  <td style="text-align:right">2,012,658,729</td>
+  <td>仿真包、迁移和清理映射</td>
+</tr>
+<tr>
+  <td>工程文档、日志和两处对照数据</td>
+  <td style="text-align:right">1,440</td>
+  <td style="text-align:right">386,419,504</td>
+  <td><code>docs</code>、<code>log</code>、<code>test/pregme/data</code>、<code>src/pregme_core/test/data</code>，排除本索引及其快捷方式</td>
+</tr>
+<tr>
+  <td>E 盘原下载目录的选定项目</td>
+  <td style="text-align:right">1,772</td>
+  <td style="text-align:right">1,305,009,575</td>
+  <td>早期 HIL、B5、C2、动作卡与 K 方案</td>
+</tr>
+<tr>
+  <td>E 盘的 B5-I 原生测点</td>
+  <td style="text-align:right">23</td>
+  <td style="text-align:right">75,216,900</td>
+  <td>单独保留的原生记录</td>
+</tr>
+<tr>
+  <td>E 盘 Previews 的 B5-C 至 F 预览</td>
+  <td style="text-align:right">8</td>
+  <td style="text-align:right">818,408</td>
+  <td>4 份 HTML 和 4 份 view.png</td>
+</tr>
+<tr>
+  <td><strong>合计</strong></td>
+  <td style="text-align:right"><strong>229,362</strong></td>
+  <td style="text-align:right"><strong>16,511,192,123</strong></td>
+  <td><strong>约 15.38 GiB</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">目录容量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>列出 173 个目录或单个文件。按普通文件长度相加，不跟随符号链接。硬链接与跨目录副本可能重复计数。共 8,787 张 PNG、JPG、JPEG、WebP 和 SVG。范围不含回收站、外部介质或其他临时工作区。本机 Windows 与 WSL 副本共用同一台电脑。</p>
+<ul>
+<li>旧索引的 14,701 个指纹均与现存文件一致。原 C 盘项目现位于 E 盘。历史清理记录中的路径按当时位置保留。</li>
+<li><span class="offline-ref">文件指纹<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>收录 16,137 个文件。C1-A、DDS 构建子树及 V6X 非归档工作区只计容量。另有 8,000 个同内容路径，共 1,907,370,849 字节。用途见<span class="offline-ref">保留清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>，不能视为可释放空间。</li>
+<li><span class="offline-ref">归档目录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>共 161 条路径、122 种 SHA-256，按摘要合并共 3,277,022,751 字节。<span class="offline-ref">归档成员<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>列出 21,987 个普通成员，含嵌套整包及恢复包。</li>
+<li><span class="offline-ref">主归档校验值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>共 108 项，含 54 份 TAR.GZ 和 54 条 ZIP 路径。在 WSL 中使用 <code>sha256sum --quiet -c 归档_SHA256SUMS.txt</code> 可复核。</li>
+<li>新增 5 份实验 ZIP 根目录的 13 份 HTML、13 份 Markdown 中，共 578 个 HTML 引用、523 个 Markdown 本地引用均存在。</li>
+<li>源码和历史报告快照只保留了部分原始目录。68 份快照中累计有 827 处相对引用缺少包内目标。<span class="offline-ref">快照引用对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>按来源和缺失路径合并为 778 组，均列出可用参照及摘要。参照包括同轮文件、前序实验的完整报告与工程现有文件，工程版本可能不同。未修改快照或删除其引用的资料。</li>
+</ul>
+<h2>C2 逐轮 ZIP 覆盖</h2>
+<p>下表分母按正式证据范围计算。V6X 为选录 ZIP，410 项含内部清单，未收录其余构建与运行环境。设计 HTML 和独立时钟诊断无同轮整包，另列于总目录。</p>
+<table>
+<thead>
+<tr>
+  <th>轮次与报告</th>
+  <th style="text-align:right">ZIP 对应 / WSL 文件数</th>
+  <th style="text-align:right">包内普通文件字节</th>
+  <th style="text-align:right">清单通过数</th>
+  <th style="text-align:right">ZIP 字节</th>
+  <th>资料说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><a href="m9-c2-a-2e702ab469.html">M9-C2-A</a></td>
+  <td style="text-align:right">40 / 40</td>
+  <td style="text-align:right">1,541,712</td>
+  <td style="text-align:right">39</td>
+  <td style="text-align:right">151,253</td>
+  <td>迁移前参数双读、847 项在用参数与历史比较</td>
+</tr>
+<tr>
+  <td><a href="m9-c2-b-0de39335b2.html">M9-C2-B</a></td>
+  <td style="text-align:right">54 / 54</td>
+  <td style="text-align:right">2,474,897</td>
+  <td style="text-align:right">53</td>
+  <td style="text-align:right">343,482</td>
+  <td>真实传感器迁移、变更清单、预检状态</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-c-20261223-155756/M9-C2-C.html">M9-C2-C</a></td>
+  <td style="text-align:right">101 / 101</td>
+  <td style="text-align:right">28,644,533</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">13,118,896</td>
+  <td>首轮和 repeat 补采各 180 秒，各有 ULog</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-d-20261223-163100/M9-C2-D.html">M9-C2-D</a></td>
+  <td style="text-align:right">80 / 80</td>
+  <td style="text-align:right">45,507,607</td>
+  <td style="text-align:right">79</td>
+  <td style="text-align:right">18,417,056</td>
+  <td>180 秒八路与状态回显，板端包 11 个普通成员</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-e-20261223-165500/M9-C2-E.html">M9-C2-E</a></td>
+  <td style="text-align:right">108 / 108</td>
+  <td style="text-align:right">45,237,419</td>
+  <td style="text-align:right">107</td>
+  <td style="text-align:right">19,015,841</td>
+  <td>120 秒六方向与复位记录，板端包 11 个普通成员</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-f-20261223-171000/M9-C2-F.html">M9-C2-F</a></td>
+  <td style="text-align:right">123 / 123</td>
+  <td style="text-align:right">138,625,109</td>
+  <td style="text-align:right">122</td>
+  <td style="text-align:right">56,665,880</td>
+  <td>300 秒时序和资源，板端包 13 个普通成员</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-g-20261223-181200/M9-C2-G.html">M9-C2-G</a></td>
+  <td style="text-align:right">135 / 135</td>
+  <td style="text-align:right">101,798,060</td>
+  <td style="text-align:right">134</td>
+  <td style="text-align:right">38,593,100</td>
+  <td>180 秒安全门逐帧判定，板端包 14 个普通成员</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-h-20261223-195320/M9-C2-H.html">M9-C2-H</a></td>
+  <td style="text-align:right">193 / 193</td>
+  <td style="text-align:right">14,968,347</td>
+  <td style="text-align:right">192</td>
+  <td style="text-align:right">5,897,653</td>
+  <td>试采、四个完整窗口及一次重启部分记录，六份 TGZ 共 66 个普通成员</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-i-20261223-211300/M9-C2-I.html">M9-C2-I</a></td>
+  <td style="text-align:right">438 / 447</td>
+  <td style="text-align:right">53,476,979</td>
+  <td style="text-align:right">437</td>
+  <td style="text-align:right">21,229,101</td>
+  <td>11 个实机采集窗、旧样本回放和 Agent 自启。另有 9 个包外文件</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-j-20261224/M9-C2-J.html">M9-C2-J</a></td>
+  <td style="text-align:right">105 / 105</td>
+  <td style="text-align:right">13,959,971</td>
+  <td style="text-align:right">104</td>
+  <td style="text-align:right">2,485,099</td>
+  <td>原版基线、中止试跑及三次正式隔离回放</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-20261224-1955/M9-C2-K.html">M9-C2-K</a></td>
+  <td style="text-align:right">395 / 395</td>
+  <td style="text-align:right">26,859,430</td>
+  <td style="text-align:right">394</td>
+  <td style="text-align:right">6,623,145</td>
+  <td>30 秒只读预检、全窗离线复算及三轮对照</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-offline-20261224-2042/M9-C2-K-offline.html">M9-C2-K-offline</a></td>
+  <td style="text-align:right">956 / 956</td>
+  <td style="text-align:right">62,528,802</td>
+  <td style="text-align:right">955</td>
+  <td style="text-align:right">11,576,794</td>
+  <td>首轮复用、客户端模拟、边界与相位测试，未新增实机采样</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-link-20261224-2123/M9-C2-K-link.html">M9-C2-K-link</a></td>
+  <td style="text-align:right">520 / 520</td>
+  <td style="text-align:right">87,815,033</td>
+  <td style="text-align:right">519</td>
+  <td style="text-align:right">26,859,161</td>
+  <td>4 个原定链路诊断窗口和 1 个补测窗口，均为 30 秒</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-boot-20261225-1051/M9-C2-K-boot.html">M9-C2-K-boot</a></td>
+  <td style="text-align:right">90 / 90</td>
+  <td style="text-align:right">851,143</td>
+  <td style="text-align:right">89</td>
+  <td style="text-align:right">305,522</td>
+  <td>八路到达，9 次对时全部匹配，故障码 34 持续</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-wire-20261225-1110/M9-C2-K-wire-ready.html">M9-C2-K-wire</a></td>
+  <td style="text-align:right">52 / 52</td>
+  <td style="text-align:right">485,269</td>
+  <td style="text-align:right">51</td>
+  <td style="text-align:right">206,328</td>
+  <td>未采波形，复核历史 151 次对时</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-bandwidth-20261225-1140/M9-C2-K-TELEM2.html">M9-C2-K-bandwidth</a></td>
+  <td style="text-align:right">360 / 360</td>
+  <td style="text-align:right">2,925,538</td>
+  <td style="text-align:right">359</td>
+  <td style="text-align:right">760,524</td>
+  <td>三个 B 窗实读占用 69.22%，提速效果为模型估算</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-baud-preflight-20261225-1241/M9-C2-K-TELEM2-preflight.html">M9-C2-K-baud-preflight</a></td>
+  <td style="text-align:right">468 / 468</td>
+  <td style="text-align:right">4,262,439</td>
+  <td style="text-align:right">467</td>
+  <td style="text-align:right">1,136,532</td>
+  <td>7 次读取的 oe 均为 1，未变更波特率</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-baud-aba-20261225-1301/M9-C2-K-TELEM2-ABA-stop.html">M9-C2-K-baud-aba</a></td>
+  <td style="text-align:right">785 / 785</td>
+  <td style="text-align:right">29,826,389</td>
+  <td style="text-align:right">784</td>
+  <td style="text-align:right">8,167,276</td>
+  <td>接收溢出增加，A1、B1、A2 均未启动</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-1500-quiet-20261225-1402/M9-C2-K-TELEM2-1500-quiet.html">M9-C2-K-1500-quiet</a></td>
+  <td style="text-align:right">1,212 / 1,212</td>
+  <td style="text-align:right">39,546,702</td>
+  <td style="text-align:right">1,211</td>
+  <td style="text-align:right">10,020,918</td>
+  <td>B10 建链后因接收溢出停止，双端回滚至 921600</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-dma-ro-20261225-1451/M9-C2-K-UART0-DMA.html">M9-C2-K-UART0-DMA-RO</a></td>
+  <td style="text-align:right">111 / 111</td>
+  <td style="text-align:right">1,646,119</td>
+  <td style="text-align:right">110</td>
+  <td style="text-align:right">497,867</td>
+  <td>缺少 dma-names，驱动回退到中断模式</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-dtbo-host-20261225-1556/M9-C2-K-UART0-DTBO.html">M9-C2-K-UART0-DTBO-HOST</a></td>
+  <td style="text-align:right">63 / 63</td>
+  <td style="text-align:right">632,563</td>
+  <td style="text-align:right">62</td>
+  <td style="text-align:right">261,360</td>
+  <td>只在主机验证插件合成与回退，未安装</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uboot-ro-20261225-1623/M9-C2-K-UBOOT.html">M9-C2-K-UBOOT-RO</a></td>
+  <td style="text-align:right">127 / 127</td>
+  <td style="text-align:right">1,066,317</td>
+  <td style="text-align:right">126</td>
+  <td style="text-align:right">340,538</td>
+  <td>初查录制中断，暂停能力见后续复测</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uboot-recheck-20261225-1832/M9-C2-K-UBOOT.html">M9-C2-K-UBOOT-RECHECK</a></td>
+  <td style="text-align:right">104 / 104</td>
+  <td style="text-align:right">1,194,280</td>
+  <td style="text-align:right">103</td>
+  <td style="text-align:right">353,977</td>
+  <td>复测成功暂停，已按原启动链恢复，未试写 RAM</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-ram-20261225-1916/M9-C2-K-UART0-RAM.html">M9-C2-K-UART0-RAM</a></td>
+  <td style="text-align:right">147 / 147</td>
+  <td style="text-align:right">2,233,003</td>
+  <td style="text-align:right">146</td>
+  <td style="text-align:right">841,384</td>
+  <td>原版已启动，运行设备树摘要和接收溢出两项未通过</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-dma-quiet-20261225-2005/M9-C2-K-UART0-DMA-QUIET.html">M9-C2-K-UART0-DMA-QUIET</a></td>
+  <td style="text-align:right">192 / 192</td>
+  <td style="text-align:right">4,192,588</td>
+  <td style="text-align:right">191</td>
+  <td style="text-align:right">1,639,280</td>
+  <td>两窗均有对时残差超限，原版恢复通过</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-dma-1500-quiet-20261225-2102/M9-C2-K-UART0-DMA-1500-QUIET.html">M9-C2-K-UART0-DMA-1500-QUIET</a></td>
+  <td style="text-align:right">274 / 274</td>
+  <td style="text-align:right">8,283,508</td>
+  <td style="text-align:right">273</td>
+  <td style="text-align:right">3,167,877</td>
+  <td>三窗未失信，但 90 个残差全部偏负</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-uart0-dma-1500-steady-20261226-1044/M9-C2-K-UART0-DMA-1500-STEADY.html">M9-C2-K-UART0-DMA-1500-STEADY</a></td>
+  <td style="text-align:right">406 / 406</td>
+  <td style="text-align:right">35,764,727</td>
+  <td style="text-align:right">405</td>
+  <td style="text-align:right">9,516,694</td>
+  <td>短窗未出现的 11 次失信在长测中复现</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-usb-ttl-offline-20261226-1217/M9-C2-K-USB-TTL.html">M9-C2-K-USB-TTL-OFFLINE</a></td>
+  <td style="text-align:right">127 / 127</td>
+  <td style="text-align:right">15,265,850</td>
+  <td style="text-align:right">126</td>
+  <td style="text-align:right">10,946,238</td>
+  <td>完成离线评估，未接入飞控</td>
+</tr>
+<tr>
+  <td><a href="../hil/m9-c2-k-timesync-v6x-20261226-1422/M9-C2-K-Timesync-V6X-20261226-1422.html">M9-C2-K-TIMESYNC-V6X</a></td>
+  <td style="text-align:right">410 / 410</td>
+  <td style="text-align:right">33,285,833</td>
+  <td style="text-align:right">409</td>
+  <td style="text-align:right">7,235,410</td>
+  <td>连续长测 60 段，建信后失信 0 次，已恢复原版</td>
+</tr>
+<tr>
+  <td><a href="../M0/index.html">M9-C2-K-M0-SEAL</a></td>
+  <td style="text-align:right">140 / 140</td>
+  <td style="text-align:right">10,935,356</td>
+  <td style="text-align:right">139</td>
+  <td style="text-align:right">7,067,161</td>
+  <td>12.27 12:06 · PASS_CLOSED</td>
+</tr>
+<tr>
+  <td><a href="readme-38014bc0af.html">M9-C2-K-M0</a></td>
+  <td style="text-align:right">176 / 176</td>
+  <td style="text-align:right">25,467,581</td>
+  <td style="text-align:right">175</td>
+  <td style="text-align:right">16,999,826</td>
+  <td>12.27 10:26 · 首轮已回退</td>
+</tr>
+<tr>
+  <td><strong>合计</strong></td>
+  <td style="text-align:right"><strong>8,492 / 8,501</strong></td>
+  <td style="text-align:right"><strong>841,303,104</strong></td>
+  <td style="text-align:right"><strong>8,461</strong></td>
+  <td style="text-align:right"><strong>300,441,173</strong></td>
+  <td>31 份归档</td>
+</tr>
+</tbody>
+</table>
+<p>表中 31 轮的 WSL 证据文件合计 857,477,331 字节。12 月 27 日两份 ZIP 的脚本副本部分追加 .txt 后缀，两份包内生成的 SHA256SUMS.txt 收在索引的 M0 子目录。C2-I 有 16,174,227 字节未列入 ZIP，分别是 <code>gid_probe</code>、<code>warmcheck/</code> 下的 4 个预分析文件和 <code>__pycache__/</code> 下的 4 个缓存文件，均按原路径保留。A 至 J 在 E 盘 M9-HIL另有对应 ZIP 和摘要。K 系列 ZIP 请使用下表 WSL 路径。Windows 的 <code>ESO-M9-C2-K-plan-20261224</code> 是采集前的设计资料，同名 HTML 与正式报告用途不同。</p>
+<p><strong>恢复时保留层级。</strong> A 至 D 的 ZIP 没有外层文件夹，每轮单独解压到空目录。其他包按下表顶层定位。跨轮脚本按左栏的 WSL 原目录名查找资料，尤其注意 F 和 G 的时间差异。</p>
+<table>
+<thead>
+<tr>
+  <th>轮次</th>
+  <th>WSL 展开目录</th>
+  <th>ZIP</th>
+  <th>包内顶层目录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>M9-C2-A</td>
+  <td><span class="offline-ref">m9-c2-a-20261223-152746〔外档 093〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-A-20261223-152746.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-A-20261223-152746.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 060〕</small></span></td>
+  <td>无</td>
+</tr>
+<tr>
+  <td>M9-C2-B</td>
+  <td><span class="offline-ref">m9-c2-b-20261223-154148〔外档 094〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-B-20261223-154148.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-B-20261223-154148.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 061〕</small></span></td>
+  <td>无</td>
+</tr>
+<tr>
+  <td>M9-C2-C</td>
+  <td><span class="offline-ref">m9-c2-c-20261223-155756〔外档 095〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-C-20261223-155756.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-C-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 062〕</small></span></td>
+  <td>无</td>
+</tr>
+<tr>
+  <td>M9-C2-D</td>
+  <td><span class="offline-ref">m9-c2-d-20261223-163100〔外档 096〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-D-20261223-163100.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-D-20261223-163100.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 063〕</small></span></td>
+  <td>无</td>
+</tr>
+<tr>
+  <td>M9-C2-E</td>
+  <td><span class="offline-ref">m9-c2-e-20261223-165500〔外档 097〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-E-20261223-165500.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 064〕</small></span></td>
+  <td><code>ESO-M9-C2-E-20261223-165500/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-F</td>
+  <td><span class="offline-ref">m9-c2-f-20261223-171000〔外档 098〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-F-20261223-174215.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-F-20261223-174215.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 065〕</small></span></td>
+  <td><code>ESO-M9-C2-F-20261223-174215/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-G</td>
+  <td><span class="offline-ref">m9-c2-g-20261223-181200〔外档 099〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-G-20261223-181846.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-G-20261223-181846.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 066〕</small></span></td>
+  <td><code>ESO-M9-C2-G-20261223-181846/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-H</td>
+  <td><span class="offline-ref">m9-c2-h-20261223-195320〔外档 100〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-H-20261223-195320.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-H-20261223-195320.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 067〕</small></span></td>
+  <td><code>ESO-M9-C2-H-20261223-195320/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-I</td>
+  <td><span class="offline-ref">m9-c2-i-20261223-211300〔外档 101〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-I-20261223-211300.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-I-20261223-211300.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 068〕</small></span></td>
+  <td><code>ESO-M9-C2-I-20261223-211300/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-J</td>
+  <td><span class="offline-ref">m9-c2-j-20261224〔外档 102〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-J-20261224.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-J-20261224.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 069〕</small></span></td>
+  <td><code>ESO-M9-C2-J-20261224/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K</td>
+  <td><span class="offline-ref">m9-c2-k-20261224-1955〔外档 104〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-20261224-1955.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-20261224-1955.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 071〕</small></span></td>
+  <td><code>m9-c2-k-20261224-1955/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-offline</td>
+  <td><span class="offline-ref">m9-c2-k-offline-20261224-2042〔外档 113〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-offline-20261224-2042.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-offline-20261224-2042.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 089〕</small></span></td>
+  <td><code>m9-c2-k-offline-20261224-2042/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-link</td>
+  <td><span class="offline-ref">m9-c2-k-link-20261224-2123〔外档 110〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-link-20261224-2123.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-link-20261224-2123.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 088〕</small></span></td>
+  <td><code>m9-c2-k-link-20261224-2123/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-boot</td>
+  <td><span class="offline-ref">m9-c2-k-boot-20261225-1051〔外档 108〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-boot-20261225-1051.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-boot-20261225-1051.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 087〕</small></span></td>
+  <td><code>m9-c2-k-boot-20261225-1051/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-wire</td>
+  <td><span class="offline-ref">m9-c2-k-wire-20261225-1110〔外档 124〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-wire-20261225-1110.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 090〕</small></span></td>
+  <td><code>m9-c2-k-wire-20261225-1110/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-bandwidth</td>
+  <td><span class="offline-ref">m9-c2-k-bandwidth-20261225-1140〔外档 105〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-bandwidth-20261225-1140.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-bandwidth-20261225-1140.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 084〕</small></span></td>
+  <td><code>m9-c2-k-bandwidth-20261225-1140/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-baud-preflight</td>
+  <td><span class="offline-ref">m9-c2-k-baud-preflight-20261225-1241〔外档 107〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-baud-preflight-20261225-1241.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-baud-preflight-20261225-1241.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 086〕</small></span></td>
+  <td><code>m9-c2-k-baud-preflight-20261225-1241/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-baud-aba</td>
+  <td><span class="offline-ref">m9-c2-k-baud-aba-20261225-1301〔外档 106〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-baud-aba-20261225-1301.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-baud-aba-20261225-1301.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 085〕</small></span></td>
+  <td><code>m9-c2-k-baud-aba-20261225-1301/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-1500-quiet</td>
+  <td><span class="offline-ref">m9-c2-k-1500-quiet-20261225-1402〔外档 103〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-1500-quiet-20261225-1402.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-1500-quiet-20261225-1402.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 070〕</small></span></td>
+  <td><code>m9-c2-k-1500-quiet-20261225-1402/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-DMA-RO</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-dma-ro-20261225-1451〔外档 118〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 078〕</small></span></td>
+  <td><code>m9-c2-k-uart0-dma-ro-20261225-1451/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-DTBO-HOST</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-dtbo-host-20261225-1556〔外档 119〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-DTBO-HOST-20261225-1556.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-DTBO-HOST-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 079〕</small></span></td>
+  <td><code>m9-c2-k-uart0-dtbo-host-20261225-1556/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UBOOT-RO</td>
+  <td><span class="offline-ref">m9-c2-k-uboot-ro-20261225-1623〔外档 122〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UBOOT-RO-20261225-1623.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UBOOT-RO-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 082〕</small></span></td>
+  <td><code>m9-c2-k-uboot-ro-20261225-1623/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UBOOT-RECHECK</td>
+  <td><span class="offline-ref">m9-c2-k-uboot-recheck-20261225-1832〔外档 121〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UBOOT-RECHECK-20261225-1832.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UBOOT-RECHECK-20261225-1832.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 081〕</small></span></td>
+  <td><code>m9-c2-k-uboot-recheck-20261225-1832/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-RAM</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-ram-20261225-1916〔外档 120〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-RAM-20261225-1916.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-RAM-20261225-1916.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 080〕</small></span></td>
+  <td><code>m9-c2-k-uart0-ram-20261225-1916/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-DMA-QUIET</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-dma-quiet-20261225-2005〔外档 117〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-DMA-QUIET-20261225-2005.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-DMA-QUIET-20261225-2005.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 077〕</small></span></td>
+  <td><code>m9-c2-k-uart0-dma-quiet-20261225-2005/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-DMA-1500-QUIET</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-dma-1500-quiet-20261225-2102〔外档 115〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-DMA-1500-QUIET-20261225-2102.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-DMA-1500-QUIET-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 075〕</small></span></td>
+  <td><code>m9-c2-k-uart0-dma-1500-quiet-20261225-2102/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-UART0-DMA-1500-STEADY</td>
+  <td><span class="offline-ref">m9-c2-k-uart0-dma-1500-steady-20261226-1044〔外档 116〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 076〕</small></span></td>
+  <td><code>m9-c2-k-uart0-dma-1500-steady-20261226-1044/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-USB-TTL-OFFLINE</td>
+  <td><span class="offline-ref">m9-c2-k-usb-ttl-offline-20261226-1217〔外档 123〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 083〕</small></span></td>
+  <td><code>m9-c2-k-usb-ttl-offline-20261226-1217/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-TIMESYNC-V6X</td>
+  <td><span class="offline-ref">m9-c2-k-timesync-v6x-20261226-1422〔外档 114〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 074〕</small></span></td>
+  <td><code>ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-M0-SEAL</td>
+  <td><span class="offline-ref">m9-c2-k-m0-seal-20261227-1206〔外档 112〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-M0-SEAL-20261227-1206.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-M0-SEAL-20261227-1206.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 073〕</small></span></td>
+  <td><code>ESO-M9-C2-K-M0-SEAL-20261227-1206/</code></td>
+</tr>
+<tr>
+  <td>M9-C2-K-M0</td>
+  <td><span class="offline-ref">m9-c2-k-m0-20261227-1026〔外档 111〕</span></td>
+  <td><span class="offline-ref">ESO-M9-C2-K-M0-20261227-1026.zip<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-ESO-M9-C2-K-M0-20261227-1026.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 072〕</small></span></td>
+  <td><code>ESO-M9-C2-K-M0-20261227-1026/</code></td>
+</tr>
+</tbody>
+</table>
+<h3>12 月 24–25 日独立复核</h3>
+<p>先在独立临时目录解压 C2-I、J、K 首轮和 K 离线四个 ZIP，校验后仅运行离线核验程序。四个包共 1,894 个文件，复核前后内容均与原包一致。另核对 I 的 11 份板端 TGZ 共 198 个普通文件、K 的 gate.tgz 共 5 个文件，传输摘要及展开文件一致。</p>
+<ul>
+<li><strong>C2-I</strong>　用 H 的历史记录重算旧样本。手动和服务组各 13 份输出与归档相符，压缩 CSV 的复算结果以解压内容比较。S3 串口证据不完整，保留窗口和 S4 补测。六轮完整手动断连均恢复，实机 18,491 帧均未开启控制输出。三次完整离线回放各出现 57 帧旧样本误判有效。</li>
+<li><strong>C2-J</strong>　从 baseline 和 trial2 至 trial4 原始 CSV 复算 <code>comparison.json</code>，用 C2-H 和 I 重算 <code>historical.json</code>，两者均逐字节相符。原版 57/102 误判，修复版每轮 0/102，新鲜对照 330/330。trial1 为中止试跑。</li>
+<li><strong>C2-K 首轮</strong>　核验原始传输包、16,545 次回调、15,016 条业务输入判决、1,500 个独立检查拍、5 份历史 ULog 的提取结果和 10 项工具测试。第 28 条 RTT 为 10.304 ms。K1 连续性预检未通过，K2 的三轮新鲜对照合计 331/331 帧有效。</li>
+<li><strong>C2-K 离线</strong>　核验 30 次对时交换、客户端内存模拟、3 次回归和 290 份派生文件。原始窗和 5 个构造窗、85 组边界及 53 组相位共 144 组，另有 5 项时序和 10 项工具测试。复提 13 份历史 ULog 的 5,776 条 DDS 对时记录，索引和数据逐字节一致，B5-B 的原始传输依据为 CRC32。该轮新鲜对照 330/330，独立于首轮的 331/331。</li>
+<li><strong>C2-K 链路诊断</strong>　独立解压 ZIP 后运行本轮的离线核验和 11 项测试，核验输出与原记录相符，复核前后 520 个文件的内容一致。5 份 TGZ 的摘要均与分片记录一致，35 个普通成员与展开原件逐字节一致。按窗口核对 151 条对时记录、回放结果与分析表。A1 第 5 条往返 10.087 ms，离线回放约 1.011 秒后恢复对时信任，期间拒收 510 条输入。这与首轮 10.304 ms 是两次独立观测。151 对模拟帧只用于测试，未计作新增实测。<a href="m9_c2_k_wire_plan-fbaee123c0.html">下轮计划</a>尚未实施。</li>
+</ul>
+<h3>跨轮依赖</h3>
+<p>A 的历史比较依赖 DDS 回归以及 B5-B、F、G、H、I。F 的跨轮时序对照依赖 B5-H、I、C2-C 的 repeat 补采和 C2-D、E。G 的历史判定依赖 C2-E、F，历史样本不计入本轮 9,000 帧。建议跨轮复算直接使用原目录结构的副本。</p>
+<h3>C2-H 复算与浏览范围（12 月 23 日记录）</h3>
+<p>独立空目录中解压完整 ZIP，依次运行分析、核验、细节分析、绘图和渲染脚本，193 个文件摘要均与原包一致。当时 Windows 下载目录含完整 ZIP、摘要和报告浏览副本。浏览目录内 64 份文件与原件一致，另有<span>完整数据位置说明</span>。WSL 与 Windows 报告的本地链接均已核验。</p>
+<p>C2-H 四个完整窗口中八路数据均恢复。首次飞控重启的部分窗口另存，未拼接。H 轮鲁班猫重启后 ESO 自动运行，Agent 当时需手动启动。I 轮另测了独立自启服务。数据保留端点重叠、孤立的旧分配器样本和水平复位事件，详见<a href="../hil/m9-c2-h-20261223-195320/M9-C2-H.html">正式报告</a>。当日这轮归档未另行删除文件。</p>
+<h2>12 月 23 日清理记录 · B5 至 C2-G</h2>
+<p>当日清理前复核旧版 7,030 个指纹，全部匹配。十轮 Windows 展开数据逐项对应同轮 WSL 原件及 ZIP 成员，按路径、非零长度和 SHA-256 核对。仅移除 Windows 下载目录中未被报告链接引用的重复数据文件。B5 使用原待删清单，C2 仅选 CSV、BIN、JSONL 和接收分片记录。A、B 的参数迁移记录完整保留。</p>
+<p>下表首列链接指向 E 盘 M9-HIL 下各轮的恢复说明。WSL 也可按<span class="offline-ref">目录容量<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>中的 <code>E 盘挂载点</code> 路径定位。</p>
+<table>
+<thead>
+<tr>
+  <th>Windows 目录</th>
+  <th style="text-align:right">此前已精简</th>
+  <th style="text-align:right">当日移至回收站</th>
+  <th style="text-align:right">当日逻辑字节</th>
+  <th style="text-align:right">仍与 WSL 对应的文件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span>B5-G</span></td>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">18</td>
+  <td style="text-align:right">2,160,372</td>
+  <td style="text-align:right">265 / 302</td>
+</tr>
+<tr>
+  <td><span>B5-H</span></td>
+  <td style="text-align:right">28</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">3,422,221</td>
+  <td style="text-align:right">212 / 290</td>
+</tr>
+<tr>
+  <td><span>B5-I</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">45</td>
+  <td style="text-align:right">390,466,807</td>
+  <td style="text-align:right">334 / 379</td>
+</tr>
+<tr>
+  <td><span>M9-C2-C</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">24</td>
+  <td style="text-align:right">11,011,267</td>
+  <td style="text-align:right">77 / 101</td>
+</tr>
+<tr>
+  <td><span>M9-C2-D</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">10</td>
+  <td style="text-align:right">9,041,879</td>
+  <td style="text-align:right">70 / 80</td>
+</tr>
+<tr>
+  <td><span>M9-C2-E</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">31</td>
+  <td style="text-align:right">32,795,010</td>
+  <td style="text-align:right">77 / 108</td>
+</tr>
+<tr>
+  <td><span>M9-C2-F</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">45</td>
+  <td style="text-align:right">107,010,883</td>
+  <td style="text-align:right">78 / 123</td>
+</tr>
+<tr>
+  <td><span>M9-C2-G</span></td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">56</td>
+  <td style="text-align:right">80,394,133</td>
+  <td style="text-align:right">79 / 135</td>
+</tr>
+<tr>
+  <td><strong>合计</strong></td>
+  <td style="text-align:right"><strong>47</strong></td>
+  <td style="text-align:right"><strong>279</strong></td>
+  <td style="text-align:right"><strong>636,302,572</strong></td>
+  <td style="text-align:right"><strong>1,192 / 1,518</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>原待删清单的 113 项共 396,049,400 字节，C2 新增 166 项共 240,253,172 字节。<span class="offline-ref">待删清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>已清空数据行，保留表头。上表末列不计每个目录的 <code>完整数据位置.txt</code>，也不含未精简的 C2-A 和 B。</li>
+<li><span class="offline-ref">清理与恢复记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261227-M0-index.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 056〕</small></span>中，12 月 23 日的 279 行保留了 Windows 原路径、字节数、SHA-256、WSL 原件、对应 ZIP、包内路径和整包 SHA-256。回收站逐项匹配 279 个原路径及大小，约 606.8 MiB。未清空回收站，逻辑减量不代表磁盘已释放空间。</li>
+<li>需要恢复时，可从回收站还原，或从记录中的 WSL 原件或 ZIP 成员复制到对应 Windows 原路径，再按 SHA-256 复核。各浏览目录内的 <code>完整数据位置.txt</code> 也列出此前精简的路径。完整校验请使用 WSL 或独立完整解压目录，浏览副本内的原始清单仍描述完整版本。</li>
+<li>本机的 WSL 与 Windows 副本共用同一台电脑，未建立独立外部备份。完整归档、复算依赖、参数、报告、图像、脚本、独有文件、早期清理映射均保留。</li>
+</ul>
+<h2>B5 逐轮保留依据</h2>
+<table>
+<thead>
+<tr>
+  <th>轮次</th>
+  <th style="text-align:right">WSL 文件数</th>
+  <th style="text-align:right">普通文件字节</th>
+  <th style="text-align:right">既有 checksums.sha256 通过数</th>
+  <th>包与报告</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A</td>
+  <td style="text-align:right">28</td>
+  <td style="text-align:right">11,952,251</td>
+  <td style="text-align:right">未见</td>
+  <td>JSON、遥测、脚本与日志，未见独立 HTML、中文 MD 或 ZIP</td>
+</tr>
+<tr>
+  <td>B</td>
+  <td style="text-align:right">61</td>
+  <td style="text-align:right">17,768,238</td>
+  <td style="text-align:right">未见</td>
+  <td>B5-B.md、hold.png、ULog、预检失败记录，未见同轮 HTML 或 ZIP</td>
+</tr>
+<tr>
+  <td>C</td>
+  <td style="text-align:right">19</td>
+  <td style="text-align:right">2,704,160</td>
+  <td style="text-align:right">5</td>
+  <td>HTML、MD、离线对照，依赖 B 轮。未见 ZIP</td>
+</tr>
+<tr>
+  <td>D</td>
+  <td style="text-align:right">70</td>
+  <td style="text-align:right">115,421,869</td>
+  <td style="text-align:right">9</td>
+  <td>HTML、MD、事件及 ULog。未见 ZIP</td>
+</tr>
+<tr>
+  <td>E</td>
+  <td style="text-align:right">126</td>
+  <td style="text-align:right">269,359,839</td>
+  <td style="text-align:right">22</td>
+  <td>HTML、MD、冷组和热组。未见 ZIP</td>
+</tr>
+<tr>
+  <td>F</td>
+  <td style="text-align:right">78</td>
+  <td style="text-align:right">354,399,815</td>
+  <td style="text-align:right">24</td>
+  <td>HTML、MD、原始采集。未见 ZIP</td>
+</tr>
+<tr>
+  <td>G0</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">261,083</td>
+  <td style="text-align:right">2</td>
+  <td>B5-G.md 为离线分析，非 G 实测。未见 ZIP</td>
+</tr>
+<tr>
+  <td>G</td>
+  <td style="text-align:right">302</td>
+  <td style="text-align:right">598,549,767</td>
+  <td style="text-align:right">301</td>
+  <td>302/302 一致，含 HTML、MD、图片及服务变更</td>
+</tr>
+<tr>
+  <td>H</td>
+  <td style="text-align:right">290</td>
+  <td style="text-align:right">654,310,720</td>
+  <td style="text-align:right">289</td>
+  <td>290/290 一致，含 HTML、MD、图片及 G 对照</td>
+</tr>
+<tr>
+  <td>I</td>
+  <td style="text-align:right">379</td>
+  <td style="text-align:right">737,989,613</td>
+  <td style="text-align:right">378</td>
+  <td>379/379 一致，含 HTML、MD、图片、Windows 原生记录</td>
+</tr>
+</tbody>
+</table>
+<p>八份既有清单的 1,030 条记录均通过。部分清单只列选定数据，G/H/I 的清单不含自身。整包对照时另计清单文件。C 至 F 原报告含交互图，不能从独立 PNG 数量判断缺图。临时目录中的 F 预览 HTML 与正式 HTML 摘要不同，保留两者，展示以 WSL 正式版为准。临时目录可能被系统回收，独有截图应优先纳入后续备份评估。</p>
+<h3>同名副本辨别</h3>
+<ul>
+<li>G、H 的 ZIP 及摘要在 WSL 归档根目录，包内各有一层实验目录。Windows 下载目录在 12 月 23 日这批清理前已分别精简 19、28 个文件。当前覆盖数见上方清理表。</li>
+<li>I 的 ZIP 在 WSL 与 E 盘 M9-HIL 各一份，摘要相同，原始 .zip.sha256 在 Windows。包内直接从文件开始，恢复时使用独立空目录。另存的原生目录 23/23 对应 I 的 native 子目录。Windows 展开目录现为浏览副本。</li>
+<li>B5 三个整目录 ZIP 合计 732,729,343 字节。A 至 F 和 G0 仍为分散资料，未见同轮完整 ZIP。跨轮比较须保留同级目录及外部引用。</li>
+</ul>
+<h2>其他归档与恢复依赖</h2>
+<ul>
+<li>12 月 16 日的 B1 参数包、原生 HIL 包、DDS 发布包、DDS 回归包，内置 SHA256SUMS.txt 分别验证 9、43、30、75 项，全部一致。B1 目录另有 5 个文件未入包，原生目录另有 13 个。DDS 发布 ZIP 与 Windows 副本一致，固件与包内 candidate 文件一致。它不覆盖整棵构建树。</li>
+<li>DDS 回归包内有 71 个成员与目录同路径文件完全一致。另 4 个成员为 post-status.txt、pre-status.txt、startup/pre-status.txt 和 upload.log。按原 archive.py 中的 Serial 与 PX4GUID 脱敏规则在内存复核，四份均完全吻合。另有包内清单及包外独有文件。原始目录按含设备标识的资料管理，不对外分发。</li>
+<li>板端部署目录 M9-C1-B 的 SHA256SUMS.txt 通过 40 项。board.tgz、records.tgz 和 C1-A 消息源包分别读出 47、38、265 个普通成员。它们属于辅助资料，不代表同阶段所有证据已打包。</li>
+<li>11 月迁移的 54 份 TAR.GZ 共 2,011,720,317 字节，与<span class="offline-ref">历史索引（仓库内 docs/artifact_manifest.json）</span>记录的长度和 SHA-256 一致。流式读取 6,216 个普通成员。按包相对路径、成员路径、长度及摘要核验，11 月 28 日 <span class="offline-ref">7,551 条原日志映射（仓库内 docs/maintenance/cleanup_20261128/manifest.json）</span>及 12 月 23 日 <span class="offline-ref">275 条展开副本映射<small title="外部归档 · 01_early_sim_T10_T13_Stage1_6/20261223-recovery-275.tar.gz · 见 docs/artifacts.md">〔早期仿真 · 外档 018〕</small></span>都可匹配。单独使用 unique-log-content.tar.gz 无法恢复全部历史日志。C1-A 回放区还有 8 个指向历史压缩包的链接，须保留目标。</li>
+</ul>
+<h2>早期仿真和公式对照</h2>
+<ul>
+<li><a href="../index.html#stage-1">阶段 1</a>使用历史数据。逐一核对 T13 首轮 20 场的 DDS 文件和<span class="offline-ref">指标表（仓库内 docs/evidence/t13/metrics.json）</span>中的摘要，全部相符。三个未通过的工况共有四项失败判定。1303 模式 3 未保持正立且未正立落地，1304 模式 0 和 3 均未保持正立。T12 <a href="../metrics/metrics-3e57ddbc61.html">七场历史记录</a>合计 12,649 对指令、12,082 个有 DDS 观测的分配周期。本次未重飞。</li>
+<li><span class="offline-ref">M2 参考数据（历史目录）</span>中六份 v1 CSV 的 SHA-256、字段与行数均与对应清单一致。位置和姿态两路各有 1,201 个 ESO 样本、3 个控制算例和 1,601 个闭环样本。<span class="offline-ref">图表清单（仓库内 docs/figures/m2/m2_plot_manifest.json）</span>的八个 PNG 与 SVG 摘要全部相符。<span class="offline-ref">M3 两份测试头文件（历史目录）</span>各记录相应 ESO CSV 的摘要及 1,201 个样本。后续的 <span class="offline-ref">v2 姿态控制数据（仓库内 test/pregme/data/attitude_control_v2.csv）</span>按当前版本单列，不计入上述六份。</li>
+<li>早期各条目的文件列表关联 53 份实验原包，另收录第 54 份<span class="offline-ref">去重日志恢复包<small title="外部归档 · 01_early_sim_T10_T13_Stage1_6/20261130-recovery.tar.gz · 见 docs/artifacts.md">〔早期仿真 · 外档 017〕</small></span>。图表、日志和原包沿用各自的存放路径。C1-A 条目补入了<span class="offline-ref">接口复核〔外档 021〕</span>和<span class="offline-ref">M9 前参数审计（历史目录）</span>。</li>
+</ul>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 017　早期仿真 · 20261130-recovery.tar.gz</li><li>外档 018　早期仿真 · 20261223-recovery-275.tar.gz</li><li>外档 021　M9-C1 · 20261216-C1-A-local.tar.gz</li><li>外档 056　M9-C2 · 20261227-M0-index.tar.gz</li><li>外档 059　M9-C2 · WSL-ESO-M0-M9-C2-20261227.tar.gz</li><li>外档 060　M9-C2 · WSL-ESO-M9-C2-A-20261223-152746.tar.gz</li><li>外档 061　M9-C2 · WSL-ESO-M9-C2-B-20261223-154148.tar.gz</li><li>外档 062　M9-C2 · WSL-ESO-M9-C2-C-20261223-155756.tar.gz</li><li>外档 063　M9-C2 · WSL-ESO-M9-C2-D-20261223-163100.tar.gz</li><li>外档 064　M9-C2 · WSL-ESO-M9-C2-E-20261223-165500.tar.gz</li><li>外档 065　M9-C2 · WSL-ESO-M9-C2-F-20261223-174215.tar.gz</li><li>外档 066　M9-C2 · WSL-ESO-M9-C2-G-20261223-181846.tar.gz</li><li>外档 067　M9-C2 · WSL-ESO-M9-C2-H-20261223-195320.tar.gz</li><li>外档 068　M9-C2 · WSL-ESO-M9-C2-I-20261223-211300.tar.gz</li><li>外档 069　M9-C2 · WSL-ESO-M9-C2-J-20261224.tar.gz</li><li>外档 070　M9-C2 · WSL-ESO-M9-C2-K-1500-quiet-20261225-1402.tar.gz</li><li>外档 071　M9-C2 · WSL-ESO-M9-C2-K-20261224-1955.tar.gz</li><li>外档 072　M9-C2 · WSL-ESO-M9-C2-K-M0-20261227-1026.tar.gz</li><li>外档 073　M9-C2 · WSL-ESO-M9-C2-K-M0-SEAL-20261227-1206.tar.gz</li><li>外档 074　M9-C2 · WSL-ESO-M9-C2-K-TIMESYNC-V6X-20261226-1422.tar.gz</li><li>外档 075　M9-C2 · WSL-ESO-M9-C2-K-UART0-DMA-1500-QUIET-20261225-2102.tar.gz</li><li>外档 076　M9-C2 · WSL-ESO-M9-C2-K-UART0-DMA-1500-STEADY-20261226-1044.tar.gz</li><li>外档 077　M9-C2 · WSL-ESO-M9-C2-K-UART0-DMA-QUIET-20261225-2005.tar.gz</li><li>外档 078　M9-C2 · WSL-ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.tar.gz</li><li>外档 079　M9-C2 · WSL-ESO-M9-C2-K-UART0-DTBO-HOST-20261225-1556.tar.gz</li><li>外档 080　M9-C2 · WSL-ESO-M9-C2-K-UART0-RAM-20261225-1916.tar.gz</li><li>外档 081　M9-C2 · WSL-ESO-M9-C2-K-UBOOT-RECHECK-20261225-1832.tar.gz</li><li>外档 082　M9-C2 · WSL-ESO-M9-C2-K-UBOOT-RO-20261225-1623.tar.gz</li><li>外档 083　M9-C2 · WSL-ESO-M9-C2-K-USB-TTL-OFFLINE-20261226-1217.tar.gz</li><li>外档 084　M9-C2 · WSL-ESO-M9-C2-K-bandwidth-20261225-1140.tar.gz</li><li>外档 085　M9-C2 · WSL-ESO-M9-C2-K-baud-aba-20261225-1301.tar.gz</li><li>外档 086　M9-C2 · WSL-ESO-M9-C2-K-baud-preflight-20261225-1241.tar.gz</li><li>外档 087　M9-C2 · WSL-ESO-M9-C2-K-boot-20261225-1051.tar.gz</li><li>外档 088　M9-C2 · WSL-ESO-M9-C2-K-link-20261224-2123.tar.gz</li><li>外档 089　M9-C2 · WSL-ESO-M9-C2-K-offline-20261224-2042.tar.gz</li><li>外档 090　M9-C2 · WSL-ESO-M9-C2-K-wire-20261225-1110.tar.gz</li><li>外档 091　M9-C2 · WSL-ESO-Recovery-V6X-20261226.tar.gz</li><li>外档 093　M9-C2 · WSL-m9-c2-a-20261223-152746.tar.gz</li><li>外档 094　M9-C2 · WSL-m9-c2-b-20261223-154148.tar.gz</li><li>外档 095　M9-C2 · WSL-m9-c2-c-20261223-155756.tar.gz</li><li>外档 096　M9-C2 · WSL-m9-c2-d-20261223-163100.tar.gz</li><li>外档 097　M9-C2 · WSL-m9-c2-e-20261223-165500.tar.gz</li><li>外档 098　M9-C2 · WSL-m9-c2-f-20261223-171000.tar.gz</li><li>外档 099　M9-C2 · WSL-m9-c2-g-20261223-181200.tar.gz</li><li>外档 100　M9-C2 · WSL-m9-c2-h-20261223-195320.tar.gz</li><li>外档 101　M9-C2 · WSL-m9-c2-i-20261223-211300.tar.gz</li><li>外档 102　M9-C2 · WSL-m9-c2-j-20261224.tar.gz</li><li>外档 103　M9-C2 · WSL-m9-c2-k-1500-quiet-20261225-1402.tar.gz</li><li>外档 104　M9-C2 · WSL-m9-c2-k-20261224-1955.tar.gz</li><li>外档 105　M9-C2 · WSL-m9-c2-k-bandwidth-20261225-1140.tar.gz</li><li>外档 106　M9-C2 · WSL-m9-c2-k-baud-aba-20261225-1301.tar.gz</li><li>外档 107　M9-C2 · WSL-m9-c2-k-baud-preflight-20261225-1241.tar.gz</li><li>外档 108　M9-C2 · WSL-m9-c2-k-boot-20261225-1051.tar.gz</li><li>外档 110　M9-C2 · WSL-m9-c2-k-link-20261224-2123.tar.gz</li><li>外档 111　M9-C2 · WSL-m9-c2-k-m0-20261227-1026.tar.gz</li><li>外档 112　M9-C2 · WSL-m9-c2-k-m0-seal-20261227-1206.tar.gz</li><li>外档 113　M9-C2 · WSL-m9-c2-k-offline-20261224-2042.tar.gz</li><li>外档 114　M9-C2 · WSL-m9-c2-k-timesync-v6x-20261226-1422.tar.gz（共 2 卷）</li><li>外档 115　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz</li><li>外档 116　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz</li><li>外档 117　M9-C2 · WSL-m9-c2-k-uart0-dma-quiet-20261225-2005.tar.gz</li><li>外档 118　M9-C2 · WSL-m9-c2-k-uart0-dma-ro-20261225-1451.tar.gz</li><li>外档 119　M9-C2 · WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz</li><li>外档 120　M9-C2 · WSL-m9-c2-k-uart0-ram-20261225-1916.tar.gz</li><li>外档 121　M9-C2 · WSL-m9-c2-k-uboot-recheck-20261225-1832.tar.gz</li><li>外档 122　M9-C2 · WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz</li><li>外档 123　M9-C2 · WSL-m9-c2-k-usb-ttl-offline-20261226-1217.tar.gz</li><li>外档 124　M9-C2 · WSL-m9-c2-k-wire-20261225-1110.tar.gz</li></ul></aside></body></html>

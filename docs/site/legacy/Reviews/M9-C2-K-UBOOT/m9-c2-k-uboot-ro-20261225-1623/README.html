@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K　证据与离线复算</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #b35a25;background:#fff2e6;color:#7c3511;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{width:24%}.c3 td:first-child,.c3 th:first-child{width:17%}.c3 th:nth-child(2){width:38%}
+.c4{min-width:565px}.c6{min-width:790px}.c6 th:first-child{width:23%}.c6 th:last-child{width:21%}
+.c6 td:not(:first-child):not(:last-child),.c4 td:not(:first-child){text-align:right}
+blockquote{margin:16px 0;padding:6px 21px;background:#eef7f6;border-left:4px solid var(--sea)}
+figure{margin:24px 0;border:1px solid var(--rule);padding:16px 19px;break-inside:avoid;border-radius:5px}
+figcaption{font-weight:700;margin-bottom:13px}
+.bar{display:grid;grid-template-columns:170px 1fr 72px;align-items:center;gap:12px;margin:9px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.bar div{height:13px;background:#e5edee}.bar i{background:#258176;height:100%;display:block}.bar.h i{background:#23495f}
+.bar em{text-align:right;font-style:normal;font-weight:700}small{display:block;line-height:1.6;color:var(--sub);font-size:13.5px}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}td,th{padding:9px 10px}
+.c2{min-width:370px}.c3{min-width:565px}.bar{grid-template-columns:116px 1fr 52px;gap:6px;font-size:12px}figure{padding:13px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote{break-inside:avoid}table.c2,table.c3,table.c4,table.c6{min-width:0;font-size:8.6pt}.scroll{overflow:visible}td,th{padding:5px 6px;border:1px solid #d0dce0}th{background:#e7eff1;color:var(--ink)}.bar,.lead,th{print-color-adjust:exact}}
+</style><link href="../../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../../index.html">实验首页</a><a href="../../../../reports.html">全部报告</a><a href="../../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><a href="M9-C2-K-UBOOT.html">返回报告</a></header><h1>M9-C2-K　证据与离线复算</h1>
+<p><a href="M9-C2-K-UBOOT.html">阅读中文报告</a> · <a href="../../../../reports/m9-c2-k-uboot-9bbcf386c3.html">Markdown 原文</a> · <span class="offline-ref">文件清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></p>
+<p>仅一次鲁班猫重启，U-Boot 段缺录。此包不具备再次重启、试启或采窗的授权。校验程序只读取本地归档并在主机临时目录复算，不需要 ROS、串口、管理员权限、网络、PX4 编译环境或目标板。</p>
+<nav aria-label="目录"><a href="#s1">1　独立复算</a><a href="#s2">2　关键证据</a><a href="#s3">3　计算边界</a></nav><h2 id="s1">1　独立复算</h2>
+<p>解压到新的目录，在包含本文件的目录内使用 Python 3.10 或更高版本执行 <code>python3 -B verify.py</code>。只依赖标准库。校验会拒绝缺项、多余文件、哈希变化、关键数据不一致和越界的本地链接。默认重建全部统计表至临时目录并逐字节对比。原报告及附件不被覆盖。另可使用 <code>python3 -B offline/render.py</code> 核对 HTML 重建，后者额外依赖 mistune 3.3.3 与 Beautiful Soup 4.10.0。</p>
+<p>整包 SHA-256 位于 ZIP 旁同名 <code>.zip.sha256</code>。在其父目录运行 <code>sha256sum -c ESO-M9-C2-K-UBOOT-RO-20261225-1623.zip.sha256</code>。内部 SHA256SUMS.txt 覆盖其余所有文件。在未受信的传递中，独立核对外层摘要。</p>
+<h2 id="s2">2　关键证据</h2>
+<div aria-label="文件" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>文件</th>
+<th>如何读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="offline-ref">现场与限制<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">过程补注<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>用户现场确认与记录器异常。主机时间 UTC+8</td>
+</tr>
+<tr>
+<td><span class="offline-ref">COM5 记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>监护起止、心跳、前后身份与状态查询。主机单调纳秒在第二列</td>
+</tr>
+<tr>
+<td><span class="offline-ref">唯一发送记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">一次性标志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>连续会话中每个事件的本地时标、单调时标、种类、累计接收偏移、事件内容。标志只证明请求，系统日志与新 boot ID 证明重启</td>
+</tr>
+<tr>
+<td><span class="offline-ref">段一<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">段二<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>97 B 与 58 B 不连续，重接段为无发送的原始接收。<code>raw/uboot.jsonl</code> 空文件特意保留。不含人员登录过程</td>
+</tr>
+<tr>
+<td><span class="offline-ref">前检<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">临重启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">恢复<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>命令、响应与主机时标。前检脚本最初将设备树状态只匹配为 ok，之后按原始回显的 okay 和四个单元校验，完全离线回放</td>
+</tr>
+<tr>
+<td><span class="offline-ref">系统启动<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">启动树<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">旧内核记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>日志编号和单调时差优先。板端日期不同，不用板钟换算主机间隔</td>
+</tr>
+<tr>
+<td><span class="offline-ref">按角色对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>两个 /proc 路径映射到前检 PID，仅用于比较。恢复后的实际 PID 为 1038 及 1345</td>
+</tr>
+<tr>
+<td><span class="offline-ref">原始计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">原始业务<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>、<span class="offline-ref">补充流<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>截断的历史 1.5 M B10。对应时基分为 DDS 写戳、板端单调回调时刻和驱动计数读取区间</td>
+</tr>
+<tr>
+<td><a href="../../../../metrics/summary-d28d1e4ca9.html">921600 原始来源</a>、<span class="offline-ref">补充计算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span></td>
+<td>921600 为历史对照。新估算与旧窗分开，不产生合格判定</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>reference</code> 为上轮已核验资料，子目录内的旧清单只作来源指纹，不用于校验本包。<code>inputs/src</code> 中的桥接表和代码片段仅用于阅读。<code>acquisition/*.py.txt</code> 保存当时操作程序原样，含已知旧提示符误判，不能直接复用。<code>ops</code> 中的标志是已关闭的监护会话遗留证据。<code>checks</code> 包含上游包哈希、来源映射和工程状态。</p>
+<h2 id="s3">3　计算边界</h2>
+<ul>
+<li><span class="offline-ref">引导记录边界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>只判读本地字节。合成测试验证终止规则，不能找回缺失的硬件引导日志。</li>
+<li><span class="offline-ref">恢复核对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>按启动身份分开处理驱动计数。前后状态节点和写端只代表查询时所见。</li>
+<li><span class="offline-ref">线路模型<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>使用十进制 kB/s、8N1 和无额外转义的组帧估计。情景表里的 <code>od_hz</code> 或 <code>tr_hz</code> 等于 0 表示不发布该条目，不能按字面填入 PX4 的限频字段。</li>
+<li><span class="offline-ref">旧 B10 重读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>按 <code>&lt;Q4q2Q24sII</code> 小端头读取原始 CDR。对时前按左闭右开，滚动比较固定右端点包含末条，三元组邻近表另用双向半径。各表不可混用。</li>
+<li><span class="offline-ref">条件抽取<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>对旧写戳按序号取模，所有起始相位分别列出。保持原写戳且不模拟重排，只帮助选择变量。</li>
+<li><span class="offline-ref">历史 543 组<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/20261226-review-M9-C2-K-UBOOT.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 055〕</small></span>取自 181 次交换乘三种前置宽度。未录话题的数据为未知。所有结果均不替代 C2-J 判据或 K1 准入。</li>
+</ul>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　未放行 K1 或 K3</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 055　M9-C2 · 20261226-review-M9-C2-K-UBOOT.tar.gz</li></ul></aside></body></html>

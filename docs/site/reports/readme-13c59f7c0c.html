@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>B5-I 实验归档</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>B5-I 实验归档</h1>
+<p>本目录为 2026-12-23（北京时间）的单次上锁 HIL 实验。首先打开 B5-I.html 阅读中文报告和内嵌图片。B5-I.md 可编辑。证据链接相对于归档根目录。请保留原件，在副本内复算。</p>
+<h2>采集边界</h2>
+<p>工程 ESO-simple-quadcopter 的 docs/m9_c1_b5i_handoff_20261223.md 为依据。H 基线归档 m9-c1-b5h-20261223-125244。H-source.sha256、H-copy-check.txt 为选择性复制与校验记录。changes.diff 记录复用文件的差异，独立新增 Windows 程序 native.py、run/etw_guard.py、联合启动脚本、解析和复核脚本。没有复用前轮状态文件。comparison/H 只放历史对照数据。validation 和 replay.log 是启动前对 H 和本轮 Windows 自检数据的离线验证，禁止把自检视为正式采集。</p>
+<p>用户确认动力隔离及物理冷启动。启动过程中 COM5 曾在读取心跳前重新枚举，见 cold-enumerating.txt。暂停期间再次重枚举，再次得到现场确认，最终以 cold-sync.txt、confirmed-cold.txt、wsl-recheck.txt 为准。首次联合准备时未收到第一条只读状态查询的答复，旧查询函数在空响应路径引用未赋值变量而退出。尚未开机载日志、创建仿真进程或写入 HIL 样本。failed-precheck/、board-failed-pre.txt 和 native/joint/ 为该次退出记录，板端同名实验目录下的 failed-precheck 另保留 A/B 原件。主机对空响应初始化并允许首次 commander status 无回复时再查一次，其余安全断言不变。正式过程在独立空状态下开始，仅一次启动仿真。板端正式目录名仍为 joint。</p>
+<p>native/formal 为唯一正式 ETW 会话。native/regular 为普通权限不足的证据，native/pre1 记录设备描述符偏移修正前未识别目标的自检，native/pre2 为修正后无仿真自检。native/UCX.json 与 USBXHCI.json 是本机事件模板。Windows 实际启动脚本位于 native/joint.ps1，固定本次 WSL 工作路径。诊断脚本不安装驱动、不更改服务、不控制已有会话。现场启动脚本含设备访问且只能执行一次，禁止直接重放。回读只使用关闭的日志。下次 HIL 需另行确认新的物理冷启动。</p>
+<h2>原始数据和时基</h2>
+<ul>
+<li>run/ 中的 start.json、end.json 顺序为 WSL Unix 秒和单调秒。主窗取 [0,900) 秒。events.bin 记录 JVM 写入等事件，jvm.log 和 capture.jfr 为 JVM 诊断。飞控 ULog 与 ground.tlog、ground.jsonl、nsh.txt 是独立证据。USB 观测与主机唤醒探针分开，windows.ready 仅表示时钟探针开始，native-device.log 与 native-usb.ready 分别为目标枚举和已配对 OUT 的就绪证据。</li>
+<li>run/usb.csv 为 WSL usbmon 读取的固定头字段，time_us 为 Unix 微秒，S 与 C 分别为提交、完成，endpoint 为十进制地址，id 为本层重编号。Windows native/formal/native.csv 的 qpc 为事件原始性能计数器值，event 为 26 或 27，version 为事件版本。pipe、irp、urb 仅在本会话内映射为整数，用活动的三元组配对，允许完成后复用。flags 的最低位标记 IN，length 为请求或回报字节数，usbd 为 URB 状态，nt 仅完成时有意义。提交的 pending 状态不统计为传输失败。USB 两侧均未保存总线载荷。</li>
+<li>health.jsonl 的 clock 三元组为 Unix 纳秒读取前后的两次 QPC 及中间的 Unix 纳秒，顺序为 QPC、Unix、QPC。summary.json 记录首尾、频率、丢失、停止返回码和文件量。lost_written_loglost_rtlost 依次为丢失事件、写出缓冲、日志缓冲丢失、实时缓冲丢失。只用原始事件 QPC 作间隔，采集线程处理时间与刷盘时间均不用作事件时间。系统提供程序在内存中也会送来其他设备的头部，回调按目标设备筛选后才保存逐笔数据。</li>
+<li>joint-sync.csv 列依次为 Windows 发送 Unix ns、板端读取与应答单调 ns、Windows 收到 Unix ns。飞控用 GPS 时间配对。跨系统日历、单调时钟不得直接相减作单向时延。run/*-clock.csv 为独立唤醒探针。板端文件在 joint-transfer/joint，schema.py 定义定宽小端字段。A.rx、B.light 为逐次回调，A.ca、A.status、A.vehicle、A.sp 为专用原字段，A.spin 和 A.span 为循环、GC 和图查询，resources.jsonl 为低频资源样本。接收时间是进入回调时的板端单调 ns，源时间是原始 µs。验收时限保留飞控状态 750 ms，分配器 250 ms，其余六路 200 ms。</li>
+</ul>
+<h2>离线复算</h2>
+<p>WSL Ubuntu 使用 ~/.venvs/px4-v1.18-hil/bin/python，环境已有 NumPy、Pandas、PyULog、Matplotlib。图片使用 Windows/Fonts/msyh.ttc。无需连接硬件。</p>
+<ol>
+<li>先执行 sha256sum -c checksums.sha256。只在副本内继续。在 run 下用上述 Python 依次执行 analyze.py、../usb_analysis.py，再到根目录执行 review.py。不要执行含日志回读的 post.sh。</li>
+<li>根目录执行 bash offline.sh。若需从压缩转置文件还原板端原件，保留 compact-transfer/compact 和空的 joint-transfer 父目录，脚本使用 pack.py restore 分支，按板端 files.json 检验还原结果。压缩包 cache 的首行哈希保存在 parts。复算脚本默认已有完整正式采集。</li>
+<li>timing.py、cross.py、figures.py 重建 G1/G2/G3。decode.py 独立解析 UCX。layers.py、plot_i.py 和 verify_i.py 生成跨端事件、统计、图表和独立校验。joint-analysis/link/windows.csv 指向带前后文的原始窗口。all-events.csv 的 gap、batch、callback、control 分别表示长间隔、聚集、回调触发和固定网格，不应跨类型累加。match.csv 为按 ESO 回调归窗的精确匹配，all-match.csv 含首尾，exceptions.csv 为未知或不一致。publish.py 从定稿 Markdown 与图片生成离线 HTML。</li>
+<li>单独重跑准备验证时，replay.py 另需同级的 H 原始归档，参数为本归档的 native 路径。该步骤不属于 I 主窗复算。所有实测文件、服务快照与硬件标识只供本地使用。</li>
+</ol>
+<p>补充复核由 details.py 输出四个窗口的接收间隔、同一对源端点、CPU 等待及后 5 秒垂向峰值，source_check.py 用两侧唯一的五个连续微秒间隔序列作辅助锚点，只核对锚点间步数。板端卡上保留 ~/m9-c1-b-evidence/m9-c1-b5i-20261223-134545/。前一阶段 Agent 仍为同一进程，compact-transfer/agent.log 包含历史消息。不要将未开仿真的退出记录和正式会话合并统计。</p>
+</body></html>

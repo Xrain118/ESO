@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>UART0 DMA 在 1.5M 下的静默短窗</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #08645b;background:#eef7f6;color:#16404c;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{font-weight:600}
+.c2{min-width:470px}.c2 td:first-child,.c2 th:first-child{width:24%}
+.c3{min-width:620px}.c3 td:first-child,.c3 th:first-child{width:19%}.c3 td:nth-child(2){width:40%}
+.c4,.c6{min-width:680px}.c4 td:first-child,.c4 th:first-child{width:26%}.c4 td:not(:first-child){width:24.66%}
+.c6 td:first-child,.c6 th:first-child{width:17%}.c6 td:not(:first-child),.c6 th:not(:first-child){text-align:right;white-space:nowrap}
+.c6 td strong{color:var(--orange)}th code{color:white;background:transparent}
+h2{scroll-margin-top:16px} h2:target{border-color:var(--sea)}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+figure{margin:19px 0 24px;break-inside:avoid;border:1px solid var(--rule);border-radius:6px}
+figure svg{width:100%;height:auto;display:block;min-width:720px}figure .scroll{border:0;margin:0}
+figcaption{padding:10px 16px;font-size:14px;background:#f1f6f7;color:var(--sub)}
+@media print{figure svg{min-width:0}figure{border:0}figcaption{font-size:9pt}.c6 td:not(:first-child),.c6 th:not(:first-child){white-space:normal}}
+main>p:nth-of-type(2){color:var(--sub);font-size:.95rem}
+header span:last-child{display:flex;gap:20px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,th code,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="NEXT.html">下一轮操作单</a><a href="README.html">离线复算</a></span></header><h1>UART0 DMA 在 1.5M 下的静默短窗</h1>
+<p class="lead"><strong>方案 C 通过本轮短窗，建议保留板载 UART0 DMA 路线，先做 RAM 长测。</strong> 三组 30 秒的五项 UART 错误均无增长。相对上轮 921600 + DMA，RTT 峰值下降 52.9%，C2-J 源时钟保护回放从 5 次失信降至 0 次。90 个残差仍全部偏负，第三窗余量最小。持久化等长测复核后再决定。</p><div class="bench"><div><b>0 / 90</b><small>RTT ≥6 ms</small></div><div><b>4.394 ms</b><small>三窗 RTT 峰值</small></div><div><b>0 / 0</b><small>失信 / 恢复次数</small></div><div><b>1.067 ms</b><small>最小残差余量</small></div></div>
+<p>2026-12-25 · 现场时间 UTC+8。鲁班猫已恢复原版中断模式，双端 921600，临时覆盖已撤销。COM9、COM5 均已释放。四次重启额度已用完。<a href="NEXT.html">长期验证与持久化方案</a> · <a href="README.html">证据和复算</a></p>
+<nav aria-label="目录"><a href="#s1">1　提速对往返时间的影响</a><a href="#s2">2　负向偏移缩小，仍需观察</a><a href="#s3">3　静默、错误与中断负担</a><a href="#s4">4　业务状态和切换记录</a><a href="#s5">5　回滚与原版验收</a></nav><h2 id="s1">1　提速对往返时间的影响</h2>
+<div aria-label="条件" class="scroll" role="region" tabindex="0"><table class="c7">
+<thead>
+<tr>
+<th scope="col">条件</th>
+<th scope="col" style="text-align:right">交换数</th>
+<th scope="col" style="text-align:right">中位 ms</th>
+<th scope="col" style="text-align:right">P95 ms</th>
+<th scope="col" style="text-align:right">最大 ms</th>
+<th scope="col" style="text-align:right">≥6 ms</th>
+<th scope="col" style="text-align:right">≥10 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600 中断，历史六窗</td>
+<td style="text-align:right">181</td>
+<td style="text-align:right">2.387</td>
+<td style="text-align:right">6.937</td>
+<td style="text-align:right">10.304</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>921600 DMA，上轮两窗</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">2.679</td>
+<td style="text-align:right">7.377</td>
+<td style="text-align:right">9.337</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1.5M DMA，4 秒保护窗</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.9455</td>
+<td style="text-align:right">2.719</td>
+<td style="text-align:right">2.719</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1.5M 窗 1</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1.374</td>
+<td style="text-align:right">3.322</td>
+<td style="text-align:right">3.889</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1.5M 窗 2</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1.4255</td>
+<td style="text-align:right">4.024</td>
+<td style="text-align:right">4.210</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1.5M 窗 3</td>
+<td style="text-align:right">30</td>
+<td style="text-align:right">1.5125</td>
+<td style="text-align:right">4.273</td>
+<td style="text-align:right">4.394</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><strong>1.5M 三窗合并</strong></td>
+<td style="text-align:right"><strong>90</strong></td>
+<td style="text-align:right"><strong>1.429</strong></td>
+<td style="text-align:right"><strong>3.889</strong></td>
+<td style="text-align:right"><strong>4.394</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>主比较只用三个 30 秒窗。相对上轮同为 DMA 的数据，中位数降低 46.7%，P95 降低 47.3%，峰值降低 4.943 ms。含保护窗的 94 次中位数为 1.4195 ms，P95 和峰值不变。按 <span class="offline-ref">TimesyncStatus（外部参考 · docs.px4.io）</span> 的协议 2 和微秒字段计算，重排所有样本取最近秩 P95。4 个样本的 P95 等于最大值。<a href="../../metrics/distributions-9864d89dca.html">完整分布</a> · <span class="offline-ref">本轮逐次记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></p>
+<figure><div aria-label="静默窗 RTT 和残差图" class="scroll" role="region" tabindex="0"><svg aria-labelledby="timing-title timing-desc" height="556" role="img" viewBox="0 0 960 556" width="960" xmlns="http://www.w3.org/2000/svg">
+<title id="timing-title">两个速率下 UART0 DMA 静默窗的逐次 RTT 和对时残差</title>
+<desc id="timing-desc">左侧旧速率 60 次有 6 次残差超限。右侧 1.5M 的 90 次交换均未超限，三个窗的残差中位数逐渐变负。</desc>
+<rect fill="#fff" height="556" width="960"></rect><g font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+<text fill="#163449" font-size="20" font-weight="650" text-anchor="start" x="26" y="32">同为 DMA，提速后 RTT 峰值降低，残差仍偏负</text>
+<text fill="#506877" font-size="14" font-weight="400" text-anchor="end" x="930" y="32">每列 30 个样本   /   单位 ms</text>
+<line stroke="#456383" stroke-width="3" x1="64" x2="393" y1="55" y2="55"></line>
+<text fill="#456383" font-size="16" font-weight="650" text-anchor="middle" x="228.5" y="78">921600  ·  上轮两窗</text>
+<line stroke="#007969" stroke-width="3" x1="423" x2="919" y1="55" y2="55"></line>
+<text fill="#007969" font-size="16" font-weight="650" text-anchor="middle" x="671.0" y="78">1,500,000  ·  本轮三窗</text>
+<rect fill="#456383" height="130" opacity=".043" width="162" x="64" y="112"></rect><rect fill="#456383" height="157" opacity=".043" width="162" x="64" y="319"></rect>
+<text fill="#456383" font-size="14" font-weight="400" text-anchor="middle" x="145" y="102">窗 1</text>
+<rect fill="#456383" height="130" opacity=".043" width="162" x="231" y="112"></rect><rect fill="#456383" height="157" opacity=".043" width="162" x="231" y="319"></rect>
+<text fill="#456383" font-size="14" font-weight="400" text-anchor="middle" x="312" y="102">窗 2</text>
+<rect fill="#007969" height="130" opacity=".043" width="162" x="423" y="112"></rect><rect fill="#007969" height="157" opacity=".043" width="162" x="423" y="319"></rect>
+<text fill="#007969" font-size="14" font-weight="400" text-anchor="middle" x="504" y="102">窗 1</text>
+<rect fill="#007969" height="130" opacity=".043" width="162" x="590" y="112"></rect><rect fill="#007969" height="157" opacity=".043" width="162" x="590" y="319"></rect>
+<text fill="#007969" font-size="14" font-weight="400" text-anchor="middle" x="671" y="102">窗 2</text>
+<rect fill="#007969" height="130" opacity=".043" width="162" x="757" y="112"></rect><rect fill="#007969" height="157" opacity=".043" width="162" x="757" y="319"></rect>
+<text fill="#007969" font-size="14" font-weight="400" text-anchor="middle" x="838" y="102">窗 3</text>
+<text fill="#163449" font-size="14" font-weight="650" text-anchor="start" x="22" y="103">RTT</text>
+<text fill="#163449" font-size="14" font-weight="650" text-anchor="start" x="19" y="309">残差</text>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="247">0</text>
+<line stroke="#d1dce1" stroke-width="1" x1="64" x2="393" y1="242" y2="242"></line>
+<line stroke="#d1dce1" stroke-width="1" x1="423" x2="919" y1="242" y2="242"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="211">3</text>
+<line stroke="#d1dce1" stroke-width="1" x1="64" x2="393" y1="206" y2="206"></line>
+<line stroke="#d1dce1" stroke-width="1" x1="423" x2="919" y1="206" y2="206"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="175">6</text>
+<line stroke="#a06427" stroke-dasharray="5 4" stroke-width="1" x1="64" x2="393" y1="170" y2="170"></line>
+<line stroke="#a06427" stroke-dasharray="5 4" stroke-width="1" x1="423" x2="919" y1="170" y2="170"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="127">10</text>
+<line stroke="#b04313" stroke-dasharray="5 4" stroke-width="1" x1="64" x2="393" y1="122" y2="122"></line>
+<line stroke="#b04313" stroke-dasharray="5 4" stroke-width="1" x1="423" x2="919" y1="122" y2="122"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="343">0</text>
+<line stroke="#d1dce1" stroke-width="1" x1="64" x2="393" y1="338" y2="338"></line>
+<line stroke="#d1dce1" stroke-width="1" x1="423" x2="919" y1="338" y2="338"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="381">−2</text>
+<line stroke="#d1dce1" stroke-width="1" x1="64" x2="393" y1="376" y2="376"></line>
+<line stroke="#d1dce1" stroke-width="1" x1="423" x2="919" y1="376" y2="376"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="438">−5</text>
+<line stroke="#b04313" stroke-dasharray="5 4" stroke-width="1" x1="64" x2="393" y1="433" y2="433"></line>
+<line stroke="#b04313" stroke-dasharray="5 4" stroke-width="1" x1="423" x2="919" y1="433" y2="433"></line>
+<text fill="#506877" font-size="13" font-weight="400" text-anchor="end" x="52" y="476">−7</text>
+<line stroke="#d1dce1" stroke-width="1" x1="64" x2="393" y1="471" y2="471"></line>
+<line stroke="#d1dce1" stroke-width="1" x1="423" x2="919" y1="471" y2="471"></line>
+<line stroke="#456383" stroke-width="1.65" x1="65" x2="225" y1="201.02" y2="201.02"></line>
+<circle cx="69.0" cy="156.96" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 1   7.087 ms</title></circle>
+<circle cx="74.24" cy="194.35" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 2   3.971 ms</title></circle>
+<circle cx="79.48" cy="219.26" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 3   1.895 ms</title></circle>
+<circle cx="84.72" cy="210.2" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 4   2.650 ms</title></circle>
+<circle cx="89.97" cy="153.48" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 5   7.377 ms</title></circle>
+<circle cx="95.21" cy="200.41" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 6   3.466 ms</title></circle>
+<circle cx="100.45" cy="228.55" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 7   1.121 ms</title></circle>
+<circle cx="105.69" cy="227.17" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 8   1.236 ms</title></circle>
+<circle cx="110.93" cy="198.51" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 9   3.624 ms</title></circle>
+<circle cx="116.17" cy="174.19" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 10   5.651 ms</title></circle>
+<circle cx="121.41" cy="196.51" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 11   3.791 ms</title></circle>
+<circle cx="126.66" cy="222.21" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 12   1.649 ms</title></circle>
+<circle cx="131.9" cy="226.86" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 13   1.262 ms</title></circle>
+<circle cx="137.14" cy="159.9" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 14   6.842 ms</title></circle>
+<circle cx="142.38" cy="216.43" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 15   2.131 ms</title></circle>
+<circle cx="147.62" cy="216.39" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 16   2.134 ms</title></circle>
+<circle cx="152.86" cy="210.14" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 17   2.655 ms</title></circle>
+<circle cx="158.1" cy="165.74" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 18   6.355 ms</title></circle>
+<circle cx="163.34" cy="198.5" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 19   3.625 ms</title></circle>
+<circle cx="168.59" cy="200.13" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 20   3.489 ms</title></circle>
+<circle cx="173.83" cy="227.0" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 21   1.250 ms</title></circle>
+<circle cx="179.07" cy="201.63" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 22   3.364 ms</title></circle>
+<circle cx="184.31" cy="138.33" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 23   8.639 ms</title></circle>
+<circle cx="189.55" cy="186.08" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 24   4.660 ms</title></circle>
+<circle cx="194.79" cy="218.07" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 25   1.994 ms</title></circle>
+<circle cx="200.03" cy="210.34" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 26   2.638 ms</title></circle>
+<circle cx="205.28" cy="132.01" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 27   9.166 ms</title></circle>
+<circle cx="210.52" cy="208.92" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 28   2.757 ms</title></circle>
+<circle cx="215.76" cy="218.78" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 29   1.935 ms</title></circle>
+<circle cx="221.0" cy="129.96" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 30   9.337 ms</title></circle>
+<text fill="#456383" font-size="14" font-weight="600" text-anchor="middle" x="145" y="266">峰值  9.337</text>
+<line stroke="#456383" stroke-width="1.65" x1="65" x2="225" y1="392.976" y2="392.976"></line>
+<circle cx="69.0" cy="434.56" fill="#b04313" opacity="1" r="4.1"><title>low1 · 1   -5.082 ms</title></circle>
+<circle cx="74.24" cy="405.13" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 2   -3.533 ms</title></circle>
+<circle cx="79.48" cy="371.99" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 3   -1.789 ms</title></circle>
+<circle cx="84.72" cy="393.35" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 4   -2.913 ms</title></circle>
+<circle cx="89.97" cy="437.27" fill="#b04313" opacity="1" r="4.1"><title>low1 · 5   -5.225 ms</title></circle>
+<circle cx="95.21" cy="385.8" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 6   -2.516 ms</title></circle>
+<circle cx="100.45" cy="378.77" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 7   -2.146 ms</title></circle>
+<circle cx="105.69" cy="378.94" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 8   -2.155 ms</title></circle>
+<circle cx="110.93" cy="386.45" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 9   -2.550 ms</title></circle>
+<circle cx="116.17" cy="422.57" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 10   -4.451 ms</title></circle>
+<circle cx="121.41" cy="394.68" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 11   -2.983 ms</title></circle>
+<circle cx="126.66" cy="376.93" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 12   -2.049 ms</title></circle>
+<circle cx="131.9" cy="380.58" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 13   -2.241 ms</title></circle>
+<circle cx="137.14" cy="431.19" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 14   -4.905 ms</title></circle>
+<circle cx="142.38" cy="388.63" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 15   -2.665 ms</title></circle>
+<circle cx="147.62" cy="387.08" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 16   -2.583 ms</title></circle>
+<circle cx="152.86" cy="368.19" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 17   -1.589 ms</title></circle>
+<circle cx="158.1" cy="426.71" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 18   -4.669 ms</title></circle>
+<circle cx="163.34" cy="392.61" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 19   -2.874 ms</title></circle>
+<circle cx="168.59" cy="403.61" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 20   -3.453 ms</title></circle>
+<circle cx="173.83" cy="381.78" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 21   -2.304 ms</title></circle>
+<circle cx="179.07" cy="362.21" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 22   -1.274 ms</title></circle>
+<circle cx="184.31" cy="449.17" fill="#b04313" opacity="1" r="4.1"><title>low1 · 23   -5.851 ms</title></circle>
+<circle cx="189.55" cy="415.31" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 24   -4.069 ms</title></circle>
+<circle cx="194.79" cy="389.93" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 25   -2.733 ms</title></circle>
+<circle cx="200.03" cy="395.76" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 26   -3.040 ms</title></circle>
+<circle cx="205.28" cy="458.5" fill="#b04313" opacity="1" r="4.1"><title>low1 · 27   -6.342 ms</title></circle>
+<circle cx="210.52" cy="397.7" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 28   -3.142 ms</title></circle>
+<circle cx="215.76" cy="375.28" fill="#456383" opacity="0.85" r="2.6"><title>low1 · 29   -1.962 ms</title></circle>
+<circle cx="221.0" cy="459.87" fill="#b04313" opacity="1" r="4.1"><title>low1 · 30   -6.414 ms</title></circle>
+<text fill="#456383" font-size="14" font-weight="600" text-anchor="middle" x="145" y="497">中位数  −2.8935</text>
+<line stroke="#456383" stroke-width="1.65" x1="232" x2="392" y1="218.522" y2="218.522"></line>
+<circle cx="236.0" cy="228.93" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 1   1.089 ms</title></circle>
+<circle cx="241.24" cy="218.38" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 2   1.968 ms</title></circle>
+<circle cx="246.48" cy="202.86" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 3   3.262 ms</title></circle>
+<circle cx="251.72" cy="227.77" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 4   1.186 ms</title></circle>
+<circle cx="256.97" cy="187.06" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 5   4.578 ms</title></circle>
+<circle cx="262.21" cy="200.2" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 6   3.483 ms</title></circle>
+<circle cx="267.45" cy="227.73" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 7   1.189 ms</title></circle>
+<circle cx="272.69" cy="204.94" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 8   3.088 ms</title></circle>
+<circle cx="277.93" cy="219.33" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 9   1.889 ms</title></circle>
+<circle cx="283.17" cy="217.14" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 10   2.072 ms</title></circle>
+<circle cx="288.41" cy="170.16" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 11   5.987 ms</title></circle>
+<circle cx="293.66" cy="205.81" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 12   3.016 ms</title></circle>
+<circle cx="298.9" cy="228.12" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 13   1.157 ms</title></circle>
+<circle cx="304.14" cy="221.42" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 14   1.715 ms</title></circle>
+<circle cx="309.38" cy="219.51" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 15   1.874 ms</title></circle>
+<circle cx="314.62" cy="158.29" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 16   6.976 ms</title></circle>
+<circle cx="319.86" cy="227.19" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 17   1.234 ms</title></circle>
+<circle cx="325.1" cy="209.56" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 18   2.703 ms</title></circle>
+<circle cx="330.34" cy="228.08" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 19   1.160 ms</title></circle>
+<circle cx="335.59" cy="226.94" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 20   1.255 ms</title></circle>
+<circle cx="340.83" cy="184.51" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 21   4.791 ms</title></circle>
+<circle cx="346.07" cy="191.12" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 22   4.240 ms</title></circle>
+<circle cx="351.31" cy="200.84" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 23   3.430 ms</title></circle>
+<circle cx="356.55" cy="225.62" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 24   1.365 ms</title></circle>
+<circle cx="361.79" cy="220.65" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 25   1.779 ms</title></circle>
+<circle cx="367.03" cy="221.44" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 26   1.713 ms</title></circle>
+<circle cx="372.28" cy="179.94" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 27   5.172 ms</title></circle>
+<circle cx="377.52" cy="218.66" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 28   1.945 ms</title></circle>
+<circle cx="382.76" cy="205.12" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 29   3.073 ms</title></circle>
+<circle cx="388.0" cy="219.04" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 30   1.913 ms</title></circle>
+<text fill="#456383" font-size="14" font-weight="600" text-anchor="middle" x="312" y="266">峰值  6.976</text>
+<line stroke="#456383" stroke-width="1.65" x1="232" x2="392" y1="392.207" y2="392.207"></line>
+<circle cx="236.0" cy="382.57" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 1   -2.346 ms</title></circle>
+<circle cx="241.24" cy="390.4" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 2   -2.758 ms</title></circle>
+<circle cx="246.48" cy="375.03" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 3   -1.949 ms</title></circle>
+<circle cx="251.72" cy="383.98" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 4   -2.420 ms</title></circle>
+<circle cx="256.97" cy="414.51" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 5   -4.027 ms</title></circle>
+<circle cx="262.21" cy="404.84" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 6   -3.518 ms</title></circle>
+<circle cx="267.45" cy="383.5" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 7   -2.395 ms</title></circle>
+<circle cx="272.69" cy="392.23" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 8   -2.854 ms</title></circle>
+<circle cx="277.93" cy="390.88" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 9   -2.783 ms</title></circle>
+<circle cx="283.17" cy="392.19" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 10   -2.852 ms</title></circle>
+<circle cx="288.41" cy="430.42" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 11   -4.864 ms</title></circle>
+<circle cx="293.66" cy="400.05" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 12   -3.266 ms</title></circle>
+<circle cx="298.9" cy="384.95" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 13   -2.471 ms</title></circle>
+<circle cx="304.14" cy="390.23" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 14   -2.749 ms</title></circle>
+<circle cx="309.38" cy="392.89" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 15   -2.889 ms</title></circle>
+<circle cx="314.62" cy="441.63" fill="#b04313" opacity="1" r="4.1"><title>low2 · 16   -5.454 ms</title></circle>
+<circle cx="319.86" cy="385.04" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 17   -2.476 ms</title></circle>
+<circle cx="325.1" cy="399.9" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 18   -3.258 ms</title></circle>
+<circle cx="330.34" cy="385.69" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 19   -2.510 ms</title></circle>
+<circle cx="335.59" cy="384.42" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 20   -2.443 ms</title></circle>
+<circle cx="340.83" cy="415.35" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 21   -4.071 ms</title></circle>
+<circle cx="346.07" cy="415.22" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 22   -4.064 ms</title></circle>
+<circle cx="351.31" cy="394.9" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 23   -2.995 ms</title></circle>
+<circle cx="356.55" cy="385.2" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 24   -2.484 ms</title></circle>
+<circle cx="361.79" cy="392.19" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 25   -2.852 ms</title></circle>
+<circle cx="367.03" cy="381.4" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 26   -2.284 ms</title></circle>
+<circle cx="372.28" cy="422.09" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 27   -4.426 ms</title></circle>
+<circle cx="377.52" cy="393.71" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 28   -2.932 ms</title></circle>
+<circle cx="382.76" cy="397.38" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 29   -3.125 ms</title></circle>
+<circle cx="388.0" cy="393.19" fill="#456383" opacity="0.85" r="2.6"><title>low2 · 30   -2.905 ms</title></circle>
+<text fill="#456383" font-size="14" font-weight="600" text-anchor="middle" x="312" y="497">中位数  −2.853</text>
+<line stroke="#007969" stroke-width="1.65" x1="424" x2="584" y1="225.512" y2="225.512"></line>
+<circle cx="428.0" cy="224.16" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 1   1.487 ms</title></circle>
+<circle cx="433.24" cy="230.71" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 2   0.941 ms</title></circle>
+<circle cx="438.48" cy="225.45" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 3   1.379 ms</title></circle>
+<circle cx="443.72" cy="223.92" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 4   1.507 ms</title></circle>
+<circle cx="448.97" cy="232.6" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 5   0.783 ms</title></circle>
+<circle cx="454.21" cy="231.19" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 6   0.901 ms</title></circle>
+<circle cx="459.45" cy="214.5" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 7   2.292 ms</title></circle>
+<circle cx="464.69" cy="222.13" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 8   1.656 ms</title></circle>
+<circle cx="469.93" cy="225.57" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 9   1.369 ms</title></circle>
+<circle cx="475.17" cy="226.12" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 10   1.323 ms</title></circle>
+<circle cx="480.41" cy="232.48" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 11   0.793 ms</title></circle>
+<circle cx="485.66" cy="231.55" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 12   0.871 ms</title></circle>
+<circle cx="490.9" cy="220.48" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 13   1.793 ms</title></circle>
+<circle cx="496.14" cy="222.18" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 14   1.652 ms</title></circle>
+<circle cx="501.38" cy="220.84" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 15   1.763 ms</title></circle>
+<circle cx="506.62" cy="202.14" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 16   3.322 ms</title></circle>
+<circle cx="511.86" cy="231.56" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 17   0.870 ms</title></circle>
+<circle cx="517.1" cy="231.69" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 18   0.859 ms</title></circle>
+<circle cx="522.34" cy="231.07" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 19   0.911 ms</title></circle>
+<circle cx="527.59" cy="222.93" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 20   1.589 ms</title></circle>
+<circle cx="532.83" cy="209.05" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 21   2.746 ms</title></circle>
+<circle cx="538.07" cy="229.12" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 22   1.073 ms</title></circle>
+<circle cx="543.31" cy="213.43" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 23   2.381 ms</title></circle>
+<circle cx="548.55" cy="230.73" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 24   0.939 ms</title></circle>
+<circle cx="553.79" cy="226.89" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 25   1.259 ms</title></circle>
+<circle cx="559.03" cy="223.66" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 26   1.528 ms</title></circle>
+<circle cx="564.28" cy="214.63" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 27   2.281 ms</title></circle>
+<circle cx="569.52" cy="229.08" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 28   1.077 ms</title></circle>
+<circle cx="574.76" cy="195.33" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 29   3.889 ms</title></circle>
+<circle cx="580.0" cy="231.37" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 30   0.886 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="504" y="266">峰值  3.889</text>
+<line stroke="#007969" stroke-width="1.65" x1="424" x2="584" y1="361.199" y2="361.199"></line>
+<circle cx="428.0" cy="360.29" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 1   -1.173 ms</title></circle>
+<circle cx="433.24" cy="355.78" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 2   -0.936 ms</title></circle>
+<circle cx="438.48" cy="360.82" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 3   -1.201 ms</title></circle>
+<circle cx="443.72" cy="357.91" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 4   -1.048 ms</title></circle>
+<circle cx="448.97" cy="355.42" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 5   -0.917 ms</title></circle>
+<circle cx="454.21" cy="356.64" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 6   -0.981 ms</title></circle>
+<circle cx="459.45" cy="370.66" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 7   -1.719 ms</title></circle>
+<circle cx="464.69" cy="366.25" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 8   -1.487 ms</title></circle>
+<circle cx="469.93" cy="362.83" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 9   -1.307 ms</title></circle>
+<circle cx="475.17" cy="362.38" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 10   -1.283 ms</title></circle>
+<circle cx="480.41" cy="357.93" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 11   -1.049 ms</title></circle>
+<circle cx="485.66" cy="358.96" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 12   -1.103 ms</title></circle>
+<circle cx="490.9" cy="367.89" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 13   -1.573 ms</title></circle>
+<circle cx="496.14" cy="367.72" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 14   -1.564 ms</title></circle>
+<circle cx="501.38" cy="368.31" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 15   -1.595 ms</title></circle>
+<circle cx="506.62" cy="377.63" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 16   -2.086 ms</title></circle>
+<circle cx="511.86" cy="360.53" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 17   -1.186 ms</title></circle>
+<circle cx="517.1" cy="360.55" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 18   -1.187 ms</title></circle>
+<circle cx="522.34" cy="361.58" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 19   -1.241 ms</title></circle>
+<circle cx="527.59" cy="356.96" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 20   -0.998 ms</title></circle>
+<circle cx="532.83" cy="377.43" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 21   -2.075 ms</title></circle>
+<circle cx="538.07" cy="360.8" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 22   -1.200 ms</title></circle>
+<circle cx="543.31" cy="350.2" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 23   -0.642 ms</title></circle>
+<circle cx="548.55" cy="362.21" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 24   -1.274 ms</title></circle>
+<circle cx="553.79" cy="360.51" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 25   -1.185 ms</title></circle>
+<circle cx="559.03" cy="357.78" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 26   -1.041 ms</title></circle>
+<circle cx="564.28" cy="376.61" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 27   -2.032 ms</title></circle>
+<circle cx="569.52" cy="362.81" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 28   -1.306 ms</title></circle>
+<circle cx="574.76" cy="391.96" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 29   -2.840 ms</title></circle>
+<circle cx="580.0" cy="364.11" fill="#007969" opacity="0.85" r="2.6"><title>q1 · 30   -1.374 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="504" y="497">中位数  −1.221</text>
+<line stroke="#007969" stroke-width="1.65" x1="591" x2="751" y1="224.894" y2="224.894"></line>
+<circle cx="595.0" cy="232.4" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 1   0.800 ms</title></circle>
+<circle cx="600.24" cy="219.18" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 2   1.902 ms</title></circle>
+<circle cx="605.48" cy="225.86" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 3   1.345 ms</title></circle>
+<circle cx="610.72" cy="191.48" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 4   4.210 ms</title></circle>
+<circle cx="615.97" cy="230.52" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 5   0.957 ms</title></circle>
+<circle cx="621.21" cy="225.81" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 6   1.349 ms</title></circle>
+<circle cx="626.45" cy="229.65" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 7   1.029 ms</title></circle>
+<circle cx="631.69" cy="213.97" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 8   2.336 ms</title></circle>
+<circle cx="636.93" cy="224.6" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 9   1.450 ms</title></circle>
+<circle cx="642.17" cy="229.7" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 10   1.025 ms</title></circle>
+<circle cx="647.41" cy="220.09" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 11   1.826 ms</title></circle>
+<circle cx="652.66" cy="210.73" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 12   2.606 ms</title></circle>
+<circle cx="657.9" cy="230.32" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 13   0.973 ms</title></circle>
+<circle cx="663.14" cy="231.04" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 14   0.913 ms</title></circle>
+<circle cx="668.38" cy="229.64" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 15   1.030 ms</title></circle>
+<circle cx="673.62" cy="227.0" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 16   1.250 ms</title></circle>
+<circle cx="678.86" cy="220.42" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 17   1.798 ms</title></circle>
+<circle cx="684.1" cy="224.13" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 18   1.489 ms</title></circle>
+<circle cx="689.34" cy="207.26" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 19   2.895 ms</title></circle>
+<circle cx="694.59" cy="231.55" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 20   0.871 ms</title></circle>
+<circle cx="699.83" cy="197.16" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 21   3.737 ms</title></circle>
+<circle cx="705.07" cy="225.01" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 22   1.416 ms</title></circle>
+<circle cx="710.31" cy="231.79" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 23   0.851 ms</title></circle>
+<circle cx="715.55" cy="224.78" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 24   1.435 ms</title></circle>
+<circle cx="720.79" cy="223.54" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 25   1.538 ms</title></circle>
+<circle cx="726.03" cy="232.3" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 26   0.808 ms</title></circle>
+<circle cx="731.28" cy="193.71" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 27   4.024 ms</title></circle>
+<circle cx="736.52" cy="220.75" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 28   1.771 ms</title></circle>
+<circle cx="741.76" cy="201.74" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 29   3.355 ms</title></circle>
+<circle cx="747.0" cy="225.27" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 30   1.394 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="671" y="266">峰值  4.210</text>
+<line stroke="#007969" stroke-width="1.65" x1="591" x2="751" y1="370.956" y2="370.956"></line>
+<circle cx="595.0" cy="366.42" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 1   -1.496 ms</title></circle>
+<circle cx="600.24" cy="374.73" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 2   -1.933 ms</title></circle>
+<circle cx="605.48" cy="369.03" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 3   -1.633 ms</title></circle>
+<circle cx="610.72" cy="351.89" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 4   -0.731 ms</title></circle>
+<circle cx="615.97" cy="366.02" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 5   -1.475 ms</title></circle>
+<circle cx="621.21" cy="371.5" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 6   -1.763 ms</title></circle>
+<circle cx="626.45" cy="365.85" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 7   -1.466 ms</title></circle>
+<circle cx="631.69" cy="378.38" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 8   -2.125 ms</title></circle>
+<circle cx="636.93" cy="371.21" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 9   -1.748 ms</title></circle>
+<circle cx="642.17" cy="366.78" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 10   -1.515 ms</title></circle>
+<circle cx="647.41" cy="378.81" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 11   -2.148 ms</title></circle>
+<circle cx="652.66" cy="352.31" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 12   -0.753 ms</title></circle>
+<circle cx="657.9" cy="369.06" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 13   -1.635 ms</title></circle>
+<circle cx="663.14" cy="369.37" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 14   -1.651 ms</title></circle>
+<circle cx="668.38" cy="367.15" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 15   -1.534 ms</title></circle>
+<circle cx="673.62" cy="373.34" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 16   -1.860 ms</title></circle>
+<circle cx="678.86" cy="371.15" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 17   -1.745 ms</title></circle>
+<circle cx="684.1" cy="365.64" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 18   -1.455 ms</title></circle>
+<circle cx="689.34" cy="389.81" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 19   -2.727 ms</title></circle>
+<circle cx="694.59" cy="369.33" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 20   -1.649 ms</title></circle>
+<circle cx="699.83" cy="374.52" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 21   -1.922 ms</title></circle>
+<circle cx="705.07" cy="375.45" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 22   -1.971 ms</title></circle>
+<circle cx="710.31" cy="370.76" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 23   -1.724 ms</title></circle>
+<circle cx="715.55" cy="367.39" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 24   -1.547 ms</title></circle>
+<circle cx="720.79" cy="377.25" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 25   -2.066 ms</title></circle>
+<circle cx="726.03" cy="372.05" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 26   -1.792 ms</title></circle>
+<circle cx="731.28" cy="368.65" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 27   -1.613 ms</title></circle>
+<circle cx="736.52" cy="381.99" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 28   -2.315 ms</title></circle>
+<circle cx="741.76" cy="389.95" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 29   -2.734 ms</title></circle>
+<circle cx="747.0" cy="378.39" fill="#007969" opacity="0.85" r="2.6"><title>q2 · 30   -2.126 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="671" y="497">中位数  −1.7345</text>
+<line stroke="#007969" stroke-width="1.65" x1="758" x2="918" y1="223.85" y2="223.85"></line>
+<circle cx="762.0" cy="220.89" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 1   1.759 ms</title></circle>
+<circle cx="767.24" cy="225.75" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 2   1.354 ms</title></circle>
+<circle cx="772.48" cy="228.52" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 3   1.123 ms</title></circle>
+<circle cx="777.72" cy="222.81" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 4   1.599 ms</title></circle>
+<circle cx="782.97" cy="232.04" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 5   0.830 ms</title></circle>
+<circle cx="788.21" cy="230.97" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 6   0.919 ms</title></circle>
+<circle cx="793.45" cy="225.62" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 7   1.365 ms</title></circle>
+<circle cx="798.69" cy="219.03" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 8   1.914 ms</title></circle>
+<circle cx="803.93" cy="230.5" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 9   0.958 ms</title></circle>
+<circle cx="809.17" cy="224.6" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 10   1.450 ms</title></circle>
+<circle cx="814.41" cy="230.58" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 11   0.952 ms</title></circle>
+<circle cx="819.66" cy="230.08" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 12   0.993 ms</title></circle>
+<circle cx="824.9" cy="189.27" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 13   4.394 ms</title></circle>
+<circle cx="830.14" cy="200.46" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 14   3.462 ms</title></circle>
+<circle cx="835.38" cy="230.12" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 15   0.990 ms</title></circle>
+<circle cx="840.62" cy="224.92" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 16   1.423 ms</title></circle>
+<circle cx="845.86" cy="230.19" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 17   0.984 ms</title></circle>
+<circle cx="851.1" cy="209.7" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 18   2.692 ms</title></circle>
+<circle cx="856.34" cy="219.24" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 19   1.897 ms</title></circle>
+<circle cx="861.59" cy="209.94" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 20   2.672 ms</title></circle>
+<circle cx="866.83" cy="205.45" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 21   3.046 ms</title></circle>
+<circle cx="872.07" cy="223.1" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 22   1.575 ms</title></circle>
+<circle cx="877.31" cy="228.75" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 23   1.104 ms</title></circle>
+<circle cx="882.55" cy="210.08" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 24   2.660 ms</title></circle>
+<circle cx="887.79" cy="190.72" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 25   4.273 ms</title></circle>
+<circle cx="893.03" cy="215.17" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 26   2.236 ms</title></circle>
+<circle cx="898.28" cy="231.62" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 27   0.865 ms</title></circle>
+<circle cx="903.52" cy="223.0" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 28   1.583 ms</title></circle>
+<circle cx="908.76" cy="225.76" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 29   1.353 ms</title></circle>
+<circle cx="914.0" cy="218.08" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 30   1.993 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="838" y="266">峰值  4.394</text>
+<line stroke="#007969" stroke-width="1.65" x1="758" x2="918" y1="381.538" y2="381.538"></line>
+<circle cx="762.0" cy="367.68" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 1   -1.562 ms</title></circle>
+<circle cx="767.24" cy="380.08" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 2   -2.215 ms</title></circle>
+<circle cx="772.48" cy="373.23" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 3   -1.854 ms</title></circle>
+<circle cx="777.72" cy="382.88" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 4   -2.362 ms</title></circle>
+<circle cx="782.97" cy="375.56" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 5   -1.977 ms</title></circle>
+<circle cx="788.21" cy="376.67" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 6   -2.035 ms</title></circle>
+<circle cx="793.45" cy="381.13" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 7   -2.270 ms</title></circle>
+<circle cx="798.69" cy="385.67" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 8   -2.509 ms</title></circle>
+<circle cx="803.93" cy="374.42" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 9   -1.917 ms</title></circle>
+<circle cx="809.17" cy="381.95" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 10   -2.313 ms</title></circle>
+<circle cx="814.41" cy="378.13" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 11   -2.112 ms</title></circle>
+<circle cx="819.66" cy="377.86" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 12   -2.098 ms</title></circle>
+<circle cx="824.9" cy="411.51" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 13   -3.869 ms</title></circle>
+<circle cx="830.14" cy="392.36" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 14   -2.861 ms</title></circle>
+<circle cx="835.38" cy="377.39" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 15   -2.073 ms</title></circle>
+<circle cx="840.62" cy="383.64" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 16   -2.402 ms</title></circle>
+<circle cx="845.86" cy="377.81" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 17   -2.095 ms</title></circle>
+<circle cx="851.1" cy="393.54" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 18   -2.923 ms</title></circle>
+<circle cx="856.34" cy="386.93" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 19   -2.575 ms</title></circle>
+<circle cx="861.59" cy="396.48" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 20   -3.078 ms</title></circle>
+<circle cx="866.83" cy="400.32" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 21   -3.280 ms</title></circle>
+<circle cx="872.07" cy="383.16" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 22   -2.377 ms</title></circle>
+<circle cx="877.31" cy="379.02" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 23   -2.159 ms</title></circle>
+<circle cx="882.55" cy="396.92" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 24   -3.101 ms</title></circle>
+<circle cx="887.79" cy="412.73" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 25   -3.933 ms</title></circle>
+<circle cx="893.03" cy="367.7" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 26   -1.563 ms</title></circle>
+<circle cx="898.28" cy="381.02" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 27   -2.264 ms</title></circle>
+<circle cx="903.52" cy="374.1" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 28   -1.900 ms</title></circle>
+<circle cx="908.76" cy="386.07" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 29   -2.530 ms</title></circle>
+<circle cx="914.0" cy="389.39" fill="#007969" opacity="0.85" r="2.6"><title>q3 · 30   -2.705 ms</title></circle>
+<text fill="#007969" font-size="14" font-weight="600" text-anchor="middle" x="838" y="497">中位数  −2.2915</text>
+<line stroke="#d1dce1" stroke-width="1" x1="26" x2="930" y1="516" y2="516"></line>
+<text fill="#506877" font-size="14" font-weight="400" text-anchor="start" x="26" y="540">横线为各窗中位数。虚线标出 6 ms 目标、10 ms RTT 门限和 −5 ms 残差边界。橙点表示残差超限。</text>
+</g></svg>
+</div><figcaption>左右分组为两次独立试验。点按各窗的采集顺序排列，窗间空档未按时间比例绘制。<a href="../../figures/timing-0781d503e9e7.svg">打开原图</a></figcaption></figure>
+<h2 id="s2">2　负向偏移缩小，仍需观察</h2>
+<div aria-label="组别" class="scroll" role="region" tabindex="0"><table class="c6">
+<thead>
+<tr>
+<th scope="col">组别</th>
+<th scope="col" style="text-align:right">残差中位 ms</th>
+<th scope="col" style="text-align:right">最大绝对值 ms</th>
+<th scope="col" style="text-align:right">负值数</th>
+<th scope="col" style="text-align:right">绝对值 &gt;5 ms</th>
+<th scope="col" style="text-align:right">失信 / 恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>921600 中断</td>
+<td style="text-align:right">+0.251</td>
+<td style="text-align:right">3.926</td>
+<td style="text-align:right">74 / 181</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2 / 2</td>
+</tr>
+<tr>
+<td>921600 DMA</td>
+<td style="text-align:right">−2.864</td>
+<td style="text-align:right">6.414</td>
+<td style="text-align:right">60 / 60</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">5 / 4</td>
+</tr>
+<tr>
+<td>1.5M 保护窗</td>
+<td style="text-align:right">−0.7895</td>
+<td style="text-align:right">1.699</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td>1.5M 窗 1</td>
+<td style="text-align:right">−1.221</td>
+<td style="text-align:right">2.840</td>
+<td style="text-align:right">30 / 30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td>1.5M 窗 2</td>
+<td style="text-align:right">−1.7345</td>
+<td style="text-align:right">2.734</td>
+<td style="text-align:right">30 / 30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td>1.5M 窗 3</td>
+<td style="text-align:right">−2.2915</td>
+<td style="text-align:right">3.933</td>
+<td style="text-align:right">30 / 30</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+<td><strong>1.5M 三窗合并</strong></td>
+<td style="text-align:right"><strong>−1.7555</strong></td>
+<td style="text-align:right"><strong>3.933</strong></td>
+<td style="text-align:right"><strong>90 / 90</strong></td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>0 / 0</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>残差取 <code>observed_offset − estimated_offset</code>。相对历史中断组的中位数，上轮整体偏移量为 −3.115 ms，本轮为 <strong>−2.0065 ms</strong>，向零回移 1.1085 ms。窗 1 到窗 3 的中位数又向负方向移动 1.0705 ms。因此本次仍有负偏，数据不足以认定它已固定或会持续线性增长。</p>
+<ul>
+<li><strong>分层检查。</strong> 只看 RTT &lt;1.5 ms 的交换，三窗分别有 17、18、15 次，残差中位数为 −1.187、−1.642、−2.112 ms。这一变化在快交换中也存在。<span class="offline-ref">RTT 分组<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">每十次交换<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></li>
+<li><strong>最小余量。</strong> 窗 3 第 25 次，距首次观测到收敛约 135.28 秒，RTT 为 4.273 ms，残差 −3.933 ms，距离 5 ms 边界还剩 <strong>1.067 ms</strong>。最大 RTT 出现在窗 3 第 13 次，残差 −3.869 ms。各窗内相邻估计偏移变化的最大值仅 13 µs。<span class="offline-ref">极值配对<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></li>
+<li><strong>离线判定。</strong> 按 <span class="offline-ref">C2-J 原版 SourceTimeGuard<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 逐窗独立初始化。每窗第 2 个样本首次建信，四窗结束均可信。首次建信单列，恢复仅计失信后的重新建信。上轮窗 1 结束时仍有 1 次失信尚未恢复。335 次新旧回调的 <span class="offline-ref">C++ 判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 和独立模型逐条相符。<span class="offline-ref">分窗判定<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">输入与原因<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></li>
+</ul>
+<p>本轮沿用原始 RTT ≥10 ms 拒绝、残差绝对值 &gt;5 ms 拒绝，以及原有时效、估计变化和连续性规则。6 ms 为工程改善目标。这里只回放实收对时回调，不跨窗补样，也未在实机部署 C2-J 或跑完整闭环。几批数据的启动阶段、样本数和系统负载不同，无法将负偏单独归因于 RX DMA，或从 90 次未超限推出长稳结论。</p>
+<h2 id="s3">3　静默、错误与中断负担</h2>
+<div aria-label="窗" class="scroll" role="region" tabindex="0"><table class="c7">
+<thead>
+<tr>
+<th scope="col">窗</th>
+<th scope="col" style="text-align:right">首见收敛后起窗 s</th>
+<th scope="col" style="text-align:right">Δoe</th>
+<th scope="col" style="text-align:right">Δfe / pe / brk / bo</th>
+<th scope="col" style="text-align:right">ΔIRQ 36</th>
+<th scope="col" style="text-align:right">IRQ Hz</th>
+<th scope="col" style="text-align:right">RX 增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保护</td>
+<td style="text-align:right">32.95</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0 / 0</td>
+<td style="text-align:right">1,058</td>
+<td style="text-align:right">261.97</td>
+<td style="text-align:right">258,261</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align:right">41.38</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0 / 0</td>
+<td style="text-align:right">8,073</td>
+<td style="text-align:right">268.77</td>
+<td style="text-align:right">1,921,934</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align:right">75.82</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0 / 0</td>
+<td style="text-align:right">8,114</td>
+<td style="text-align:right">270.10</td>
+<td style="text-align:right">1,922,205</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align:right">110.34</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0 / 0 / 0 / 0</td>
+<td style="text-align:right">8,111</td>
+<td style="text-align:right">270.14</td>
+<td style="text-align:right">1,922,351</td>
+</tr>
+<tr>
+<td><strong>三窗合并</strong></td>
+<td style="text-align:right">—</td>
+<td style="text-align:right"><strong>0</strong></td>
+<td style="text-align:right"><strong>0 / 0 / 0 / 0</strong></td>
+<td style="text-align:right"><strong>24,298</strong></td>
+<td style="text-align:right"><strong>269.67</strong></td>
+<td style="text-align:right"><strong>5,766,490</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>飞控第一次同时报告已连接、对时收敛为 <strong>21:24:42.566</strong>，21:24:43.565 首次看到正载荷，21:24:44.763 复核完成。起窗相对首次读到正载荷分别约 31.95、40.38、74.82、109.34 秒。状态按轮询首次观测计，实际变化可能更早。主机和板端采用单调时间配对，前后回读对应的映射半宽约 7.92 ms，未对板端校时。<span class="offline-ref">对时日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">飞控客户端<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></p>
+<p>使用板端私有 tmpfs，COM9 每窗从命令应答到首个输出均无交互，四段无收发间隔分别为 7.557、33.524、33.618、33.644 秒，完整覆盖两次读数。COM5 在这些间隔仅接收心跳，分别收到 8、33、34、33 次。窗口之间约 4.4–4.5 秒。每窗只在前后各读一次串口行和 IRQ 36。板端循环长度与读取之间的时间差单独记录。<span class="offline-ref">静默证明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">八个原始边界<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <a href="../../metrics/windows-81d3ffe839.html">窗口时长</a></p>
+<p>三窗合计 TX 增加 7,476。IRQ 频率按八核计数差和读取中点间隔合算，三窗合并分母为 90.102755 秒。相比上轮 921600 DMA 的 154.04 Hz，本轮上升 75.1%，低于另次原版非静默预检的 1,850.51 Hz。历史 921600 中断六窗缺少同步串口边界，<strong>历史静默 Δoe 未知</strong>。此前无 DMA 的 1.5M <a href="../../metrics/summary-da15b5c7cf.html">B10</a> 在 1.944654 秒内 oe 从 7 增至 8 后停止。不同长度的观察不能直接换算丢包率。未启用 debugfs、ftrace，未追证 PL330 字节计数。</p>
+<h2 id="s4">4　业务状态和切换记录</h2>
+<ul>
+<li><strong>业务口。</strong> 飞控参数、重启后的 <span class="offline-ref">ttyS4 初始化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>、<span class="offline-ref">Agent 运行参数和锁<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>、ttyS0 时钟 24 MHz、收发及对时互相印证 1,500,000 生效。Agent PID 2372 唯一持口，dma0chan6、7 的 <code>in_use</code> 均为 1，均指向 <code>fd890000.serial</code>。Agent 的服务描述仍写有 921600，实际参数是 <code>-b 1500000</code>。为保持唯一持口，未另开 ttyS0 读取 termios 或测量物理位宽。COM9 控制台的 1.5M 独立于业务口。</li>
+<li><strong>静默窗内。</strong> 四窗共取得 <span class="offline-ref">4,719 条 ESO 状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>、186 条飞行状态和 372 次窗内图检查。请求和活动 Mode 均为 0，输出关闭，无 Offboard 准备，推力与力矩输出均为零。38 个可见 <code>/fmu/in/*</code> 话题未见写端，三个观测话题的发布端身份未变。窗内 <code>reset_count</code> 维持 2，<code>input_valid=false</code>。故障 34 由本地位置 2 与分配器状态 32 组成，独立保留。<span class="offline-ref">字段表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">采集程序<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></li>
+<li><strong>切换期。</strong> 两次按计划暂停 Agent，板端留有<span class="offline-ref">独立观测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>。升速过渡中观测到 34、46、62 和 1 条 162，回退过渡有 34、46、62。162 包含估计器重置标志。模式及输出约束保持，连接恢复后重回 34。这些过渡记录不并入静默窗。各次启动仍有已知 <code>udp_localhost</code> 重复注册提示。正式采窗前后<span class="offline-ref">筛选日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>一致，未见抢口、Agent 重启或建链中断。</li>
+<li><strong>飞控安全。</strong> 34 组<span class="offline-ref">身份和状态复查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>均为上锁、非 HIL、无 Offboard，<code>SYS_HITL=0</code>、<code>CBRK_IO_SAFETY=22027</code>。预飞检查未通过。全过程维持<span class="offline-ref">现场物理隔离<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>，无桨、动力和执行器断开，未进入 K1、K3 或控制闭环。</li>
+</ul>
+<div aria-label="已提前告知的操作" class="scroll" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th scope="col">已提前告知的操作</th>
+<th scope="col">下发时间</th>
+<th scope="col">复核</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>鲁班猫 RAM 试启</td>
+<td>21:12:20.515</td>
+<td>921600 起步，21:19:52.891 到登录页</td>
+</tr>
+<tr>
+<td>飞控升速重启</td>
+<td>21:23:18.351</td>
+<td>21:24:04.538 首个新心跳，21:24:10.384 已核验全表</td>
+</tr>
+<tr>
+<td>飞控恢复重启</td>
+<td>21:29:38.548</td>
+<td>21:29:48.834 首个新心跳，21:29:54.658 已核验全表</td>
+</tr>
+<tr>
+<td>鲁班猫原版恢复</td>
+<td>21:30:57.965</td>
+<td>21:31:24.106 到登录页，自动引导未被打断</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>COM5 有两段重启观测空档。</strong> 升速重启时 Windows 提前出现一个临时句柄，未收到心跳即报 <code>ClearCommError</code>。监护程序阻止继续发送并释放句柄。最终设备于 <span class="offline-ref">21:23:25.299<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 到达，21:24:03.593 重新接管，到首个新心跳距最终枚举约 39.24 秒。没有向飞控重复发出写参或重启命令。恢复时等设备稳定后才打开。<span class="offline-ref">两段心跳间隔<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>分别为 <strong>46.190 秒、10.289 秒</strong>。不能为间隔内的飞控状态作连续证明。两次都取得三个新心跳、复核身份、安全、启动时长、实际速率和参数后才恢复 Agent。共记录 <span class="offline-ref">1,263 个心跳<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>，两段以外最大间隔 1.005 秒。</p>
+<h2 id="s5">5　回滚与原版验收</h2>
+<p><strong>回滚已完成。</strong> 21:29:25 停 Agent，21:29:28 恢复 <code>SER_TEL2_BAUD=921600</code>。飞控重启验表后，21:29:55 删除本轮新建的运行时覆盖和空目录，重载 systemd，原速 Agent PID 3194 重新持口，21:30:09 已复核收敛。四包数据经 COM9 读回，解压与 SHA-256 校验通过后才重启鲁班猫。<span class="offline-ref">Agent 操作时间轴<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">参数全表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">八次差异<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></p>
+<div aria-label="复核项" class="scroll" role="region" tabindex="0"><table class="c4">
+<thead>
+<tr>
+<th scope="col">复核项</th>
+<th scope="col">启动前</th>
+<th scope="col">RAM 试启</th>
+<th scope="col">恢复后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动 ID 前缀</td>
+<td>4732b946</td>
+<td>02bc87d3</td>
+<td>605eda9d</td>
+</tr>
+<tr>
+<td><span class="offline-ref">原件 SHA-256<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+<td>17 / 17</td>
+<td>17 / 17</td>
+<td><strong>17 / 17</strong></td>
+</tr>
+<tr>
+<td><span class="offline-ref">运行 FDT 语义摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+<td>9cfdd9e26760</td>
+<td>9cfdd9e26760</td>
+<td><strong>9cfdd9e26760</strong></td>
+</tr>
+<tr>
+<td>UART0 dma-names</td>
+<td>无</td>
+<td>tx、rx</td>
+<td><strong>无</strong></td>
+</tr>
+<tr>
+<td>dma0chan6 / 7</td>
+<td>0 / 0</td>
+<td>1 / 1</td>
+<td><strong>0 / 0</strong></td>
+</tr>
+<tr>
+<td><span class="offline-ref">UART0 驱动<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></td>
+<td>中断</td>
+<td>RX、TX DMA</td>
+<td><strong>中断</strong></td>
+</tr>
+<tr>
+<td>Agent / ESO PID</td>
+<td>1037 / 1360</td>
+<td>1032 → 2372 → 3194 / 1354</td>
+<td>1035 / 1357</td>
+</tr>
+<tr>
+<td>飞控与业务端速率</td>
+<td>921600</td>
+<td>921600 → 1.5M → 921600</td>
+<td><strong>921600</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">试启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>仅打断一次倒计时，按 54 行逐字节回显核对，最短字节间隔 4.643 ms，7 次加载、5 次 CRC 检查和 3 次原插件应用通过。仅第 42 行给 <code>0x08300000</code> 工作树的 <code>/serial@fd890000</code> 添加 6 字节 <code>tx\0rx\0</code>。未修改控制树、未执行 <code>saveenv</code>。默认<span class="offline-ref">恢复引导<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>走原 <code>/boot.scr</code>、v1、DP0、HDMI0 和 UART0 M2，没有输入 U-Boot 命令。两次早期引导仍有 MMC、DTB 探测、OP-TEE 和 watchdog 提示，试启还记录到 PMU 的 <code>21 mem is up</code> 与 <code>21 mem reset ok</code>。这些提示与随后手动加载的逐条校验分开记录。</p>
+<p>运行 FDT 解析比较 1,510 个节点、8,083 项其他属性及保留区，另核 UART0 名称。原始摘要只记录。<span class="offline-ref">非静默计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>中试启前 oe 为 2 → 2 → 2，恢复后 0 → 0，未跨启动相减。无主动 eMMC 写入、持久服务文件修改、PX4 固件或话题修改。原版根分区 rw，允许正常开机、登录、日志和关机产生的系统写入。</p>
+<p>最终身份、1,830 个参数、连接和收敛、唯一持口、Mode 0 及零写端通过复核。<span class="offline-ref">COM9<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 于 21:32:20.592 释放，<span class="offline-ref">COM5<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 于 21:32:38.014 关闭。硬件任务结束。</p>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　已恢复　·　双口已释放</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 115　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz</li></ul></aside></body></html>

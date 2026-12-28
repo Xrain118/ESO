@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>PreGME 公式追踪表</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>PreGME 公式追踪表</h1>
+<p>冻结版本：M1，2026-11-16
+论文：arXiv:2512.22957 v1（2025-12-28）
+原文 SHA-256：<code>790069c4f56680fa0b937d67854beaff2057f74de847f159d3a825d2b63aa4a9</code></p>
+<p>本文件冻结连续公式、变量、单位、坐标、初值和离散接口，不代表 C++ 数学核心已经实现。<code>pregme::algorithm_ready()</code> 在 M2 黄金数据和 M3 对照测试通过前必须保持 <code>false</code>。</p>
+<h2>坐标与符号</h2>
+<ul>
+<li>世界系采用 NED，机体系采用 FRD；<code>R</code> 把 FRD 向量旋转到 NED。</li>
+<li>四元数采用 Hamilton <code>wxyz</code>，姿态误差为 <code>R_tilde = R_d^T R</code>，控制约束其四元数向量部 <code>q_tilde_v</code>。</li>
+<li><code>n=[0,0,1]^T</code> 位于 NED；旋翼推力沿机体 <code>-z</code>，论文的粗体控制向量 <code>T_vec=T R n</code> 指向机体 <code>+z</code> 在 NED 中的方向。</li>
+<li>位置、速度、加速度单位分别为 m、m/s、m/s²；角速度和角加速度为 rad/s、rad/s²；惯量为 kg·m²。</li>
+<li>论文将含单位的误差直接代入指数函数；公式级复现沿用其 SI 数值约定，不额外引入归一化尺度。</li>
+</ul>
+<h2>逐式追踪</h2>
+<table>
+<thead>
+<tr>
+  <th>论文项</th>
+  <th>输入与输出</th>
+  <th>单位/坐标</th>
+  <th>初值或保护</th>
+  <th>冻结代码接口</th>
+  <th>M2 测试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>(1) 平动/转动动力学</td>
+  <td><code>p,v,R,omega,T,tau -&gt; p_dot,v_dot,R_dot,omega_dot</code></td>
+  <td><code>p,v</code> NED；<code>omega,tau,I</code> FRD</td>
+  <td><code>I</code> 必须对称正定</td>
+  <td><code>ModelParameters</code>、状态夹具</td>
+  <td>静止、重力平衡、符号测试</td>
+</tr>
+<tr>
+  <td>(2) 扩张系统</td>
+  <td><code>x,u,Delta -&gt; x_dot,Delta_dot</code></td>
+  <td>随通道继承</td>
+  <td><code>Delta</code> 及导数有界</td>
+  <td>ESO 标量通道接口</td>
+  <td>常值/阶跃扰动</td>
+</tr>
+<tr>
+  <td>(3) 变增益 ESO</td>
+  <td><code>y1,h,u,alpha,epsilon -&gt; h_dot,Delta_hat</code></td>
+  <td>位置通道 m/s²；姿态通道 rad/s²</td>
+  <td><code>epsilon in (0,1)</code>；<code>h(0)=y1(0)</code></td>
+  <td>RK4 标量 ESO 接口</td>
+  <td>初值、收敛、噪声</td>
+</tr>
+<tr>
+  <td>(4) <code>g(e)</code></td>
+  <td><code>e,w,d -&gt; g</code></td>
+  <td>沿论文 SI 数值约定</td>
+  <td>用稳定等价式计算，禁止 <code>exp</code> 溢出</td>
+  <td>变量增益纯函数</td>
+  <td>零、小量、大量、奇偶性</td>
+</tr>
+<tr>
+  <td>包络定义</td>
+  <td><code>rho0,rho_inf,l,t -&gt; rho</code></td>
+  <td>状态单位；<code>l</code> s⁻¹</td>
+  <td><code>rho0&gt;rho_inf&gt;0</code></td>
+  <td>包络参数结构</td>
+  <td>初值、终值、单调性</td>
+</tr>
+<tr>
+  <td>(5) 预设误差轨迹</td>
+  <td><code>beta0,b,c,l,t -&gt; beta</code></td>
+  <td><code>c,l</code> s⁻¹</td>
+  <td><code>beta0=error(0)</code>；解析生成一、二阶导数</td>
+  <td>预设轨迹接口</td>
+  <td><code>beta,beta_dot,beta_ddot</code> 边界</td>
+</tr>
+<tr>
+  <td>(6) 位置紧凑动力学</td>
+  <td><code>v,u_v,Delta_v -&gt; v_dot</code></td>
+  <td>NED m/s²</td>
+  <td><code>u_v=g n-T_vec/(mB+mR)</code></td>
+  <td>位置输入结构</td>
+  <td>符号和质量缩放</td>
+</tr>
+<tr>
+  <td>(7) 位置 ESO</td>
+  <td><code>v,h_v,u_v -&gt; Delta_v_hat</code></td>
+  <td>NED m/s²</td>
+  <td><code>h_v(0)=v(0)</code></td>
+  <td>位置 ESO 三通道</td>
+  <td>三轴黄金向量</td>
+</tr>
+<tr>
+  <td>(8) 位置滑模导数</td>
+  <td><code>p,p_d,beta_p,Lambda_p -&gt; s_p_dot</code></td>
+  <td>NED；<code>Lambda_p</code> s⁻¹</td>
+  <td>使用解析 <code>beta_p_ddot</code></td>
+  <td>位置误差接口</td>
+  <td>代数恒等式</td>
+</tr>
+<tr>
+  <td>(9) 位置控制</td>
+  <td>状态、参考、ESO -&gt; <code>T_vec</code></td>
+  <td>NED N；后续映射到归一化 FRD</td>
+  <td>采用编号式的 <code>m_R,p_d_ddot,+K_p s_p</code></td>
+  <td>位置控制输出接口</td>
+  <td>闭环符号、Fig. 3/6 位置通道</td>
+</tr>
+<tr>
+  <td>(10)-(12) 位置证明</td>
+  <td><code>K_p,Lambda_p,delta_v -&gt;</code> 误差界</td>
+  <td><code>K_p,Lambda_p</code> s⁻¹</td>
+  <td>参数不等式逐轴验证</td>
+  <td>参数验证器</td>
+  <td>定理条件正反例</td>
+</tr>
+<tr>
+  <td>(13) 姿态紧凑动力学</td>
+  <td><code>omega,tau,I,Delta_omega -&gt; omega_dot</code></td>
+  <td>FRD rad/s²</td>
+  <td><code>I</code> 对称正定</td>
+  <td>姿态输入结构</td>
+  <td>结构和量纲</td>
+</tr>
+<tr>
+  <td>(14) 姿态 ESO</td>
+  <td><code>omega,h_omega,u_omega -&gt; Delta_omega_hat</code></td>
+  <td>FRD rad/s²</td>
+  <td><code>h_omega(0)=omega(0)</code></td>
+  <td>姿态 ESO 三通道</td>
+  <td>合成惯量黄金向量</td>
+</tr>
+<tr>
+  <td>(15) 期望姿态</td>
+  <td><code>T_vec,psi_d -&gt; R_d</code></td>
+  <td>NED/FRD</td>
+  <td><code>norm(T_vec)&gt;0</code> 且 <code>b3 x a</code> 不退化</td>
+  <td>期望姿态接口</td>
+  <td>悬停、偏航、退化输入</td>
+</tr>
+<tr>
+  <td>(16) 姿态误差</td>
+  <td><code>R_d,R -&gt; q_tilde</code></td>
+  <td>Hamilton <code>wxyz</code></td>
+  <td>四元数符号连续；接近 180° 拒绝</td>
+  <td>姿态误差接口</td>
+  <td><code>q/-q</code>、接近 180°</td>
+</tr>
+<tr>
+  <td>(17)-(18) <code>q_tilde_v</code> 二阶动力学</td>
+  <td><code>Q,I,tau,omega_d,omega_d_dot -&gt; q_tilde_v_ddot</code></td>
+  <td>FRD</td>
+  <td><code>Q</code> 可逆；非有限立即失效</td>
+  <td>姿态动力学接口</td>
+  <td>量纲和有限性</td>
+</tr>
+<tr>
+  <td>(19)-(20) 姿态滑模</td>
+  <td><code>q_tilde_v,beta_q,Lambda_q -&gt; s_q,s_q_dot</code></td>
+  <td><code>Lambda_q</code> s⁻¹</td>
+  <td>解析 <code>beta_q</code> 导数</td>
+  <td>姿态误差接口</td>
+  <td>代数恒等式</td>
+</tr>
+<tr>
+  <td>(21) 姿态控制</td>
+  <td>状态、参考、ESO、<code>I</code> -&gt; <code>tau</code></td>
+  <td>FRD N·m；后续映射为归一化量</td>
+  <td><code>Q</code> 和 <code>I</code> 可逆</td>
+  <td>姿态控制输出接口</td>
+  <td>结构、符号、合成夹具</td>
+</tr>
+<tr>
+  <td>(22)-(24) 姿态证明</td>
+  <td><code>K_q,Lambda_q,delta_omega -&gt;</code> 误差界</td>
+  <td><code>K_q,Lambda_q</code> s⁻¹</td>
+  <td>参数不等式逐轴验证</td>
+  <td>参数验证器</td>
+  <td>定理条件正反例</td>
+</tr>
+</tbody>
+</table>
+<h2>离散与导数接口</h2>
+<ul>
+<li>ESO 使用样本保持输入和 RK4；<code>dt</code> 只能由对应 PX4 样本时间戳之差产生。</li>
+<li>相同时间戳为重复样本，不更新积分器；倒退、零值或 <code>dt</code> 越界使内部状态失效并要求重新初始化。</li>
+<li><code>beta</code>、<code>beta_dot</code>、<code>beta_ddot</code> 使用解析式，不做数值微分。</li>
+<li><code>R_d</code> 由 <code>T_vec</code> 和 <code>psi_d</code> 构造；<code>omega_d</code>、<code>omega_d_dot</code> 由符号连续的期望四元数采用对数映射一、二阶差分生成，再经可配置低通滤波。</li>
+<li>公式参考阶段不施加控制饱和；任何闭环输出必须在 M6 前补齐经分配器验证的限幅和变化率策略。</li>
+</ul>
+<h2>已判定勘误</h2>
+<table>
+<thead>
+<tr>
+  <th>论文原文</th>
+  <th>判定依据</th>
+  <th>实现采用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Section IV 将 <code>K_q,Lambda_q</code> 印为 s⁻²</td>
+  <td>(19) 和 (22) 的量纲均要求时间倒数</td>
+  <td>s⁻¹</td>
+</tr>
+<tr>
+  <td>Fig. 2 使用 <code>m_M,p_d_dot,-K_p s_p</code></td>
+  <td>将编号式 (9) 代入 (8) 得 <code>s_p_dot=-K_p s_p+Delta_tilde_v</code>；图中符号形成正反馈</td>
+  <td><code>m_R,p_d_ddot,+K_p s_p</code></td>
+</tr>
+<tr>
+  <td>Theorem 2 分母写 <code>epsilon_q,0,i</code></td>
+  <td>证明正文及位置环对称条件均为初始包络余量</td>
+  <td><code>rho_q,0,i-abs(q_tilde_v,i(0))</code></td>
+</tr>
+<tr>
+  <td>Theorem 2 证明写 <code>s_p_dot</code></td>
+  <td>(19)-(22) 全部讨论姿态量</td>
+  <td><code>s_q_dot</code></td>
+</tr>
+<tr>
+  <td>Section IV 写 <code>epsilon_q</code></td>
+  <td>(14) 定义为姿态 ESO 参数</td>
+  <td><code>epsilon_omega</code></td>
+</tr>
+</tbody>
+</table>
+<h2>论文缺参及影响</h2>
+<p>缺参只保留三项：惯量矩阵、论文控制/观测周期、饱和与期望姿态导数生成策略。具体临时值、来源、替换条件和失效后果以 <code>paper_default.yaml</code> 与 <code>m2_fixture_metadata.yaml</code> 为准。</p>
+<ul>
+<li>位置通道 (6)-(9) 不依赖 <code>I</code>，M2 可声明公式与数值完整复现。</li>
+<li>姿态通道 (14)、(17)-(21) 使用合成对角惯量，只能声明结构、符号和量纲复现。</li>
+<li>惯量缺失阻塞力矩幅值和饱和结论，不阻塞无量纲跟踪关系与结构测试。</li>
+</ul>
+<h2>M2 复现假设与偏差</h2>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>冻结约定</th>
+  <th>实现影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A-01</td>
+  <td>带单位误差按论文直接使用 SI 数值，不引入归一化尺度</td>
+  <td>式 (4) 的输入沿用对应位置/角速度通道数值</td>
+</tr>
+<tr>
+  <td>A-02</td>
+  <td>重力常量取 <code>9.80665 m/s²</code></td>
+  <td>与 PX4 <code>CONSTANTS_ONE_G</code> 对齐；T02 尚不消费该常量</td>
+</tr>
+<tr>
+  <td>A-03</td>
+  <td><code>0&lt;c&lt;1e-6</code> 使用 <code>c→0</code> 可去奇点；<code>c≤0</code> 仍拒绝</td>
+  <td>避免 <code>(1-exp(-ct))/c</code> 的消减误差</td>
+</tr>
+</tbody>
+</table>
+<p>式 (5) 的一、二阶导数在参考实现中使用解析式：</p>
+<pre><code class="language-text">beta_dot = -l*beta0*exp(-l*t) + b*exp(-(l+c)*t)
+           - (b*l/c)*(1-exp(-c*t))*exp(-l*t)
+beta_ddot = l^2*beta0*exp(-l*t) - b*(2*l+c)*exp(-(l+c)*t)
+            + (b*l^2/c)*(1-exp(-c*t))*exp(-l*t)
+</code></pre>
+<p>其中 <code>b=l*beta0+beta_dot0</code>。小 <code>c</code> 分支分别采用
+<code>(beta0+b*t)exp(-l*t)</code>、<code>(b-l(beta0+b*t))exp(-l*t)</code> 和
+<code>(l^2(beta0+b*t)-2lb)exp(-l*t)</code>，不使用数值微分生成运行时导数。</p>
+<p>任务文本中的两项验收阈值经代数核对后修正：<code>t=10/l</code> 的包络归一化残差
+应为 <code>exp(-10)</code>；式 (4) 的小量斜率应为 <code>1/(w+d/2)</code>。详细数值与测试拆分
+见 <code>docs/m2_reproduction_report.md</code>，冻结公式和论文参数均未改变。</p>
+<h2>M2 PR2 位置 ESO 离散语义</h2>
+<ul>
+<li>通用内核实现论文式 (3)，位置包装器实现式 (7) 的 NED 三轴实例；姿态
+ESO 后续必须复用同一内核，禁止复制第二份变增益观测器公式。</li>
+<li>从样本 <code>k-1</code> 积分到 <code>k</code> 时，RK4 对 <code>v[k-1]</code> 与 <code>u_v[k-1]</code> 作零阶
+保持；到达 <code>k</code> 后，以更新状态 <code>h_v[k]</code> 和当前测量 <code>v[k]</code> 解析计算
+<code>e_v[k]</code> 与 <code>Delta_v_hat[k]</code>。</li>
+<li>重复时间戳不推进积分器、不消费新载荷并返回缓存估计；时间戳为零、倒退、
+周期越界、输入形状错误或非有限数会锁存失效。</li>
+<li>失效后不得由下一样本自动恢复。调用方必须显式 <code>reset()</code>，随后首个有效
+样本按 <code>h_v(0)=v(0)</code> 重新初始化且不积分。</li>
+<li>前一帧测量保持与当前创新求值会形成 <code>O(dt)</code> 的离散对齐偏差。因此常值
+扰动验收使用冻结 <code>dt=0.01 s</code> 下的显式误差界，并通过步长减半验证该偏差，
+不把离散输出错误地要求为连续稳态方程的机器精度解。</li>
+</ul>
+<h2>M2 PR3 姿态 ESO 与合成惯量语义</h2>
+<ul>
+<li>姿态包装器实现论文式 (14)，数值推进直接组合 PR2 的式 (3) 唯一内核；
+不复制 RK4、变增益、时间戳或失效状态机。配置读取
+<code>attitude.eso.epsilon</code>，按已判定勘误解释为 <code>epsilon_omega</code>，不得误用位置
+参数或姿态误差四元数的命名。</li>
+<li>式 (13) 的已知角加速度冻结为
+<code>u_omega = solve(I, tau - omega × (I omega))</code>。<code>omega</code>、<code>tau</code>、<code>I</code> 和输出
+均在机体 FRD；实现使用线性求解而非显式矩阵求逆，并拒绝非有限、非对称或
+非正定惯量。</li>
+<li>姿态 ESO 从样本 <code>k-1</code> 积分到 <code>k</code> 时保持
+<code>omega[k-1],u_omega[k-1]</code>；到达 <code>k</code> 后在
+<code>omega[k]-h_omega[k]</code> 上计算 <code>Delta_omega_hat[k]</code>。初始化、重复时间戳、
+锁存失效及显式复位语义与位置包装器完全一致。</li>
+<li>姿态真值场景采用与观测器 RK4 独立的显式欧拉推进：先由当前真值角速度和
+力矩计算 <code>u_omega[k]</code>，再以
+<code>omega[k+1]=omega[k]+dt(u_omega[k]+Delta_omega[k])</code> 推进，禁止调用 ESO
+内核生成真值。</li>
+<li><code>I=diag(0.48,0.48,0.70) kg·m²</code> 是水印夹具的合成占位值，不是论文值或
+实测值。PR3 只据此声明式 (13)/(14) 的结构、符号、量纲和确定性数值基准；
+进入 HIL 或硬件控制前必须替换为实测惯量，当前结果不支持力矩幅值、饱和
+或硬件性能结论。</li>
+<li>前一帧保持与当前创新求值仍产生 <code>O(dt)</code> 对齐偏差。姿态默认增益和
+<code>dt=0.01 s</code> 下，单位 z 轴常值扰动 10 s 估计约为
+<code>1.01013229 rad/s²</code>；从 0.5 跃迁至 1.5 的离散稳态约为
+<code>1.51933958 rad/s²</code>。阶跃“无过冲”相对于该离散稳态判定，而不是相对于
+不可达的连续目标值 1.5。</li>
+</ul>
+<h2>M2 PR4 控制律精确定义与新增约定</h2>
+<p>PR4 开始前，以论文原文哈希
+<code>790069c4f56680fa0b937d67854beaff2057f74de847f159d3a825d2b63aa4a9</code>
+及本地论文文本提取哈希
+<code>4ae63cf8a00a6d9f7cbac2741cc53d711492d36e0954785d037e7cb8b9e68f9d</code>
+逐项核对式 (15)–(21)。文本提取只作为公式转录证据，不导入旧工程代码；
+本节追加后，当前仓库仍是唯一实现真源。</p>
+<p>式 (15)–(18) 的精确定义冻结为：</p>
+<pre><code class="language-text">a = [cos(psi_d), sin(psi_d), 0]^T
+b3 = T_vec / ||T_vec||
+b2 = (b3 × a) / ||b3 × a||
+b1 = b2 × b3
+R_d = [b1 b2 b3]
+
+R_tilde = R_d^T R
+omega_tilde = omega - R_tilde omega_d
+q0_dot = -0.5 qv^T omega_tilde
+qv_dot = 0.5 Q omega_tilde
+Q = q0 I_3 + [qv]x
+Q_dot = q0_dot I_3 + [qv_dot]x
+
+R_tilde_dot = -[omega_d]x R_tilde + R_tilde [omega]x
+f_q = 0.5 Q_dot omega_tilde
+      - 0.5 Q solve(I, omega × (I omega))
+      - 0.5 Q R_tilde_dot omega_d
+      - 0.5 Q R_tilde omega_d_dot
+</code></pre>
+<p>式 (19)–(21) 使用：</p>
+<pre><code class="language-text">z_q = qv - beta_q
+z_q_dot = qv_dot - beta_q_dot
+s_q = z_q_dot + Lambda_q z_q
+
+tau = 2 I solve(Q,
+  -f_q - 0.5 Q Delta_omega_hat + beta_q_ddot
+  - Lambda_q z_q_dot - K_q s_q)
+</code></pre>
+<p>新增实现约定：</p>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>冻结约定</th>
+  <th>实现影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A-04</td>
+  <td><code>R</code> 把 FRD 旋转到 NED，<code>b1,b2,b3</code> 作为 <code>R_d</code> 的列</td>
+  <td>悬停、零偏航得到单位阵，避免将 OCR 转置符号误作矩阵约定</td>
+</tr>
+<tr>
+  <td>A-05</td>
+  <td>Hamilton <code>wxyz</code> 取 <code>q0&gt;=0</code>；<code>q0&lt;=1e-8</code> 拒绝</td>
+  <td>不在 180° 附近恢复轴后继续求解奇异 <code>Q</code></td>
+</tr>
+<tr>
+  <td>A-06</td>
+  <td>PR4 接口显式接收 <code>omega_d,omega_d_dot</code></td>
+  <td>未唯一确定的四元数对数差分/20 Hz 低通状态机不在控制公式层猜测实现</td>
+</tr>
+</tbody>
+</table>
+<p>旋转矩阵必须在 <code>1e-10</code> 绝对容差内正交且行列式为 <code>+1</code>；控制力模或
+<code>||b3×a||</code> 不超过 <code>1e-12</code> 时拒绝式 (15)。式 (21) 与刚体项均使用线性
+求解，不显式构造矩阵逆。参考阶段不施加控制饱和、PX4 归一化或执行器分配。</p>
+<h2>M2 T06 合成闭环与统一绘图约定</h2>
+<p>T06 将 PR1–PR4 的连续公式串成一个确定性、离线、双精度合成闭环。它只用于
+检查公式组合、离散因果顺序和曲线生成链路，不导入论文实验数据，不声称复现
+论文硬件性能。位置与姿态 ESO 继续使用前一帧零阶保持：先由上一帧测量和
+已知输入推进 <code>h[k-1]→h[k]</code>，再在当前测量上计算扰动估计和当前控制量，最后
+推进合成真值。</p>
+<table>
+<thead>
+<tr>
+  <th>编号</th>
+  <th>冻结约定</th>
+  <th>实现影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A-07</td>
+  <td>姿态真值角速度在每个区间用保持的力矩/扰动作 RK4；旋转矩阵用区间端点角速度平均值，经 SO(3) 指数映射推进</td>
+  <td>保持 <code>R∈SO(3)</code>，但该中点近似不是论文报告的离散器，也不是飞控实现承诺</td>
+</tr>
+</tbody>
+</table>
+<p>位置真值在每个区间使用恒加速度 ZOH 的解析更新。闭环场景固定为 16 s、
+100 Hz、1601 样本，扰动在 2 s 加入常值，在 8 s 切换为带常值偏置的 0.5 Hz
+三轴正弦。所有图必须同时显示
+<code>SYNTHETIC M2 FIXTURE — NOT PAPER EXPERIMENT</code> 和 fixture 水印；不得把这些
+曲线标注成论文实验、SITL、HIL 或实机结果。参考控制输出不做饱和、归一化或
+PX4 分配，因而力/力矩幅值不能直接作为上机指令。</p>
+<h2>M3 C++ 实现映射</h2>
+<table>
+<thead>
+<tr>
+  <th>公式</th>
+  <th>C++ 符号</th>
+  <th>黄金数据</th>
+  <th>验收容差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>(4)</td>
+  <td><code>sech_from_negative_exp</code>、<code>variable_gain</code></td>
+  <td>由两路 ESO CSV 间接覆盖；另有零点、斜率、奇函数和大量区测试</td>
+  <td>基础性质 <code>1e-15</code>；小量斜率相对误差 <code>&lt;1e-9</code></td>
+</tr>
+<tr>
+  <td>(3)</td>
+  <td><code>variable_gain_eso_rk4_step</code>、<code>variable_gain_eso_estimate</code>、<code>VariableGainEso</code></td>
+  <td><code>position_eso_v1.csv</code>、<code>attitude_eso_v1.csv</code></td>
+  <td><code>1e-12 + 1e-12*abs(expected)</code></td>
+</tr>
+<tr>
+  <td>(7)</td>
+  <td><code>VariableGainEso</code> 配置为位置 <code>alpha/epsilon</code></td>
+  <td><code>position_eso_v1.csv</code>，1201 样本</td>
+  <td>全样本逐轴比较，不降采样</td>
+</tr>
+<tr>
+  <td>(14)</td>
+  <td>同一 <code>VariableGainEso</code> 配置为姿态 <code>alpha_omega/epsilon_omega</code></td>
+  <td><code>attitude_eso_v1.csv</code>，1201 样本</td>
+  <td>全样本逐轴比较，不降采样</td>
+</tr>
+</tbody>
+</table>
+<p><code>EsoStatus</code> 的 0～7 与 M2 状态字符串保持固定映射。C++ 额外登记
+<code>InvalidConfiguration=8</code>：配置在构造时校验失败后，每次 <code>update()</code> 都返回该状态，
+<code>reset()</code> 只清理运行状态，不能使不可变的非法配置恢复。重复时间戳在载荷校验前
+返回缓存，因而不会消费重复消息携带的新载荷；其余时间或数值故障均锁存到显式复位。</p>
+<h2>完整控制姿态运动学</h2>
+<p>M2 v1 黄金数据保存原始推导。完整控制采用 v2，保留 <code>E = R_d^T R</code>，由 <code>E_dot = -[omega_d]× E + E [omega]×</code> 推得 <code>omega_error = omega - E^T omega_d</code>。将姿态律中的期望角速度及其导数变换到实际 FRD 后再求解式 (21)。<code>attitude_control_v2.csv</code> 以动态期望姿态用例验证该修正，C++ 另用 SO(3) 中心差分验证四元数导数。</p>
+</body></html>

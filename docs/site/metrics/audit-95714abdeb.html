@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit.json</h1><p>repeat</p><pre>{
+  "sha256": "aa94cabfb6e1e15b0b7738d9d5a61f6b2e5192cb6ad887c760feccd2f75db793",
+  "time_us": [
+    1718650732,
+    1898650732
+  ],
+  "ulog_bounds_us": [
+    1716081372,
+    1902076036
+  ],
+  "crc": "0xe6dd6a6f",
+  "dropouts": 0,
+  "changed_parameters": [],
+  "imu": {
+    "gyro": {
+      "n": 36864,
+      "hz": 204.8,
+      "first": 0.000987,
+      "last": 179.997542,
+      "median_ms": 4.882999999999527,
+      "p99_ms": 4.8850000000015825,
+      "max_ms": 4.895000000004757,
+      "nonpositive": 0,
+      "over10ms": 0
+    },
+    "acc": {
+      "n": 36864,
+      "hz": 204.8,
+      "first": 0.000987,
+      "last": 179.997542,
+      "median_ms": 4.882999999999527,
+      "p99_ms": 4.8850000000015825,
+      "max_ms": 4.895000000004757,
+      "nonpositive": 0,
+      "over10ms": 0
+    },
+    "gyro_clipping": [
+      0.0
+    ],
+    "accelerometer_clipping": [
+      0.0
+    ],
+    "gyro_calibration_count": [
+      1.0
+    ],
+    "accel_calibration_count": [
+      2.0
+    ],
+    "accelerometer_timestamp_relative": [
+      0.0
+    ],
+    "gyro_integral_us": [
+      4873.0,
+      4895.0
+    ],
+    "gyro_dt_mismatch": 0,
+    "acc_dt_mismatch": 0
+  },
+  "attitude": {
+    "quat_reset_counter": {
+      "initial": 1.0,
+      "final": 1.0,
+      "switches": []
+    }
+  },
+  "position": {
+    "xy_valid": [
+      0.0
+    ],
+    "z_valid": [
+      1.0
+    ],
+    "v_xy_valid": [
+      0.0
+    ],
+    "v_z_valid": [
+      1.0
+    ],
+    "heading_good_for_control": [
+      0.0
+    ],
+    "xy_reset_counter": {
+      "initial": 18.0,
+      "final": 18.0,
+      "switches": []
+    },
+    "z_reset_counter": {
+      "initial": 1.0,
+      "final": 1.0,
+      "switches": []
+    },
+    "vxy_reset_counter": {
+      "initial": 19.0,
+      "final": 19.0,
+      "switches": []
+    },
+    "vz_reset_counter": {
+      "initial": 1.0,
+      "final": 1.0,
+      "switches": []
+    },
+    "heading_reset_counter": {
+      "initial": 1.0,
+      "final": 1.0,
+      "switches": []
+    }
+  },
+  "baro": {
+    "baro_device_id": [
+      7292689.0
+    ],
+    "calibration_count": [
+      0.0
+    ]
+  },
+  "baro0": {
+    "device_id": [
+      7292689.0
+    ],
+    "error_count": [
+      0.0
+    ]
+  },
+  "baro1": {
+    "device_id": [
+      12084257.0
+    ],
+    "error_count": [
+      0.0
+    ]
+  },
+  "selector": {
+    "primary_instance": [
+      0.0
+    ],
+    "instance_changed_count": [
+      1.0
+    ],
+    "accel_device_id": [
+      2818066.0
+    ],
+    "gyro_device_id": [
+      2818066.0
+    ],
+    "mag_device_id": [
+      466977.0
+    ],
+    "baro_device_id": [
+      7292689.0
+    ],
+    "healthy[0]": [
+      1.0
+    ],
+    "healthy[1]": [
+      1.0
+    ],
+    "healthy[2]": [
+      1.0
+    ],
+    "gyro_fault_detected": [
+      0.0
+    ],
+    "accel_fault_detected": [
+      0.0
+    ]
+  },
+  "imu0": {
+    "accel_device_id": [
+      2818066.0
+    ],
+    "gyro_device_id": [
+      2818066.0
+    ],
+    "accel_error_count": [
+      0.0
+    ],
+    "gyro_error_count": [
+      0.0
+    ],
+    "accel_clipping[0]": [
+      0.0
+    ],
+    "accel_clipping[1]": [
+      0.0
+    ],
+    "accel_clipping[2]": [
+      0.0
+    ],
+    "gyro_clipping[0]": [
+      0.0
+    ],
+    "gyro_clipping[1]": [
+      0.0
+    ],
+    "gyro_clipping[2]": [
+      0.0
+    ],
+    "temperature_gyro": {
+      "n": 180,
+      "mean": 43.96621403164334,
+      "sd": 0.02420779395361364,
+      "min": 43.92713165283203,
+      "max": 44.03021240234375,
+      "ptp": 0.10308074951171875,
+      "first30": 43.94254659016927,
+      "last30": 44.005688985188804,
+      "delta": 0.06314239501953267,
+      "slope_min": 0.02504064496705879,
+      "detrended_sd": 0.010635580756999306,
+      "p05": 43.93683624267578,
+      "p95": 44.009972953796385
+    },
+    "temperature_accel": {
+      "n": 180,
+      "mean": 43.96621403164334,
+      "sd": 0.02420779395361364,
+      "min": 43.92713165283203,
+      "max": 44.03021240234375,
+      "ptp": 0.10308074951171875,
+      "first30": 43.94254659016927,
+      "last30": 44.005688985188804,
+      "delta": 0.06314239501953267,
+      "slope_min": 0.02504064496705879,
+      "detrended_sd": 0.010635580756999306,
+      "p05": 43.93683624267578,
+      "p95": 44.009972953796385
+    },
+    "gyro_rate_hz": {
+      "n": 180,
+      "mean": 819.1934248182508,
+      "sd": 4.0306112204701514e-05,
+      "min": 819.193359375,
+      "max": 819.19384765625,
+      "ptp": 0.00048828125,
+      "first30": 819.1934204101562,
+      "last30": 819.1934204101562,
+      "delta": 0.0,
+      "slope_min": -8.714537204669831e-07,
+      "detrended_sd": 4.0299006517184384e-05,
+      "p05": 819.1934204101562,
+      "p95": 819.1934204101562
+    },
+    "accel_rate_hz": {
+      "n": 180,
+      "mean": 819.1934248182508,
+      "sd": 4.0306112204701514e-05,
+      "min": 819.193359375,
+      "max": 819.19384765625,
+      "ptp": 0.00048828125,
+      "first30": 819.1934204101562,
+      "last30": 819.1934204101562,
+      "delta": 0.0,
+      "slope_min": -8.714537204669831e-07,
+      "detrended_sd": 4.0299006517184384e-05,
+      "p05": 819.1934204101562,
+      "p95": 819.1934204101562
+    },
+    "EKF": {
+      "gyro_bias_valid": [
+        1.0
+      ],
+      "accel_bias_valid": [
+        1.0
+      ],
+      "gyro_bias_stable": [
+        1.0
+      ],
+      "accel_bias_stable": [
+        0.0,
+        1.0
+      ],
+      "gyro_device_id": [
+        2818066.0
+      ],
+      "accel_device_id": [
+        2818066.0
+      ],
+      "g_bias_dps": [
+        -0.2994375635548301,
+        0.20776957935166473,
+        -0.3022413843800733
+      ],
+      "a_bias_mps2": [
+        0.07050669842592165,
+        0.23000548055718065,
+        -0.05207519599512302
+      ]
+    },
+    "flags": {
+      "cs_vehicle_at_rest": [
+        1.0
+      ],
+      "cs_baro_hgt": [
+        1.0
+      ],
+      "cs_mag_field_disturbed": [
+        0.0
+      ],
+      "cs_fake_pos": [
+        0.0
+      ],
+      "cs_gnss_pos": [
+        0.0
+      ],
+      "cs_mag_fault": [
+        0.0
+      ],
+      "cs_baro_fault": [
+        0.0
+      ]
+    },
+    "faults": {
+      "filter_fault_flags": [
+        0.0
+      ]
+    },
+    "sparse": {
+      "count": 360,
+      "gyro_mean": [
+        -0.2985730819106187,
+        0.20493146953403643,
+        -0.29991669847077673
+      ],
+      "gyro_sd": [
+        0.043793096285039364,
+        0.05469411961248679,
+        0.056485065090464526
+      ],
+      "acc_mean": [
+        -0.16208295212350102,
+        -0.09087419299327518,
+        -9.851716871292801
+      ],
+      "acc_sd": [
+        0.011923274240309907,
+        0.011894393509675463,
+        0.007963513995461642
+      ],
+      "acc_norm": 9.853483523704348
+    }
+  },
+  "imu1": {
+    "accel_device_id": [
+      6946842.0
+    ],
+    "gyro_device_id": [
+      6684698.0
+    ],
+    "accel_error_count": [
+      0.0
+    ],
+    "gyro_error_count": [
+      0.0
+    ],
+    "accel_clipping[0]": [
+      0.0
+    ],
+    "accel_clipping[1]": [
+      0.0
+    ],
+    "accel_clipping[2]": [
+      0.0
+    ],
+    "gyro_clipping[0]": [
+      0.0
+    ],
+    "gyro_clipping[1]": [
+      0.0
+    ],
+    "gyro_clipping[2]": [
+      0.0
+    ],
+    "temperature_gyro": null,
+    "temperature_accel": {
+      "n": 180,
+      "mean": 56.8375,
+      "sd": 0.30069170722402055,
+      "min": 56.375,
+      "max": 57.5,
+      "ptp": 1.125,
+      "first30": 56.77916666666667,
+      "last30": 56.952586206896555,
+      "delta": 0.1734195402298866,
+      "slope_min": 0.059963498049845194,
+      "detrended_sd": 0.29614842214748244,
+      "p05": 56.5,
+      "p95": 57.375
+    },
+    "gyro_rate_hz": {
+      "n": 180,
+      "mean": 666.5188466389974,
+      "sd": 0.00541542506395243,
+      "min": 666.5161743164062,
+      "max": 666.5757446289062,
+      "ptp": 0.0595703125,
+      "first30": 666.5182352701823,
+      "last30": 666.5204951845367,
+      "delta": 0.0022599143543402533,
+      "slope_min": -9.245629987883823e-05,
+      "detrended_sd": 0.00541482982900197,
+      "p05": 666.51708984375,
+      "p95": 666.5220642089844
+    },
+    "accel_rate_hz": {
+      "n": 180,
+      "mean": 799.9998562282987,
+      "sd": 0.0014660597177776713,
+      "min": 799.9911499023438,
+      "max": 800.011474609375,
+      "ptp": 0.02032470703125,
+      "first30": 799.9996500651042,
+      "last30": 799.999459102236,
+      "delta": -0.0001909628682597031,
+      "slope_min": 2.680388973693814e-05,
+      "detrended_sd": 0.0014658749205555465,
+      "p05": 799.9981048583984,
+      "p95": 800.0000610351562
+    },
+    "EKF": {
+      "gyro_bias_valid": [
+        1.0
+      ],
+      "accel_bias_valid": [
+        1.0
+      ],
+      "gyro_bias_stable": [
+        1.0
+      ],
+      "accel_bias_stable": [
+        1.0
+      ],
+      "gyro_device_id": [
+        6684698.0
+      ],
+      "accel_device_id": [
+        6946842.0
+      ],
+      "g_bias_dps": [
+        0.08901368183966293,
+        -0.03769368257424921,
+        0.035640775391786485
+      ],
+      "a_bias_mps2": [
+        0.04115581175500757,
+        0.2078585015254074,
+        -0.044791020097190076
+      ]
+    },
+    "flags": {
+      "cs_vehicle_at_rest": [
+        1.0
+      ],
+      "cs_baro_hgt": [
+        1.0
+      ],
+      "cs_mag_field_disturbed": [
+        0.0
+      ],
+      "cs_fake_pos": [
+        0.0
+      ],
+      "cs_gnss_pos": [
+        0.0
+      ],
+      "cs_mag_fault": [
+        0.0
+      ],
+      "cs_baro_fault": [
+        0.0
+      ]
+    },
+    "faults": {
+      "filter_fault_flags": [
+        0.0
+      ]
+    },
+    "sparse": {
+      "count": 360,
+      "gyro_mean": [
+        0.0925267121760113,
+        -0.03385486408853458,
+        0.018487919046362468
+      ],
+      "gyro_sd": [
+        0.1601625778371718,
+        0.19174162044223572,
+        0.18191209139488454
+      ],
+      "acc_mean": [
+        -0.14743457807200147,
+        -0.20227189699183484,
+        -9.843697103713975
+      ],
+      "acc_sd": [
+        0.02221986443180476,
+        0.018463500536513976,
+        0.023437302283373304
+      ],
+      "acc_norm": 9.846921322300034
+    }
+  },
+  "imu2": {
+    "accel_device_id": [
+      3407882.0
+    ],
+    "gyro_device_id": [
+      3407882.0
+    ],
+    "accel_error_count": [
+      0.0
+    ],
+    "gyro_error_count": [
+      0.0
+    ],
+    "accel_clipping[0]": [
+      2.0
+    ],
+    "accel_clipping[1]": [
+      3.0
+    ],
+    "accel_clipping[2]": [
+      2.0
+    ],
+    "gyro_clipping[0]": [
+      0.0
+    ],
+    "gyro_clipping[1]": [
+      0.0
+    ],
+    "gyro_clipping[2]": [
+      0.0
+    ],
+    "temperature_gyro": {
+      "n": 179,
+      "mean": 44.790987771316615,
+      "sd": 0.09728937688414133,
+      "min": 44.632511138916016,
+      "max": 44.97999572753906,
+      "ptp": 0.3474845886230469,
+      "first30": 44.668338521321616,
+      "last30": 44.937368392944336,
+      "delta": 0.2690298716227204,
+      "slope_min": 0.11114995679445143,
+      "detrended_sd": 0.015859425796818385,
+      "p05": 44.652044677734374,
+      "p95": 44.945822143554686
+    },
+    "temperature_accel": {
+      "n": 179,
+      "mean": 44.790987771316615,
+      "sd": 0.09728937688414133,
+      "min": 44.632511138916016,
+      "max": 44.97999572753906,
+      "ptp": 0.3474845886230469,
+      "first30": 44.668338521321616,
+      "last30": 44.937368392944336,
+      "delta": 0.2690298716227204,
+      "slope_min": 0.11114995679445143,
+      "detrended_sd": 0.015859425796818385,
+      "p05": 44.652044677734374,
+      "p95": 44.945822143554686
+    },
+    "gyro_rate_hz": {
+      "n": 179,
+      "mean": 800.00061785309,
+      "sd": 0.002813117844371126,
+      "min": 799.999267578125,
+      "max": 800.0354614257812,
+      "ptp": 0.03619384765625,
+      "first30": 800.0001647949218,
+      "last30": 800.0005228678385,
+      "delta": 0.00035807291669698316,
+      "slope_min": 0.000144901276610434,
+      "detrended_sd": 0.002810333281433349,
+      "p05": 800.0,
+      "p95": 800.0019165039063
+    },
+    "accel_rate_hz": {
+      "n": 179,
+      "mean": 800.00061785309,
+      "sd": 0.002813117844371126,
+      "min": 799.999267578125,
+      "max": 800.0354614257812,
+      "ptp": 0.03619384765625,
+      "first30": 800.0001647949218,
+      "last30": 800.0005228678385,
+      "delta": 0.00035807291669698316,
+      "slope_min": 0.000144901276610434,
+      "detrended_sd": 0.002810333281433349,
+      "p05": 800.0,
+      "p95": 800.0019165039063
+    },
+    "EKF": {
+      "gyro_bias_valid": [
+        1.0
+      ],
+      "accel_bias_valid": [
+        1.0
+      ],
+      "gyro_bias_stable": [
+        1.0
+      ],
+      "accel_bias_stable": [
+        1.0
+      ],
+      "gyro_device_id": [
+        3407882.0
+      ],
+      "accel_device_id": [
+        3407882.0
+      ],
+      "g_bias_dps": [
+        0.18075407231268031,
+        0.0043081111502359225,
+        0.12557515517027235
+      ],
+      "a_bias_mps2": [
+        0.07519910551149751,
+        0.2788526419154759,
+        -0.08599314518148006
+      ]
+    },
+    "flags": {
+      "cs_vehicle_at_rest": [
+        1.0
+      ],
+      "cs_baro_hgt": [
+        1.0
+      ],
+      "cs_mag_field_disturbed": [
+        0.0
+      ],
+      "cs_fake_pos": [
+        0.0
+      ],
+      "cs_gnss_pos": [
+        0.0
+      ],
+      "cs_mag_fault": [
+        0.0
+      ],
+      "cs_baro_fault": [
+        0.0
+      ]
+    },
+    "faults": {
+      "filter_fault_flags": [
+        0.0
+      ]
+    },
+    "sparse": {
+      "count": 360,
+      "gyro_mean": [
+        0.17976389384625382,
+        0.003738164065379349,
+        0.12399826801157285
+      ],
+      "gyro_sd": [
+        0.032017251358421296,
+        0.03826500217750156,
+        0.03701788741181477
+      ],
+      "acc_mean": [
+        -0.11791402350911913,
+        -0.2768752606845167,
+        -9.874404184277338
+      ],
+      "acc_sd": [
+        0.010062956680614786,
+        0.010246305020100821,
+        0.010255851195614157
+      ],
+      "acc_norm": 9.878999355295573
+    }
+  },
+  "landed": {
+    "landed": [
+      179,
+      179
+    ],
+    "at_rest": [
+      179,
+      179
+    ],
+    "horizontal_movement": [
+      0,
+      179
+    ],
+    "vertical_movement": [
+      0,
+      179
+    ],
+    "rotational_movement": [
+      0,
+      179
+    ]
+  },
+  "safety": {
+    "n": 354,
+    "arming_state": [
+      1.0
+    ],
+    "hil_state": [
+      0.0
+    ],
+    "failsafe": [
+      0.0
+    ],
+    "pre_flight_checks_pass": [
+      0.0
+    ]
+  },
+  "guard_extended": {
+    "aggregate_secs": 204,
+    "eso": 10200,
+    "vehicle": 401,
+    "flags": {
+      "34": 10200
+    },
+    "transient": [],
+    "reset_start": 31,
+    "reset_end": 31
+  },
+  "console_diff": {}
+}</pre></body></html>

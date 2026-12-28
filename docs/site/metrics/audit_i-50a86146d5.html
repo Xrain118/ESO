@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>audit_i.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>audit_i.json</h1><p>m9-c2-i-20261223-211300</p><pre>{
+  "params": 1830,
+  "parameter_captures": 15,
+  "parameters_sha256": "0a03064924ebc47a245ee9b7a86c6c06e7a6f83bf1c8559bcdcc46fd2e3beb84",
+  "service_sha256": "bfeef8c3ac4658e40f531c4628238d9f087143b3b97976057eafb4bb2f46f467",
+  "ros_checks": [
+    201,
+    201,
+    199,
+    201,
+    201,
+    201
+  ],
+  "reboot": {
+    "request": "2026-12-24T13:28:37.789+08:00",
+    "heartbeat_count": 175,
+    "max_hb_gap_s": 2.001,
+    "actuator_checks": 36,
+    "fc_stamp_first_last_us": [
+      1194140050,
+      1368550680
+    ],
+    "first_lost": {
+      "s": 5.1453663,
+      "connected": false,
+      "sync": false,
+      "tx_Bs": null
+    },
+    "first_connected_sync": {
+      "s": 20.6445826,
+      "connected": true,
+      "sync": true,
+      "tx_Bs": 0
+    },
+    "first_payload": {
+      "s": 21.4022129,
+      "connected": true,
+      "sync": true,
+      "tx_Bs": 53719
+    },
+    "max_poll_gap_s": 1.0171863000000059,
+    "stable_observed_s": 88.35673150000001,
+    "snapshot": {
+      "boot_matches": true,
+      "login_monotonic_us": 51406481,
+      "settled_markers": 1,
+      "eso": {
+        "MainPID": "1208",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled",
+        "exec_monotonic_us": 14682997,
+        "exec_before_session": true,
+        "exec_lead_s": 36.723484,
+        "active_monotonic_us": 14683793,
+        "active_before_session": true,
+        "active_lead_s": 36.722688
+      },
+      "agent": {
+        "MainPID": "1039",
+        "NRestarts": "0",
+        "ActiveState": "active",
+        "UnitFileState": "enabled",
+        "exec_monotonic_us": 4864184,
+        "exec_before_session": true,
+        "exec_lead_s": 46.542297,
+        "active_monotonic_us": 5083675,
+        "active_before_session": true,
+        "active_lead_s": 46.322806
+      }
+    }
+  },
+  "bench_11_windows": {
+    "eso": 18491,
+    "dds": 92175,
+    "graph": 1733,
+    "vehicle": 369,
+    "matched": 142342,
+    "fields": 640893,
+    "pre": 202,
+    "zero": 5384,
+    "probe_later": 43,
+    "paired_nan": 106812,
+    "events": 32,
+    "preflight_pass": 0
+  },
+  "writer": {
+    "overlap_windows": [
+      "s1",
+      "s2",
+      "s4",
+      "recover",
+      "stoptest"
+    ],
+    "overlap_samples": 13667,
+    "post_exit": 48500,
+    "old_in_overlap": 0,
+    "old_after_exit": 0
+  },
+  "manual_s": {
+    "min": 6.946722823,
+    "max": 7.668443312,
+    "median": 7.214872871
+  },
+  "offline": {
+    "replay1": {
+      "frames": 1944,
+      "sent": 17783,
+      "accepted": {
+        "cold_all_stale": 18,
+        "H_invalid": 0,
+        "H_toggle_only": 13,
+        "valid_zero_residual_a": 13,
+        "valid_zero_residual_b": 13
+      },
+      "false_valid": 57
+    },
+    "replay3": {
+      "frames": 1944,
+      "sent": 17783,
+      "accepted": {
+        "cold_all_stale": 18,
+        "H_invalid": 0,
+        "H_toggle_only": 13,
+        "valid_zero_residual_a": 13,
+        "valid_zero_residual_b": 13
+      },
+      "false_valid": 57
+    },
+    "replay4": {
+      "frames": 1944,
+      "sent": 17783,
+      "accepted": {
+        "cold_all_stale": 18,
+        "H_invalid": 0,
+        "H_toggle_only": 13,
+        "valid_zero_residual_a": 13,
+        "valid_zero_residual_b": 13
+      },
+      "false_valid": 57
+    }
+  },
+  "verdict": "STALE_INPUT_PROTECTION_FAILED"
+}</pre></body></html>

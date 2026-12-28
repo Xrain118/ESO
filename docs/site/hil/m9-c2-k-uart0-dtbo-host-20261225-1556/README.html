@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="no-referrer" name="referrer"/><title>M9-C2-K　主机离线核验说明</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#1b2d3c;font:16px/1.75 "Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+header{background:#122f41;color:white;letter-spacing:.035em;border-bottom:4px solid #157766}
+header nav{max-width:1120px;margin:0 auto;padding:13px 30px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;font-size:14px}
+nav b{font-family:Consolas,monospace;letter-spacing:.06em;margin-right:auto;color:#d9f4ee}nav a{color:#f0f7fb;text-decoration:none}nav a[aria-current=page]{color:#93e7cb;font-weight:700}
+main{max-width:1060px;margin:28px auto 52px;background:white;padding:42px clamp(20px,5vw,58px);border:1px solid #dbe2e8;border-radius:6px}
+h1,h2{font-weight:700;line-height:1.4;letter-spacing:-.015em;text-wrap:balance}h1{font-size:clamp(24px,3vw,33px);margin:0 0 16px;color:#132f42}
+h2{font-size:23px;color:#123e52;margin:38px 0 16px;padding:13px 0 0;border-top:2px solid #d8e0e5;scroll-margin-top:18px}
+p,li{margin:.75em 0;overflow-wrap:anywhere;text-wrap:pretty}ul{padding-left:1.35em}li::marker{color:#0f7768}a{color:#006962;text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:underline;background:#d9f7ee}a:focus-visible{outline:3px solid #dd9e3c}
+.lead{background:#fff3e9;color:#873419;padding:12px 18px;border-left:4px solid #b84820;font-size:18px;line-height:1.6}
+.sub{color:#4d6373;font-size:14px;letter-spacing:.035em}
+.toc{display:flex;flex-wrap:wrap;gap:5px 21px;font-size:14px;padding:12px 0;margin:12px 0;border-top:1px solid #dce6eb;border-bottom:1px solid #dce6eb}
+.toc a{font-weight:600;text-decoration:none}
+div.data{max-width:100%;overflow:auto;margin:16px 0 20px;border:1px solid #d4e0e5;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.62;font-variant-numeric:tabular-nums}
+th{background:#173e51;color:#fff;font-weight:600;text-align:left}td,th{padding:10px 13px;vertical-align:top}td{border-bottom:1px solid #dbe6e9;overflow-wrap:anywhere}td:first-child{font-weight:600;color:#1e3b4d}td strong{color:#963614}
+tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f4f8fa}tbody tr:hover{background:#edf7f3}
+.two td:first-child{width:31%}.three td:first-child{width:22%}.three td:last-child{width:28%}.numbers td:not(:first-child){text-align:right}.numbers{min-width:800px}.numbers td:first-child{font-family:Consolas,monospace;font-size:13px}
+code{font: .91em/1.5 Consolas,"SF Mono",monospace;word-break:break-word;color:#133c57;background:#edf3f5;padding:.08em .28em;border-radius:3px}
+blockquote{background:#edf8f5;border-left:4px solid #17816e;margin:14px 0 0;padding:8px 20px;font-size:15px}
+footer{margin-top:36px;border-top:1px solid #cad9df;padding-top:13px;color:#546977;font-size:13px;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}
+@media(max-width:740px){header nav{padding:10px 16px;gap:8px 14px}main{margin:0 auto;padding:24px 16px;border:0}table{min-width:525px}.two{min-width:335px}th,td{padding:8px}h2{font-size:20px}body{font-size:15px}.lead{font-size:16px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{background:white;color:#122637;font-size:10pt;margin:0;max-width:none;border:0;padding:0}header,footer,.toc{display:none}h1{font-size:19pt}h2{font-size:14pt;margin-top:12pt;break-after:avoid}p,li{orphans:2;widows:2}tr,blockquote{break-inside:avoid}thead{display:table-header-group}table{min-width:0!important;font-size:8.4pt}td,th{padding:4px 6px}th{color:#000;background:#eaf0f2}.numbers td:first-child{font-size:7.6pt}.lead{color:#662713;font-size:12pt}div.data{overflow:visible;border-radius:0}a{color:#164e59}}
+
+nav a[aria-current]{border-bottom:1px solid #97e2ca}
+h3{font-size:19px}ol{padding-left:1.45em}li{padding-left:5px}li::marker{font-weight:700}
+pre{background:#eff4f6;padding:13px 16px;white-space:pre-wrap}pre code{padding:0;background:none}
+a,th,code{overflow-wrap:anywhere}a:focus-visible,.data:focus-visible{outline:3px solid #d88133}
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 17px;background:#eff7f5}
+.c2 th:first-child{width:20%}.c3 th:first-child{width:17%}.c3 th:nth-child(2){width:42%}
+.c4,.c5{min-width:670px}.c6{min-width:805px}.c6 td:nth-child(2),.c6 td:nth-child(3){font-family:Consolas,monospace}.c4 th:first-child{max-width:140px}.c4 th:first-child,.c5 th:first-child{width:18%}
+.c5 th:not(:first-child){white-space:nowrap}
+@media(max-width:740px){.toc{grid-template-columns:1fr}.c3{min-width:610px}.c2{min-width:360px}.c2 th:first-child{width:26%}nav b{flex-basis:100%}}
+@media print{.toc{display:none}.c4,.c5,.c6{min-width:0}h3{break-after:avoid}div.data{border:0}th,td{border:1px solid #b3bdc5}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body id="top"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><header><nav><b>M9-C2-K　 /　TELEM2</b><a href="M9-C2-K-UART0-DTBO.html">离线核验</a><a aria-current="page" href="README.html">复核说明</a></nav></header><main><h1>M9-C2-K　主机离线核验说明</h1>
+<p>阅读 <a href="M9-C2-K-UART0-DTBO.html">评估报告</a> 或 <a href="../../reports/m9-c2-k-uart0-dtbo-f4dc68c020.html">Markdown 原文</a>。本目录对应 2026-12-25 UTC+8 的文件回读和主机离线合成，未经实机试启。</p>
+<div class="toc"><a href="#s1">仅核对证据</a> <a href="#s2">重编并合成</a> <a href="#s3">文件索引</a></div><h2 id="s1">仅核对证据</h2>
+<p>在完整解压后的本目录执行下列命令。Python 3.10 或更高版本，标准库即可。两项均不会打开 COM 口、访问开发板、写入引导文件或联网。</p>
+<pre><code class="language-sh">python3 -B verify.py
+python3 -B test_offline.py
+</code></pre>
+<p>第一项检查封存清单、上轮摘要、现场记录和原件，重解码 COM9 传输，解析原始 FDT 与两份离线快照，复核 10 路串口与全部节点属性的差异。第二项包含一个正常回归和 14 个异常测试，全部在主机内存中进行。不要在封存目录中修改换行、另存或添加文件。输出的通过状态仅针对文件和离线检查。</p>
+<h2 id="s2">重编并合成</h2>
+<p>可选的重建指令适用于带 <code>dtc</code>、<code>fdtoverlay</code>、<code>fdtget</code> 和 <code>libfdt.so.1</code> 的 Ubuntu 主机。已使用 Ubuntu Jammy 的 <code>device-tree-compiler</code>、<code>libfdt1</code> 1.6.1-1 在临时目录解包核验，未全局安装。若用其他版本，编译结果可能不逐字节相同。只读核验不依赖这些工具。</p>
+<pre><code class="language-sh">python3 -B offline/rebuild.py
+</code></pre>
+<p>脚本在主机临时目录重新编译与合成，重复比较参考树、试验树、遗漏新插件、重复追加、仅有新插件、内存直接设值和普通工具的结果。该脚本需要 libfdt 运行库，未调用本机 U-Boot。可另查 <span class="offline-ref">Ubuntu 包摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 与 <span class="offline-ref">所用工具摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span>。</p>
+<h2 id="s3">文件索引</h2>
+<div aria-label="位置" class="data" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th scope="col">位置</th>
+<th scope="col">用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="offline-ref">output 中唯一新 DTBO<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 和 <span class="offline-ref">源码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+<td>候选插件，无任何自动安装或启用逻辑。仅为当前 V1 原件核验。必须依赖原 UART0 M2 插件</td>
+</tr>
+<tr>
+<td><code>input/</code></td>
+<td>从本机启动分区取回的四份完整二进制原件。三个旧插件位于 <code>input/overlay/</code>，与新插件分开</td>
+</tr>
+<tr>
+<td><a href="../../metrics/audit-b42cab9dc8.html">results/audit.json</a></td>
+<td>文件摘要、固件与安全检查、属性原始字节和设备树比较。错误增量 <code>null</code> 表示无法读取</td>
+</tr>
+<tr>
+<td><span class="offline-ref">results/uart0-9.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">base-name-owners.csv<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+<td>逐 UART 路径、控制器、两项请求、三种树状态，基础树内原有的全部名称属性</td>
+</tr>
+<tr>
+<td><span class="offline-ref">results/host-rebuild.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">uart0-only.diff<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+<td>重建和回退检查、排序后的 DTS 结构文本差异</td>
+</tr>
+<tr>
+<td><code>results/control.fdt.xz</code> 与 <code>results/trial.fdt.xz</code></td>
+<td>两份主机离线证据快照，不包含全部引导期修正。禁止作为启动文件使用</td>
+</tr>
+<tr>
+<td><span class="offline-ref">raw/transfer.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> · <span class="offline-ref">raw/manifest.jsonl<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+<td>COM9 读取身份、普通权限持口查询、文件摘要、一次性的内存压缩流及权限失败原文。<code>entry.jsonl</code> 为初次系统权限检查</td>
+</tr>
+<tr>
+<td><span class="offline-ref">FC 前查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span> 和 <span class="offline-ref">FC 后查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+<td>COM5 安全状态和速率读回。<code>transfer-safety.json</code> 仅保留文件传输期间的被动心跳检查结果</td>
+</tr>
+<tr>
+<td><code>retrieval/*.py.txt</code></td>
+<td>取回时的主机只读程序和内存查询原文，作为审计文本保存，离线校验不运行它们</td>
+</tr>
+<tr>
+<td><code>reference/</code></td>
+<td>上轮封存清单和与本次有关的原件。<code>summary.json</code>、<code>safety.json</code>、<code>on-site.txt</code> 和控制台计数属于上轮，本次现场确认单列在根目录 <span class="offline-ref">on-site.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 119〕</small></span></td>
+</tr>
+<tr>
+<td><code>receipts/</code></td>
+<td>重建、测试、工具和输出摘要，开发仓工作树状态前后记录</td>
+</tr>
+</tbody>
+</table></div>
+<p>旧包 <code>ESO-M9-C2-K-UART0-DMA-RO-20261225-1451.zip</code> 的 SHA-256 为 <code>6fbce8f4636d86bca2ba3b2c7f044e8abc267f67cfe2aefad09b6ed5ef9256bb</code>。本次只用原件与现行加载链检验插件，未追溯内核精确提交，未修改固件、服务、波特率或任何板端启动配置。归档包含台架标识及路径，供内部复核。</p>
+<footer><span>2026-12-25　·　主机合成　·　实板保持 921600</span><a href="#top">返回页首 ↑</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 119　M9-C2 · WSL-m9-c2-k-uart0-dtbo-host-20261225-1556.tar.gz</li></ul></aside></body></html>

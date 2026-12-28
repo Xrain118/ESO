@@ -1,0 +1,138 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><link href="../../../site.css" rel="stylesheet"/><title>DDS 对时与 C2-J 离线判定</title><meta content="width=device-width, initial-scale=1" name="viewport"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><div class="tabular-nums" id="c2k-window">
+  <h3>DDS 对时与 C2-J 离线判定</h3>
+  <div class="text-small text-muted">30 秒预检 · 板端单调时钟</div>
+  <div id="c2k-plot"></div>
+  <div class="viz-row text-small">
+    <span><b style="color:var(--green)">━</b> 可信</span>
+    <span><b style="color:var(--orange)">━</b> 预热 984 条拒收</span>
+    <span><b style="color:var(--red)">━</b> 失信 503 条拒收</span>
+  </div>
+  <hr/>
+  <label class="form-label" for="c2k-step">对时记录 <span id="c2k-index"></span> / 30</label>
+  <input class="form-range" id="c2k-step" max="30" min="1" step="1" type="range" value="28"/>
+  <div aria-live="polite" id="c2k-detail">
+    <div class="viz-row"><strong id="c2k-time"></strong><span id="c2k-verdict"></span></div>
+    <div class="viz-row text-small" id="c2k-readings"></div>
+  </div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById("c2k-window");
+  const select = id => root.querySelector("#c2k-" + id);
+  const plot = select("plot"), input = select("step");
+  const rows = [
+    [1.037888,1058,627,3756,4915,584],
+    [2.039263,3669,665,1390,2563,1187],
+    [3.042435,1821,249,770,1932,1791],
+    [4.052991,1111,654,9200,10412,2395],
+    [5.054276,6937,2092,2803,4183,3005],
+    [6.057832,1842,452,3743,5119,3611],
+    [7.059742,4206,460,1269,2918,4214],
+    [8.061413,1706,375,891,2122,4818],
+    [9.069979,1273,715,6477,7831,5425],
+    [10.073865,2324,66,7523,8754,6031],
+    [11.074512,5518,1585,1354,2531,6635],
+    [12.076658,1075,640,2226,3406,7241],
+    [13.078541,1635,874,2368,4062,7844],
+    [14.080316,2457,43,1373,2561,8448],
+    [15.082984,1731,332,593,1793,9051],
+    [16.091618,1817,987,6527,8425,9656],
+    [17.093529,3867,829,3651,4758,10265],
+    [18.096011,3447,498,843,2071,10870],
+    [19.098000,1621,415,1087,2315,11472],
+    [20.101653,2323,1181,1716,4061,12076],
+    [21.110652,2627,165,7451,8602,12684],
+    [22.112772,3139,420,6256,7408,13287],
+    [23.114427,3965,685,3778,5078,13893],
+    [24.116510,2963,268,2680,3896,14499],
+    [25.124432,4365,1039,4252,5399,15106],
+    [26.125205,1301,622,3461,4737,15709],
+    [27.136995,3586,531,9761,11026,16315],
+    [28.146029,10304,3926,6839,8067,16924],
+    [28.160721,7978,2755,13668,14905,16934],
+    [29.145030,1493,853,3011,4613,17529]
+  ];
+  const ms = value => (value / 1000).toFixed(3);
+  const blue = "var(--viz-series-1)", red = "var(--red)", green = "var(--green)";
+  const ink = "var(--foreground)", quiet = "var(--muted-foreground)";
+  function draw() {
+    const width = plot.clientWidth;
+    if (!width) return;
+    const n = Number(input.value), r = rows[n-1], narrow = width < 470;
+    const x = t => 25 + (width - 44) * t / 30.002248;
+    const y = v => 175 - v * 10.8;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("height","278");
+    svg.setAttribute("width","100%");
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label","实测 30 条 DDS 对时，10.304 毫秒的峰值引起 0.999 秒失信。第 17.074 秒为独立的估计器复位。");
+    function add(tag,attrs,label) {
+      const a = document.createElementNS(svg.namespaceURI,tag);
+      Object.keys(attrs).forEach(k => a.setAttribute(k,attrs[k]));
+      if (label) a.textContent = label;
+      svg.append(a);
+      return a;
+    }
+    const text = (tx,ty,label,anchor="start",fill=ink) => add("text",{x:tx,y:ty,"font-size":12,fill,"text-anchor":anchor},label);
+    const line = (x1,y1,x2,y2,stroke,extra={}) => add("line",{x1,y1,x2,y2,stroke,...extra});
+    text(0,23,"往返时间 (ms)");
+    for (const tick of [0,5,10]) {
+      text(17,y(tick)+4,String(tick),"end",quiet);
+      line(x(0),y(tick),x(30),y(tick),tick === 10 ? red : "var(--border)",{"stroke-dasharray":tick === 10?"5 4":"none"});
+    }
+    text(30,y(10)-7,"门限 10","start",quiet);
+    line(x(r[0]),y(r[1]/1000),x(r[0]),239,quiet,{"stroke-dasharray":"2 3"});
+    add("polyline",{points:rows.map(a => x(a[0])+","+y(a[1]/1000)).join(" "),fill:"none",stroke:blue,"stroke-opacity":.58,"stroke-width":1.4});
+    rows.forEach((a,i) => add("circle",{cx:x(a[0]),cy:y(a[1]/1000),r:i+1 === n ? 5.4 : i === 27 ? 4.5 : 2.9,fill:i===27?red:blue}));
+    add("circle",{cx:x(r[0]),cy:y(r[1]/1000),r:8.5,stroke:ink,"stroke-width":1.2,fill:"none"});
+    const peak = x(rows[27][0]);
+    line(peak-3,50,peak-14,37,red);
+    text(peak-17,36,narrow?"10.304 ms":"10.304 ms · 超限 0.304 ms","end",ink);
+    text(0,199,"C2-J 信任状态");
+    for (const [a,b,c] of [[0,2.039263,"var(--orange)"],[2.039263,28.146029,green],[28.146029,29.145030,red],[29.145030,30.002248,green]]) {
+      add("rect",{x:x(a),y:206,width:x(b)-x(a),height:10,fill:c});
+    }
+    text(0,238,narrow?"实机故障":"实机 ESO 故障");
+    const reset = x(17.073896);
+    line(reset,218,reset,243,ink);
+    text(reset-5,238,"34","end",quiet);
+    text(reset+6,238,narrow?"162 → 34":"162 → 34  水平估计复位");
+    for (let sec = 0; sec <= 30; sec += narrow ? 10 : 5) {
+      line(x(sec),246,x(sec),251,quiet);
+      text(x(sec),267,sec+" s","middle",quiet);
+    }
+    plot.replaceChildren(svg);
+    select("index").textContent = n;
+    select("time").textContent = r[0].toFixed(3)+" s";
+    const label = ({1:"首条合格，等待第二条",2:"首次可信",28:"往返超限，失去信任",29:"重建首条，等待第二条",30:"重新可信"})[n] || "对时可信";
+    select("verdict").textContent = label;
+    input.setAttribute("aria-valuetext",n+"，"+label);
+    select("readings").replaceChildren(...["往返 "+ms(r[1])+" ms","偏移残差 "+ms(r[2])+" ms","消息年龄 "+ms(r[3])+" ms","远端戳年龄 "+ms(r[4])+" ms","事件 "+r[5]].map(v => {
+      const s = document.createElement("span");
+      s.textContent = v;
+      return s;
+    }));
+  }
+  function restore(state) {
+    const n = state?.modelContent?.ddsSample;
+    input.value = Number.isInteger(n) && n >= 1 && n <= 30 ? n : 28;
+    draw();
+  }
+  input.addEventListener("input",draw);
+  input.addEventListener("change",() => {
+    window.openai?.setWidgetState?.({modelContent:{ddsSample:Number(input.value)},privateContent:null})?.catch(() => {});
+  });
+  window.addEventListener("openai:set_globals",e => {
+    const globals = e.detail?.globals;
+    if (globals && "widgetState" in globals) restore(globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+  let width = 0;
+  new ResizeObserver(entries => {
+    const next = entries[0].contentRect.width;
+    if (width !== next) {width = next; draw();}
+  }).observe(plot);
+})();
+</script>
+</body></html>

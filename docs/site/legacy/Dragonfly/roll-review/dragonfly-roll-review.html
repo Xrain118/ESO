@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><title>Dragonfly · 横滚与支撑方向复核</title><link href="../../../site.css" rel="stylesheet"/><meta content="width=device-width, initial-scale=1" name="viewport"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><div id="df-allocation-review">
+  <style>
+    #df-allocation-review { --line:color-mix(in srgb,var(--foreground) 28%,var(--background)); --ink:var(--viz-series-1); --zone:var(--viz-series-2); }
+    #df-allocation-review section {margin-top:14px}
+    #df-allocation-review .df-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; text-align:center}
+    #df-allocation-review .df-figure {min-width:0}
+    #df-allocation-review .df-intervals {margin:2px 0 12px}
+    @media(max-width:360px) {
+      #df-allocation-review .df-pair {grid-template-columns:1fr;gap:16px}
+    }
+    #df-allocation-review .df-figure strong {font-weight:500}
+    #df-allocation-review .df-draw {width:100%;display:block}
+    #df-allocation-review .df-rule {display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap}
+    #df-allocation-review .df-sub {margin:6px 0 10px}
+    #df-allocation-review .df-legend {display:flex;justify-content:center;gap:6px 18px;flex-wrap:wrap;margin:10px 0}
+    #df-allocation-review .df-swatch {display:inline-block;width:16px;height:9px;border-radius:2px;background:color-mix(in srgb,var(--zone) 26%,var(--background));margin-right:5px}
+    #df-allocation-review .df-draw text {font-size:12px;font-family:inherit;fill:var(--foreground)}
+    #df-allocation-review .df-alert {color:var(--red)}
+    #df-allocation-review .df-control {margin:10px 0 0}
+    #df-allocation-review .df-read {margin-top:8px;display:flex;justify-content:space-between;gap:6px 18px;flex-wrap:wrap}
+    #df-allocation-review .df-label {font-weight:500}
+    #df-allocation-review .df-under {text-align:center;margin-top:10px}
+  </style>
+  <div aria-label="分配核查" class="nav nav-pills" role="tablist">
+    <button aria-controls="df-scene-a" aria-selected="true" class="nav-link active" id="df-tab-a" role="tab" type="button">横滚与支撑方向</button>
+    <button aria-controls="df-scene-b" aria-selected="false" class="nav-link" id="df-tab-b" role="tab" type="button">分力与限位</button>
+  </div>
+  <section aria-labelledby="df-tab-a" id="df-scene-a" role="tabpanel">
+    <div class="df-rule"><label class="df-label" for="df-roll">机身横滚角 · 连续展开</label><output class="tabular-nums" for="df-roll" id="df-phi"></output></div>
+    <input class="form-range" id="df-roll" max="120" min="-270" step="0.01" type="range" value="-180"/>
+    <svg aria-label="报告横滚估计值从负239.72度至正61.74度，桌面源码理论指令从负265.60度至正84.40度" class="df-draw df-intervals tabular-nums" id="df-intervals" role="img"></svg>
+    <div class="df-pair">
+      <div class="df-figure">
+        <strong>桌面原版</strong>
+        <div class="text-small">α ±179° · β 为 0°</div>
+        <svg aria-label="原机 Y-Z 截面与所需支撑方向" class="df-draw" id="df-original" role="img"></svg>
+        <div class="tabular-nums" id="df-alpha"></div>
+      </div>
+      <div class="df-figure">
+        <strong>远端仿真 v1.16.2</strong>
+        <div class="text-small">两轴均 ±90°</div>
+        <svg aria-label="仿真机体上半空间与所需支撑方向" class="df-draw" id="df-sim" role="img"></svg>
+        <div id="df-direction"></div>
+      </div>
+    </div>
+    <div class="df-legend text-small">
+      <span><i class="df-swatch"></i>方向范围上界</span>
+      <span><b style="color:var(--ink)">↗</b> 悬停所需方向</span>
+      <span><b style="color:var(--red)">×</b> 范围外</span>
+    </div>
+    <div aria-live="polite" class="df-under tabular-nums" id="df-z"></div>
+    <div class="df-under text-small text-muted">纯横滚 · 零附加力矩 · 仅检查支撑方向</div>
+  </section>
+  <section aria-labelledby="df-tab-b" hidden="" id="df-scene-b" role="tabpanel">
+    <div class="df-rule text-small df-sub"><span>目标合力 (45, 0, −75) N</span><span>俯仰力矩 21.044 N·m</span></div>
+    <div class="df-rule df-control"><label class="df-label" for="df-shift">从第 3 组移至第 1 组的前向力</label><output class="tabular-nums" for="df-shift" id="df-delta"></output></div>
+    <input class="form-range" id="df-shift" max="10" min="0" step="0.1" type="range" value="0"/>
+    <div class="df-rule text-small text-muted"><span>0 N · 原解析解</span><span>5 N · 限位边界</span><span>10 N</span></div>
+    <svg aria-label="三组分力的侧视图，前为正 X，上为负 Z" class="df-draw" id="df-groups" role="img"></svg>
+    <div class="df-legend text-small">
+      <span><i class="df-swatch"></i>β 在 ±45° 内</span>
+      <span><b style="color:var(--ink)">↗</b> 目标组力</span>
+      <span><b style="color:var(--red)">┄</b> 裁剪后组力</span>
+    </div>
+    <div aria-live="polite" class="df-read tabular-nums">
+      <span>合力误差 <strong id="df-force"></strong></span>
+      <span>力矩误差 <strong id="df-moment"></strong></span>
+    </div>
+    <div class="df-under text-small text-muted">原机静态模型 · 半径 0.81 m · 质心居中 · 各组两桨均分</div>
+  </section>
+</div>
+<script>
+(() => {
+  const root=document.getElementById('df-allocation-review');
+  const get=id=>root.querySelector('#df-'+id);
+  const roll=get('roll'), shift=get('shift'), pi=Math.PI;
+  const deg=pi/180;
+  const ink='var(--ink)', red='var(--red)', line='var(--line)';
+  const shade='color-mix(in srgb,var(--zone) 16%,var(--background))';
+  function value(x,n=1,plus=false) {
+    const v=Math.abs(x)<.5*Math.pow(10,-n)?0:x;
+    return (plus&&v>0?'+':'')+v.toFixed(n).replace('-','−');
+  }
+  function add(svg,kind,attrs={},str) {
+    const el=document.createElementNS('http://www.w3.org/2000/svg',kind);
+    for(const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
+    if(str!==undefined) el.textContent=str;
+    svg.appendChild(el);
+    return el;
+  }
+  function resize(svg,w,h) {
+    svg.setAttribute('viewBox',[0,0,w,h].join(' '));
+    svg.setAttribute('height',h);
+    svg.replaceChildren();
+  }
+  const textAt=(s,x,y,t)=>add(s,'text',{x,y,'text-anchor':'middle'},t);
+  function axis(s,x,y,X,Y) {
+    add(s,'line',{x1:x,y1:y,x2:X,y2:Y,stroke:line,'stroke-dasharray':'3 3','pointer-events':'none'});
+  }
+  function wedge(s,x,y,r,a,b) {
+    const pt=t=>[x+r*Math.cos(t),y+r*Math.sin(t)].join(' ');
+    add(s,'path',{d:'M '+x+' '+y+' L '+pt(a)+' A '+r+' '+r+' 0 '+(b-a>pi?1:0)+' 1 '+pt(b)+' Z',fill:shade,'pointer-events':'none'});
+    add(s,'path',{d:'M '+pt(a)+' A '+r+' '+r+' 0 '+(b-a>pi?1:0)+' 1 '+pt(b),fill:'none',stroke:'var(--zone)','stroke-width':2,'pointer-events':'none'});
+  }
+  function arrow(s,x,y,dx,dy,color,tip,dashed=false) {
+    const length=Math.hypot(dx,dy), u=dx/length, v=dy/length;
+    const head=Math.min(8,length*.27), xx=x+dx, yy=y+dy;
+    const g=add(s,'g',{'data-tooltip':tip});
+    add(g,'line',{x1:x,y1:y,x2:xx-u*head*.55,y2:yy-v*head*.55,stroke:color,'stroke-width':dashed?2.1:2.7,'stroke-dasharray':dashed?'4 3':'none'});
+    add(g,'polygon',{points:[[xx,yy],[xx-head*u+head*.55*v,yy-head*v-head*.55*u],[xx-head*u-head*.55*v,yy-head*v+head*.55*u]].map(p=>p.join(',')).join(' '),fill:color});
+  }
+  function circleScene(svg,old,a,blocked) {
+    const w=Math.floor(svg.getBoundingClientRect().width);
+    if(w<60) return;
+    const r=Math.floor(Math.min(92,(w-40)/2)), x=w/2, y=r+27;
+    resize(svg,w,2*y);
+    add(svg,'circle',{cx:x,cy:y,r,fill:'none',stroke:line});
+    wedge(svg,x,y,r,old?-179*deg:-pi,old?179*deg:0);
+    axis(svg,x-r-3,y,x+r+3,y);
+    axis(svg,x,y-r-3,x,y+r+3);
+    textAt(svg,x,y-r-9,'−Z');
+    textAt(svg,x,y+r+17,'+Z');
+    textAt(svg,x+r+11,y+4,'+Y');
+    textAt(svg,x-r-11,y+4,'−Y');
+    const c=Math.cos(a),s=Math.sin(a);
+    arrow(svg,x,y,c*(r-10),s*(r-10),ink,'需求方向 α '+value(a/deg)+'°');
+    add(svg,'circle',{cx:x,cy:y,r:3.6,fill:ink});
+    if(blocked) {
+      const X=x+r*c,Y=y+r*s;
+      for(const m of [-1,1]) add(svg,'line',{x1:X-4,y1:Y-m*4,x2:X+4,y2:Y+m*4,stroke:red,'stroke-width':2.4});
+    }
+  }
+  function renderIntervals(p) {
+    const s=get('intervals'), w=Math.floor(s.getBoundingClientRect().width);
+    if(w<140) return;
+    resize(s,w,100);
+    const x=a=>10+(w-20)*(a+270)/390;
+    const ticks=w<450?[-270,-180,-90,0,120]:[-270,-180,-90,0,90,120];
+    for(const a of ticks) {
+      const anchor=a===-270?'start':a===120?'end':'middle';
+      add(s,'text',{x:a===-270?0:a===120?w:x(a),y:12,'text-anchor':anchor},value(a,0,true)+'°');
+    }
+    const bars=[
+      [49,-239.72,61.74,'实飞横滚',ink],
+      [88,-265.6,84.4,'理论指令','var(--zone)']
+    ];
+    for (const [y,lo,hi,label,color] of bars) {
+      const within=lo<=p&&p<=hi;
+      const range=label+'   '+value(lo,2)+'° 至 '+value(hi,2,true)+'°';
+      add(s,'text',{x:0,y:y-11},range);
+      add(s,'text',{x:w,y:y-11,'text-anchor':'end'},within?'区间内':'区间外');
+      add(s,'rect',{x:10,y:y-3,width:w-20,height:6,rx:3,fill:'var(--muted)'});
+      add(s,'rect',{x:x(lo),y:y-3,width:x(hi)-x(lo),height:6,rx:3,fill:color});
+      add(s,'line',{x1:x(p),x2:x(p),y1:y-8,y2:y+8,stroke:'var(--foreground)','stroke-width':2});
+    }
+  }
+  function renderRoll() {
+    const p=roll.valueAsNumber, z=-Math.cos(p*deg), y=-Math.sin(p*deg);
+    const a=Math.atan2(z,y), blocked=z>1e-9, clipped=Math.abs(a)>179*deg+1e-9;
+    get('phi').textContent=value(p,2,true)+'°';
+    renderIntervals(p);
+    circleScene(get('original'),true,a,clipped);
+    circleScene(get('sim'),false,a,blocked);
+    get('alpha').textContent='所需 α₁ '+value(a/deg,2,true)+'°'+(clipped?' · 超限':'');
+    get('alpha').classList.toggle('df-alert',clipped);
+    get('direction').textContent=blocked?'超出支撑方向范围':Math.abs(z)<1e-9?'位于方向边界':'满足方向必要条件';
+    get('direction').classList.toggle('df-alert',blocked);
+    get('z').textContent='所需 FRD 机体 Z 向力 / 重力大小   '+value(z*100,1,true)+'%';
+  }
+  function renderGroups() {
+    const t=shift.valueAsNumber, s=get('groups'), w=Math.floor(s.getBoundingClientRect().width);
+    get('delta').textContent=value(t)+' N';
+    if(w<100) return;
+    const r=Math.min(151,w/5.8), base=r+43, h=base+53;
+    resize(s,w,h);
+    const arm=.81, xy=[[Math.sqrt(3)*arm/2,arm/2],[0,-arm],[-Math.sqrt(3)*arm/2,arm/2]];
+    let fx=0,fz=0,mx=0,my=0,mz=0;
+    for(let i=0;i<3;i++) {
+      const x=[15+t,15,15-t][i],z=[-40,-25,-10][i],m=Math.hypot(x,z),beta=Math.atan2(-x,-z);
+      const limited=beta< -pi/4-1e-10, b=Math.max(-pi/4,beta);
+      const X=-m*Math.sin(b),Z=-m*Math.cos(b);
+      fx+=x-X; fz+=z-Z;
+      mx+=xy[i][1]*(z-Z); my-=xy[i][0]*(z-Z); mz-=xy[i][1]*(x-X);
+      const cx=w*(i+.5)/3, scale=r/50;
+      textAt(s,cx,21,'第 '+(i+1)+' 组');
+      wedge(s,cx,base,r,-pi*.75,-pi*.25);
+      axis(s,cx,base,cx,base-r);
+      axis(s,cx,base,cx+r/Math.SQRT2,base-r/Math.SQRT2);
+      arrow(s,cx,base,x*scale,z*scale,ink,'需求 ('+value(x)+', 0, '+value(z)+') N');
+      if(limited) arrow(s,cx,base,X*scale,Z*scale,red,'裁剪后 ('+value(X,2)+', 0, '+value(Z,2)+') N',true);
+      add(s,'circle',{cx,cy:base,r:2.6,fill:ink});
+      textAt(s,cx,base+18,'前向 '+value(x)+' N');
+      const l=textAt(s,cx,base+37,'β '+value(beta/deg)+'°'+(limited?' ×':''));
+      if(limited) l.style.fill=red;
+    }
+    get('force').textContent=value(Math.hypot(fx,fz),2)+' N';
+    get('moment').textContent=value(Math.hypot(mx,my,mz),2)+' N·m';
+  }
+  const render=()=>{renderRoll();renderGroups()};
+  function persist(){
+    if(window.openai && typeof window.openai.setWidgetState==='function') {
+      window.openai.setWidgetState({modelContent:{rollDeg:roll.valueAsNumber,shiftN:shift.valueAsNumber},privateContent:{panel:get('tab-b').getAttribute('aria-selected')==='true'?'b':'a'}}).catch(()=>{});
+    }
+  }
+  let syncing=false;
+  function restore(state) {
+    const m=state?.modelContent||{};
+    roll.value=Number.isFinite(m.rollDeg)&&m.rollDeg>=-270&&m.rollDeg<=120?m.rollDeg:-180;
+    shift.value=Number.isFinite(m.shiftN)&&m.shiftN>=0&&m.shiftN<=10?m.shiftN:0;
+    const target=state?.privateContent?.panel==='b'?'b':'a';
+    if(get('tab-'+target).getAttribute('aria-selected')!=='true'){
+      syncing=true;
+      get('tab-'+target).click();
+      syncing=false;
+    }
+    render();
+  }
+  for(const input of [roll,shift]) {
+    input.addEventListener('input',render);
+    input.addEventListener('change',persist);
+  }
+  for(const key of ['a','b']) get('tab-'+key).addEventListener('click',()=>{
+    for(const pane of ['a','b']){
+      const selected=pane===key;
+      get('tab-'+pane).setAttribute('aria-selected',String(selected));
+      get('tab-'+pane).classList.toggle('active',selected);
+      get('scene-'+pane).hidden=!selected;
+    }
+    const save=!syncing;
+    requestAnimationFrame(()=>{render();if(save)persist()});
+  });
+  const sizeWatch=new ResizeObserver(render);
+  sizeWatch.observe(root);
+  window.addEventListener('openai:set_globals',event=>{
+    const globals=event.detail?.globals;
+    if(globals&&'widgetState' in globals)restore(globals.widgetState);
+  });
+  restore(window.openai?.widgetState);
+})();
+</script>
+</body></html>

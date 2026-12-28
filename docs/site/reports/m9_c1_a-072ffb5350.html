@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C1-A · PX4 v1.18.0 与 ESO 八路只读接口</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C1-A · PX4 v1.18.0 与 ESO 八路只读接口</h1>
+<p>2026-12-16，软件验证通过。范围为 WSL Ubuntu 主机编译、目标板固件生成、主机端序列化和本机 ROS 2 通信。未刷写、未连接硬件、未运行真实 Client/Agent 链路，未部署鲁班猫。C1-B、正式 T14 和 G6 均未完成。</p>
+<h2>基线与产物</h2>
+<ul>
+<li>ESO 基线为 <code>a74384f</code>，当前开发分支为 <code>codex/m9-c1-a-dds</code>。原机载分支保持 <code>9ca81f9</code>。未修改论文控制律或 ESO 算法。更新了研发分支的导出白名单，在临时仓库中检查精简导出并独立编译四包，见<span class="offline-ref">构建记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>。</li>
+<li>PX4 候选固件来自 <code>935addf1d6bec6e955b155494a52e7eb4b750eb3</code>，CUAV 板号 7001。现有 HIL 板级开关保留，另加五路 DDS 发布。两个补丁在干净基线文件上核对了正向、反向应用及生成文件一致性。没有迁移 T11/T12 的仲裁逻辑。</li>
+<li>本机归档目录为 <code>~/px4-hil-artifacts/m9-c1-a-20261213</code>，日期为开始构建日。根目录的旧版固件是备份。<strong>新版只取 candidate 子目录</strong>的 <code>cuav_fmu-v6x-v1.18.0-c1-hil.px4</code>、ELF 和 <code>px4_msgs-935addf-src.tar.gz</code>。<span class="offline-ref">固件校验值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span> · <span class="offline-ref">消息源码校验值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span></li>
+<li><span class="offline-ref">编译日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>记录 Flash 为 1,954,744 / 1,966,080 字节，增加 1,848 字节，余量 11,336 字节。补丁未删减任何固件模块。另行评估后续仲裁补丁的容量。</li>
+</ul>
+<h2>接口与时序</h2>
+<p>所有名称带 <code>/fmu/out/</code> 前缀。频率上限按生成的 DDS 发布间隔计算。注入频率是测试输入，真实飞控的发布率和链路延迟均待测。</p>
+<table>
+<thead>
+<tr>
+  <th>话题</th>
+  <th style="text-align:right">DDS 上限 Hz</th>
+  <th style="text-align:right">注入 Hz</th>
+  <th style="text-align:right">观测超时 ms</th>
+  <th>排序字段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>vehicle_local_position_v1</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp_sample</td>
+</tr>
+<tr>
+  <td>vehicle_attitude</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp_sample</td>
+</tr>
+<tr>
+  <td>vehicle_angular_velocity</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp_sample</td>
+</tr>
+<tr>
+  <td>vehicle_status_v4</td>
+  <td style="text-align:right">5</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">750</td>
+  <td>timestamp</td>
+</tr>
+<tr>
+  <td>control_allocator_status</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">250</td>
+  <td>timestamp</td>
+</tr>
+<tr>
+  <td>vehicle_local_position_setpoint</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">50</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp</td>
+</tr>
+<tr>
+  <td>vehicle_thrust_setpoint</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp_sample</td>
+</tr>
+<tr>
+  <td>vehicle_torque_setpoint</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">100</td>
+  <td style="text-align:right">200</td>
+  <td>timestamp_sample</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>位置与速度保持 NED，姿态四元数为 FRD 到 NED 的 wxyz，角速度单位为 rad/s，推力和力矩为 FRD 归一化值。时间戳为微秒，接收间隔使用主机单调时钟。固件的时间偏移映射仍需在真实链路验证。</li>
+<li><code>Commander.cpp</code> 稳态每 500 ms 更新一次状态，状态改变时可以提前发布。C1 为模式 0 预留 250 ms 调度与通信余量，采用 750 ms 开发值。旧版、影子及主动模式未使用这一覆盖。模式 0 的基础健康位只包含前五路，检测工具独立检查全部八路。</li>
+<li><code>ControlAllocatorStatus</code> 虽然无版本后缀，布局已有变化。C1 还检查 <code>motor_stop_mask</code> 和 <code>actuator_group_preflight_check_active</code>。CMake 逐文件计算八路 .msg 的 SHA-256，按表序拼接摘要再哈希，限用已验证的两套定义。注释变动也会触发重审。启动文件复核安装清单，自动选择匹配的 YAML。不要把两套环境叠加到同一终端或复用构建缓存。</li>
+<li>C1 编译版本只允许模式 0，禁止开启输出、SITL 许可及仿真时钟。未建立用于控制接管的 VehicleControlMode 和着陆状态订阅，未创建飞控控制发布者。原 v1.16.2 的控制功能仅在其独立环境验证。</li>
+<li>八路按发布上限合计 29,515 B/s 纯 CDR 载荷。UART 8N1 对应约 295,150 bit/s，尚未计入 XRCE 封装、其他主题、反向流量和重传。实际链路选型须留余量并实测。高频诊断的时间戳回显受 50 Hz 状态发布限速，不能把回显数当作输入丢包率。</li>
+</ul>
+<h2>验证结果</h2>
+<table>
+<thead>
+<tr>
+  <th>验证</th>
+  <th>结果及证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>接口导出</td>
+  <td>直接采用对应固件的 260 个 msg 和 1 个 srv，安装后 261 个文件逐字节校验通过。<span class="offline-ref">构建<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span></td>
+</tr>
+<tr>
+  <td>编码兼容</td>
+  <td>主机编译目标板生成的 uORB CDR 写入函数，注入 5,000 µs 时间偏移，ROS 2 解码后逐字段核对，8/8 路、168 个标量通过。校验固件解包载荷与 .bin 一致。<span class="offline-ref">结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span></td>
+</tr>
+<tr>
+  <td>本地 ROS 2</td>
+  <td>4 秒健康窗口 8/8，200 条状态均健康，未观测到飞控指令。拒绝 8 个错误启动配置和 4 次热更。识别角速度断流、飞控状态断流、两项分配器异常、非有限参考、角速度样本回退。<span class="offline-ref">注入结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span></td>
+</tr>
+<tr>
+  <td>反例</td>
+  <td>空数据域检测 0/8，退出码 1。v1.18 安装空间混入旧版消息时启动检查退出码 1。<span class="offline-ref">空域报告<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span></td>
+</tr>
+<tr>
+  <td>两套独立构建</td>
+  <td>四包均成功。<span class="offline-ref">v1.18 只读测试 72 项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span> · <span class="offline-ref">v1.16 测试 78 项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span> · <span class="offline-ref">Python 164 项<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>。两套测试含公共用例，数量不累加。</td>
+</tr>
+<tr>
+  <td>既有仿真回归</td>
+  <td><span class="offline-ref">T12 18 场<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>和 <span class="offline-ref">G5 20 场<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>历史归档独立复算一致。G5 使用冻结的分析器。未重新采集 Gazebo 飞行矩阵，未给新固件授予 G5/G6 结论。</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">调试记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>保留了两次失败类型。Humble 的 QoS 检查返回元组，检测工具已修正。旧版 Mode 3 合成测试曾触发仿真时钟保护，额外五次诊断中复现一次。测试端改为等待节点回显当前仿真时间后再发送该拍输入，未改保护阈值。<span class="offline-ref">连续五次通过<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/20261216-C1-A-local.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 021〕</small></span>后又完成整套回归。</p>
+<h2>重现软件验证</h2>
+<p>已构建的 v1.18 消息环境位于 <code>~/px4_ros2_ws_v118</code>，两个独立 ESO 构建位于归档目录的 <code>v118</code> 和 <code>v116</code>。以下示例供在独立、干净的目录中重建，原工作区已经应用补丁，无需二次应用。</p>
+<p>在已准备好工具链和子模块的全新 PX4 v1.18.0 源码树中执行下列命令，仅生成固件。</p>
+<pre><code class="language-bash">export E=~/ESO-simple-quadcopter
+git apply "$E/patches/px4-v1.18.0-cuav-hil.patch"
+git apply "$E/patches/px4-v1.18.0-c1-dds.patch"
+source ~/.venvs/px4-v1.18-hil/bin/activate
+make -j8 cuav_fmu-v6x_default
+</code></pre>
+<p>另开未加载其他 ROS 工作区的终端。模板版本为 <code>392e831c1f659429ca83902e66820d7094591410</code>，只取包元数据、许可证和 CMake。脚本拒绝覆盖已有消息包。</p>
+<pre><code class="language-bash">set -eo pipefail
+E=~/ESO-simple-quadcopter
+P=~/PX4-Autopilot-v1.18.0-hil
+T=$(mktemp -d)
+source /opt/ros/humble/setup.bash
+bash "$E/tools/m9/prepare_px4_msgs.sh" "$P" ~/px4_ros2_ws/src/px4_msgs "$T/msgs"
+cd "$T/msgs"
+MAKEFLAGS=-j8 colcon build --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+mkdir "$T/eso"
+cd "$T/eso"
+export PYTHONNOUSERSITE=1 ROS_LOCALHOST_ONLY=1 ROS_DOMAIN_ID=94
+colcon build --base-paths "$E/src" --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+colcon test --base-paths "$E/src" --return-code-on-test-failure
+colcon test-result --verbose
+python3 "$E/tools/m9/verify_c1_wire.py" "$P/build/cuav_fmu-v6x_default"
+</code></pre>
+<h2>鲁班猫接入前的准备</h2>
+<ol>
+<li>确认架构、Ubuntu/ROS 2 版本、可用存储、DDS 域、链路与 Agent 版本。当前产物为 WSL 主机构建，鲁班猫需要本机重新编译。保留旧工作区，校验消息源码包，在空目录解包并从源码构建。将来发布研发提交后再执行机载分支导出，当前服务模板仍指向旧工作区。</li>
+<li>先运行上述本地隔离测试。不要在真实飞控所在的 ROS 域运行注入测试。关联硬件与真实链路前需单独安排 C1-B。</li>
+<li>C1-B 使用 <span class="offline-ref">只读探针（仓库内 tools/check_px4_dds_inputs.py）</span> 的 <code>--seconds 10 --warmup 3 --json report.json</code> 记录当前域。它不发布测试输入，也不切换模式。输出统计覆盖所有来源，检测到其他客户端指令时也会拒绝通过，具体来源应结合 ROS 图复核。</li>
+<li>对尚未产生参考或原生控制量的工况，分别记录无发布者、已有发布者无样本、数值无效和超时。单靠 ROS 图无法判断上游未生成还是链路丢失，应对照飞控日志。NaN 参考可表示某轴未受控，该窗口不能判为八路全部有效。开发探针通过只表明该窗口符合观测条件。</li>
+</ol>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 021　M9-C1 · 20261216-C1-A-local.tar.gz</li></ul></aside></body></html>

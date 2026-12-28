@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-K 实验设计与 Mode 1 准入清单</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-K 实验设计与 Mode 1 准入清单</h1>
+<p>2026-12-24 · 实验设计 · <strong>K1 预检未通过，K2 已复算预检窗，K3 暂停</strong> · CUAV V6X / PX4 v1.18.0 / 鲁班猫 4</p>
+<p><strong><span class="offline-ref">首轮结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span></strong>　30 秒内 30 条实收对时均为 DDS。一次 10.304 ms 往返使主机候选版失信约 0.999 秒。已按下文停止条件保留整窗，未启动三个 180 秒窗口。鲁班猫仍为原版 Mode 0。以下保留实验设计与准入条件。</p>
+<h2>现有证据与缺口</h2>
+<table>
+<thead>
+<tr>
+  <th>已有证据</th>
+  <th>对下一步的影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><span class="offline-ref">C2-I 实机记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>显示 Agent 自启恢复通信。断连时发现图上有新旧端点重叠，未见旧写端继续交付</td>
+  <td>分开记录发现图和实际回调来源。Agent 显示连接、飞控显示对时收敛，仍需确认 ESO 收到了哪种对时消息</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">C2-J 主机隔离回放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>中，约 6.945 秒旧数据导致的误判由 57/102 降至每轮 0/102，三轮新鲜对照共 330/330 有效</td>
+  <td>历史记录缺少对时辅助流，尚未验证实机通过率。上次记录的板端仍为 C2-I</td>
+</tr>
+<tr>
+  <td>C2-I 稳态 <code>fault_flags=34</code>，<code>input_valid=false</code>。水平位置与速度无效占 2，分配器力矩未达成占 32</td>
+  <td>可检验故障下的保护行为。要验证双路观测器在健康输入下连续工作，需另有合格数据</td>
+</tr>
+<tr>
+  <td><span class="offline-ref">v1.18 节点<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>启动和运行时均只允许 Mode 0。现有 Shadow 初始化要求占位标定，而 v1.18 禁止占位</td>
+  <td>直接改 <code>mode</code> 无法进入 Mode 1。保留原版硬限制，另做只读实验版本</td>
+</tr>
+</tbody>
+</table>
+<h2>K1　只读采集对时与八路输入</h2>
+<p><strong>问题</strong>　真实串口链路能否让现有 C2-J 时间检查持续通过，同时保留旧样本拒收能力？</p>
+<ol>
+<li><strong>离线准备</strong>　确定消息版本、QoS、记录格式和源代码摘要。用隔离数据确认同一记录器能保留下述字段、接收顺序、丢失计数和时钟单位。合成数据只用隔离网络、IPC 和共享内存，不进入实机域 95。</li>
+<li><strong>现场前提</strong>　执行前重新确认无桨、飞控上锁、动力与执行器物理断开。核对 Mode 0、输出关闭、无 Offboard、单 Agent、单 ESO、串口唯一持有者和现有服务配置。只读订阅使用板端既有域 95、仅本机。保留 Agent 服务，不另开串口或启动第二个 Agent，不改飞控、服务或节点。</li>
+<li><strong>先看 30 秒</strong>　同时观察飞控端 XRCE 连接与对时状态，以及板端 <code>/fmu/out/timesync_status</code> 的实收消息。<span class="offline-ref">PX4 v1.18 消息定义（外部参考 · docs.px4.io）</span>中 DDS 来源为 2，MAVLink 为 1，消息不带收敛位。若缺流、仅收到其他协议、来源混杂或无法连续建立信任，保存原始数据，暂停推进，核查 uORB 多实例、桥接选择、消息版本及 QoS。</li>
+<li><strong>再看稳态</strong>　建议录 3 个独立的 180 秒窗口，每次重开记录器，服务不重启。每窗从记录器就绪时开始计时，另记首次可信耗时。完整保留预热和失信片段，不挑选通过区间。三窗只代表稳态重复性，无法证明冷启动可靠性。</li>
+</ol>
+<table>
+<thead>
+<tr>
+  <th>取证对象</th>
+  <th>每窗记录</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>对时辅助流</td>
+  <td><code>source_protocol</code>、<code>timestamp</code>、<code>remote_timestamp</code>、观测偏移、估计偏移、往返时间。保存所有协议原值</td>
+</tr>
+<tr>
+  <td>八路业务流</td>
+  <td>本地位置、姿态、角速度、飞控状态、分配器、位置参考、原生推力、原生力矩。保存原始载荷、发布戳、可用的采样戳和有效标志</td>
+</tr>
+<tr>
+  <td>本机时序与来源</td>
+  <td>每次回调的板端系统时钟和单调时钟、事件序号、发布者 GID、可得的序列号、记录器丢失计数。同步记录状态拍、图快照、进程及服务重启计数</td>
+</tr>
+<tr>
+  <td>安全与基线</td>
+  <td>飞控心跳、上锁与执行器状态，ESO 模式、有效位、故障位、回显与输出，<code>/fmu/in/*</code> 写端，CPU、内存和日志增量。保存版本、配置、原始数据摘要</td>
+</tr>
+</tbody>
+</table>
+<h2>K2　按原时序离线复算</h2>
+<p>使用记录的板端双时钟，按原事件顺序驱动 <span class="offline-ref">C2-J 时间检查<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>和节点的协议、通道及失效逻辑。包含无输入时的定时检查。禁止拿回放当天时间比较旧戳、跨机器相减、二次补偿或滤掉坏记录。探针回调与 ESO 内部回调可能有偏差，边界样本单列。</p>
+<table>
+<thead>
+<tr>
+  <th>判定</th>
+  <th>建议通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>建立与维持对时</td>
+  <td>3/3 窗均在前 30 秒内取得连续两条合格 DDS 对时，首次可信后至窗末无意外失信。报告可信时长占比、最长间隔、往返时间和偏移残差的中位数、P99 与最大值</td>
+</tr>
+<tr>
+  <td>复用现行阈值</td>
+  <td>两条对时间隔 100–2,500 ms，双戳各前进至少 100 ms、年龄各 ≤250 ms、互差 ≤20 ms，往返 &lt;10 ms，偏移残差及估计变化各 ≤5 ms。偏移符号、双时钟连续性和新时间段起点按代码检查</td>
+</tr>
+<tr>
+  <td>业务时间</td>
+  <td>飞控状态 ≤750 ms，分配器 ≤250 ms，其他六路 ≤200 ms。检查零戳、未来戳、采样晚于发布、回退、重复和到达前已消耗的有效期。逐通道列出总数、拒收原因和时间有效率</td>
+</tr>
+<tr>
+  <td>正反对照</td>
+  <td>用独立计算核对可判定样本，错误放行和无解释误拒均为 0。另在隔离环境复测约 6.945 秒旧样本、对时中断、错误来源及跨时间段缓存，三轮各要求旧样本误判 0/102、新鲜对照 110/110。真实记录与构造用例分表</td>
+</tr>
+<tr>
+  <td>判读</td>
+  <td>稳态每路有数据，记录无缺口，无实际双源交付。<code>fault_flags &amp; 64</code> 单列为时间异常。故障 34 不计为时间误拒。证据不足标为待复测，未满足判据则暂停部署</td>
+</tr>
+</tbody>
+</table>
+<h2>K3　候选版上板复核（后续单独安排）</h2>
+<p>K1、K2 通过后，准备与板端匹配的 ARM64 候选包，核验依赖、二进制及配置摘要。保存原版和恢复方法，临时单实例替换，保留原开机配置。先按 K1 做 Mode 0 稳态对照，再单独安排受控 Agent 停启。建议短停约 7.5 秒、长停约 22 秒各 3 轮，逐轮保留实际时长、恢复耗时、异常与失败，飞控不重启。建议以启动 Agent 后 60 秒为观察上限，要求 6/6 轮均恢复到对时可信、八路重新收数并连续稳定 30 秒。各轮之间核对服务启动限流和旧端点清理情况，避免触发限流。这个窗口用于筛查，正式恢复时限另行冻结。</p>
+<ul>
+<li><strong>断流时</strong>，各通道按剩余年龄及时失效。最后合格对时超过 2.5 秒后的首个检查拍必须失信。新时间段建立前不得恢复有效，旧回显不能给输入续期。</li>
+<li><strong>恢复时</strong>，重新取得两条合格对时，逐路等待新数据。核对旧 GID 实际交付为 0、无跨时间段接纳、稳态每路单一有效来源。分别报告图上重叠、首次可信、八路恢复和故障回归基线的时间。任何一轮未完成均保留并查因。</li>
+<li><strong>全程</strong>，若失去物理隔离或上锁证据、出现意外模式、控制写端、输出、Offboard 准备或采集缺口，立即终止该轮并留证。出现非预期失信暂停推进。候选复核结束后恢复原版 Mode 0 并复核单实例与输出关闭。</li>
+</ul>
+<p><span class="offline-ref">串口值守规则<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>适用于后续调试。占用串口做桌面单步前先 <code>stop</code> 并查持有者，跨重启调试用 <code>disable --now</code>。恢复自启或未来外场准备前，先结束前台进程并核对版本、设备、波特率、域、日志和重启次数，再 <code>enable --now</code>。Agent 自启只恢复通信，不能授权控制。</p>
+<h2>从 Mode 0 到只读 Mode 1</h2>
+<p><strong>现在可开始离线算法测试。</strong> 可用已标明来源的合成夹具验证数学、单位、符号和异常处理。首次在鲁班猫进行 Mode 1 只读试验前，建议完成 K1–K3 和下表四项。离线开发可与 K 阶段并行。</p>
+<table>
+<thead>
+<tr>
+  <th>准入项</th>
+  <th>交付物和通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1 · 独立只读版本</td>
+  <td>保留 <span class="offline-ref">C1 拒绝非零模式的回归<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>。新版本默认启动和重启为 0，仅受控允许 0 ↔ 1。启动与热更新均拒绝 2/3、控制输出、Offboard、仿真覆盖和占位标定。无控制发布器，禁止绕过原版保护</td>
+</tr>
+<tr>
+  <td>2 · 实际构型标定</td>
+  <td>明确无臂或固定姿态双臂、电池与载荷，记录总质量、重心、FRD 惯量及对角近似依据、推力 N/单位、三轴力矩 N·m/单位、NED/FRD 方向和符号。核定两路 ESO 增益、采样周期范围、配对容差和超时。核对标定文件实值、来源、版本和摘要。禁止把 <span class="offline-ref">x500 仿真夹具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>或名义质量直接用于实机</td>
+</tr>
+<tr>
+  <td>3 · 修复时序与缓存</td>
+  <td>仅给经验证的 v1.18 只读 Shadow 飞控状态设置独立超时，先验证 750 ms。其余通道与主动模式不变。对时失信、超龄、拒收、切换和重置必须传递到相关观测器历史，在回调配对前就阻断旧输入。恢复后重新预热</td>
+</tr>
+<tr>
+  <td>4 · 隔离回归和回退</td>
+  <td>完成下表正反用例及影响范围内的单元、接口、T12 与 G5 回归，保留旧版本证据。核对目标板构建、配置指纹、只读启动、回到 0 和原版恢复流程。新测试必须实际覆盖 v1.18 Shadow</td>
+</tr>
+</tbody>
+</table>
+<h3>为什么要单测飞控状态</h3>
+<p><span class="offline-ref">安全门<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>只给 Native 飞控状态 750 ms，直接复用<span class="offline-ref">当前配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>进入 Shadow 会回到 200 ms。C2-I 登录后稳态状态消息间隔中位数约 509 ms。用 200 ms 可能在两次正常更新之间反复报超时。</p>
+<table>
+<thead>
+<tr>
+  <th>C2-I 历史估算</th>
+  <th style="text-align:right">ESO 状态帧数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>按飞控状态发布戳匹配到同一探针记录</td>
+  <td style="text-align:right">988 / 989</td>
+</tr>
+<tr>
+  <td>对应接收间隔超过 200 ms</td>
+  <td style="text-align:right">599 / 988</td>
+</tr>
+<tr>
+  <td>对应接收间隔超过 750 ms</td>
+  <td style="text-align:right">0 / 988</td>
+</tr>
+</tbody>
+</table>
+<p>复算来源为 <code>~/px4-hil-artifacts/m9-c2-i-20261223-211300/post</code>。按 <code>meta.json</code> 解码，把 <code>eso.bin</code> 中的 <code>vehicle_status_timestamp</code> 与 <code>vehicle_status_v4.bin</code> 发布戳等值关联。以同一探针收到 ESO 状态的单调时刻减去收到对应飞控状态的单调时刻，排除 1 帧未匹配记录。这只估算时序风险，不能当作节点实际超时次数或 Mode 1 实测。</p>
+<h3>首次 Mode 1 的离线用例与实机判读</h3>
+<table>
+<thead>
+<tr>
+  <th>用例</th>
+  <th>必须看到的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>正常 2 Hz、边界与停流</td>
+  <td>约 509 ms 正常节拍无误报。分别检验 750 ms 前、等于、超过边界，扣除到达前时龄。超龄后首个检查即无效，其余超时不放宽</td>
+</tr>
+<tr>
+  <td>重复、回退、未来、迟到、跨时间段</td>
+  <td>分别注入到姿态、推力、力矩和观测量。加入“刚超龄就收到新测量”和“失信后迅速恢复”。<span class="offline-ref">观测器<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>不得用过期、未来或上一时间段的历史配对，不重复积分，重新预热前不宣告恢复</td>
+</tr>
+<tr>
+  <td>故障 34 与健康正例</td>
+  <td>故障 34 下整体输入保持无效，分别记录可独立运行的通道。健康数据须具备位置和速度、姿态、角速度、飞控状态、分配器及原生推力和力矩。检查定位来源与估计器有效位，追查分配器力矩未达成原因。保持上锁隔离，禁止改标志、屏蔽故障或解锁造正例</td>
+</tr>
+<tr>
+  <td>参考缺失与参考时间异常</td>
+  <td>基础双路 Shadow 无需有效轨迹参考。分别验证正常缺参考、无效参考值与时间戳异常，后者仍可能触发全局时间保护。若另测轨迹候选，需有效参考、状态及两路有效估计，候选仅记录，<code>sent=false</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>首次板端窗口建议</strong>　先保留 60 秒 Mode 0 基线，显式进入只读 Mode 1 观察 180 秒，退回 Mode 0 再观察 60 秒。全程上锁、无桨、物理隔离、<code>output_enabled=false</code>、<code>offboard_preparing=false</code>、控制写端及发送指令均为 0。出现非预期输出或安全条件变化立即终止并留证。</p>
+<ol>
+<li><strong>模式切换</strong>　核对 <code>requested_mode</code> 与 <code>active_mode</code>、回退、清缓存和输出。<code>active_mode=1</code> 可以与 <code>input_valid=false</code> 同时出现。</li>
+<li><strong>双路有效</strong>　仅在健康输入窗统计。核对位置 ESO（NED 速度、姿态和原生推力）与姿态 ESO（FRD 角速度和原生力矩）各自状态、源戳、配对戳、<code>dt</code>、更新与故障计数、创新和扰动估计。建议在 180 秒中取得至少 120 秒连续健康段，报告各路有效更新率和最大更新间隔。预热后两路持续推进，数值有限，无非法配对、重复积分或无解释停更。若故障 34 仍在，实机双路有效项保持待验证，另用隔离的合格记录或模型做正例。</li>
+<li><strong>候选比较</strong>　单独报告是否具备有效参考及可比基线。仅做观测时可留待后续。静置台架无法证明飞行扰动估计精度或闭环性能。</li>
+</ol>
+<p>以上时长、轮次和编号为本轮建议。按 <span class="offline-ref">M9 路线<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>，标定与预算冻结、<span class="offline-ref">T14 正式验收<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>另行安排。本方案没有授权部署、实机操作、闭环、解锁或飞行。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 124　M9-C2 · WSL-m9-c2-k-wire-20261225-1110.tar.gz</li></ul></aside></body></html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>derived</p><pre>{
+  "quiet_windows_complete": 2,
+  "quiet_errors_zero": true,
+  "stock_restored": true,
+  "remaining_reboots": 0,
+  "flight_reboots": 0,
+  "escalation_authorized": false,
+  "causality_established": false,
+  "full_c2j_performed": false,
+  "prior": {
+    "zip_sha256": "a6d680b36e5cfb8dede60ba429cbddc524d2289d29f7e0b8a79078c5ae29c448",
+    "files": 146,
+    "matching_copies": 22,
+    "runbook_sha256": "df8fff8965b18d11c14dcb10be65d575b84b7fa6431f67293311b67d2dad4fae",
+    "source_files": 21,
+    "matched_startup_diagnostics": {
+      "try": 34,
+      "return": 34
+    }
+  },
+  "flight": {
+    "heartbeats": 1242,
+    "first": "2026-12-25T20:06:52.686+08:00",
+    "last": "2026-12-25T20:27:33.710+08:00",
+    "closed": "2026-12-25T20:27:34.132+08:00",
+    "max_gap_ms": 1004.9655,
+    "reads": 81,
+    "host_span_s": 1176.7714124,
+    "fc_span_s": 1176.750432,
+    "max_cycle_us": 425080387
+  },
+  "boots": [
+    {
+      "path": "try",
+      "reader_started": "2026-12-25T20:14:09.521+08:00",
+      "reboot_cr": "2026-12-25T20:14:09.954+08:00",
+      "handed_to_kernel": "2026-12-25T20:21:04.879+08:00",
+      "new_login": "2026-12-25T20:21:22.237+08:00",
+      "closed": "2026-12-25T20:21:23.256+08:00",
+      "nbytes": 20554,
+      "chunks": 2765,
+      "sha256": "b5f582789ed8834b13992c84820c13fcf87c66416f8a077fe7945f553f6549ab",
+      "interrupt_keys": 1,
+      "verified_cr": 55,
+      "uboot_rows": 54,
+      "characters": 1437,
+      "min_ms": 4.6059,
+      "max_guard_age_ms": 999.7002,
+      "watchdog_messages": 2,
+      "initial_optee_error": true,
+      "stock": false,
+      "boot_id_at_request": "494b6857-dec8-43f8-a0e1-74954413f6a9",
+      "booti_cr": "2026-12-25T20:21:04.831+08:00",
+      "load_count": 7,
+      "crc_count": 5,
+      "apply_count": 3,
+      "port_release": "2026-12-25T20:21:23.277+08:00"
+    },
+    {
+      "path": "return",
+      "reader_started": "2026-12-25T20:25:20.470+08:00",
+      "reboot_cr": "2026-12-25T20:25:20.918+08:00",
+      "handed_to_kernel": "2026-12-25T20:25:25.994+08:00",
+      "new_login": "2026-12-25T20:25:43.238+08:00",
+      "closed": "2026-12-25T20:25:44.253+08:00",
+      "nbytes": 11388,
+      "chunks": 792,
+      "sha256": "3516bba8c2302a2c9ea967cd2f54aad24b859c033324a56b72a13cd6d6b0f2f8",
+      "interrupt_keys": 0,
+      "verified_cr": 1,
+      "uboot_rows": 0,
+      "characters": 34,
+      "min_ms": 4.6664,
+      "max_guard_age_ms": 212.524,
+      "watchdog_messages": 2,
+      "initial_optee_error": true,
+      "stock": true,
+      "boot_id_at_request": "7659f810-e62a-47ea-b05d-f52583d53640",
+      "port_release": "2026-12-25T20:25:44.276+08:00"
+    }
+  ],
+  "linux": {
+    "queries": 121,
+    "stages": [
+      {
+        "stage": "pre",
+        "boot_id": "494b6857-dec8-43f8-a0e1-74954413f6a9",
+        "agent": 1035,
+        "eso": 1354,
+        "baud": 921600,
+        "owners": 3,
+        "invocation": "07dd8dfeb4ff40138327e8e073325303",
+        "mode": 0,
+        "output": false,
+        "writers": 0,
+        "fault": 34,
+        "valid": false,
+        "dma": false
+      },
+      {
+        "stage": "trial",
+        "boot_id": "7659f810-e62a-47ea-b05d-f52583d53640",
+        "agent": 1042,
+        "eso": 1355,
+        "baud": 921600,
+        "owners": 5,
+        "invocation": "df184fc232a3462db7f545016ca5a998",
+        "mode": 0,
+        "output": false,
+        "writers": 0,
+        "fault": 34,
+        "valid": false,
+        "dma": true
+      },
+      {
+        "stage": "restored",
+        "boot_id": "4732b946-7f8f-4704-a858-e7104dae36db",
+        "agent": 1037,
+        "eso": 1360,
+        "baud": 921600,
+        "owners": 3,
+        "invocation": "a4bf3246e8c8493dbf7d1b7a46684073",
+        "mode": 0,
+        "output": false,
+        "writers": 0,
+        "fault": 34,
+        "valid": false,
+        "dma": false
+      }
+    ],
+    "aborted_edits": 1,
+    "restored_oe": [
+      1,
+      1,
+      2
+    ],
+    "restored_as_authorized": true,
+    "raw_matches_start": true,
+    "normalized": "9cfdd9e26760f0e87f7441103e963e39136fafdcd31f10ac7b518733c86731e6"
+  },
+  "diagnostics": {
+    "reference": {
+      "irq_seconds": 28.347887536,
+      "irq_increment": 52458,
+      "irq_hz": 1850.5082586270917,
+      "oe_at_irq_checks": [
+        1,
+        1
+      ],
+      "rx": 1810745,
+      "oe_in_rtt_windows": null
+    },
+    "history": {
+      "window": "pooled",
+      "n": 181,
+      "min_us": 933,
+      "median_us": 2387,
+      "p95_us": 6937,
+      "max_us": 10304,
+      "ge6000": 15,
+      "ge8000": 6,
+      "ge10000": 2,
+      "fraction_ge10000": 0.011049723756906077
+    },
+    "dma": [
+      {
+        "window": "q1",
+        "n": 30,
+        "min_us": 1121,
+        "median_us": 3415.0,
+        "p95_us": 9166,
+        "max_us": 9337,
+        "ge6000": 7,
+        "ge8000": 3,
+        "ge10000": 0,
+        "fraction_ge10000": 0.0
+      },
+      {
+        "window": "q2",
+        "n": 30,
+        "min_us": 1089,
+        "median_us": 1956.5,
+        "p95_us": 5987,
+        "max_us": 6976,
+        "ge6000": 1,
+        "ge8000": 0,
+        "ge10000": 0,
+        "fraction_ge10000": 0.0
+      },
+      {
+        "window": "dma-both",
+        "n": 60,
+        "min_us": 1089,
+        "median_us": 2679.0,
+        "p95_us": 7377,
+        "max_us": 9337,
+        "ge6000": 8,
+        "ge8000": 3,
+        "ge10000": 0,
+        "fraction_ge10000": 0.0
+      }
+    ],
+    "windows": [
+      {
+        "window": "q1",
+        "elapsed_s": 30.000238139,
+        "irq_span_s": 30.0369782265,
+        "irq_hz": 150.5144747220733,
+        "tx": 2493,
+        "rx": 1911695,
+        "oe": 0,
+        "fe": 0,
+        "pe": 0,
+        "brk": 0,
+        "bo": 0,
+        "irq36": 4521,
+        "eso": 1505,
+        "vehicle": 59,
+        "graph": 119,
+        "sync": 30,
+        "max_eso_gap_ms": 27.905795,
+        "interval_after_previous_s": null,
+        "uart_bracket_min_s": 30.001451764,
+        "uart_bracket_max_s": 30.07157573
+      },
+      {
+        "window": "q2",
+        "elapsed_s": 30.000158514,
+        "irq_span_s": 30.0368134345,
+        "irq_hz": 157.5733061804659,
+        "tx": 2494,
+        "rx": 1922677,
+        "oe": 0,
+        "fe": 0,
+        "pe": 0,
+        "brk": 0,
+        "bo": 0,
+        "irq36": 4733,
+        "eso": 1505,
+        "vehicle": 59,
+        "graph": 119,
+        "sync": 30,
+        "max_eso_gap_ms": 21.315585,
+        "interval_after_previous_s": 4.49435016,
+        "uart_bracket_min_s": 30.001372723,
+        "uart_bracket_max_s": 30.069935979
+      }
+    ],
+    "silence": [
+      {
+        "window": "q1",
+        "commit": "2026-12-25T20:23:53.250+08:00",
+        "ack": "2026-12-25T20:23:53.253+08:00",
+        "first_output": "2026-12-25T20:24:27.026+08:00",
+        "no_rx_s": 33.773402,
+        "com9_tx_within": 0,
+        "heartbeat_checks": 80,
+        "oldest_ms": 968.337,
+        "heartbeats": 34,
+        "bytes": 20871,
+        "sha256": "b28475dce4dd1b3a41776115bb01f5b68d2a46faa5e927b62e638f065dbde6ae"
+      },
+      {
+        "window": "q2",
+        "commit": "2026-12-25T20:24:27.884+08:00",
+        "ack": "2026-12-25T20:24:27.888+08:00",
+        "first_output": "2026-12-25T20:25:01.478+08:00",
+        "no_rx_s": 33.59059,
+        "com9_tx_within": 0,
+        "heartbeat_checks": 79,
+        "oldest_ms": 999.9757,
+        "heartbeats": 33,
+        "bytes": 20800,
+        "sha256": "c21a56bec29daed6881ebe1d4bf9636b742232ac516c83fa5d006503dc1b5eb4"
+      }
+    ],
+    "irq_hz": 154.04388076951886,
+    "irq_drop_pct": 91.67559074371246,
+    "rx": 3834372,
+    "tx": 4987,
+    "residuals": [
+      {
+        "window": "history",
+        "n": 181,
+        "negative": 74,
+        "median_us": 251,
+        "min_us": -3926,
+        "max_us": 2193,
+        "peak_abs_us": 3926,
+        "gt5ms": 0,
+        "lost": 2
+      },
+      {
+        "window": "q1",
+        "n": 30,
+        "negative": 30,
+        "median_us": -2893.5,
+        "min_us": -6414,
+        "max_us": -1274,
+        "peak_abs_us": 6414,
+        "gt5ms": 5,
+        "lost": 4
+      },
+      {
+        "window": "q2",
+        "n": 30,
+        "negative": 30,
+        "median_us": -2853.0,
+        "min_us": -5454,
+        "max_us": -1949,
+        "peak_abs_us": 5454,
+        "gt5ms": 1,
+        "lost": 1
+      },
+      {
+        "window": "dma-both",
+        "n": 60,
+        "negative": 60,
+        "median_us": -2864.0,
+        "min_us": -6414,
+        "max_us": -1274,
+        "peak_abs_us": 6414,
+        "gt5ms": 6,
+        "lost": 5
+      }
+    ],
+    "clock": [
+      {
+        "window": "gate",
+        "n": 30,
+        "accepted": 27,
+        "rejected": 1,
+        "initial_or_reacquiring": 2,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 3926,
+        "peak_estimate_step_us": 29,
+        "lost_after_trust": 1,
+        "loss_indices": "28",
+        "end_trusted": true
+      },
+      {
+        "window": "a1",
+        "n": 31,
+        "accepted": 28,
+        "rejected": 1,
+        "initial_or_reacquiring": 2,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 3748,
+        "peak_estimate_step_us": 27,
+        "lost_after_trust": 1,
+        "loss_indices": "5",
+        "end_trusted": true
+      },
+      {
+        "window": "b1",
+        "n": 30,
+        "accepted": 29,
+        "rejected": 0,
+        "initial_or_reacquiring": 1,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 2012,
+        "peak_estimate_step_us": 27,
+        "lost_after_trust": 0,
+        "loss_indices": "",
+        "end_trusted": true
+      },
+      {
+        "window": "b2",
+        "n": 30,
+        "accepted": 29,
+        "rejected": 0,
+        "initial_or_reacquiring": 1,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 3246,
+        "peak_estimate_step_us": 31,
+        "lost_after_trust": 0,
+        "loss_indices": "",
+        "end_trusted": true
+      },
+      {
+        "window": "a2",
+        "n": 30,
+        "accepted": 29,
+        "rejected": 0,
+        "initial_or_reacquiring": 1,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 2218,
+        "peak_estimate_step_us": 28,
+        "lost_after_trust": 0,
+        "loss_indices": "",
+        "end_trusted": true
+      },
+      {
+        "window": "b3",
+        "n": 30,
+        "accepted": 29,
+        "rejected": 0,
+        "initial_or_reacquiring": 1,
+        "residual_gt5000": 0,
+        "peak_abs_residual_us": 2962,
+        "peak_estimate_step_us": 29,
+        "lost_after_trust": 0,
+        "loss_indices": "",
+        "end_trusted": true
+      },
+      {
+        "window": "q1",
+        "n": 30,
+        "accepted": 21,
+        "rejected": 5,
+        "initial_or_reacquiring": 4,
+        "residual_gt5000": 5,
+        "peak_abs_residual_us": 6414,
+        "peak_estimate_step_us": 23,
+        "lost_after_trust": 4,
+        "loss_indices": "5 23 27 30",
+        "end_trusted": false
+      },
+      {
+        "window": "q2",
+        "n": 30,
+        "accepted": 27,
+        "rejected": 1,
+        "initial_or_reacquiring": 2,
+        "residual_gt5000": 1,
+        "peak_abs_residual_us": 5454,
+        "peak_estimate_step_us": 21,
+        "lost_after_trust": 1,
+        "loss_indices": "16",
+        "end_trusted": true
+      }
+    ],
+    "rtt_change_us": {
+      "median_us": 292.0,
+      "p95_us": 440,
+      "max_us": -967
+    },
+    "segments": [
+      {
+        "dataset": "history",
+        "group": "all",
+        "n": 181,
+        "gt5ms": 0,
+        "median_residual_us": 251,
+        "negative_stamp_difference": 0,
+        "median_stamp_difference_us": 1292,
+        "pre_over_half_500ppm": 43,
+        "pre_over_half_1000ppm": 23
+      },
+      {
+        "dataset": "history",
+        "group": "&lt;3 ms",
+        "n": 111,
+        "gt5ms": 0,
+        "median_residual_us": 612,
+        "negative_stamp_difference": 0,
+        "median_stamp_difference_us": 1306,
+        "pre_over_half_500ppm": 1,
+        "pre_over_half_1000ppm": 0
+      },
+      {
+        "dataset": "history",
+        "group": "3 to &lt;6 ms",
+        "n": 55,
+        "gt5ms": 0,
+        "median_residual_us": -678,
+        "negative_stamp_difference": 0,
+        "median_stamp_difference_us": 1266,
+        "pre_over_half_500ppm": 28,
+        "pre_over_half_1000ppm": 10
+      },
+      {
+        "dataset": "history",
+        "group": "&gt;=6 ms",
+        "n": 15,
+        "gt5ms": 0,
+        "median_residual_us": -2092,
+        "negative_stamp_difference": 0,
+        "median_stamp_difference_us": 1380,
+        "pre_over_half_500ppm": 14,
+        "pre_over_half_1000ppm": 13
+      },
+      {
+        "dataset": "dma",
+        "group": "all",
+        "n": 60,
+        "gt5ms": 6,
+        "median_residual_us": -2864.0,
+        "negative_stamp_difference": 59,
+        "median_stamp_difference_us": -1711.5,
+        "pre_over_half_500ppm": 18,
+        "pre_over_half_1000ppm": 11
+      },
+      {
+        "dataset": "dma",
+        "group": "&lt;3 ms",
+        "n": 32,
+        "gt5ms": 0,
+        "median_residual_us": -2497.0,
+        "negative_stamp_difference": 32,
+        "median_stamp_difference_us": -1784.0,
+        "pre_over_half_500ppm": 0,
+        "pre_over_half_1000ppm": 0
+      },
+      {
+        "dataset": "dma",
+        "group": "3 to &lt;6 ms",
+        "n": 20,
+        "gt5ms": 0,
+        "median_residual_us": -3359.5,
+        "negative_stamp_difference": 19,
+        "median_stamp_difference_us": -1604.0,
+        "pre_over_half_500ppm": 10,
+        "pre_over_half_1000ppm": 3
+      },
+      {
+        "dataset": "dma",
+        "group": "&gt;=6 ms",
+        "n": 8,
+        "gt5ms": 6,
+        "median_residual_us": -5339.5,
+        "negative_stamp_difference": 8,
+        "median_stamp_difference_us": -1534.5,
+        "pre_over_half_500ppm": 8,
+        "pre_over_half_1000ppm": 8
+      }
+    ],
+    "alternatives": [
+      {
+        "option": "current",
+        "affected": "",
+        "payload_saved_Bps": 0.0,
+        "wire_pct": 69.21796823739854,
+        "wire_saved_Bps": 0.0
+      },
+      {
+        "option": "drop_odom",
+        "affected": "vehicle_odometry",
+        "payload_saved_Bps": 11346.111960189402,
+        "wire_pct": 55.22875039956062,
+        "wire_saved_Bps": 12892.463159351435
+      },
+      {
+        "option": "cap_pair",
+        "affected": "position_setpoint_triplet vehicle_odometry",
+        "payload_saved_Bps": 10234.111960189402,
+        "wire_pct": 56.712491927192914,
+        "wire_saved_Bps": 11525.046967485512
+      },
+      {
+        "option": "trim_pair",
+        "affected": "position_setpoint_triplet vehicle_odometry",
+        "payload_saved_Bps": 12806.111960189402,
+        "wire_pct": 53.57150478328664,
+        "wire_saved_Bps": 14419.780719309536
+      }
+    ]
+  }
+}</pre></body></html>

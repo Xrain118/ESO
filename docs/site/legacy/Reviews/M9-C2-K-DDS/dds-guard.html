@@ -1,0 +1,78 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><link href="../../../site.css" rel="stylesheet"/><title>对时判定与失信时长</title><meta content="width=device-width, initial-scale=1" name="viewport"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><section id="k2-guard-window" style="display:grid;gap:12px">
+  <header style="padding-inline-end:86px">
+    <h3>对时判定与失信时长</h3>
+    <div class="text-small text-muted">C2-J 离线复算 · 最后 2 秒</div>
+  </header>
+  <div class="viz-row text-small">
+    <span><b style="color:var(--viz-series-1)">━</b> 判为可信</span>
+    <span><b style="color:var(--red)">━</b> 失信</span>
+    <span>右列为时间故障拍数</span>
+  </div>
+  <div aria-label="原始复算有 50 拍时间故障。构造对照中，将第 28 条往返字段设为 9.999 毫秒有 92 拍，漏收第 28 条有 0 拍，漏收第 29 条有 93 拍。" class="k2-tracks tabular-nums" role="img"></div>
+  <div>
+    <label class="form-label" for="k2-seq-choice">逐条判定</label>
+    <select class="form-select" id="k2-seq-choice">
+      <option>原始记录 · 第 28 条 10.304 ms</option>
+      <option>构造 · 第 28 条改为 9.999 ms</option>
+      <option>构造 · 漏收第 28 条</option>
+      <option>构造 · 漏收第 29 条</option>
+    </select>
+  </div>
+  <div aria-live="polite" class="k2-points"></div>
+</section>
+<style>
+  #k2-guard-window .k2-tracks{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:12px 10px;align-items:center;font-size:var(--font-size-base)}
+  #k2-guard-window .k2-axis{display:flex;justify-content:space-between}
+  #k2-guard-window .k2-bar{height:13px;overflow:hidden;border-radius:3px;background:var(--viz-series-1)}
+  #k2-guard-window .k2-loss{background:var(--red);height:100%}
+  #k2-guard-window .k2-name{display:flex;align-items:center;gap:4px}
+  #k2-guard-window .k2-name:before{content:"";width:6px;height:6px;border-radius:50%;flex-shrink:0}
+  #k2-guard-window .k2-name[data-active="yes"]{font-weight:600}
+  #k2-guard-window .k2-name[data-active="yes"]:before{background:currentColor}
+  #k2-guard-window .k2-points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #k2-guard-window .k2-points>div{display:grid;gap:3px;align-content:start}
+</style>
+<script>
+(()=>{
+  const root=document.getElementById("k2-guard-window"), grid=root.querySelector(".k2-tracks"), info=root.querySelector(".k2-points"), select=root.querySelector("select");
+  const end=30.002247723, at28=28.146029245, at29=28.160720788, at30=29.145029970;
+  const series=[
+    ["原始复算",at28,at30,50,"往返超限","首条合格","恢复可信"],
+    ["改为 9.999 ms",at29,end,92,"通过","进展不足","首条合格"],
+    ["漏收第 28 条",end,end,0,"未收到","保持可信","保持可信"],
+    ["漏收第 29 条",at28,end,93,"往返超限","未收到","首条合格"]
+  ];
+  function cell(parent,cls,str){const el=document.createElement("div");el.className=cls;el.textContent=str;parent.appendChild(el);return el}
+  cell(grid,"text-small text-muted","窗口时刻");
+  const axis=cell(grid,"k2-axis text-small text-muted","");
+  for (const x of [28,29,30])cell(axis,"",x+" s");
+  cell(grid,"text-end text-small text-muted","拍");
+  const names=[];
+  for(const [label,a,b,n] of series){
+    names.push(cell(grid,"k2-name text-small",label));
+    const track=cell(grid,"k2-bar",""),gap=cell(track,"k2-loss","");
+    gap.style.width=((b-a)/(end-28)*100)+"%";
+    gap.style.marginLeft=((a-28)/(end-28)*100)+"%";
+    cell(grid,"text-end",String(n));
+  }
+  function show(value){
+    const i=Number.isInteger(value)&&value>=0&&value<4?value:0;
+    select.selectedIndex=i;info.replaceChildren();
+    names.forEach((n,k)=>n.dataset.active=k===i?"yes":"no");
+    [at28,at29,at30].forEach((x,k)=>{
+      const point=cell(info,"","");
+      cell(point,"text-small text-muted","第 "+(28+k)+" 条");
+      cell(point,"tabular-nums text-small",x.toFixed(3)+" s");
+      cell(point,"",series[i][k+4]);
+    });
+  }
+  select.addEventListener("change",()=>{
+    const i=select.selectedIndex;show(i);
+    window.openai?.setWidgetState?.({modelContent:{comparison:series[i][0]},privateContent:{selection:i}})?.catch(()=>{});
+  });
+  window.addEventListener("openai:set_globals",e=>{if(e.detail?.globals?.widgetState)show(e.detail.globals.widgetState.privateContent?.selection)});
+  show(window.openai?.widgetState?.privateContent?.selection);
+})();
+</script>
+</body></html>

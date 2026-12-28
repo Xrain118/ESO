@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>summary.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>summary.json</h1><p>analysis</p><pre>{
+  "scope": "STOPPED BEFORE A1. No hardware trial samples. Never use as qualification.",
+  "phase": "preparation",
+  "fc": {
+    "segments": 9,
+    "passive_heartbeats": 2,
+    "total_heartbeats": 134,
+    "max_segment_hb_gap_ms": 1256.5213,
+    "guard_sets": 42,
+    "vehicle": 5,
+    "control": 5,
+    "actuator_stamp_bounds_us": [
+      7952155545,
+      8626466554
+    ],
+    "params_compared": 1830,
+    "display_changes": {},
+    "baud": 921600,
+    "tx_Bps": {
+      "n": 42,
+      "minimum": 52153,
+      "mean": 52326.97619047619,
+      "median": 52332.0,
+      "p95": 52514,
+      "p99": 52684,
+      "maximum": 52684
+    },
+    "rx_Bps": 0,
+    "cycle_max_us": [
+      26144
+    ],
+    "sparse": {
+      "reads": 41,
+      "unique": 38,
+      "rtt_us": {
+        "n": 38,
+        "minimum": 1117,
+        "mean": 3478,
+        "median": 2877.5,
+        "p95": 7888,
+        "p99": 8594,
+        "maximum": 8594
+      },
+      "ge_ms": {
+        "6": {
+          "n": 7,
+          "pct": 18.42105263157895
+        },
+        "8": {
+          "n": 1,
+          "pct": 2.6315789473684212
+        },
+        "10": {
+          "n": 0,
+          "pct": 0.0
+        }
+      },
+      "abs_residual_max_us": 2944,
+      "abs_estimate_delta_between_seen_max_us": 3165,
+      "remote_gap_between_seen_us": {
+        "n": 37,
+        "minimum": 1003076,
+        "mean": 18232436.108108107,
+        "median": 4020247,
+        "p95": 123446453,
+        "p99": 152564248,
+        "maximum": 152564248
+      },
+      "quiet_file": {
+        "rtt_us": {
+          "n": 18,
+          "minimum": 1158,
+          "mean": 3723.6111111111113,
+          "median": 2683.0,
+          "p95": 8594,
+          "p99": 8594,
+          "maximum": 8594
+        },
+        "ge_ms": {
+          "6": {
+            "n": 5,
+            "pct": 27.77777777777778
+          },
+          "8": {
+            "n": 1,
+            "pct": 5.555555555555555
+          },
+          "10": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "quiet_by_host_reply_only": {
+        "rtt_us": {
+          "n": 16,
+          "minimum": 1158,
+          "mean": 3606,
+          "median": 2683.0,
+          "p95": 8594,
+          "p99": 8594,
+          "maximum": 8594
+        },
+        "ge_ms": {
+          "6": {
+            "n": 4,
+            "pct": 25.0
+          },
+          "8": {
+            "n": 1,
+            "pct": 6.25
+          },
+          "10": {
+            "n": 0,
+            "pct": 0.0
+          }
+        }
+      },
+      "continuous_evidence": false,
+      "trust_losses": null
+    }
+  },
+  "board": {
+    "boot_id": "5839c44b-5027-4f66-b9f6-0a044df91251",
+    "known_file_digests": 17,
+    "system_owner_replies": 17,
+    "agent_pid": 1032,
+    "kernel_and_unit_checks": 12,
+    "automatic_counters": 24,
+    "first_oe": 1,
+    "last_oe": 5,
+    "new_oe": 4,
+    "intervals": [
+      {
+        "old": 1,
+        "new": 2,
+        "from_label": "preflight",
+        "to_label": "oe1.1",
+        "from_host": "2026-12-25T12:48:37.043+08:00",
+        "to_host": "2026-12-25T13:04:34.269+08:00",
+        "host_iso_delta_ms": 957226,
+        "host_mono_delta_ms": null,
+        "rx_delta": 61389391,
+        "tx_delta": 79515
+      },
+      {
+        "old": 2,
+        "new": 3,
+        "from_label": "oe2.3",
+        "to_label": "oe3.1",
+        "from_host": "2026-12-25T13:05:19.445+08:00",
+        "to_host": "2026-12-25T13:05:41.230+08:00",
+        "host_iso_delta_ms": 21785,
+        "host_mono_delta_ms": 21784.8367,
+        "rx_delta": 1391714,
+        "tx_delta": 1743
+      },
+      {
+        "old": 3,
+        "new": 4,
+        "from_label": "prep.7",
+        "to_label": "prep.8",
+        "from_host": "2026-12-25T13:09:06.900+08:00",
+        "to_host": "2026-12-25T13:09:07.022+08:00",
+        "host_iso_delta_ms": 122,
+        "host_mono_delta_ms": 122.6693,
+        "rx_delta": 7934,
+        "tx_delta": 0
+      },
+      {
+        "old": 4,
+        "new": 5,
+        "from_label": "oe4.1",
+        "to_label": "oe4.2",
+        "from_host": "2026-12-25T13:09:30.034+08:00",
+        "to_host": "2026-12-25T13:09:35.522+08:00",
+        "host_iso_delta_ms": 5488,
+        "host_mono_delta_ms": 5488.066,
+        "rx_delta": 350998,
+        "tx_delta": 498
+      }
+    ],
+    "spans": [
+      {
+        "first": "preflight",
+        "last": "closeout",
+        "host_s": 1421.405,
+        "oe_delta": 4,
+        "rx_B": 91029558,
+        "rx_Bps": 64041.957077680185,
+        "rx_nominal_pct": 69.4899707874134,
+        "tx_B": 117906,
+        "tx_Bps": 82.95032028169311,
+        "tx_nominal_pct": 0.09000685794454548
+      },
+      {
+        "first": "oe1.1",
+        "last": "closeout",
+        "host_s": 464.1792741,
+        "oe_delta": 3,
+        "rx_B": 29640167,
+        "rx_Bps": 63854.998820163826,
+        "rx_nominal_pct": 69.28710809479581,
+        "tx_B": 38391,
+        "tx_Bps": 82.70726881211262,
+        "tx_nominal_pct": 0.08974313022147636
+      },
+      {
+        "first": "quiet.begin",
+        "last": "quiet.end",
+        "host_s": 65.0367371,
+        "oe_delta": 0,
+        "rx_B": 4148578,
+        "rx_Bps": 63788.2247016971,
+        "rx_nominal_pct": 69.21465353916787,
+        "tx_B": 5398,
+        "tx_Bps": 82.99924382276552,
+        "tx_nominal_pct": 0.09005994338407718
+      },
+      {
+        "first": "oe4.1",
+        "last": "oe4.2",
+        "host_s": 5.488066,
+        "oe_delta": 1,
+        "rx_B": 350998,
+        "rx_Bps": 63956.59235876537,
+        "rx_nominal_pct": 69.39734413928534,
+        "tx_B": 498,
+        "tx_Bps": 90.74234894405424,
+        "tx_nominal_pct": 0.09846175015630886
+      },
+      {
+        "first": "oe4.2",
+        "last": "oe4.3",
+        "host_s": 5.4541929,
+        "oe_delta": 0,
+        "rx_B": 348389,
+        "rx_Bps": 63875.445256070794,
+        "rx_nominal_pct": 69.30929389764626,
+        "tx_B": 416,
+        "tx_Bps": 76.27159648130524,
+        "tx_nominal_pct": 0.08275997882086072
+      },
+      {
+        "first": "oe4.3",
+        "last": "closeout",
+        "host_s": 157.4719389,
+        "oe_delta": 0,
+        "rx_B": 10105493,
+        "rx_Bps": 64173.29379818794,
+        "rx_nominal_pct": 69.6324802497699,
+        "tx_B": 13049,
+        "tx_Bps": 82.86555745202678,
+        "tx_nominal_pct": 0.0899148843880499
+      }
+    ],
+    "schedule": {
+      "from_host": "2026-12-25T13:04:34.233+08:00",
+      "to_host": "2026-12-25T13:09:40.947+08:00",
+      "in_one_series": 0,
+      "board_s": 306.72,
+      "delta_irq": 550002,
+      "irq_s": 1793.1729264475741,
+      "T1062_run_ms": 9680.889073,
+      "T1063_run_ms": 26.519497,
+      "T1064_run_ms": 11537.59704,
+      "sum_run_ms": 21245.00561,
+      "T1062_wait_ms": 11.476253,
+      "T1063_wait_ms": 0.034124,
+      "T1064_wait_ms": 10.772986,
+      "sum_wait_ms": 22.283363,
+      "T1062_slices": 548562.0,
+      "T1063_slices": 610.0,
+      "T1064_slices": 113960.0,
+      "sum_slices": 663132.0,
+      "three_threads_pct_of_one_cpu": 6.9265146094157535
+    },
+    "around_last_increment": {
+      "from_host": "2026-12-25T13:09:30.004+08:00",
+      "to_host": "2026-12-25T13:09:35.491+08:00",
+      "in_one_series": 1,
+      "board_s": 5.49,
+      "delta_irq": 9990,
+      "irq_s": 1819.672131147541,
+      "T1062_run_ms": 147.836212,
+      "T1063_run_ms": 0.285249,
+      "T1064_run_ms": 125.465368,
+      "sum_run_ms": 273.586829,
+      "T1062_wait_ms": 0.198334,
+      "T1063_wait_ms": 0.0,
+      "T1064_wait_ms": 0.143207,
+      "sum_wait_ms": 0.341541,
+      "T1062_slices": 9971.0,
+      "T1063_slices": 12.0,
+      "T1064_slices": 2172.0,
+      "sum_slices": 12155.0,
+      "three_threads_pct_of_one_cpu": 4.983366648451731
+    },
+    "next_interval": {
+      "from_host": "2026-12-25T13:09:35.491+08:00",
+      "to_host": "2026-12-25T13:09:40.947+08:00",
+      "in_one_series": 1,
+      "board_s": 5.46,
+      "delta_irq": 9975,
+      "irq_s": 1826.923076923077,
+      "T1062_run_ms": 132.630776,
+      "T1063_run_ms": 0.577792,
+      "T1064_run_ms": 167.756462,
+      "sum_run_ms": 300.96503,
+      "T1062_wait_ms": 0.193083,
+      "T1063_wait_ms": 0.0,
+      "T1064_wait_ms": 0.170916,
+      "sum_wait_ms": 0.363999,
+      "T1062_slices": 9953.0,
+      "T1063_slices": 10.0,
+      "T1064_slices": 2129.0,
+      "sum_slices": 12092.0,
+      "three_threads_pct_of_one_cpu": 5.512180036630037
+    },
+    "temp_C": [
+      36.076,
+      37.0
+    ],
+    "com9_hash_reply_text_bytes": 483,
+    "unpaced_expected_base64_length": 4676,
+    "precompile": {
+      "rx": 535028779,
+      "tx": 743729,
+      "oe": 4,
+      "fe": null,
+      "pe": null,
+      "brk": null,
+      "bo": null
+    },
+    "postcompile": {
+      "rx": 535671918,
+      "tx": 744564,
+      "oe": 4,
+      "fe": null,
+      "pe": null,
+      "brk": null,
+      "bo": null
+    },
+    "com9_prompt_restored": true
+  },
+  "context": {
+    "repeated_command_pairs": 8,
+    "normalized_text_B": 2555,
+    "pairs_with_new_oe": 1,
+    "schema_matches": 13,
+    "estimated_position_of_publications_only": {
+      "rtt_us": {
+        "n": 17,
+        "minimum": 1158,
+        "mean": 3810.1176470588234,
+        "median": 2786,
+        "p95": 8594,
+        "p99": 8594,
+        "maximum": 8594
+      },
+      "ge_ms": {
+        "6": {
+          "n": 5,
+          "pct": 29.41176470588235
+        },
+        "8": {
+          "n": 1,
+          "pct": 5.882352941176471
+        },
+        "10": {
+          "n": 0,
+          "pct": 0.0
+        }
+      }
+    }
+  },
+  "conditional": {
+    "publish_minus_t3_us": {
+      "n": 38,
+      "minimum": 3,
+      "mean": 3.289473684210526,
+      "median": 3.0,
+      "p95": 4,
+      "p99": 6,
+      "maximum": 6
+    },
+    "width_us": 2100000,
+    "slow_with_nearby": [
+      [
+        8,
+        6404,
+        2781,
+        6404
+      ],
+      [
+        30,
+        7076,
+        3967,
+        7076
+      ]
+    ]
+  },
+  "test": {
+    "synthetic": true,
+    "domain": 93,
+    "matched": 3263,
+    "supplement": [
+      295,
+      295,
+      295
+    ],
+    "ticks": 300,
+    "base_events": 2680,
+    "expected_issues": [
+      "sync",
+      "graph",
+      "gap",
+      "timestamp_rejection",
+      "raw_timestamp"
+    ],
+    "transitions": 5,
+    "comparison": {
+      "checks": {
+        "trusted": 2680,
+        "admit": 2074,
+        "watermark": 2074,
+        "rejected": 2074,
+        "latched": 2074,
+        "validity": 300,
+        "faults": 300,
+        "input_valid": 300
+      },
+      "mismatches": {},
+      "false_accept": 0,
+      "false_reject": 0
+    }
+  },
+  "input_quality": null,
+  "paired_comparisons": null,
+  "fault34": {
+    "previous_observation": 450,
+    "new_observation": null,
+    "resolved": false
+  },
+  "physical_windows": 0,
+  "baud_changes": 0,
+  "reboots": 0,
+  "service_cycles": 0
+}</pre></body></html>

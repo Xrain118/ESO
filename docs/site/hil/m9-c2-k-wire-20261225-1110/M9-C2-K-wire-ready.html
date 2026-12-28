@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>TELEM2 双向抓取准备与旧数据复核</title><style>
+*{box-sizing:border-box}
+body{margin:0;color:#213443;background:#fff;font:16px/1.76 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:67rem;margin:0 auto;padding:2rem 3.5vw 5rem}
+a{color:#006861;text-underline-offset:.2em}
+h1,h2,h3{line-height:1.35;letter-spacing:.005em;color:#12364a}
+h1{font-size:clamp(1.5rem,4vw,2.25rem);margin:.5rem 0}
+h2{font-size:1.38rem;margin:2rem 0 1rem;border-top:1px solid #cbd7de;padding-top:1.6rem}
+h3{font-size:1.15rem;margin:1.7rem 0 .5rem}
+h1+p{color:#546875;font-size:.9rem}
+h1+p+p{background:#fff3e4;border-left:4px solid #b65016;padding:.9rem 1.1rem;color:#71310e}
+nav{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:.9rem;border-bottom:2px solid #008176;padding:0 0 .7rem;margin-bottom:1.2rem}
+.wide{overflow-x:auto;margin:1rem 0 1.5rem}
+table{border-collapse:collapse;width:100%;font-size:.892rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:.57rem .65rem;border-bottom:1px solid #d2dce1}
+th{color:#183948;background:#e9f2f4;font-weight:650;white-space:nowrap}
+tr:nth-child(even) td{background:#f7f9fb}
+td[style*="right"]{white-space:nowrap}
+li{margin:.6rem 0}
+li,p,td{overflow-wrap:anywhere}
+code{font: .9em/1.4 "Cascadia Mono",Consolas,monospace;background:#eff4f5;padding:.15em .3em;border-radius:.2rem}
+pre{padding:1rem;background:#eff4f5;overflow:auto}
+@media(max-width:600px){body{font-size:15px}main{padding-top:1rem}table{min-width:35rem}li{margin:.9rem 0}ol,ul{padding-left:1.4rem}}
+@media print{main{max-width:none;padding:0}body{font-size:10.5pt}h1,h2,h3{break-after:avoid}table{font-size:8.3pt}.wide{overflow:visible}th,td{padding:3pt}tr{break-inside:avoid}nav{display:none}}
+
+h1+p+p+p{background:#fff2e2;color:#672c04;border-left:4px solid #99450d;padding:.8rem 1rem}
+h1+p+p{background:#eaf6f3;color:#113d3c;border-left-color:#25756a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details{padding:.6rem 1rem;margin:1rem 0;background:#f4f8f9}
+summary{font-weight:600;color:#154654;cursor:pointer}
+@media print{table{font-size:8pt}th,td{white-space:normal!important}tr{break-inside:avoid}details{display:none}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><nav><a href="M9-C2-K-wire-ready.html">本轮复核</a><a href="M9-C2-K-wire-plan.html">采集规程</a><a href="../../reports/m9-c2-k-wire-ready-c553cf571a.html">Markdown 版</a><span class="offline-ref">历史慢样本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span><span class="offline-ref">实机状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span><a href="../../reports/readme-217c34d6c5.html">证据索引</a></nav><h1>TELEM2 双向抓取准备与旧数据复核</h1>
+<p>M9-C2-K · 2026-12-25（北京时间） · <a href="M9-C2-K-wire-plan.html">采集规程</a> · <a href="../../reports/m9_c2_k_boot-5fe2864925.html">重启复核</a> · <a href="../../reports/m9_c2_k_link-a8e5e5a2b4.html">12 月 24 日链路记录</a></p>
+<p><strong>现场暂无逻辑分析仪。4 秒实机校验未开始，30 秒诊断窗完成 0/3，新增双向波形 0 份。</strong> Windows 设备清单中的 COM5、COM9 分属飞控 USB 和鲁班猫调试台。它们无法提供 TELEM2 两条线的同一时基边沿。本轮只在主机复算文件，未打开串口、访问两台设备、更改参数或启动台架记录器。无需冷启动，暂不改线。</p>
+<p><strong>K1 仍未通过。</strong> 现场继续保持无桨、飞控上锁、动力和执行器物理断开、ESO v1.18 Mode 0 只读旁路、控制输出关闭，不进入闭环。前次重启复核曾见故障 34、飞前检查未通过及 <code>CBRK_IO_SAFETY=22027</code>，后者表示 <span class="offline-ref">IO 安全开关保护被禁用（外部参考 · docs.px4.io）</span>。上次复核只覆盖当时的短窗，下次实测需重新核对现场与软件状态。</p>
+<h2>1　过去的记录能说明什么</h2>
+<p><strong>先看请求何时上线，同时保留返回方向的对照。</strong> 12 月 24 日的五个独立诊断窗共有 151 次对时，12 次往返时间（RTT）≥6 ms，1 次 ≥10 ms。在下述时基与调度记录假设下，这 12 次中 Agent 收、发、处理三个线程至少有一个在运行的累计时间，最多占各自 RTT 的 <strong>23.36%</strong>。持续占用 CPU 很难单独解释长延迟。串口占用、驱动延迟、线程阻塞、等待完整报文以及飞控两端的排队都可能在余下时间内出现。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">历史窗与序号</th>
+<th scope="col" style="text-align:right">RTT（ms）</th>
+<th scope="col" style="text-align:right">从请求写戳到 Agent 填戳至少（ms）</th>
+<th scope="col" style="text-align:right">三线程运行并集至多（ms）</th>
+<th scope="col" style="text-align:right">三线程均未运行至少（ms）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 第 5 条</td>
+<td style="text-align:right">10.087</td>
+<td style="text-align:right">7.856</td>
+<td style="text-align:right">1.040</td>
+<td style="text-align:right">8.945</td>
+</tr>
+<tr>
+<td>B2 第 18 条</td>
+<td style="text-align:right">9.782</td>
+<td style="text-align:right">7.357</td>
+<td style="text-align:right">2.262</td>
+<td style="text-align:right">7.421</td>
+</tr>
+<tr>
+<td>B3 第 30 条</td>
+<td style="text-align:right">8.797</td>
+<td style="text-align:right">6.568</td>
+<td style="text-align:right">1.034</td>
+<td style="text-align:right">7.674</td>
+</tr>
+<tr>
+<td>B1 第 4 条</td>
+<td style="text-align:right">7.418</td>
+<td style="text-align:right">1.830</td>
+<td style="text-align:right">1.071</td>
+<td style="text-align:right">6.272</td>
+</tr>
+</tbody>
+</table></div>
+<p>表中上下界均向外取整。前三列使用飞控时间，第 3 列沿用相邻交换间相对漂移不超过 500 ppm 的旧推算。末两列使用鲁班猫单调时间，单次交换允许 ±10,000 ppm 相对速率误差。各列区间有重叠，不能相加。B1 第 4 条在 Agent 填戳后至少还花了 <strong>3.027 ms</strong>，其中包含回复等待、线上发送及飞控收包处理，值得保留为反向对照。</p>
+<h3>调度记录的复算方法</h3>
+<ol>
+<li>从原始 <code>switch.bin</code> 按当时三个线程分别重建每段切入和切出，核对事件交替、CPU、文件记录数和观测边界。仪器尚未接入。上下文切换反映调度区间，区间里可能有中断、内核工作或其他业务。</li>
+<li>以该交换回复载荷的 Agent 填戳时刻 <code>r</code> 为锚，按同窗时钟对换到板端单调时钟，保留 ±2.5 µs 映射裕量。假设时钟连续，匹配正确，<code>r</code> 在此次往返内部。飞控两端微秒取整误差放宽至 ±1 µs。将 <code>(RTT + 1 µs) × (1 + 相对速率误差)</code> 向上取整得最大宽度 <code>L</code>。真实往返必落在 <code>[r−2.5 µs−L, r+2.5 µs+L]</code> 内。</li>
+<li>合并三个线程的运行区间，并行运行只计一次。不区分对应消息，枚举该范围内宽度为 <code>L</code> 的所有可能位置，取与运行并集重叠的最大值。以向下取整的 <code>(RTT − 1 µs) × (1 − 相对速率误差)</code> 为分母。12 条慢样本在 500、5,000、10,000 ppm 下的最高占比上界分别为 22.82%、22.93%、23.36%。即使把上述整段扩展范围内的运行并集全部算入，最宽设定也只达 31.84%。</li>
+<li>只有 B 组记录了 <span class="offline-ref">Linux 每线程调度统计（外部参考 · docs.kernel.org）</span>。用完全包住上述范围的前后两次读取做差。B 组 6 条慢样本里，5 条的三个线程就绪队列等待计数增量均为 0，B2 第 18 条仅接收线程增加 23.917 µs。计数有记账时机限制，不能据此推断零等待，也未计入阻塞、驱动或应用队列的全部时间。A 组没有这项数据。</li>
+</ol>
+<h3>为什么还不能把慢样本归因于发送排队</h3>
+<p>在 Agent 填戳前 2 ms 至 2.5 µs 之间，A1 第 5 条、B2 第 18 条和 B3 第 30 条都能看到四条业务 DDS 写入，已知序列化载荷共 390 字节。按 921600、8N1 连续发送 390 字节需要约 4.23 ms。业务中有多少字节在请求写戳前已发完，现有记录无法直接看到。</p>
+<p>用前一次交换的桥接估计还原业务发布时间。假设这些载荷均排在请求前，且 DDS 写入先后与串口先后相符，逐个计算从某条消息至末条消息的最短发送时间，扣掉从该条最早可发布时间到请求写戳的时间。取剩余时间的最大非负值，只计算已知载荷，忽略帧头、转义和空闲。每个窗口首条缺少上次估计，留空，151 条里 146 条可试算，12 条慢样本里 10 条可试算。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">先行载荷占线时间的条件下界</th>
+<th scope="col" style="text-align:right">A1 第 5 条</th>
+<th scope="col" style="text-align:right">B2 第 18 条</th>
+<th scope="col" style="text-align:right">B3 第 30 条</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>保持顺序，发布时间可提前 100 µs，标称速率</td>
+<td style="text-align:right">1.226 ms</td>
+<td style="text-align:right">1.418 ms</td>
+<td style="text-align:right">0 ms</td>
+</tr>
+<tr>
+<td>保持顺序，发布时间可提前 1 ms，允许快 2%</td>
+<td style="text-align:right">0.243 ms</td>
+<td style="text-align:right">0.435 ms</td>
+<td style="text-align:right">0 ms</td>
+</tr>
+<tr>
+<td>仅依发布时间，发布时间可提前 100 µs，标称速率</td>
+<td style="text-align:right">0 ms</td>
+<td style="text-align:right">0 ms</td>
+<td style="text-align:right">0 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>最后一行按发布时间选取同一时刻之后才可发送的所有已知载荷，取消对这些业务之间先后次序的假设。<strong>下界为 0 只说明现有信息不足以证明排队。</strong> 即使两条交换支持存在前序载荷，也无法把整个 7–8 ms 都计为发送排队。时间裕量和速率变化仅用于检验结论对假设的敏感度。数据不支持改波特率、调度优先级、保护门限或控制代码。</p>
+<h2>2　已准备的离线工具</h2>
+<p>本轮证据目录为 <code>~/px4-hil-artifacts/m9-c2-k-wire-20261225-1110/</code>。旧记录复算入口为 <code>review_history.py</code>，独立复查入口为 <code>crosscheck.py</code>。<code>history/slow.csv</code> 保留 12 条慢样本，<code>history/exchanges.csv</code> 保留全部 151 条，<code>history/sensitivity.csv</code> 保留三组时基假设。</p>
+<p><span class="offline-ref">分段复核工具<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-wire-20261225-1110.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 124〕</small></span>只读取按<a href="M9-C2-K-wire-plan.html">采集规程</a>归一化的双向 <code>uart.csv</code> 及同窗 K2 的 <code>sync.csv</code>。默认只报告同一仪器上直接可量的分段及原 RTT。提供经核实的相对时钟误差和单边沿误差后，才计算两端上下界。按完整原请求戳配对，保留解码质量、相邻逆序、≥10 ms 事件和同窗最近的 &lt;3 ms 对照。工具不连接台架，不能核验接线、监护或丢失整帧的情况。</p>
+<p>在项目根目录可执行以下离线测试。共 17 项测试通过。另有 151 对构造帧用于核对历史字段，四组人工时间序列检验了发送前、两线之间、接收后三种已知延迟。所有人工波形均在临时目录产生，不计入采集。</p>
+<pre><code class="language-bash">python3 -IB tools/m9/c2k_link/test_link.py
+python3 -IB tools/m9/c2k_link/test_wire_review.py
+</code></pre>
+<p>有真实导出后，在新目录逐窗运行。<code>check</code>、<code>w1</code>、<code>w2</code>、<code>w3</code> 仅标识计划的窗口。<code>window_coverage_verified</code> 始终为假，实际持续时间和前后余量由仪器原始工程及记录器起止标记独立核对。</p>
+<pre><code class="language-bash">python3 -IB tools/m9/c2k_link/wire_review.py check "$NEXT/uart.csv" "$NEXT/replay/sync.csv" "$NEXT/direct"
+</code></pre>
+<p>未取得波形前不执行上面这条分析命令。输出 <code>summary.json</code> 和 <code>exchanges.csv</code>。若有相对漂移上限及综合边沿不确定度，再同时传入 <code>--ppm</code> 与 <code>--edge-ns</code>，为每组假设另用新的输出目录。单组的 <code>dominant</code> 只代表该误差设定下某段下界严格超过 RTT 一半。归因需在所有可信设定下成立，跨窗判断需至少两个独立窗口同向支持。</p>
+<h2>3　建议下一步实验</h2>
+<p><strong>优先借用同一时基的双通道逻辑分析仪，先完成 4 秒方向与时基校验。</strong> 不需要为准备这一步重启。先确认型号、采集电脑、输入范围、阈值、时基精度、接地与隔离条件。前次飞控 USB 和调试口同时接在主机，尤其要先核对<span class="offline-ref">可能的地环路（外部参考 · www.saleae.com）</span>。电气条件不明确时不接线。若布置测点需要断电，先告知现场，重新上电后另记启动标识和新基线。</p>
+<div class="wide" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">步骤</th>
+<th scope="col">具体安排</th>
+<th scope="col">继续条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仪器自检</td>
+<td>两路高阻只接收，同一时基。按 921600、8N1 核对极性和位宽，建议双路同时持续 ≥10 MS/s，优先 20 MS/s。须能导出每字节起止时刻、原始波形和丢样状态</td>
+<td>先检查持续速率、主机存储和导出能力。每窗需另留启停时间。10 MS/s、34 秒为每路 3.4 亿采样点，两路按每时刻合计 1 字节存储约 340 MB，具体看格式</td>
+</tr>
+<tr>
+<td>开采前</td>
+<td>复核隔离和上锁，核对同次启动标识、陀螺仪参数、原 Agent 独占、原版 ESO、模式和输出。监护 COM5、COM9，不另开板端串口。F2A 旁听飞控 TX，A2F 旁听鲁班猫 TX</td>
+<td>无任何驱动、供电或回灌。核实域 95、仅本机、非 HIL、无 Offboard、无控制写端或消息、心跳连续及对时状态</td>
+</tr>
+<tr>
+<td>CHECK</td>
+<td>仪器先录 ≥2 秒，记录器独立录 4 秒，仪器再录 ≥2 秒。原始工程总长至少 8 秒</td>
+<td>两路解码方向正确，无溢出，CRC、时间单位、原戳正常，至少 2 对唯一匹配，目标交换匹配率 100%，监护完整</td>
+</tr>
+<tr>
+<td>W1、W2、W3</td>
+<td>每次单独开录 30 秒，仪器每窗前后各 ≥2 秒，每份波形至少 34 秒。保持负载和采集设置一致</td>
+<td>逐窗留存并检查，禁止将一段长记录切成三窗。监护或数据质量异常即停。RTT ≥10 ms 保留完整当窗并暂停推进</td>
+</tr>
+<tr>
+<td>复盘</td>
+<td>对每次交换量请求线时、请求末位到回复首位间隔、回复线时。核实误差预算后估计飞控两端残差，快慢对照时同时检查前 8 ms 占线</td>
+<td>中间间隔包含 Linux、串口驱动与 Agent 队列。分不开两端时保留区间，不强行归因。无超限只能说明本次未复现</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>根据新波形选择后续实验。</strong> 若发送前等待占主导，用实测帧长和发送相位回放 FIFO。若请求结束至回复开始的间隔占主导，再对齐 Linux 收帧、Agent 调度与写出。若回复结束至飞控处理占主导，离线复现客户端等待、轮询与迟到回复。任何情况下均先保持原保护，不将三个诊断窗计入 K1 稳态验收。</p>
+</main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 124　M9-C2 · WSL-m9-c2-k-wire-20261225-1110.tar.gz</li></ul></aside></body></html>

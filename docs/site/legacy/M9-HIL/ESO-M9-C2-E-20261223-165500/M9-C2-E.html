@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-E · 离机姿态与坐标系验证</title><style>:root{color-scheme:light;--ink:#112e43;--dark:#104363;--teal:#086b6c;--muted:#49677a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.8 "Segoe UI","Microsoft YaHei","Noto Sans SC",sans-serif;background:#eff4f6;font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1140px;background:white;padding:3.4rem 6% 4.5rem;border-top:6px solid var(--teal)}
+h1{font-weight:700;font-size:clamp(1.7rem,3.5vw,2.35rem);line-height:1.4;letter-spacing:.005em;margin:0}
+.sub,.caption{font-size:.9rem;color:var(--muted);margin-top:.55rem}
+.intro{margin-top:2.1rem;font-size:1.16rem}
+h2{color:var(--dark);margin:2.7rem 0 .9rem;padding:.65rem 0 0;border-top:1px solid #c4d6dd;font-size:1.4rem;line-height:1.55}
+p,li{overflow-wrap:anywhere;margin:.9rem 0}
+strong{color:#085c5f}
+blockquote{color:var(--muted);background:#edf6f6;border-left:4px solid #177b79;padding:.35em 1.1em;margin:1rem 0;font-size:.93rem}
+.scroll{overflow-x:auto;margin:1rem 0 1.3rem}
+table{width:100%;border-collapse:collapse;line-height:1.5;white-space:nowrap;font-size:.94rem}
+th,td{padding:10px 13px;border-bottom:1px solid #d6e2e8}
+th{background:#153e56;color:white;font-weight:500}
+tr:nth-child(even){background:#f1f6f8}
+td:first-child{font-weight:600}
+a{color:#09676f;text-underline-offset:3px}
+ul{padding-left:1.4rem}
+img{display:block;margin-top:2rem;max-width:100%;height:auto}
+@media(max-width:680px){body{font-size:15px}main{padding:1.75rem 4.5%}th,td{padding:8px 9px}.intro{font-size:1.02rem}}
+@media print{@page{margin:16mm 15mm}body{font-size:10pt;background:white}main{padding:0;border:0}
+h1{font-size:19pt}h2{font-size:13pt;margin-top:1.2rem}h1,h2,.sub{break-after:avoid}.scroll{overflow:visible}
+th,td{padding:4pt 6pt;font-size:8.3pt;white-space:normal}th{color:#123248;background:#dcebf0}
+img,table,li,blockquote{break-inside:avoid}img{max-height:190mm;object-fit:contain;margin-top:1rem}.caption{break-before:avoid}a{color:inherit}}
+main{max-width:1240px;padding:3.2rem clamp(18px,5vw,68px)}
+th,td{font-size:14px;padding:10px 9px}
+.bad{color:#924410}.ok{color:#006650}
+section{padding:16px 21px;background:#f6f9fa;border-radius:6px;break-inside:avoid}
+h3{font-size:1rem;margin:0 0 14px}
+.bars{display:grid;grid-template-columns:1fr 1fr;gap:9px 32px}
+.item{display:grid;grid-template-columns:79px 1fr 55px;gap:5px;align-items:center;font-size:14px}
+.item b{font-weight:500}
+.item span{background:#e1e9ef;height:10px;border-right:2px solid #6c8193}
+.item i{display:block;background:#147b80;height:100%}
+.item em{text-align:right;font-style:normal;color:#36536a}
+@media(max-width:720px){.bars{grid-template-columns:1fr}}
+@media print{main{padding:0}th,td{font-size:8pt;padding:3px}section{print-color-adjust:exact}.item{font-size:9pt}.scroll{overflow:visible}}
+</style><link href="../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main><h1>M9-C2-E　离机姿态与坐标系验证</h1>
+<p class="sub">2026-12-23　·　16:58:36.8 至 17:00:36.8（Windows，UTC+8）　·　CUAV V6X / PX4 v1.18.0 → TELEM2 → 鲁班猫 4 / ESO v1.18</p>
+<p class="intro"><strong>六个单轴动作的方向与提示一致。</strong> 横滚、俯仰、航向分别对应机体 X、Y、Z 轴，回正时主轴角速度积分反向。6,000 帧 ESO 状态的四元数和三轴角速度均逐值匹配 DDS 源样本。未见换轴、翻号、四元数分量重排或角度制误用。全程上锁，ESO 请求和实际模式均为 0，控制输出始终关闭。</p>
+<blockquote>
+<p>正横滚保持段只增加 1.90°，峰值 2.85°，小于提示的约 15°。方向有证据，大角度正横滚的独立覆盖有限。两次回正出现短时冲击，主陀螺仪在第 75.55 秒自动更新零偏。以上均保留在结果中。此轮结论限于离机飞控的相对运动，装机方向、绝对北向和闭环性能仍待验证。</p>
+</blockquote>
+<h2>01　动作、方向和水平恢复</h2>
+<p>飞控正面向上，箭头朝前。按 PX4 定义，机体系 FRD 的正轴依次为前、右、下，世界系 NED 为北、东、下。<span class="offline-ref">姿态四元数（外部参考 · docs.px4.io）</span>采用 Hamilton 顺序 w、x、y、z，表示 FRD 到 NED 的旋转。<span class="offline-ref">机体角速度（外部参考 · docs.px4.io）</span>单位为 rad/s。本机 SENS_BOARD_ROT 及三轴安装补偿均为 0。参见<span class="offline-ref">本地版本消息定义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>及 <span class="offline-ref">ESO 状态字段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>。</p>
+<p>下表角度和积分均以度表示。动作方向取自<span class="offline-ref">实际提示记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>，没有外部测角仪。姿态变化为保持段相对于各动作前 2 秒的欧拉角中位数之差，航向已消除 ±180° 跳变。后三列分别取对应机体主轴的角速度积分。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">动作提示</th>
+  <th style="text-align:center">主轴</th>
+  <th style="text-align:right">姿态变化</th>
+  <th style="text-align:right">DDS 去程</th>
+  <th style="text-align:right">ESO 去程</th>
+  <th style="text-align:right">DDS 回程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">抬左侧，右侧低</td>
+  <td style="text-align:center">X</td>
+  <td style="text-align:right">+1.90</td>
+  <td style="text-align:right">+2.10</td>
+  <td style="text-align:right">+2.09</td>
+  <td style="text-align:right">−2.06</td>
+</tr>
+<tr>
+  <td style="text-align:left">抬右侧，左侧低</td>
+  <td style="text-align:center">X</td>
+  <td style="text-align:right">−12.16</td>
+  <td style="text-align:right">−12.60</td>
+  <td style="text-align:right">−12.67</td>
+  <td style="text-align:right">+12.56</td>
+</tr>
+<tr>
+  <td style="text-align:left">抬箭头端</td>
+  <td style="text-align:center">Y</td>
+  <td style="text-align:right">+13.32</td>
+  <td style="text-align:right">+12.61</td>
+  <td style="text-align:right">+12.80</td>
+  <td style="text-align:right">−12.78</td>
+</tr>
+<tr>
+  <td style="text-align:left">抬尾端</td>
+  <td style="text-align:center">Y</td>
+  <td style="text-align:right">−12.07</td>
+  <td style="text-align:right">−12.07</td>
+  <td style="text-align:right">−11.99</td>
+  <td style="text-align:right">+12.01</td>
+</tr>
+<tr>
+  <td style="text-align:left">俯视顺时针</td>
+  <td style="text-align:center">Z</td>
+  <td style="text-align:right">+34.68</td>
+  <td style="text-align:right">+33.68</td>
+  <td style="text-align:right">+33.60</td>
+  <td style="text-align:right">−36.11</td>
+</tr>
+<tr>
+  <td style="text-align:left">俯视逆时针</td>
+  <td style="text-align:center">Z</td>
+  <td style="text-align:right">−35.93</td>
+  <td style="text-align:right">−31.32</td>
+  <td style="text-align:right">−31.67</td>
+  <td style="text-align:right">+32.28</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="姿态时序" loading="eager" src="../../../figures/orientation-a81f9c77c5c4.png"/></p>
+<ul>
+<li><strong>多轴。</strong> 抬高左前角时横滚增加 6.08°，俯仰增加 11.06°，航向变化 +0.63°。DDS 的 X、Y 积分为 +6.31°、+10.91°。机体角速度积分受多轴运动、估计器修正与实际动作时间影响，不能直接等同于欧拉角差。</li>
+<li><strong>静置与回正。</strong> 起始 2–8 秒比力中位数为 [0.207, 0.263, −9.849] m/s²，模长 9.855 m/s²，主要沿机体 −Z。NED 重力指向下，静置时加速度计测得向上的支撑比力。初末两个静置段的实测比力方向与姿态预测夹角为 1.28°、1.25°。最终 113–119 秒相对起始段横滚 −0.004°、俯仰 +0.036°、航向 +1.832°。手动放回方向和估计漂移的贡献无法分离。</li>
+<li><strong>统计窗口。</strong> 六次单轴提示起点为 10、24、38、52、66、80 秒，保持提示从各自起点后 4 秒开始。多轴从 94 秒开始，5 秒后提示保持。保持统计取保持提示后 0.6 至 2.7 秒。去程从动作前 0.2 秒到保持提示后 2 秒，回程从该处到保持提示后 7.95 秒，多轴延至 10 秒。窗口固定，包含操作者反应时间。参见<span class="offline-ref">分段明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>和<span class="offline-ref">保持段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>。</li>
+</ul>
+<h2>02　从传感器到 ESO</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">数据层</th>
+  <th style="text-align:right">120 秒主窗</th>
+  <th style="text-align:left">核验结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">三组原始陀螺仪、加速度计</td>
+  <td style="text-align:right">各实例各 120 帧</td>
+  <td style="text-align:left">ULog 约 1 Hz 抽样，无法还原每次快速变化</td>
+</tr>
+<tr>
+  <td style="text-align:left">sensor_combined</td>
+  <td style="text-align:right">24,575 帧</td>
+  <td style="text-align:left">204.79 Hz，最大间隔 4.895 ms，未报削顶</td>
+</tr>
+<tr>
+  <td style="text-align:left">ULog 姿态、角速度</td>
+  <td style="text-align:right">2,400 / 5,999 帧</td>
+  <td style="text-align:left">与 DDS 双时间戳精确匹配的 961 / 358 对，数值全部一致</td>
+</tr>
+<tr>
+  <td style="text-align:left">DDS 姿态、角速度</td>
+  <td style="text-align:right">6,000 / 11,998 帧</td>
+  <td style="text-align:left">全部有效，最大取样间隔 38.42 / 35.55 ms，限值均为 200 ms</td>
+</tr>
+<tr>
+  <td style="text-align:left">ESO 状态</td>
+  <td style="text-align:right">6,000 帧</td>
+  <td style="text-align:left">50 Hz，最大取样间隔 33.85 ms，42,000 个姿态及角速度分量全部一致</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>匹配口径。</strong> 以板端单调时钟划定主窗，先预热约 4 秒，结束后续录约 1 秒。板端墙钟与单调钟配对差跨度 2.918 μs。飞控 129 条 XRCE 对时记录的线性拟合残差为 −9.50 至 +10.65 μs。ULog 与 DDS 按相邻对时偏移同时核对发布戳和采样戳，再比较浮点值。两端记录频率和抽样相位不同，仅对同一源样本作逐值结论。匹配比例不代表传输丢包率。</p>
+<p>ESO 按回显的源采样戳查找独立 DDS 记录，姿态有 1 项命中预热段，角速度均命中主窗。相邻状态分别有 4 次姿态、4 次角速度沿用前一源戳。逐项匹配见<span class="offline-ref">姿态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>、<span class="offline-ref">角速度<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>、<span class="offline-ref">ESO 回显<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>、<a href="../../../metrics/verification-084fa19103.html">二进制复核</a>。</p>
+<p><img alt="角速度时序" loading="eager" src="../../../figures/rates-cd33505eaef4.png"/></p>
+<p><strong>符号与单位复核。</strong> 主陀螺仪原始抽样与邻近 sensor_combined 三轴相关系数为 0.989、0.993、0.992。用相邻单位四元数的相对旋转 conj(q₀) ⊗ q₁ 取最短旋转向量，除以源时间间隔，与同区间 DDS 角速度积分均值对照。5,999 个区间的三轴相关系数为 0.987、0.989、0.989，斜率为 0.981、1.002、0.977，均方根差为 0.0069、0.0095、0.0153 rad/s。幅值与 rad/s 一致。此项检验内部一致性，未独立测量真实转速。</p>
+<h2>03　两次回正和一次自动校准</h2>
+<p><img alt="回正时的局部变化" loading="eager" src="../../../figures/return-dc24adbb32f5.png"/></p>
+<p>第 47.022 和 103.205 秒，俯仰及多轴回正附近比力模长分别达到 24.33 和 24.15 m/s²。以 IMU 积分中点插值到角速度源时间，附近两处矢量差峰值分别为 1.43 和 1.77 rad/s。显示的是两路不同处理阶段对快速变化的响应，所引用的 DDS 样本在 ESO 内仍逐值一致。未发现对应姿态重置。不能仅凭波形判定冲击来源。</p>
+<p>把 IMU 取值时刻相对 DDS 源戳前移 4.5 ms，全窗矢量均方根差从 0.0315 降至 0.0113 rad/s。这是 ±12 ms、步长 0.25 ms 的离线敏感性分析，不能解释成串口时延或固定滤波延迟。原始对照未平移。参见<span class="offline-ref">局部窗口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>、<span class="offline-ref">最大差值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>和<span class="offline-ref">时移扫描<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span>。</p>
+<p><strong>主陀螺仪偏置变化。</strong> 1,830 项参数前后显示值中有 3 项不同。第 75.548 秒 ULog 记录参数变化，第 75.556 秒飞控 gyro_calibration 模块记录设备 2818066 在 44.6 °C 更新偏置，随后 gyro_calibration_count 从 1 变为 2。该传感器为主实例 0，对应参数槽 1。收尾快照显示已保存。本轮未发送参数写入、保存或回滚指令。</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+  <th style="text-align:left">参数</th>
+  <th style="text-align:right">ULog 初值</th>
+  <th style="text-align:right">更新值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">CAL_GYRO1_XOFF</td>
+  <td style="text-align:right">+0.008686</td>
+  <td style="text-align:right">+0.003241</td>
+</tr>
+<tr>
+  <td style="text-align:left">CAL_GYRO1_YOFF</td>
+  <td style="text-align:right">+0.001340</td>
+  <td style="text-align:right">+0.004632</td>
+</tr>
+<tr>
+  <td style="text-align:left">CAL_GYRO1_ZOFF</td>
+  <td style="text-align:right">−0.000423</td>
+  <td style="text-align:right">−0.008193</td>
+</tr>
+</tbody>
+</table></div>
+<p>变化发生在正航向回程提示内。初末静置段 sensor_combined 的 Z 轴中位数从 −0.00565 变为 +0.00250 rad/s。DDS 姿态和角速度最大取样间隔均在约 75.89 秒结束，未超过时限。时间相邻不足以判定因果。分析保留原值，仅在动作表的 IMU 积分列按校准计数分别扣除初、末静置段中位数。后续比较静态偏置应使用更新后的参数基线。<a href="../../../metrics/events-d19dd68e90.html">事件记录</a> · <span class="offline-ref">实验前<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">实验后<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span></p>
+<h2>04　估计器、输入有效性与安全边界</h2>
+<ul>
+<li><strong>姿态稳定性。</strong> 三个 EKF 实例的滤波故障标志均为 0，主实例保持 0。姿态四元数和航向重置计数均保持 1，未增加。主传感器由 sensors_status_imu、估计器选择状态和采集前后飞控查询交叉核实。ULog 未记录独立 sensor_selection 数据集。</li>
+<li><strong>水平估计重置。</strong> 水平位置和水平速度始终无效，两个计数各增加 16。按 ESO 引用的本地位置源戳复核，16 次增加均与 ESO 复位计数递增和故障位 128 同帧，reset_count 从 47 到 63，最近原因 5 为水平位置位 1 与水平速度位 4。垂直位置和速度未见重置。<span class="offline-ref">逐事件表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span></li>
+<li><strong>输入可用性。</strong> 八路共 60,231 帧，无取样超时或源戳倒退。位置参考的位置、速度字段仍为 NaN。分配器仅 30 帧力矩达成，5,970 帧未达成，与故障位 32 逐帧一致。有效回显间隔最长 70.91 秒，实际分配器取样最大间隔仅 37.26 ms。两者分别反映内容有效性和传输连续性。ESO 的 fault_flags 为 34、162、2 的帧数分别是 5,954、16、30。input_valid 全程为假，未放宽安全判据。</li>
+<li><strong>上锁与输出。</strong> 操作者在提示窗确认离机、动力与执行器断开。132 条扩展监测心跳和主窗 237 条飞控状态均为上锁、非 HIL，未见 failsafe，预检未通过。ROS 图主窗 120 次检查未见 /fmu/in/ 发布者，未观察到被监测的控制消息。26 次 XRCE 查询均已连接、对时收敛。SYS_HITL=0，SYS_AUTOSTART=4001，TELEM2 为 921600。</li>
+<li><strong>收尾。</strong> 日志已关闭，COM5、COM9 本轮会话均已释放。ESO v1.18 仍为 enabled、active，NRestarts=0，域 95，仅本机，旧版未见运行。未刷机、重启、启动仿真、切换控制模式或进入下一阶段。该结果不构成装机或飞行放行。</li>
+</ul>
+<h2>05　数据与离线复算</h2>
+<p><span class="offline-ref">飞控原始 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> 共 5,531,456 字节，飞控与主机 CRC 均为 0xd9366358，解析无损坏、无 dropout。<span class="offline-ref">板端记录包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> 的 SHA-256 与板端一致。板端为选定字段和时间元数据，未保存完整序列化报文。包内含设备标识，建议本地保管。</p>
+<ul>
+<li><a href="../../../metrics/summary-b5c284ba1b.html">八路及 ESO 汇总</a> · <span class="offline-ref">时间窗与二进制格式<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">对时和 IMU 复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">四元数差分<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <a href="../../../metrics/audit-9bbfae43c2.html">数据审计</a></li>
+<li><span class="offline-ref">板端服务<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">ROS 收尾<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">飞控查询<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">心跳<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">端点<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span> · <span class="offline-ref">校验清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/Win-ESO-M9-C2-E-20261223-165500.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 130〕</small></span></li>
+</ul>
+<p>在解压副本中使用 Python 3、NumPy、pandas、pyulog 和 Matplotlib，按 decode.py → align.py → motion.py → events.py → verify.py → plot.py 顺序离线复算。render.py 使用 Mistune 3 把本报告转换为离线 HTML。采集及串口脚本只作实验留档，不属于离线复算步骤。</p>
+</main><aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 130　M9-C2 · Win-ESO-M9-C2-E-20261223-165500.tar.gz</li></ul></aside></body></html>

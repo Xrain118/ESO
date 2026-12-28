@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C2-C　真实 IMU 与气压高度静置基线</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C2-C　真实 IMU 与气压高度静置基线</h1>
+<p>2026-12-23　·　CUAV V6X / PX4 v1.18.0　·　鲁班猫 / ESO v1.18　·　离机桌面</p>
+<p><strong>采用补采的完整 180 秒作为桌面基线。</strong> 补采期间，飞控和主 EKF 的静止标志各 179 条，均为真。横滚、俯仰的首末均值差绝对值均小于 0.05°，偏航变化 −0.733°，气压高度变化 −0.660 m。仍有短时振动，结果描述这套设备在本次桌面环境中的表现。</p>
+<blockquote>
+<p>文中“变化”统一取末 30 秒均值减首 30 秒均值，两个均值的中心相隔 150 秒。另列首末 1 秒均值差和全窗拟合斜率。σ 为样本标准差，峰峰值为最大值减最小值。未设置合格阈值。</p>
+</blockquote>
+<h2>01　静止时读到了什么</h2>
+<p>机体坐标轴依次为前、右、下。主 IMU 编号 2818066。下表采用补采全部 36,864 帧 sensor_combined，保留全部波动。PX4 已做传感器校正及时间积分，表内陀螺均值是当前工况的表观零偏，包含剩余环境和测量影响。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">通道</th>
+  <th style="text-align:right">全窗均值</th>
+  <th style="text-align:right">全窗 σ</th>
+  <th style="text-align:right">较平稳段 σ</th>
+  <th style="text-align:right">1 秒均值的 σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">陀螺 X · °/s</td>
+  <td style="text-align:right">−0.30011</td>
+  <td style="text-align:right">0.04284</td>
+  <td style="text-align:right">0.03963</td>
+  <td style="text-align:right">0.00354</td>
+</tr>
+<tr>
+  <td style="text-align:left">陀螺 Y · °/s</td>
+  <td style="text-align:right">+0.20734</td>
+  <td style="text-align:right">0.05992</td>
+  <td style="text-align:right">0.04950</td>
+  <td style="text-align:right">0.00629</td>
+</tr>
+<tr>
+  <td style="text-align:left">陀螺 Z · °/s</td>
+  <td style="text-align:right">−0.30167</td>
+  <td style="text-align:right">0.05231</td>
+  <td style="text-align:right">0.04710</td>
+  <td style="text-align:right">0.00380</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力 X · m/s²</td>
+  <td style="text-align:right">−0.16212</td>
+  <td style="text-align:right">0.01313</td>
+  <td style="text-align:right">0.01073</td>
+  <td style="text-align:right">0.00146</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力 Y · m/s²</td>
+  <td style="text-align:right">−0.09131</td>
+  <td style="text-align:right">0.01162</td>
+  <td style="text-align:right">0.00981</td>
+  <td style="text-align:right">0.00066</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力 Z · m/s²</td>
+  <td style="text-align:right">−9.85107</td>
+  <td style="text-align:right">0.01048</td>
+  <td style="text-align:right">0.00834</td>
+  <td style="text-align:right">0.00059</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力模 · m/s²</td>
+  <td style="text-align:right">9.85284</td>
+  <td style="text-align:right">0.01044</td>
+  <td style="text-align:right">0.00831</td>
+  <td style="text-align:right">0.00060</td>
+</tr>
+</tbody>
+</table>
+<p>较平稳段取事后选定的第 30 至 120 秒，连续 18,432 帧，段内没有单独删点。最后一列将全窗分为 180 个不重叠的 1 秒区间，对每秒均值求标准差。这里的噪声包含桌面振动、信号处理和慢变分量，不能由此给出芯片白噪声密度或长期零偏稳定性。</p>
+<p><strong>陀螺补偿。</strong> 三轴首末 30 秒均值差为 −0.00296、−0.00286、−0.00173 °/s。主 EKF 估计的陀螺偏置均值为 −0.29944、+0.20777、−0.30224 °/s，偏置稳定标志全真。经 PX4 补偿和滤波后的 vehicle_angular_velocity 均值为 −0.000674、−0.000001、+0.000791 °/s，三轴均接近零。该流记录速率为 50 Hz，与 204.8 Hz 的 sensor_combined 带宽不同。</p>
+<p><strong>加速度计。</strong> 平均比力模较标准重力参考 9.80665 m/s² 高 0.04619 m/s²，约 0.47%。单一摆放姿态无法分离实际重力、倾斜、比例误差及三轴零偏。主 EKF 给出的加计偏置均值为 +0.07051、+0.23001、−0.05208 m/s²，稳定标志约 95.0% 为真。这些估计只作交叉检查，不据此回写校准或给 ESO 叠加补偿。</p>
+<h2>02　姿态在三分钟内如何变化</h2>
+<p>由 vehicle_attitude 的归一化四元数按机体系到北东地坐标系的约定计算欧拉角，偏航连续展开。采样共 3,600 条。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">补采姿态</th>
+  <th style="text-align:right">均值 °</th>
+  <th style="text-align:right">σ °</th>
+  <th style="text-align:right">峰峰值 °</th>
+  <th style="text-align:right">首末 30 秒差 °</th>
+  <th style="text-align:right">首末 1 秒差 °</th>
+  <th style="text-align:right">趋势 °/min</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">横滚</td>
+  <td style="text-align:right">+1.8787</td>
+  <td style="text-align:right">0.0160</td>
+  <td style="text-align:right">0.0649</td>
+  <td style="text-align:right">−0.0428</td>
+  <td style="text-align:right">−0.0440</td>
+  <td style="text-align:right">−0.0170</td>
+</tr>
+<tr>
+  <td style="text-align:left">俯仰</td>
+  <td style="text-align:right">−1.3595</td>
+  <td style="text-align:right">0.0117</td>
+  <td style="text-align:right">0.0551</td>
+  <td style="text-align:right">−0.0151</td>
+  <td style="text-align:right">−0.0085</td>
+  <td style="text-align:right">−0.0061</td>
+</tr>
+<tr>
+  <td style="text-align:left">偏航</td>
+  <td style="text-align:right">−83.5857</td>
+  <td style="text-align:right">0.2603</td>
+  <td style="text-align:right">0.8557</td>
+  <td style="text-align:right">−0.7331</td>
+  <td style="text-align:right">−0.8470</td>
+  <td style="text-align:right">−0.2963</td>
+</tr>
+</tbody>
+</table>
+<p>补采中，六个连续 30 秒的偏航均值从 −83.175° 逐段降至 −83.908°。首轮偏航则先降后升，峰峰值达 2.553°。两窗内姿态和航向复位计数均未增加。两轮都没有外部姿态真值，heading_good_for_control 全程为假，不能把这些数值当作绝对航向精度，也不能仅用陀螺静态均值解释偏航变化。</p>
+<p><img alt="首轮与补采的角速度、比力、横滚、俯仰和偏航时序" loading="eager" src="../figures/motion-70326180f699.png"/></p>
+<p>图 1　左右分别为首轮和补采，各图纵轴独立缩放。首轮红色标记为飞控短暂退出静止判定的时段。各轮使用自己的起始参考，不跨轮拼接。</p>
+<h2>03　气压高度的慢漂与短时波动</h2>
+<p>补采主气压计编号 7292689，QNH 保持 1013.25 hPa。气压高度取 vehicle_air_data 的 baro_alt_meter，共 900 条。EKF 高度取本地位置 −z，向上为正，共 1,800 条。</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">补采量</th>
+  <th style="text-align:right">首末 30 秒差</th>
+  <th style="text-align:right">首末 1 秒差</th>
+  <th style="text-align:right">全窗 σ</th>
+  <th style="text-align:right">峰峰值</th>
+  <th style="text-align:right">每分钟趋势</th>
+  <th style="text-align:right">去趋势 σ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">气压高度 · m</td>
+  <td style="text-align:right">−0.6604</td>
+  <td style="text-align:right">−0.7906</td>
+  <td style="text-align:right">0.2309</td>
+  <td style="text-align:right">0.8191</td>
+  <td style="text-align:right">−0.2653</td>
+  <td style="text-align:right">0.0225</td>
+</tr>
+<tr>
+  <td style="text-align:left">EKF 高度 · m</td>
+  <td style="text-align:right">−0.6788</td>
+  <td style="text-align:right">−0.7850</td>
+  <td style="text-align:right">0.2366</td>
+  <td style="text-align:right">0.7873</td>
+  <td style="text-align:right">−0.2726</td>
+  <td style="text-align:right">0.0148</td>
+</tr>
+<tr>
+  <td style="text-align:left">主气压 · Pa</td>
+  <td style="text-align:right">+8.016</td>
+  <td style="text-align:right">+9.602</td>
+  <td style="text-align:right">2.803</td>
+  <td style="text-align:right">9.969</td>
+  <td style="text-align:right">+3.220</td>
+  <td style="text-align:right">0.272</td>
+</tr>
+</tbody>
+</table>
+<p><strong>气压高度变化以慢漂为主。</strong> 减去全窗最小二乘直线后，波动标准差约 2.25 cm，仍含非线性慢变。按 1 秒分段计算的段内标准差中位数是 1.27 cm。首轮也有同向下移，首末 30 秒差 −0.751 m、去趋势 σ 为 2.66 cm。</p>
+<p>补采主气压计温度首末 30 秒均值升高 0.265 ℃，两路 sensor_baro 的压力首末 30 秒均值分别上升 8.09 和 6.44 Pa。两路均未报告错误。缺少独立环境气压和高度基准，无法区分环境气压变化与温漂等因素。主 EKF 一直使用气压高度，−z 与气压高度的相关系数为 0.9978。因此，同向移动不足以证明桌面发生了垂向位移，也不能用来独立校准气压计。</p>
+<p><img alt="两轮气压高度、EKF 高度及去趋势残差" loading="eager" src="../figures/altitude-d02c53585b5c.png"/></p>
+<p>图 2　上排分别减去对应序列首 30 秒均值，下排为全窗气压高度减线性拟合。气压高度的绝对数值受 QNH 和现场气压影响，图中只比较相对变化。</p>
+<h2>04　为什么保留两轮记录</h2>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">180 秒窗口</th>
+  <th style="text-align:right">首轮 A</th>
+  <th style="text-align:right">补采 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">本地时间约 UTC+8</td>
+  <td style="text-align:right">15:59:29–16:02:29</td>
+  <td style="text-align:right">16:13:50–16:16:50</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控起点 μs</td>
+  <td style="text-align:right">857384473</td>
+  <td style="text-align:right">1718650732</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控终点 μs，不含</td>
+  <td style="text-align:right">1037384473</td>
+  <td style="text-align:right">1898650732</td>
+</tr>
+<tr>
+  <td style="text-align:left">主 IMU 帧数</td>
+  <td style="text-align:right">36,864</td>
+  <td style="text-align:right">36,864</td>
+</tr>
+<tr>
+  <td style="text-align:left">最大帧间隔 ms</td>
+  <td style="text-align:right">4.897</td>
+  <td style="text-align:right">4.895</td>
+</tr>
+<tr>
+  <td style="text-align:left">飞控静止标志为真</td>
+  <td style="text-align:right">177 / 179</td>
+  <td style="text-align:right">179 / 179</td>
+</tr>
+<tr>
+  <td style="text-align:left">主 EKF 静止标志为真</td>
+  <td style="text-align:right">177 / 180</td>
+  <td style="text-align:right">179 / 179</td>
+</tr>
+<tr>
+  <td style="text-align:left">角速率模峰值 °/s</td>
+  <td style="text-align:right">19.023</td>
+  <td style="text-align:right">1.876</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力模范围 m/s²</td>
+  <td style="text-align:right">2.591–21.847</td>
+  <td style="text-align:right">9.321–10.480</td>
+</tr>
+<tr>
+  <td style="text-align:left">比力模 σ · m/s²</td>
+  <td style="text-align:right">0.09101</td>
+  <td style="text-align:right">0.01044</td>
+</tr>
+<tr>
+  <td style="text-align:left">横滚、俯仰、偏航变化 °</td>
+  <td style="text-align:right">+0.189 / −0.016 / −0.987</td>
+  <td style="text-align:right">−0.043 / −0.015 / −0.733</td>
+</tr>
+<tr>
+  <td style="text-align:left">水平位置、速度复位增量</td>
+  <td style="text-align:right">1 / 1</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td style="text-align:left">主陀螺平均温度 ℃</td>
+  <td style="text-align:right">43.13</td>
+  <td style="text-align:right">43.97</td>
+</tr>
+<tr>
+  <td style="text-align:left">机载与本地 CRC32</td>
+  <td style="text-align:right">0xf50b8c9a</td>
+  <td style="text-align:right">0xe6dd6a6f</td>
+</tr>
+</tbody>
+</table>
+<p><strong>首轮受显著扰动。</strong> 第 126.628 秒主 IMU 比力模与角速率模同时达到峰值，三组 IMU 的振动指标都有响应。飞控的 at_rest 在第 126.624 秒变为假，第 127.932 秒恢复。约第 128.176 秒水平位置和速度复位计数各增加一次。首轮只作扰动对照。</p>
+<p><strong>补采维持静止判定，仍有短时振动。</strong> 高频数据中 17 帧触发离线筛查，分布于第 11.026–11.485 秒、126.472–126.535 秒及 151.184 秒，分别有 4、12 和 1 帧。两个窗口的最大角速率均在第 126 秒附近，来源未确定，不能据此认定为周期性故障。补采前 20 秒的 Y 轴陀螺 σ 为 0.10586 °/s，随后 160 秒为 0.05136 °/s，说明噪声水平随时间变化。</p>
+<p><strong>敏感性检查。</strong> 任一帧的角速度向量相对各轴中位数向量的距离超过 0.6 °/s，或比力模偏离全窗中位数超过 0.15 m/s²，记为触发。同组相邻触发间隔不超过 0.5 秒，组内可有未触发帧。每组从首次至末次触发前后各扩展 0.25 秒后排除，补采剩余 36,448 帧，比力模 σ 降至 0.00806 m/s²。以上为事后分析，所有主结论保留完整窗口。这些阈值仅用于比较波动影响。</p>
+<h2>05　记录完整性与现场状态</h2>
+<ul>
+<li>飞控和鲁班猫均离机，动力及执行器断开，TELEM2 未变。飞控为 PX4 v1.18.0，固件 935addf1，SYS_AUTOSTART=4001、SYS_HITL=0。仅为采集开启和关闭机载日志，未解锁、未启用控制、未修改参数或重启。两轮前后四份 1,830 项参数显示值一致。</li>
+<li>按飞控微秒时间戳从每份带余量的 ULog 截取左闭右开 180 秒窗口，优先使用采样时刻。加计和陀螺时间戳一致，相邻帧间隔与积分时长吻合。两个文件均通过机载与本地 CRC32 比对，解析没有掉段、损坏或参数变更记录。主 IMU 无削顶，三个 EKF 实例均健康，主实例保持 0，未发生切换。</li>
+<li>第三组加计累计削顶计数在首轮内保持 [0, 0, 1]，补采内保持 [2, 3, 2]。两轮之间有变化，间隙未连续记录，不能判定成因。高频统计仅代表主 IMU。两窗内姿态、航向和垂向复位计数都未增加。</li>
+<li>两轮扩展监测各 204 个连续秒组、10,200 条 ESO 状态，请求与实际模式均为 0，输出全部关闭。ROS 图抽查未见 /fmu/in/ 发布者。首轮扩展监测中，1 条 fault_flags=162，其余为 34，复位计数 24→25，最近原因值 5 对应水平位置与速度复位。补采为 34，复位计数 31→31。两次监测之间无持续覆盖，按秒汇总的 ESO 状态不能与 ULog 逐帧对应。</li>
+<li>34 包含本地位置和分配器标志，162 还包含一次复位提示。补采前约 4 秒的 ROS 检查见 input_valid=false、validity_flags=206。两窗内水平位置及水平速度无效，高度和垂向速度有效。预检未通过，未触发 failsafe。结论仅限离机桌面静置，保持上锁和动力隔离。</li>
+<li>收尾检查为 Disarmed、prearmed=false、ready_to_arm=false、Not logging。ESO v1.18 仍自启动且运行，NRestarts=0，未见旧版运行。ROS_DOMAIN_ID=95，ROS_LOCALHOST_ONLY=1，Fast DDS。Agent 保持独占 ttyS0，XRCE 已连接且对时收敛。本次 COM5 和 COM9 会话均已结束。</li>
+</ul>
+<h2>06　原始数据与离线复核</h2>
+<p><span class="offline-ref">补采原始 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <a href="../metrics/summary-e29b89505e.html">补采全窗统计</a> · <a href="../metrics/segments-0d7517eb0a.html">30 秒分段</a> · <span class="offline-ref">10 秒及指定时间段<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <span class="offline-ref">高频波动<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <a href="../metrics/audit-95714abdeb.html">补采完整性</a> · <span class="offline-ref">补采复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span></p>
+<p><span class="offline-ref">首轮原始 ULog<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <a href="../metrics/summary-8239d86e33.html">首轮统计</a> · <span class="offline-ref">两轮比较<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <span class="offline-ref">板端监测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <span class="offline-ref">飞控收尾<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <span class="offline-ref">板端收尾<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span> · <span class="offline-ref">文件校验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-c-20261223-155756.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 095〕</small></span></p>
+<p>首轮存放在根目录，补采存放在 repeat。每轮的 gyro.csv、accel.csv、attitude.csv、baro.csv、ekf.csv 和 rates.csv 均以本轮起点为零秒。comparison.csv 中 A 为首轮，B 为补采。quiet_mean 和 quiet_sd 对应辅助筛查结果，robust_sigma 为全窗 1.4826 倍中位绝对偏差。</p>
+<p>在解压副本内用 Python、pyulog、NumPy、pandas 和 Matplotlib 离线复算。分别在两轮目录运行 quiet.py 和 verify.py，二者均会导入 analyze.py。随后在根目录运行 blocks.py、compare.py 和 plots.py。绘图可通过 C2C_FONT 指定中文字体。归档含设备标识，建议本地保管。串口与采集程序仅用于记录本次操作，离线分析无需运行它们。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 095　M9-C2 · WSL-m9-c2-c-20261223-155756.tar.gz</li></ul></aside></body></html>

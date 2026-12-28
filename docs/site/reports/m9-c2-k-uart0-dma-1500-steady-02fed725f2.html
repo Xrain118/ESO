@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>1.5M 与 UART0 DMA 长测　串口零错误，对时失信 11 次</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>1.5M 与 UART0 DMA 长测　串口零错误，对时失信 11 次</h1>
+<p><strong>停止板载 UART0 DMA 路线。</strong> 连续 30 分钟内五项 UART 错误均无增长，但按 C2-J 原码回放，11 次负残差越过 −5 ms，造成 11 次失信。首次在首见收敛后约 207 秒，晚于上次短窗的末点。11 次均恢复，仍未达到零失信要求。不追加 DMA 复验，不做持久化。</p>
+<p>2026-12-26 · 现场时间 UTC+8 · 双端已恢复 921600，鲁班猫已回原版中断模式。COM9、COM5 均已释放。本轮四次重启额度已用完。<span class="offline-ref">下一轮操作单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">证据与复算<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<h2>1　短窗漏掉了什么</h2>
+<p><a href="../figures/timing-e59a002f7592.svg">长测对时图</a></p>
+<p><a href="m9-c2-k-uart0-dma-1500-quiet-441d47ecf1.html">上一次的三组短窗</a>在首见收敛后约 140 秒结束。这次长测的第 179 个样本出现在 <strong>207.335 秒</strong>，RTT 为 6.819 ms，残差为 −5.805 ms。第 180 个样本重新建立时间基准，到第 181 个样本恢复可信。最后一次失信在 640.544 秒，第 613 个样本恢复后一直可信至结束。</p>
+<p><strong>8 次失信发生在 RTT 低于 6 ms 时。</strong> 14 个 RTT ≥6 ms 的样本中，3 个失信。最慢一次发生在第 11 个样本，RTT 为 7.691 ms，残差仅 −2.259 ms。最差残差出现在第 466 个样本，RTT 为 6.051 ms，残差 −5.811 ms，比原门限多 0.811 ms。仅筛查慢交换会漏掉多数失信。<span class="offline-ref">交叉统计<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">14 个慢样本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">最差样本及邻点<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>收敛后时段</th>
+  <th style="text-align:right">样本数</th>
+  <th style="text-align:right">RTT 中位 / P95 / 峰值 ms</th>
+  <th style="text-align:right">≥6 ms</th>
+  <th style="text-align:right">残差中位 ms</th>
+  <th style="text-align:right">最大绝对值 ms</th>
+  <th style="text-align:right">失信 / 恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0–3 分</td>
+  <td style="text-align:right">155</td>
+  <td style="text-align:right">1.353 / 3.932 / 7.691</td>
+  <td style="text-align:right">2</td>
+  <td style="text-align:right">−1.914</td>
+  <td style="text-align:right">4.462</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>3–10 分</td>
+  <td style="text-align:right">419</td>
+  <td style="text-align:right">1.327 / 4.075 / 6.819</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">−3.360</td>
+  <td style="text-align:right">5.811</td>
+  <td style="text-align:right"><strong>10 / 10</strong></td>
+</tr>
+<tr>
+  <td>10–20 分</td>
+  <td style="text-align:right">598</td>
+  <td style="text-align:right">1.3655 / 3.999 / 6.258</td>
+  <td style="text-align:right">3</td>
+  <td style="text-align:right">−1.3865</td>
+  <td style="text-align:right">5.034</td>
+  <td style="text-align:right"><strong>1 / 1</strong></td>
+</tr>
+<tr>
+  <td>20–30 分</td>
+  <td style="text-align:right">599</td>
+  <td style="text-align:right">1.382 / 3.864 / 6.729</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">+0.549</td>
+  <td style="text-align:right">1.983</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>30 分后尾段</td>
+  <td style="text-align:right">28</td>
+  <td style="text-align:right">1.4385 / 3.243 / 4.758</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.5045</td>
+  <td style="text-align:right">1.542</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+</tbody>
+</table>
+<p>表按首次读到收敛的时刻对齐，首行含独立保护窗的 4 个样本。首个 180 秒实际覆盖 156.072 秒，首窗前约 19.603 秒和两窗之间约 4.325 秒未纳入窗口统计。随后三个整段都有连续覆盖。第 30 分钟以后还有 27.92 秒，因为长测从第 27.928 秒才开始。<span class="offline-ref">覆盖时间和缺口<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">独立发现阶段回放<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<p>负偏随时间变化。长测前 3 个 30 秒段的中位数为 −0.9595、−1.371、−1.8645 ms，第 12 段降至 −3.679 ms，后续逐渐回升。收敛后第 20–30 分钟的 20 个半分钟中位数均为正，范围 +0.0895 至 +0.7815 ms。不能据此扣除固定常量，也不能用后段稳定替代全程判据。一次启动的数据不足以把变化归因于 DMA、排队或某一端的时钟。另有<a href="../figures/plot-preview-68760e75b896.png">静态图</a>便于在外部阅读。</p>
+<h2>2　保护窗、长测与历史基线</h2>
+<table>
+<thead>
+<tr>
+  <th>配置与窗口</th>
+  <th style="text-align:right">对时数</th>
+  <th style="text-align:right">Δoe</th>
+  <th style="text-align:right">RTT 中位 / P95 / 峰值 ms</th>
+  <th style="text-align:right">≥6 / ≥10 ms</th>
+  <th style="text-align:right">残差中位 ms</th>
+  <th style="text-align:right">超限</th>
+  <th style="text-align:right">失信 / 恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>历史 921600 中断，六窗</td>
+  <td style="text-align:right">181</td>
+  <td style="text-align:right">未同窗测量</td>
+  <td style="text-align:right">2.387 / 6.937 / 10.304</td>
+  <td style="text-align:right">15 / 2</td>
+  <td style="text-align:right">+0.251</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">2 / 2</td>
+</tr>
+<tr>
+  <td>历史 921600 DMA，两窗</td>
+  <td style="text-align:right">60</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">2.679 / 7.377 / 9.337</td>
+  <td style="text-align:right">8 / 0</td>
+  <td style="text-align:right">−2.864</td>
+  <td style="text-align:right">6</td>
+  <td style="text-align:right">5 / 4</td>
+</tr>
+<tr>
+  <td>上轮 1.5M DMA，三窗</td>
+  <td style="text-align:right">90</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">1.429 / 3.889 / 4.394</td>
+  <td style="text-align:right">0 / 0</td>
+  <td style="text-align:right">−1.7555</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td>本轮 4 秒保护窗</td>
+  <td style="text-align:right">4</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">1.3965 / 2.542 / 2.542</td>
+  <td style="text-align:right">0 / 0</td>
+  <td style="text-align:right">−0.7715</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">0 / 0</td>
+</tr>
+<tr>
+  <td><strong>本轮 30 分钟连续长测</strong></td>
+  <td style="text-align:right"><strong>1,795</strong></td>
+  <td style="text-align:right"><strong>0</strong></td>
+  <td style="text-align:right"><strong>1.362 / 3.945 / 7.691</strong></td>
+  <td style="text-align:right"><strong>14 / 0</strong></td>
+  <td style="text-align:right"><strong>−1.166</strong></td>
+  <td style="text-align:right"><strong>11</strong></td>
+  <td style="text-align:right"><strong>11 / 11</strong></td>
+</tr>
+</tbody>
+</table>
+<p>残差取 <code>observed_offset − estimated_offset</code>，绝对值大于 5 ms 为超限。长测共 1,246 个负值，最小 −5.811 ms，最大 +1.782 ms。相比 921600 DMA，RTT 中位数和 P95 都下降，但 C2-J 仍失信。各轮观察长度和启动阶段不同，峰值与计数不能直接当作同条件的发生率比较。<a href="../metrics/distributions-fc3471f046.html">历次逐组统计</a> · <span class="offline-ref">相同 RTT 区间比较<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>观测项</th>
+  <th style="text-align:right">4 秒保护窗</th>
+  <th style="text-align:right">30 分钟长测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Δoe / fe / pe / brk / bo</td>
+  <td style="text-align:right">0 / 0 / 0 / 0 / 0</td>
+  <td style="text-align:right">0 / 0 / 0 / 0 / 0</td>
+</tr>
+<tr>
+  <td>TX / RX 增量</td>
+  <td style="text-align:right">332 / 256,077</td>
+  <td style="text-align:right">149,224 / 115,135,608</td>
+</tr>
+<tr>
+  <td>IRQ 36 增量 / 频率</td>
+  <td style="text-align:right">1,011 / 252.61 Hz</td>
+  <td style="text-align:right">399,320 / 221.84 Hz</td>
+</tr>
+<tr>
+  <td>时钟回调 / 飞行状态 / ESO</td>
+  <td style="text-align:right">4 / 8 / 203</td>
+  <td style="text-align:right">1,795 / 3,540 / 90,002</td>
+</tr>
+<tr>
+  <td>COM9 窗内发送 / 静默期心跳</td>
+  <td style="text-align:right">0 / 7</td>
+  <td style="text-align:right">0 / 1,804</td>
+</tr>
+</tbody>
+</table>
+<p>长测计时 1,800.000 秒，首尾实际调度间隔 1,800.000384 秒，IRQ 读取中点间隔 1,800.001743 秒。保护窗单独采集。正式长测全程保持同一组三路订阅，按回调入口的单调时间分为 60 段，相邻段共用交界处的读数，合计 61 次。对时回调平均间隔约 1,002.82 ms，最长 1,016.47 ms，不能因样本数少于 1,800 就推断丢了 5 帧。<span class="offline-ref">原始读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">边界时差<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <a href="../metrics/segments-e8463119ff.html">60 段及保护窗</a></p>
+<p>11:17:20.377 首次读到连接和收敛，11:17:21.380 首见正载荷。保护窗和长测相对正载荷约晚 18.600 秒和 26.925 秒。时刻以主机单调时钟和板端单调时钟配对估算，两次配对的外包络半宽约 18.82 ms，实际收敛可能早于轮询。COM9 完成命令回显后到长测回执首字节相隔 1,803.587 秒，包含发现和封存。主机仅在本地检查监护状态 4,237 次。<span class="offline-ref">静默证据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">窗口回执<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<h2>3　C2-J 连续回放和末段分布</h2>
+<p>长测第 2 个样本首次建信，随后共 1,772 个样本可信。其余 23 个包括 11 个拒绝、1 个初始样本和 11 个重新建立基准的样本。全部 11 次拒绝都源于负残差。每次在两个后续样本后恢复，用时约 2.00–2.01 秒。没有 RTT ≥10 ms，也没有其他时钟拒绝。相邻估计偏移最大步进 34 µs，墙钟增量与单调时间增量的最大差为 19 µs。<span class="offline-ref">原码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">逐样本判决<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">11 次失信与恢复<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<p>回放按实收对时回调运行，不在 30 秒段边界清空状态。保护窗单独计，发现阶段另作敏感性复核。将长测前收到的 3 个发现阶段对时样本也纳入后，失信和恢复次数仍各 11 次。这里的失信指时钟准入规则的离线判决，监护记录未见对应的 XRCE 掉线。实机未进入控制闭环。</p>
+<h3>第 20–30 分钟逐 30 秒统计</h3>
+<p>下表从首次读到收敛后第 1,200 秒开始，与正式长测段边界相差约 27.93 秒。各行均无 RTT ≥10 ms、残差超限或失信。分组仅用于看趋势，UART 计数仍按实际采集边界报告。<span class="offline-ref">完整末段数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>分秒</th>
+  <th style="text-align:right">样本</th>
+  <th style="text-align:right">RTT 中位 / P95 / 峰值 ms</th>
+  <th style="text-align:right">≥6 ms</th>
+  <th style="text-align:right">残差中位 ms</th>
+  <th style="text-align:right">最低 ms</th>
+  <th style="text-align:right">最大绝对值 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>20′00″–20′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.312 / 4.459 / 5.118</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.187</td>
+  <td style="text-align:right">−1.955</td>
+  <td style="text-align:right">1.955</td>
+</tr>
+<tr>
+  <td>20′30″–21′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.461 / 3.117 / 3.486</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.0895</td>
+  <td style="text-align:right">−1.107</td>
+  <td style="text-align:right">1.208</td>
+</tr>
+<tr>
+  <td>21′00″–21′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.2345 / 3.67 / 6.729</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.389</td>
+  <td style="text-align:right">−1.277</td>
+  <td style="text-align:right">1.277</td>
+</tr>
+<tr>
+  <td>21′30″–22′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.8105 / 3.684 / 4.132</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.2625</td>
+  <td style="text-align:right">−1.229</td>
+  <td style="text-align:right">1.248</td>
+</tr>
+<tr>
+  <td>22′00″–22′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.2315 / 4.095 / 4.128</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.4975</td>
+  <td style="text-align:right">−1.004</td>
+  <td style="text-align:right">1.004</td>
+</tr>
+<tr>
+  <td>22′30″–23′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.378 / 4.109 / 5.612</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.5845</td>
+  <td style="text-align:right">−1.396</td>
+  <td style="text-align:right">1.469</td>
+</tr>
+<tr>
+  <td>23′00″–23′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.2955 / 3.827 / 3.932</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.436</td>
+  <td style="text-align:right">−0.891</td>
+  <td style="text-align:right">1.251</td>
+</tr>
+<tr>
+  <td>23′30″–24′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.471 / 3.724 / 6.029</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.533</td>
+  <td style="text-align:right">−1.88</td>
+  <td style="text-align:right">1.88</td>
+</tr>
+<tr>
+  <td>24′00″–24′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.435 / 3.714 / 4.169</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.709</td>
+  <td style="text-align:right">−0.426</td>
+  <td style="text-align:right">1.364</td>
+</tr>
+<tr>
+  <td>24′30″–25′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.269 / 3.972 / 6.02</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.6355</td>
+  <td style="text-align:right">−0.751</td>
+  <td style="text-align:right">1.624</td>
+</tr>
+<tr>
+  <td>25′00″–25′30″</td>
+  <td style="text-align:right">29</td>
+  <td style="text-align:right">1.263 / 3.88 / 5.898</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.773</td>
+  <td style="text-align:right">−0.706</td>
+  <td style="text-align:right">1.714</td>
+</tr>
+<tr>
+  <td>25′30″–26′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.26 / 3.901 / 3.991</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.7815</td>
+  <td style="text-align:right">−0.715</td>
+  <td style="text-align:right">1.782</td>
+</tr>
+<tr>
+  <td>26′00″–26′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.642 / 3.314 / 6.235</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.7395</td>
+  <td style="text-align:right">−1.887</td>
+  <td style="text-align:right">1.887</td>
+</tr>
+<tr>
+  <td>26′30″–27′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.236 / 3.788 / 3.917</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.7305</td>
+  <td style="text-align:right">−0.685</td>
+  <td style="text-align:right">1.638</td>
+</tr>
+<tr>
+  <td>27′00″–27′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.3085 / 3.813 / 6.404</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.765</td>
+  <td style="text-align:right">−1.983</td>
+  <td style="text-align:right">1.983</td>
+</tr>
+<tr>
+  <td>27′30″–28′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.411 / 3.365 / 3.394</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.738</td>
+  <td style="text-align:right">−0.469</td>
+  <td style="text-align:right">1.317</td>
+</tr>
+<tr>
+  <td>28′00″–28′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.3785 / 3.916 / 4.055</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.5575</td>
+  <td style="text-align:right">−0.743</td>
+  <td style="text-align:right">1.358</td>
+</tr>
+<tr>
+  <td>28′30″–29′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.4715 / 3.772 / 5.978</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.752</td>
+  <td style="text-align:right">−1.654</td>
+  <td style="text-align:right">1.654</td>
+</tr>
+<tr>
+  <td>29′00″–29′30″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.721 / 3.703 / 4.179</td>
+  <td style="text-align:right">0</td>
+  <td style="text-align:right">+0.538</td>
+  <td style="text-align:right">−0.907</td>
+  <td style="text-align:right">1.421</td>
+</tr>
+<tr>
+  <td>29′30″–30′00″</td>
+  <td style="text-align:right">30</td>
+  <td style="text-align:right">1.4815 / 4.042 / 6.007</td>
+  <td style="text-align:right">1</td>
+  <td style="text-align:right">+0.6435</td>
+  <td style="text-align:right">−1.824</td>
+  <td style="text-align:right">1.824</td>
+</tr>
+</tbody>
+</table>
+<h2>4　安全状态与故障 34</h2>
+<p>长测 90,002 条 ESO 状态均为 Mode 0，输出关闭，未准备 Offboard，控制向量为零。7,258 次图检查均无 <code>/fmu/in/*</code> 写端，可见输入至少 38 个，三个发布端身份稳定。3,540 条飞行状态均上锁、非 HIL、无 Offboard、无 failsafe。预飞检查未通过。<code>CBRK_IO_SAFETY=22027</code> 保持原值，无桨、动力和执行器隔离条件不能撤销。<span class="offline-ref">监护记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <a href="../metrics/segments-e8463119ff.html">分段检查</a></p>
+<p><strong>故障 34 仍独立存在。</strong> 按<span class="offline-ref">本轮消息定义<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>，34 包含本地位置和分配器状态两项。长测 90,001 条为 34，另 1 条为 162，即 34 加复位标志 128。有效性掩码均为 206，输入有效标志为假。本轮没有消除故障 34，不构成控制或飞行准入。</p>
+<ul>
+<li>第 26 段在首见收敛后 785.028 秒出现 162，<code>reset_count</code> 从 2 变 3。相邻第 755、756 个对时样本均可信，残差分别为 −2.135 和 −3.248 ms。本次保存了复位计数，没有记录 <code>reset_reason_flags</code>，无法判定具体来源。<span class="offline-ref">状态变化<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">相邻四次对时<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></li>
+<li>计划暂停 Agent 及飞控重启时的过渡监护另见 38、46、62、162，输出保持关闭。<span class="offline-ref">两次切速期间的频次<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>单独保存，不混入静默窗样本。</li>
+</ul>
+<h2>5　操作与恢复验收</h2>
+<p>本轮起始两板都经历过新启动，已重新核验基线。现场确认原接线、独立供电无反灌、无 TF 卡、无桨、动力与执行器物理断开，维持至回退结束。<span class="offline-ref">本轮授权与隔离记录<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>。COM5 从 10:47:22 监护到 12:01:06，记录 4,404 个心跳、32 组安全快照和 8 份完整参数表。除两次获准的重枚举间隔 11.287 和 11.357 秒外，心跳最大间隔为 1.006 秒。重枚举均等待最终设备稳定、三个新鲜心跳，再核对身份、启动时长、状态、实际速率和全参数。<span class="offline-ref">动作与重连<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">全部心跳<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">参数对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<table>
+<thead>
+<tr>
+  <th>现场时间</th>
+  <th>本轮动作</th>
+  <th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>10:56:47</td>
+  <td><span class="offline-ref">鲁班猫 RAM 试启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></td>
+  <td>54 行逐条节流并核对回显，5 项 CRC 通过。只在 <code>0x08300000</code> 工作树为 <code>/serial@fd890000</code> 增加 <code>dma-names = "tx", "rx"</code>。驱动取得 RX/TX，两通道归属正确，先验 921600</td>
+</tr>
+<tr>
+  <td>11:16:54</td>
+  <td><span class="offline-ref">飞控第一次软重启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></td>
+  <td>Agent 停止后仅改 <code>SER_TEL2_BAUD</code>，飞控 ttyS4 实际启动 1500000。Agent 通过 <code>/run</code> 覆盖切速，PID 2371 独占且持锁，ttyS0 时钟 24 MHz，IRQ 36</td>
+</tr>
+<tr>
+  <td>11:52:32</td>
+  <td><span class="offline-ref">飞控第二次软重启<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></td>
+  <td>恢复 921600，飞控启动日志与 1,830 项参数全表通过。仅撤回本轮临时文件和空目录。原速 Agent PID 3099 重新连接、载荷及对时正常</td>
+</tr>
+<tr>
+  <td>11:53–11:58</td>
+  <td><span class="offline-ref">原速回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></td>
+  <td>182 个传输块，合计 1,333,720 字节，重试 0 次。压缩文件、板端摘要、分段边界、逐块解包均核验通过</td>
+</tr>
+<tr>
+  <td>11:59:14</td>
+  <td><span class="offline-ref">鲁班猫原版恢复<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></td>
+  <td>COM9 无拦截按键，自动经 <code>/boot.scr</code>、v1 和原三插件启动。Ubuntu 登录后只读验收通过</td>
+</tr>
+</tbody>
+</table>
+<p><span class="offline-ref">原件对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>全部 17 项 SHA-256 一致。恢复后启动 ID 为 <code>21f4c0f1-8d86-4708-8bb6-fbc296e0183f</code>。原始 FDT 哈希起始为 <code>467d3a22…</code>，恢复为 <code>f9bb4d97…</code>。<span class="offline-ref">语义解析<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>一致，UART0 无 <code>dma-names</code>，dma0chan6/7 均空闲，内核明确回到中断模式。Agent PID 1039 独占，双端 921600 连接并收敛，运行时覆盖不存在。COM9 于 12:00:51 释放，COM5 于 12:01:06 关闭。</p>
+<p><span class="offline-ref">非静默计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span>中原版复核时 oe 从 2 增至 3，其余四项无增长。该记录不计入 DMA 窗口，也不影响约定的恢复验收。恢复启动日志另见与历史一致的 <code>udp_localhost</code> 重复定义提示，未见 Agent 重启。两次引导均记录了既有的看门狗停止和 OP-TEE 初始化提示。未尝试修复这些独立问题。<span class="offline-ref">内核及服务日志<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span> · <span class="offline-ref">默认引导原文<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<p>未保存 U-Boot 环境，未主动写 eMMC、改持久服务文件、固件或话题。系统保持原有 rw 挂载，正常开关机、登录、sudo 和日志可产生系统自身写入。采集文件在板端私有 tmpfs 中，未启用 debugfs 或 ftrace。两次改速只涉及飞控单个参数和获准的 Agent 临时覆盖。没有进入 K1、K3 或控制闭环。</p>
+<h2>6　下一步</h2>
+<p>先评估在 921600、相同话题下改用独立 USB 转 TTL 作为接收路径，验证设备能否提供可比错误统计。若仍有负偏，再独立评审发送负载和话题限频。两项方案分开验证。为捕捉这次在第 207 秒后才出现的问题，下一轮不能只做几十秒的筛查。<span class="offline-ref">待授权操作单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 116〕</small></span></p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 116　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-steady-20261226-1044.tar.gz</li></ul></aside></body></html>

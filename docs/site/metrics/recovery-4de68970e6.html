@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>recovery.json</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>recovery.json</h1><p>verified</p><pre>{
+  "heartbeat_count": 308,
+  "first": "2026-12-25T16:33:34.488+08:00",
+  "last": "2026-12-25T16:38:41.491+08:00",
+  "max_gap_ms": 1003.0761,
+  "guard_start": "2026-12-25T16:33:33.518+08:00",
+  "guard_end": "2026-12-25T16:38:41.510+08:00",
+  "fc": [
+    {
+      "stage": "pre",
+      "time": "2026-12-25T16:33:34.563+08:00",
+      "actuator_timestamp_us": 7501191486,
+      "actuator_age_s": 0.01139,
+      "vehicle_timestamp_us": 7501191494,
+      "XRCE_connected": true,
+      "timesync_converged": true,
+      "payload_tx_Bps": 52240,
+      "baud": 921600,
+      "sys_hitl": 0,
+      "armed": false,
+      "prearmed": false,
+      "offboard": false,
+      "io_safety_breaker": 22027
+    },
+    {
+      "stage": "post",
+      "time": "2026-12-25T16:36:34.568+08:00",
+      "actuator_timestamp_us": 7680707568,
+      "actuator_age_s": 0.495623,
+      "vehicle_timestamp_us": 7681217489,
+      "XRCE_connected": true,
+      "timesync_converged": true,
+      "payload_tx_Bps": 52206,
+      "baud": 921600,
+      "sys_hitl": 0,
+      "armed": false,
+      "prearmed": false,
+      "offboard": false,
+      "io_safety_breaker": 22027
+    }
+  ],
+  "actuator_raw_delta_s": 179.516082,
+  "fc_elapsed_s": 180.000315,
+  "host_elapsed_s": 180.0051707,
+  "linux": [
+    {
+      "boot": "5839c44b-5027-4f66-b9f6-0a044df91251",
+      "agent": 5003,
+      "controller": 1352,
+      "invocation": "9b1d21bf621f43c4bbcae8c9c30baa03",
+      "baud": 921600,
+      "uartclk": 14745584,
+      "agent_dropins": [],
+      "nrestarts": 0,
+      "owners": 2,
+      "oe": [
+        12,
+        12
+      ]
+    },
+    {
+      "boot": "8eab63a3-17b9-411e-adca-5babf9380b15",
+      "agent": 1038,
+      "controller": 1345,
+      "invocation": "dcb146e87fc14dfbb9ad70c285d2814d",
+      "baud": 921600,
+      "uartclk": 14745584,
+      "agent_dropins": [],
+      "nrestarts": 0,
+      "owners": 6,
+      "oe": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "ros": [
+    {
+      "time": "2026-12-25T16:29:57.180+08:00",
+      "source": "board-pre",
+      "params": {
+        "mode": 0,
+        "enable_control_output": false,
+        "use_sim_time": false,
+        "allow_placeholder_in_sitl": false,
+        "state_timeout_ms": 200,
+        "allocator_timeout_ms": 250
+      },
+      "vehicle": [
+        1,
+        4,
+        4,
+        0,
+        false,
+        false,
+        false
+      ],
+      "flags": [
+        0,
+        0,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fault": 34,
+      "mask": 206,
+      "valid": false,
+      "visible_in": 38,
+      "writers": [],
+      "control_nodes": 1
+    },
+    {
+      "time": "2026-12-25T16:33:52.055+08:00",
+      "source": "check-last",
+      "params": {
+        "mode": 0,
+        "enable_control_output": false,
+        "use_sim_time": false,
+        "allow_placeholder_in_sitl": false,
+        "state_timeout_ms": 200,
+        "allocator_timeout_ms": 250
+      },
+      "vehicle": [
+        1,
+        4,
+        4,
+        0,
+        false,
+        false,
+        false
+      ],
+      "flags": [
+        0,
+        0,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fault": 34,
+      "mask": 206,
+      "valid": false,
+      "visible_in": 38,
+      "writers": [],
+      "control_nodes": 1
+    },
+    {
+      "time": "2026-12-25T16:37:39.927+08:00",
+      "source": "audit-after1",
+      "params": {
+        "mode": 0,
+        "enable_control_output": false,
+        "use_sim_time": false,
+        "allow_placeholder_in_sitl": false,
+        "state_timeout_ms": 200,
+        "allocator_timeout_ms": 250
+      },
+      "vehicle": [
+        1,
+        4,
+        4,
+        0,
+        false,
+        false,
+        false
+      ],
+      "flags": [
+        0,
+        0,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "fault": 34,
+      "mask": 206,
+      "valid": false,
+      "visible_in": 38,
+      "writers": [],
+      "control_nodes": 1
+    }
+  ],
+  "live_fdt_sha256": "467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1",
+  "initrd_linux_bounds": [
+    "0xa200000",
+    "0xb47969e"
+  ],
+  "post_active_clk": 14745599,
+  "held_ports": 0,
+  "hardware_capability_verified": false
+}</pre></body></html>

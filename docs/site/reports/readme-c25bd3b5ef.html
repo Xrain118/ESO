@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>离线复核说明</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>离线复核说明</h1>
+<p>在解压目录使用 Python 3.10 以上版本运行下列命令。只需标准库。复核命令可追加 <code>--cpp</code>，用 g++ 编译本包原始 C2-J 守护，按回调顺序逐条比对 DDS 信任状态。默认只在临时目录复算表格，对照存档结果。无需硬件，不运行现场脚本。</p>
+<pre><code class="language-sh">python3 -B audit/verify.py --cpp
+</code></pre>
+<ul>
+<li><code>raw/com5.jsonl</code> 是主机时间、单调纳秒、标签和载荷。刷写前后 CRC 来自引导器比对。计划中的端口断开单独记账。各轮参数表按名字和恢复基准比较。COM5 的 USB 口设置与 TELEM2 的实际波特率是不同项目。</li>
+<li><code>raw/fast-board.jsonl</code>、<code>raw/restart-fc.jsonl</code> 及可选的 <code>raw/fast-agent.jsonl</code> 中，rx 为串口控制载荷十六进制。原始 uORB 的 timestamp 属飞控本地时钟。时间差、偏移和 RTT 均以微秒计。listener 的序号只标记本次监听的输出次序，可能因 2 秒无数据而结束或重开。采集期间无插值或补帧。快同步由飞控执行，适用方案 A 自身的 RTT 筛选，不把 10 ms 一次的内部采样当作 C2-J 相邻 100 ms 进展测试。</li>
+<li><code>raw/*.z</code> 是板端落盘原件，读取方式为 <code>json.loads(zlib.decompress(path.read_bytes()))</code>。rows 按实际回调顺序。前三列是通道、单调纳秒、接收墙钟微秒。0 至 7 路依次对应 names 中的八个话题，第 4、5 列为发布、源时间戳。飞控状态另含上锁、导航状态及意图、HIL、failsafe、Offboard 接受标志。8 为对时，后续各列依次为发布、远端、观测、估计、RTT、协议。9 为 ESO，依次为状态时间戳、请求和实际模式、输出、Offboard 准备、存在非零输出、占位、仿真、输入有效、故障、有效掩码、重置计数、重置原因及文字。采集器为单独的本机只读订阅者。以 ESO 状态判断节点行为，采集器到达时刻不能精确代表控制节点内部回调时刻。</li>
+<li>以板端单调时钟划分左闭右开窗，预热期不计入正式窗，守护跨段连续。三个 180 秒窗共用四次边界读取，内核未列出的错误项按 0 解析。COM9 回车回显早于预热，结果与提示符晚于落盘。silent.csv 时间相对主机发出命令的时刻。分位数使用最近秩。两端绝对日期不同，不用主机日期计算板端时龄。</li>
+<li>恢复记录刻意包含断连、超时和跨启动的偏移突变。timesync.csv 的 lost 是相邻 DDS 对时回放的布尔跳变，离线回放在下一帧才看到超时。实际在线失信和恢复时刻见 events.csv 的状态原因。重启前后不同时间段的估计值不可直接用于稳态步进验收。recovery.csv 给出首次偏离 34 至回到 34 的区间。图检查是离散采样。</li>
+<li><code>reference/</code> 包含基线、关键源文件和平台记录，<code>release/</code> 保存本次配置。历史台架操作程序以文本留档，仅供审阅。备份含设备标识，仅供本机离线核验。飞控回退原件仍以 12 月 16 日指定镜像为唯一来源。</li>
+</ul>
+</body></html>

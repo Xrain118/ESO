@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K 下一轮操作单</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #08645b;background:#eef7f6;color:#16404c;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{font-weight:600}
+.c2{min-width:470px}.c2 td:first-child,.c2 th:first-child{width:24%}
+.c3{min-width:620px}.c3 td:first-child,.c3 th:first-child{width:19%}.c3 td:nth-child(2){width:40%}
+.c4,.c6{min-width:680px}.c4 td:first-child,.c4 th:first-child{width:26%}.c4 td:not(:first-child){width:24.66%}
+.c6 td:first-child,.c6 th:first-child{width:17%}.c6 td:not(:first-child),.c6 th:not(:first-child){text-align:right;white-space:nowrap}
+.c6 td strong{color:var(--orange)}th code{color:white;background:transparent}
+h2{scroll-margin-top:16px} h2:target{border-color:var(--sea)}
+blockquote{margin:16px 0;padding:7px 20px;background:#eef7f6;border-left:4px solid var(--sea)}
+pre{background:#132e3e;padding:15px 17px;max-width:100%;overflow-x:auto;border-radius:4px;font-size:15px;line-height:1.55}
+pre code{color:#effafa;background:none;padding:0;overflow-wrap:normal}
+pre:focus-visible{outline:3px solid #d26921}
+.bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:12px 0;gap:2px;line-height:1.5}
+.bench div{padding:10px 14px;background:#edf6f4;color:#16404c}
+.bench div:last-child{background:#fff2e6;color:#7c3511}
+.bench b{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.bench small{font-size:.8rem}
+figure{margin:19px 0 24px;break-inside:avoid;border:1px solid var(--rule);border-radius:6px}
+figure svg{width:100%;height:auto;display:block;min-width:720px}figure .scroll{border:0;margin:0}
+figcaption{padding:10px 16px;font-size:14px;background:#f1f6f7;color:var(--sub)}
+@media print{figure svg{min-width:0}figure{border:0}figcaption{font-size:9pt}.c6 td:not(:first-child),.c6 th:not(:first-child){white-space:normal}}
+main>p:nth-of-type(2){color:var(--sub);font-size:.95rem}
+header span:last-child{display:flex;gap:20px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}
+td,th{padding:9px 10px}.c2{min-width:370px}.bench{grid-template-columns:1fr 1fr}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}
+header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote,pre{break-inside:avoid}
+table,.scroll{overflow:visible;min-width:0!important;font-size:9pt}td,th{padding:6px 7px}
+th,th code,pre,pre code{background:white;color:#152c39}pre{border:1px solid #acbec3;white-space:pre-wrap;overflow-wrap:anywhere;font-size:8pt}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><span><a href="M9-C2-K-UART0-DMA-1500-QUIET.html">静默窗报告</a><a href="README.html">离线复算</a></span></header><h1>M9-C2-K 下一轮操作单</h1>
+<p class="lead"><strong>建议下一轮仅做 RAM 长稳诊断。</strong> 先复现 1.5M + DMA，再连续记录 30 分钟，确认收敛后的负偏能否稳定。长测通过后才评审持久化。下列时长和复验次数是建议值。四次重启授权已耗尽，本单没有执行。</p>
+<p><a href="M9-C2-K-UART0-DMA-1500-QUIET.html">本轮短窗报告</a> · <a href="README.html">复算与证据</a> · <span class="offline-ref">本轮原速状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">所有飞控参数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></p>
+<nav aria-label="目录"><a href="#s1">1　先核验现场和恢复能力</a><a href="#s2">2　可逆进入 1.5M</a><a href="#s3">3　建议的长稳采集和判据</a><a href="#s4">4　回退和持久化评审</a></nav><h2 id="s1">1　先核验现场和恢复能力</h2>
+<ol>
+<li>以上一包外部 SHA-256 和包内校验器核对记录。最近一次恢复启动 ID 为 <code>605eda9d-ba6b-4bab-aec7-4cbb8ab661dd</code>。若有重启，说明变化并重建基线。核对无桨、动力及执行器物理断开、两板独立供电无反灌、无 TF、接线不变与双口空闲。<code>CBRK_IO_SAFETY=22027</code> 时必须保持物理隔离。</li>
+<li>另行授权一轮完整试验，包含鲁班猫一次 RAM 试启与一次原版恢复，飞控往返改速及各一次重启，Agent 仅用 <code>/run</code> 临时覆盖和相应止启，以及静默长测。每次重启前告知。COM9 密码只在记录器关闭后由现场输入，COM5 不让其他终端接管。</li>
+<li>COM5 先收新鲜心跳，核对 CUAV V6X、固件标识与 1,830 项参数，确保上锁、无 HIL、无 Offboard、无 failsafe。COM9 核对 17 项原件、FDT 语义、原版中断模式、921600 唯一持口、业务收发与对时。ESO 只读，Mode 0、输出关、零 <code>/fmu/in/*</code> 写端，故障 34 单列。预飞检查未通过，严禁解锁、K1、K3 和控制闭环。</li>
+<li>先离线演练正常和失败回退。COM5 以最终 Windows 设备到达和稳定句柄为准，跳过无心跳的早期枚举。等待有界，取三个新心跳，再验身份、启动时长、安全状态、实际启动速率和全表。若抢口、身份不符、重连超时或心跳超时，停止推进，恢复监护后再执行有把握的回退。不得盲发命令、重发不明结果的重启或在失联时假定飞控已恢复。</li>
+</ol>
+<h2 id="s2">2　可逆进入 1.5M</h2>
+<ul>
+<li><strong>保持原速试启。</strong> 复核<span class="offline-ref">原 54 行清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>与<span class="offline-ref">逐条应答<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>，每条节流、回显、结果通过才继续。仅在 <code>0x08300000</code> 工作树为 <code>/serial@fd890000</code> 增加有序 <code>tx</code>、<code>rx</code>。禁止写控制树、保存环境、主动写盘、改固件或精简话题。回显或 CRC 异常即中止命令链，确认 U-Boot 干净提示符后以恢复额度执行默认复位。覆盖应用失败时树可能已失效，不能拿失败的树继续引导。<span class="offline-ref">U-Boot 覆盖说明（外部参考 · docs.u-boot.org）</span></li>
+<li><strong>原速复核。</strong> 运行树仅目标属性不同，驱动已分配 RX/TX，dma0chan6、7 都绑定 <code>fd890000.serial</code>。921600 Agent 唯一持口、对时收敛并有载荷，ESO 条件不变。不开启 debugfs、ftrace。</li>
+<li><strong>暂停业务后切速。</strong> 启动只读过渡监护，暂停 Agent，确认没有其他持口者。核验运行时覆盖目录原先不存在，<code>/run</code> 为 tmpfs。只将现有 ExecStart 的 <code>-b 921600</code> 换成 <code>-b 1500000</code>，保留原锁、用户、路径、权限和校验。保护原配置。<span class="offline-ref">已验证覆盖文本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">systemd 单元规则（外部参考 · www.freedesktop.org）</span></li>
+<li><strong>让飞控速率生效。</strong> COM5 仅改变 <span class="offline-ref">SER_TEL2_BAUD（外部参考 · docs.px4.io）</span>，验值与保存状态，告知后软重启。重枚举复核完成且 <code>ttyS4</code> 初始化日志为 1,500,000 后再启 Agent。核对实际命令、唯一 PID 和 FD、锁、ttyS0 时钟 24 MHz、IRQ 36、两通道、连接和收敛。控制台速率不能证明业务速率。记录首次连接、首次收敛、首次正载荷的单调时间。</li>
+</ul>
+<h2 id="s3">3　建议的长稳采集和判据</h2>
+<p><strong>重点是补齐收敛后 140 秒以后的观察。</strong> 本轮保护窗约从第 33 秒开始，末窗约在第 140 秒结束。三个正式窗的残差中位数为 −1.221、−1.7345、−2.2915 ms，最小余量 1.067 ms。下一轮不要删掉启动段，也不要靠延迟开窗隐藏负偏。</p>
+<div aria-label="步骤" class="scroll" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th scope="col">步骤</th>
+<th scope="col">现场动作</th>
+<th scope="col">主要判断</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>离线准备</td>
+<td>先用本包回放验证长测采集器、权限有效期、容量与异常退出。现有单窗脚本有短超时，不能直接跑 30 分钟</td>
+<td>私有 tmpfs 足够，原始样本分块封存，可提前停止并回收已完成数据</td>
+</tr>
+<tr>
+<td>保护窗</td>
+<td>高速确认后尽早记录 4 秒，报告实际等待时长</td>
+<td>五项错误零增长，Agent 和 ESO 正常，有新鲜对时与飞行状态</td>
+</tr>
+<tr>
+<td>连续长测</td>
+<td>30 分钟，连续订阅。板端按 30 秒分为 60 段，段间不重建订阅，边界一次读数由相邻段共用</td>
+<td>COM9 全程静默，COM5 只收心跳。板端监测持口变化、发布端身份、链路新鲜度与安全条件</td>
+</tr>
+<tr>
+<td>分析</td>
+<td>单独列出 0–3、3–10、10–20、20–30 分钟，以及最后十分钟的 30 秒分布</td>
+<td>以首见收敛为零点，报告实际覆盖时间和缺口，比较末段与早段负偏，保存最差样本及相邻记录</td>
+</tr>
+<tr>
+<td>独立重复</td>
+<td>首次长测达标并回滚后，再安排另一次独立启动复验</td>
+<td>区分单次启动效果与可重复的稳定表现</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个 30 秒边界读取 UART0 五项、TX/RX 和八核 IRQ 36。串口错误只能在边界发现。持续记录每次 DDS 对时、ESO、飞行状态、图检查和时钟。长测需先验证授权的只读计数能力可覆盖全程，禁止靠 COM9 交互续验或改 sudoers。若权限无法覆盖，先解决采集器的只读授权，或明确改为分段诊断并报告间隙，不能拼称连续长测。</p>
+<ul>
+<li><strong>停止诊断并回退。</strong> 任一 <code>Δoe/fe/pe/brk/bo</code> 增长、持口或通道异常、建链失败或掉线、非计划的 COM5 心跳异常、ESO 偏离 Mode 0、输出开启或出现写端，立即停止测量并按状态回退。读数缺失、重置、超时或采集器异常时保留已得证据，相关段不判通过。</li>
+<li><strong>原门限不变。</strong> 每段和全程均报 RTT 中位、P95、最大、≥6 和 ≥10 ms 次数，带符号残差中位数、最小值、最大绝对值和 &gt;5 ms 次数。按 <span class="offline-ref">C2-J 原码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> 对连续流完整回放，分段仅统计，不在段间清空状态。单列首次建信、失信、恢复、未恢复末态及原因。检查估计步进与时钟连续性。严禁扣除常量偏移或调宽门限。</li>
+<li><strong>进入持久化评审的建议条件。</strong> 长测及独立复验五项错误零增长、链路及安全条件正常，RTT 无 ≥10 ms、无残差超限和其他时钟拒绝、建信后零失信。6 ms 仍为改善目标，任何 ≥6 ms 个案需复盘。若末段负偏持续扩大、余量耗尽趋势未止，即使尚未超限也暂缓落盘，延长诊断。出现 oe 增长或负偏触发 C2-J 失信时停止 UART0 DMA 路线，转入替代路径评估。</li>
+</ul>
+<h2 id="s4">4　回退和持久化评审</h2>
+<p><strong>长测必须先恢复原版。</strong> 回退顺序沿用本次。<span class="offline-ref">飞控动作<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">Agent 动作<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span> · <span class="offline-ref">默认引导<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span></p>
+<ol>
+<li>结束测量，封存板端缓存，保留隔离与监护。暂停 Agent，核对当前实际状态。仅对已经实施的改动回退，尚未改速时跳过不必要的写参及重启。</li>
+<li>高速已生效时先恢复飞控参数 921600，告知后重启并验三次心跳、身份、安全、1,830 项和 <code>ttyS4</code> 速率。若改速尚未重启且当前客户端仍为原速，依据实际参数与本轮预算处理，不能臆测生效速率。</li>
+<li>核对临时覆盖路径和摘要，仅撤回本轮文件与空目录，重载并启动原速 Agent。验证 921600 唯一持口、已连接、有载荷且对时收敛、Mode 0 和零写端。回读压缩数据并核对摘要。若出现安全异常，优先恢复安全状态，不为补样或数据回收拖延回退。</li>
+<li>告知后恢复鲁班猫默认引导。用 17 项原件、运行 FDT 语义与无名称、中断回退验收，再核对双端连接、参数和 ESO，释放双口。原始 FDT 哈希与原版窗外 oe 单列。超出预算或不能确认状态时保持隔离，报告剩余改动，禁止追加重启。</li>
+</ol>
+<h3>长测通过后才考虑的持久化方式</h3>
+<p>以下工作需要另行授权介质写入、改持久服务和对应的恢复预算，本轮均未执行。</p>
+<ul>
+<li>首先在独立可恢复的启动副本验证。保留原版可启动介质或已演练的独立恢复入口，备份启动分区、配置和原参数，校验恢复副本。确认 COM9 仍可选择原版路径。没有经过验证的恢复入口时不改唯一启动副本。</li>
+<li>保留原版 v1 DTB 和现有三插件。候选 <span class="offline-ref">227 B 的独立插件源码<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>仅在原三项之后追加。<span class="offline-ref">候选核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>确认主机合成树只有<span class="offline-ref">目标属性<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 115〕</small></span>不同。候选二进制 SHA-256 为 <code>28deec4ef403e766d9824af16ea182ab11e310c205b6cff530757521a0d1cde5</code>。本轮 RAM 手工设置已验证同一属性，四插件自动引导仍待独立测试。</li>
+<li>第一阶段只验插件和原速，复核树、驱动与 DMA 归属。第二阶段在 Agent 停止且安全监护有效时，将唯一的速率覆盖纳入可单独撤销的持久配置，并协调飞控改速重启。保留旧单元和互斥机制。若描述仍写死旧速率，在评审中同步处理，验收仍看进程和链路。</li>
+<li>预先列出允许差异及新摘要，核验除启动选择、独立插件、Agent 覆盖与飞控单项速率外零变化。验证冷启、软重启、两端不同启动次序、长测及完整回退。退出时先恢复双端 921600，再撤回插件选择、核验原 17 项与中断模式。故障 34 继续独立处理。任何持久化通过均不构成飞行或控制准入。</li>
+</ul>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　921600　·　已恢复　·　双口已释放</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 115　M9-C2 · WSL-m9-c2-k-uart0-dma-1500-quiet-20261225-2102.tar.gz</li></ul></aside></body></html>

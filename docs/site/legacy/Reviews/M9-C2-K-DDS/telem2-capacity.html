@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><link href="../../../site.css" rel="stylesheet"/><title>TELEM2 去程占用与同批线时估算</title><meta content="width=device-width, initial-scale=1" name="viewport"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><div id="telem2-capacity-m9k">
+  <h3>TELEM2 去程占用与同批线时估算</h3>
+  <div class="text-small text-muted">8N1 · 无额外转义 · 仅计线时，未预测 RTT</div>
+  <div class="viz-controls">
+    <label class="form-label">波特率
+      <select class="form-select" id="m9k-speed">
+        <option value="921600">921600 baud</option>
+        <option selected="" value="1500000">1.5 Mbaud</option>
+        <option value="2000000">2 Mbaud</option>
+        <option value="3000000">3 Mbaud</option>
+      </select>
+    </label>
+    <label class="form-label">同批业务假设
+      <select class="form-select" id="m9k-load">
+        <option value="seven">第 28 条前的七路</option>
+        <option value="three">七路及保留的附加三项</option>
+        <option value="all">保留的活跃业务各一条</option>
+      </select>
+    </label>
+  </div>
+  <div aria-atomic="true" aria-live="polite">
+    <div class="viz-row"><strong>原速全量参照</strong><span class="tabular-nums" id="m9k-ref"></span></div>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <caption class="sr-only">各话题方案在当前所选波特率下的平均去程占用、同批字节和线时</caption>
+        <thead><tr><th scope="col">话题方案</th><th class="text-end" scope="col">平均占用</th><th class="text-end" scope="col">同批 B</th><th class="text-end" scope="col">线时 ms</th></tr></thead>
+        <tbody id="m9k-body"></tbody>
+      </table>
+    </div>
+    <div class="text-small text-muted" id="m9k-key"></div>
+  </div>
+  <div class="text-small text-muted">两路指里程计与位置三元组。降频分别限至 20 和 1 Hz。附加三项还包括诊断 IMU。</div>
+</div>
+<script>
+(() => {
+  const root = document.getElementById('telem2-capacity-m9k');
+  const get = id => root.querySelector('#m9k-' + id);
+  const baud = get('speed'), group = get('load');
+  const rows = [
+    ['原话题',63791.279528,1039,1387],
+    ['仅去里程计',50898.816368,915,1263],
+    ['两路降频',52266.23256,1039,1387],
+    ['只去两路',49371.498808,615,963],
+    ['两路降频，IMU 限 100 Hz',45834.895544,1039,1387],
+    ['8+1 和完整 IMU',48950.717736,615,707],
+    ['8+1 和 100 Hz IMU',42519.38072,615,707],
+    ['仅 8+1',36373.029521,559,651]
+  ];
+  const rates = [921600,1500000,2000000,3000000];
+  const captions = {
+    seven:'七路固定保留，所有方案在同一速率下的线时相同。',
+    three:'附加项仅计保留的通道。降频时仍按同批到达计算。',
+    all:'不含本次请求完成后才发布的对时状态。'
+  };
+  const byteCount = r => group.value === 'seven' ? 559 : r[group.value === 'three' ? 2 : 3];
+  const pct = (r,b) => (1000*r[1]/b).toFixed(1) + '%';
+  const duration = (r,b) => (10000*byteCount(r)/b).toFixed(3);
+  function paint() {
+    const b = Number(baud.value);
+    get('ref').textContent = '921600 · ' + pct(rows[0],921600) + ' · ' + duration(rows[0],921600) + ' ms';
+    const body = get('body');
+    body.replaceChildren();
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      const name = document.createElement('th');
+      name.scope = 'row';
+      name.textContent = r[0];
+      tr.append(name);
+      for (const value of [pct(r,b),byteCount(r),duration(r,b)]) {
+        const cell = document.createElement('td');
+        cell.className = 'text-end text-nowrap';
+        cell.textContent = String(value);
+        tr.append(cell);
+      }
+      body.append(tr);
+    }
+    get('key').textContent = captions[group.value];
+  }
+  function restore(state) {
+    const s = state?.modelContent || {};
+    baud.value = String(rates.includes(s.baud) ? s.baud : 1500000);
+    group.value = Object.keys(captions).includes(s.burst) ? s.burst : 'seven';
+    paint();
+  }
+  function change() {
+    paint();
+    window.openai?.setWidgetState?.({modelContent:{baud:Number(baud.value),burst:group.value},privateContent:null}).catch(() => {});
+  }
+  baud.addEventListener('change',change);
+  group.addEventListener('change',change);
+  window.addEventListener('openai:set_globals', ev => {
+    const g = ev.detail?.globals;
+    if (g && 'widgetState' in g) restore(g.widgetState);
+  });
+  restore(window.openai?.widgetState);
+})();
+</script>
+</body></html>

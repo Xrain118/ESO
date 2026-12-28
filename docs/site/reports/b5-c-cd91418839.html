@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><title>M9-C1-B5-C ｜ 通信与悬停时序稳定性排查</title><link href="../site.css" rel="stylesheet"/></head><body class="reading"><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../index.html">实验首页</a><a href="../reports.html">全部报告</a><a href="../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><p class="text-small text-muted">离线摘录保留当时的结论。原机路径已简写，历史命令仅供核对。</p><h1>M9-C1-B5-C ｜ 通信与悬停时序稳定性排查</h1>
+<p>2026-12-22 · CUAV V6X · PX4 v1.18.0 HIL · jMAVSim 250 Hz · 鲁班猫 ESO Mode 0</p>
+<p><a href="../hil/m9-c1-b5c-20261222-195219/B5-C.html">交互时间线</a> · <a href="b5-b-8defa36100.html">B5-B 原报告</a> · <span class="offline-ref">三次对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> · <span class="offline-ref">事件数值<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> · <span class="offline-ref">曲线数据<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span></p>
+<p><strong>结论</strong>　B5-B 八路观测通过原超时检查，悬停时序稳定性仍待验证。异常同时出现在飞控传感器记录和电脑端遥测中。优先检查 jMAVSim 更新循环及其双向 USB / WSL 通路。已有证据不足以把停顿归到单个进程、接口或 EKF 分支。暂不建议调整控制增益、放宽超时或进入 ESO 闭环。</p>
+<h2>一次长间隔如何影响高度</h2>
+<p>以飞控进入 Hold 为零点。高度向上为正，跟踪误差为 z_sp − z。垂向速度采用 NED，向下为正。下表的时间来自飞控，电脑与板端只按各自基准对齐到同一事件附近。</p>
+<table>
+<thead>
+<tr>
+  <th>Hold 后秒数</th>
+  <th>观测</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>85–91</td>
+  <td>PX4 估计高度中位数 3.026 m，目标 3.015 m，归一化推力幅值 0.4903。</td>
+</tr>
+<tr>
+  <td>91.141275–91.258156</td>
+  <td>sensor_combined 时间戳间隔 116.881 ms。90 秒窗口有 22,463 个样本，间隔中位数 3.999 ms，P99 为 4.246 ms，只有这一次超过 20 ms。</td>
+</tr>
+<tr>
+  <td>91.526</td>
+  <td>相对间隔结束时，PX4 估计垂速变化 −0.178 m/s。恢复后加速度短时积分只得 +0.00013 m/s。</td>
+</tr>
+<tr>
+  <td>91.726–91.737</td>
+  <td>估计垂速变化 −0.384 m/s，积分值 +0.283 m/s，方向相反。原生推力设定降至 0.3806，较基线下降 22.4%。</td>
+</tr>
+<tr>
+  <td>92.030–92.226</td>
+  <td>估计高度一度高于目标 23.52 cm。估计垂速与短时积分的差值随后最低为 −0.865 m/s。</td>
+</tr>
+<tr>
+  <td>93.018–94.022</td>
+  <td>推力回升至 0.5428。气压高度在 93.525 s 最低，GPS 高度在 94.018 s 最低。PX4 估计高度在 94.022 s 降至 2.381 m，低于目标 63.38 cm。</td>
+</tr>
+<tr>
+  <td>接近 100</td>
+  <td>窗口末次高度跟踪误差 −1.43 cm。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>误差集中于最后 9 秒。</strong> [10,91) s 高度跟踪 RMS 为 0.607 cm，[10,100) s 为 10.456 cm。最后 9 秒占全窗采样误差平方和的 99.70%。全窗目标高度变化范围仅 3.85 mm，事件后目标基本不变。位置、速度和航向重置计数没有变化，未见 failsafe 或 ULog dropout。</p>
+<p><strong>高度有三个不同的参照。</strong> 63.38 cm 是相对当时设定值的偏差。若改为各自相对 [85,91) s 中位数，PX4 估计高度最大下降 0.645 m，仿真 GPS 从 491.0205 降到 489.637 m，下降 1.384 m，气压高度从 491.001 降到 489.582 m，下降 1.419 m。后两者都依赖同一仿真模型，含噪声与延迟，GPS 配置延迟约 200 ms。没有单独记录仿真器无噪声真值，不能将 1.4 m 当成确定的机体下降量。图中按飞控记录时间绘制，未平移 GPS 曲线。</p>
+<h2>通信链路排查</h2>
+<ul>
+<li><strong>电脑侧</strong>　<span class="offline-ref">原始遥测<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>在相对 91.129–91.253 s 出现 123.390 ms 接收空档。恢复后首 2 ms 收到 <span class="offline-ref">19 条消息<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span>，其中有飞控启动后 199.331 s 的位置、199.381 s 的舵机输出和 199.415 s 的 PING。飞控有部分任务仍在运行，随后消息集中抵达。遥测也经仿真器转发，无法据此单独定位堵塞点。</li>
+<li><strong>仿真源时间</strong>　GPS_RAW_INT.time_usec 的相邻差依次为 52、147、57 ms。147 ms 是转发后可见的仿真源时间跨度，可能受采样或跳帧影响，不能证明仿真线程停了 147 ms。飞控 sensor_combined 则使用飞控侧时间。两者相互印证事件窗口，不能直接相减求传输时延。</li>
+<li><strong>飞控与板端</strong>　<span class="offline-ref">飞行后状态<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>所列 XRCE 客户端循环最大间隔为 18.434 ms。<span class="offline-ref">板端回读<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span>显示六路消息的源时间戳均跨过约 130.11 ms。在板端 Hold 后 91.16–91.25 s 仍收到 2 条分配器状态，ESO 本地发布 5 条状态。89–95 s 的 300 条 ESO 状态均有效、有效位 255、故障位 0，298 条分配器状态均报告推力和力矩可实现。单靠 TELEM2 全链路停顿无法解释这些现象。</li>
+<li><strong>判定边界</strong>　原八路阈值检查仅说明观测间隔未超时。不能据此认定数据一直新鲜、没有丢包或估计高度准确。板端只读 ESO 未见控制发布或指令。未发现持续 CPU 饱和，约 0.5 s 一次的负载采样无法排除短时抢占。</li>
+</ul>
+<table>
+<thead>
+<tr>
+  <th>板端事件附近各路最大间隔</th>
+  <th style="text-align:right">源时间 ms</th>
+  <th style="text-align:right">接收时间 ms</th>
+  <th style="text-align:right">原超时 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>本地位置</td>
+  <td style="text-align:right">130.112</td>
+  <td style="text-align:right">126.037</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>姿态</td>
+  <td style="text-align:right">130.116</td>
+  <td style="text-align:right">126.045</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>角速度</td>
+  <td style="text-align:right">130.117</td>
+  <td style="text-align:right">137.949</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>位置设定</td>
+  <td style="text-align:right">130.114</td>
+  <td style="text-align:right">127.142</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>推力设定</td>
+  <td style="text-align:right">130.116</td>
+  <td style="text-align:right">139.323</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>力矩设定</td>
+  <td style="text-align:right">130.116</td>
+  <td style="text-align:right">139.331</td>
+  <td style="text-align:right">200</td>
+</tr>
+<tr>
+  <td>分配器状态</td>
+  <td style="text-align:right">50.004</td>
+  <td style="text-align:right">49.967</td>
+  <td style="text-align:right">250</td>
+</tr>
+<tr>
+  <td>飞控状态，约 2 Hz</td>
+  <td style="text-align:right">508.986</td>
+  <td style="text-align:right">507.475</td>
+  <td style="text-align:right">750</td>
+</tr>
+</tbody>
+</table>
+<p>表中按板端接收间隔取峰值，同时列出该对样本的源时间间隔。完整窗口见 <span class="offline-ref">gaps.json<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5b-20261222-192232.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 035〕</small></span>。</p>
+<h2>三次同窗对照</h2>
+<table>
+<thead>
+<tr>
+  <th>[10,100) s</th>
+  <th style="text-align:right">IMU 最大间隔 ms</th>
+  <th style="text-align:right">电脑遥测最大间隔 ms</th>
+  <th style="text-align:right">GPS 源时间最大间隔 ms</th>
+  <th style="text-align:right">飞控平均 / 峰值负载 %</th>
+  <th style="text-align:right">高度跟踪 RMS cm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>12-16 原固件，DDS 关</td>
+  <td style="text-align:right">5.029</td>
+  <td style="text-align:right">24.045</td>
+  <td style="text-align:right">52</td>
+  <td style="text-align:right">28.44 / 31.76</td>
+  <td style="text-align:right">0.534</td>
+</tr>
+<tr>
+  <td>12-16 适配固件，DDS 关</td>
+  <td style="text-align:right">11.061</td>
+  <td style="text-align:right">20.592</td>
+  <td style="text-align:right">52</td>
+  <td style="text-align:right">28.13 / 31.95</td>
+  <td style="text-align:right">0.523</td>
+</tr>
+<tr>
+  <td>12-22 适配固件，DDS 开</td>
+  <td style="text-align:right">116.881</td>
+  <td style="text-align:right">123.390</td>
+  <td style="text-align:right">147</td>
+  <td style="text-align:right">39.56 / 42.50</td>
+  <td style="text-align:right">10.456</td>
+</tr>
+</tbody>
+</table>
+<p>同一 jMAVSim 程序，三份 ULog 报告相同基础版本 935addf1，构建和运行条件有差异。适配固件两次平均负载相差 11.43 个百分点。各一次跨日期观测无法建立 DDS 与异常的因果关系。事件附近飞控四次负载为 39.47%、39.27%、36.52%、39.11%。</p>
+<p>另做一次独立的 100 s、4 ms 周期唤醒测试。<span class="offline-ref">Windows<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> 最大 23.434 ms，P99 为 4.427 ms，6 次超过 20 ms。<span class="offline-ref">WSL<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> 最大 4.441 ms，P99 为 4.075 ms。两边均无超过 100 ms 的间隔。测试没有运行 jMAVSim 或加载串口，不能排除原工况下 JVM 暂停、主机调度或 USB 阻塞。</p>
+<h2>可以检验的机制</h2>
+<ol>
+<li><strong>优先查仿真更新与收发。</strong> 本地 jMAVSim 的 Simulator.java 在单线程定频更新中调用 world.update，本次使用非锁步串口模式。若循环被 JVM、调度或串口 I/O 拖住，可能同时影响传感器发送和反向遥测。MAVLinkHILSystem.java 与 SimpleSensors.java 还表明更新步长会影响模拟传感器。缺少事发时逐帧 HIL_SENSOR、循环步长和串口两端时间，尚不能区分上述原因。</li>
+<li><strong>再查估计器如何响应。</strong> 在 91.1–91.4 s 实际记录首尾跨度 296.005 ms，陀螺、加速度积分时长合计分别为 168.551、165.162 ms。长间隔后首个记录的积分时长分别只有 664、1133 µs。SENS_IMU_MODE=0 时 EKF2 直接使用 vehicle_imu，而该日志约 500 ms 才记录一次这一话题。不能把 sensor_combined 的相邻时差当作 EKF 实际积分步长。</li>
+<li><strong>量级核对，尚未证实。</strong> PX4 本地 src/modules/ekf2/EKF/estimator_interface.cpp 第 84–110 行对下采样后的积分时长限幅，EKF2_PREDICT_US=10000 对应约 5–20 ms。ekf.cpp 第 251–267 行预测速度时用积分速度增量并叠加重力项。仅当悬停时速度增量确实跨过 116.881 ms、重力补偿只按 20 ms 计算，才会产生约 −9.80665 × (0.116881 − 0.020) = −0.950 m/s 的向下速度偏差。这与观测分歧方向和量级接近，不能证明该条件发生。还需核对延迟融合、输出预测及传感器模型。</li>
+<li><strong>短时积分的限制。</strong> 从间隔结束后起算，将比力按插值并归一化的姿态四元数转到 NED，加上重力，再按实际记录时间梯形积分。不跨空档补样。该检查依赖同源姿态和加速度，未重放 EKF 偏置、融合及延迟补偿。现有数据支持估计上升、原生推力减小、随后高度降低这一顺序，因果链仍待验证。</li>
+</ol>
+<h2>下一次如何区分原因</h2>
+<p>以下仅为采集方案，本次未执行。优先在上锁条件下测试，保持真实动力隔离、ESO Mode 0、控制器和时限不变。</p>
+<ol>
+<li>以单调时钟记录 jMAVSim 定时唤醒、更新起止、物理步长、无噪声高度和垂速、每帧 HIL_SENSOR 发送及串口读写耗时。同步收集 JVM 暂停和 GC、Windows 与 WSL 唤醒、USB 转发事件。采用内存缓冲，避免逐帧同步落盘引入停顿。</li>
+<li>若仿真循环先停且与 JVM 或主机停顿重叠，沿对应线程查起。若循环准时但串口写入或飞控接收有空档，查 USB 转发、飞控 MAVLink 接收及传感器发布。若只有板端接收异常而飞控源时间连续，再单查 XRCE、TELEM2 和板端调度。</li>
+<li>如上锁采集仍不足，另行授权后再考虑同固件、同主机负载、多轮单变量对照。先评估额外日志负载，再采集实际 EKF 实例的全速 vehicle_imu、限幅前后积分时间和速度增量、融合创新量。用同一时间窗分别报告峰值间隔、超限次数、目标跟踪和仿真真值，不以一次正常结果消除偶发风险。</li>
+</ol>
+<h2>复核与边界</h2>
+<p>本次只读复核见 <span class="offline-ref">飞控<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> 与 <span class="offline-ref">鲁班猫<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span>。飞控上锁，XRCE 连接且时间同步收敛。旧服务 inactive、enabled，新版 ESO 在域 95 本机通信，模式 0，控制输出关闭。仿真已停时的输入无效状态与飞行窗口分别评估。本次没有改参数、重启、复飞或切换服务。</p>
+<p><span class="offline-ref">离线分析脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> 从本目录在 WSL 既有环境用 ~/.venvs/px4-v1.18-hil/bin/python -B audit.py 运行，读取三个相邻归档目录的 ULog 和 native.tlog，重算 JSON 和 CSV。脚本以首次 vehicle_status.nav_state=4 对齐，电脑端取 ATTITUDE 到达时间与启动时间差的中位数作近似锚点。板端以首次收到 Hold 为准，原始 samples.ndjson 的 SHA-256 见板端复核。三套时钟不能拿绝对时间直接相减。图表嵌入本次 traces.json，板端回读和 <span class="offline-ref">计时测试<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C1/WSL-m9-c1-b5c-20261222-195219.tar.gz · 见 docs/artifacts.md">〔M9-C1 · 外档 036〕</small></span> 单独保存。</p>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 035　M9-C1 · WSL-m9-c1-b5b-20261222-192232.tar.gz</li><li>外档 036　M9-C1 · WSL-m9-c1-b5c-20261222-195219.tar.gz</li></ul></aside></body></html>

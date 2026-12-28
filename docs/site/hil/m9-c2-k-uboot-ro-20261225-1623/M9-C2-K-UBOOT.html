@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>M9-C2-K　鲁班猫引导核查与话题精简评估</title><style>
+:root{--ink:#142f40;--sea:#08645b;--rule:#ccdadd;--sub:#506674;--orange:#974716}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#edf2f3;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif}
+a{color:#00665e;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,.scroll:focus-visible{outline:3px solid #d26921}
+main{max-width:1090px;background:white;padding:34px 56px 54px;margin:22px auto;border:1px solid #d7e1e3;border-top:5px solid var(--sea)}
+header,footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-weight:600;font-size:14px;letter-spacing:.03em}
+footer{border-top:1px solid var(--rule);margin-top:34px;padding-top:14px;font-weight:400}
+h1,h2,h3{line-height:1.45;text-wrap:balance}
+h1{font-size:clamp(1.55rem,3.5vw,2.22rem);letter-spacing:-.025em;margin:.75em 0 .5em}
+h2{font-size:1.48em;margin:1.7em 0 .8em;border-top:2px solid var(--rule);padding-top:14px;color:#124254}
+h3{font-size:1.2em;color:#14534c;margin:1.55em 0 .85em}
+p,li{overflow-wrap:anywhere;text-wrap:pretty;margin:.77em 0}strong{font-weight:650}
+ol,ul{padding-left:1.4em}li{padding-left:.24em}li::marker{color:var(--sea);font-weight:700}
+code{font: .91em/1.5 Consolas,monospace;color:#154058;background:#eef4f5;padding:.06em .2em;overflow-wrap:anywhere}
+.lead{border-left:4px solid #b35a25;background:#fff2e6;color:#7c3511;padding:13px 18px;font-size:1.1em}
+nav{margin:20px 0 28px;padding:15px 18px;display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;line-height:1.6;background:#edf6f4;font-size:14px}
+nav a{font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}
+.scroll{border:1px solid var(--rule);border-radius:5px;overflow:auto;max-width:100%;margin:18px 0 21px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14.5px;font-variant-numeric:tabular-nums;line-height:1.58}
+th{color:white;background:#193e51}td,th{padding:10px 13px;vertical-align:top;overflow-wrap:anywhere}
+td{border-top:1px solid #d8e2e4}tr:nth-child(even){background:#f5f8f9}tbody tr:hover{background:#edf6f5}
+td:first-child,th:first-child{width:24%}.c3 td:first-child,.c3 th:first-child{width:17%}.c3 th:nth-child(2){width:38%}
+.c4{min-width:565px}.c6{min-width:790px}.c6 th:first-child{width:23%}.c6 th:last-child{width:21%}
+.c6 td:not(:first-child):not(:last-child),.c4 td:not(:first-child){text-align:right}
+blockquote{margin:16px 0;padding:6px 21px;background:#eef7f6;border-left:4px solid var(--sea)}
+figure{margin:24px 0;border:1px solid var(--rule);padding:16px 19px;break-inside:avoid;border-radius:5px}
+figcaption{font-weight:700;margin-bottom:13px}
+.bar{display:grid;grid-template-columns:170px 1fr 72px;align-items:center;gap:12px;margin:9px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.bar div{height:13px;background:#e5edee}.bar i{background:#258176;height:100%;display:block}.bar.h i{background:#23495f}
+.bar em{text-align:right;font-style:normal;font-weight:700}small{display:block;line-height:1.6;color:var(--sub);font-size:13.5px}
+@media(max-width:760px){main{margin:0;padding:18px 16px 32px}nav{grid-template-columns:1fr}td,th{padding:9px 10px}
+.c2{min-width:370px}.c3{min-width:565px}.bar{grid-template-columns:116px 1fr 52px;gap:6px;font-size:12px}figure{padding:13px}}
+@page{size:A4;margin:14mm}
+@media print{body,main{border:0;margin:0;padding:0;background:white;max-width:none;font-size:10pt}header,nav,footer{display:none}h1{font-size:19pt}h2,h3{break-after:avoid}tr,blockquote{break-inside:avoid}table.c2,table.c3,table.c4,table.c6{min-width:0;font-size:8.6pt}.scroll{overflow:visible}td,th{padding:5px 6px;border:1px solid #d0dce0}th{background:#e7eff1;color:var(--ink)}.bar,.lead,th{print-color-adjust:exact}}
+</style><link href="../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../index.html">实验首页</a><a href="../../reports.html">全部报告</a><a href="../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><main id="top"><header><span>ESO　/　M9-C2-K　·　2026-12-25</span><a href="README.html">归档与复算</a></header><h1>M9-C2-K　鲁班猫引导核查与话题精简评估</h1>
+<p class="lead"><strong>仅重启鲁班猫一次，原系统已恢复。U-Boot 段漏录，暂停能力、可用命令和安全工作地址均未实测。停止内存试启路线，保留双端 921600。</strong></p>
+<p>我的记录程序在发送正常重启命令后，把旧 Linux 会话短暂返回的提示符当成新系统就绪，提前关闭了 COM9。重接时只收到 Ubuntu 登录页。此次没有发出暂停键，没有进入 U-Boot 命令行，也没有从命令行手动恢复引导。不能据此认定引导器不支持暂停或修改工作树。一次重启授权已用完，未再尝试。</p>
+<div aria-label="需要决策的事项" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>需要决策的事项</th>
+<th>当前结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>无 TF 卡，能否直接试内存树</td>
+<td><strong>不具备实测依据</strong>。缺少本机暂停、工作地址和未保存环境下原样启动的验证</td>
+</tr>
+<tr>
+<td>飞控及服务是否恢复</td>
+<td><strong>已核实</strong>。飞控未重启，Agent 2.4.3 PID 1038 独占 ttyS0，对时收敛，ESO v1.18 Mode 0、输出关闭，故障 34 仍在</td>
+</tr>
+<tr>
+<td>下一步优先评估哪项</td>
+<td><strong>只评估里程计 100 → 20 Hz</strong>，三元组保留 5 Hz。模型预计平均占用 69.22% → 58.04%。本轮只做离线计算</td>
+</tr>
+<tr>
+<td>是否可放行</td>
+<td><strong>否</strong>。未验证 DMA 搬运、RTT 改善或长期可信度。没有新诊断窗，无 K1、K3 或闭环准入结论</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">原始记录说明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>　<a href="../../metrics/recovery-4de68970e6.html">恢复复核</a>　<span class="offline-ref">十个容量情景<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>　<a href="README.html">复算与归档</a></p>
+<nav aria-label="目录"><a href="#s1">1　现场边界与上轮证据</a><a href="#s2">2　唯一一次重启与记录缺口</a><a href="#s3">3　启动链能证实到哪里</a><a href="#s4">4　原状态恢复与红线</a><a href="#s5">5　离线评估两路出站话题</a><a href="#s6">6　下一步建议与停止条件</a></nav><h2 id="s1">1　现场边界与上轮证据</h2>
+<p>2026-12-25，以下现场时刻为主机北京时间。用户于 16:24 确认飞控独立供电、无反灌、无桨、动力和执行器均物理断开，持续隔离，上锁、非 HIL、无 Offboard。COM5 独立监护，COM9 为鲁班猫调试口，1500000、8N1、无流控。这个速率不代表 TELEM2 的业务速率。<span class="offline-ref">现场确认<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>和<span class="offline-ref">端口映射<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>已留存。<code>CBRK_IO_SAFETY=22027</code>，IO 安全开关保护已禁用，物理隔离继续有效。<span class="offline-ref">PX4 参数说明（外部参考 · docs.px4.io）</span></p>
+<p>上轮 <code>m9-c2-k-uart0-dtbo-host-20261225-1556</code> 的整包 SHA-256 为 <code>4421c86756a86a680e0dd33a11700c3c8682682ab6ed9a29ca5fad67adcf7eb6</code>。62 项封存文件、15 项测试及离线重建通过。227 B 候选插件只给 UART0 补充 <code>dma-names</code>，原有 DMA0 请求 6、7 顺序未变。离线合成不能证明本机引导支持或 DMA 工作。<span class="offline-ref">上轮核验<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">插件重建摘要<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">四个来源包<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></p>
+<h2 id="s2">2　唯一一次重启与记录缺口</h2>
+<div aria-label="主机时间" class="scroll" role="region" tabindex="0"><table class="c2">
+<thead>
+<tr>
+<th>主机时间</th>
+<th>实证及限制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16:33:33.518</td>
+<td>COM5 独立监护开始，验证硬件、固件、参数、上锁与连接后释放 MAVLink 的维护转发，只被动看安全心跳</td>
+</tr>
+<tr>
+<td>16:33:52.286</td>
+<td>COM9 发送唯一一次 <code>sudo -n /usr/bin/systemctl reboot</code>。事前的 <code>sudo -n -l</code> 仅查询权限</td>
+</tr>
+<tr>
+<td>16:33:52.342</td>
+<td>收到第 69 字节，旧 <code>cat@lubancat:~$</code> 触发错误终止条件。距发送 56.666 ms。第一段最终共 97 B</td>
+</tr>
+<tr>
+<td>16:33:53.169</td>
+<td>记录程序关闭 COM9。此后至重新打开之间缺录，无法还原引导器输出</td>
+</tr>
+<tr>
+<td>约 16:34:03 至 16:34:19</td>
+<td>另起只接收会话，读到 58 B 的新 Ubuntu 登录页后关闭。此段无逐字节时标，未录登录凭据</td>
+</tr>
+<tr>
+<td>16:36:34</td>
+<td>COM5 再核对，飞控上锁、对时已收敛。此时刻仅表示确认时已收敛，不能倒推收敛耗时</td>
+</tr>
+<tr>
+<td>16:37 至 16:38</td>
+<td>用户本机登录，随后复核启动身份、运行树、服务、持口和安全状态。16:38:41.510 结束独立监护，COM5、COM9 均已释放</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">第一段原始字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">主机收发时标及发送十六进制<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">重接原始字节<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">空的 U-Boot 问答文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">离线回放结果<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></p>
+<p>首段的发送记录只有一次正常软重启，第二段只接收。未发送 Ctrl+C、<code>fdt</code>、加载或内存修改命令，未保存环境、应用插件、修改服务、改速、改话题、刷写或手工写 eMMC。正常 Linux 运行和关机有系统日志等持久化活动，不能宣称物理介质零写入。没有在 ttyS0 上开第二读者或清零计数。</p>
+<p>旧程序的模拟用例未包含“已接受异步重启，旧 shell 短暂回显”这一序列。<span class="offline-ref">离线分类回归<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>逐段检查了第一段的 97 个前缀和 7 个合成边界，区分旧 shell、主引导器、内核和新登录页。此修正仅用于离线判读，未再次接板。两段证据不拼接，板钟比主机日期早约两日，跨设备不直接相减。</p>
+<h2 id="s3">3　启动链能证实到哪里</h2>
+<ul>
+<li><strong>系统重启和启动介质</strong>。系统日志显示旧 Agent 与 ESO 正常停止，随后完成系统重启。两个相邻 Linux boot ID 为 <code>5839c44b-5027-4f66-b9f6-0a044df91251</code> 和 <code>8eab63a3-17b9-411e-adca-5babf9380b15</code>。新内核为 6.1.84 aarch64，机型为 Embedfire LubanCat-4 V1。Linux 识别 <code>mmcblk0</code> 为 58.7 GiB MMC，p1 为 512 MiB vfat 的 <code>/boot/firmware</code>，p2 为 ext4 根。未观测 BootROM、SPL 实际来源或 U-Boot 中的 MMC 编号。<span class="offline-ref">启动日志节选<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">前后启动信息<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></li>
+<li><strong>脚本静态顺序</strong>。已核对的<span class="offline-ref">原脚本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>先用 <code>0x07000000</code> 载入并导入 <span class="offline-ref">ubuntuEnv.txt<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>，设置根参数，加载 <code>rk3588s-lubancat-4-v1.dtb</code>，扩容 <code>0x10000</code>，依次配置 DP、HDMI0、UART0 M2。脚本有出错重载基础树的分支。之后加载 <code>vmlinuz</code>、<code>initrd.img</code> 并调用 <code>booti</code>。本次没有看到引导器逐项执行回显。</li>
+<li><strong>Linux 最终视图</strong>。<code>/sys/firmware/fdt</code> 长 270464 B，SHA-256 为 <code>467d3a22206b85779a8527fe090fc45dedc9b5f8ba275dd72beee3747568cff1</code>，与历史读回一致。<code>/chosen</code> 中 initrd 的半开区间为 <code>[0x0a200000, 0x0b47969e)</code>，恰为 19371678 B。Linux 可见低端 RAM 为 <code>[0x00200000, 0xf0000000)</code>，另有高端区段。以上只描述 Linux 接手后的映射，无法确定引导器自己的重定位区、栈、保护区、工作树和临时地址。</li>
+<li><strong>未证实项</strong>。<code>bootdelay</code>、<code>bootcmd</code>、实际搜索顺序、<code>bdinfo</code>、<code>fdt set/apply/resize</code>、内存写入和加载命令、默认恢复命令均未知。系统留存的 <span class="offline-ref">ramoops 定向检索<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>只命中旧内核重启信息。厂商<span class="offline-ref">调试说明（外部参考 · doc.embedfire.com）</span>和 <span class="offline-ref">U-Boot 工作树说明（外部参考 · docs.u-boot.org）</span>可解释一般机制，无法确认这块板上具体构建的能力。没有给出可直接执行的内存试启命令。</li>
+</ul>
+<h2 id="s4">4　原状态恢复与红线</h2>
+<div aria-label="检查项" class="scroll" role="region" tabindex="0"><table class="c3">
+<thead>
+<tr>
+<th>检查项</th>
+<th>重启前</th>
+<th>重启后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUAV V6X / PX4</td>
+<td>Release 1.18.0，<code>935addf1</code></td>
+<td>GUID、固件、构建时间及系统版本一致</td>
+</tr>
+<tr>
+<td>业务链路</td>
+<td>TELEM2 921600，Agent 2.4.3 PID 5003</td>
+<td>921600，PID 1038，系统级 fuser 6 次均只见该进程</td>
+</tr>
+<tr>
+<td>XRCE</td>
+<td>串行已连接、对时收敛</td>
+<td>串行已连接、对时收敛</td>
+</tr>
+<tr>
+<td>服务和配置</td>
+<td>两项 active、enabled</td>
+<td>两项 active、enabled，均 NRestarts=0，Agent 无临时覆盖，ESO 仍使用 v118.conf</td>
+</tr>
+<tr>
+<td>UART0</td>
+<td>uartclk 14745584 Hz，未见 dma-names</td>
+<td>一致，clk_summary 14745599 Hz，dma0chan6/7 的 in_use 均为 0</td>
+</tr>
+<tr>
+<td>驱动 oe</td>
+<td>末次 12</td>
+<td>首读 1，之后五次仍为 1。不同启动周期分别立账</td>
+</tr>
+<tr>
+<td>飞控安全</td>
+<td>上锁，非 HIL，非 Offboard</td>
+<td>一致，armed 和 prearmed 均为 false，没有接受 Offboard 设定值</td>
+</tr>
+<tr>
+<td>ESO 与写端</td>
+<td>Mode 0，无输出，38 个可见 /fmu/in/ 话题无写端</td>
+<td>一致，控制节点 1 个，推力与力矩设定量为零</td>
+</tr>
+<tr>
+<td>故障 34</td>
+<td>fault_flags=34，validity_flags=206</td>
+<td>仍为 34、206，input_valid=false，独立未解决</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">COM5 原始监护<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>共 308 个安全心跳，最大相邻间隔 1003.076 ms。两次执行器状态源戳差 179.516082 s，加上两次状态年龄差 0.495623 − 0.011390 s 后得到 180.000315 s，主机单调时差为 180.005171 s。结合状态时间戳递增和持续心跳，支持飞控未重启。此处仅核对启动连续性。</p>
+<p><span class="offline-ref">重启前最后复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>和<span class="offline-ref">重启后复核<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>中的 ROS 图是离散状态检查，不能证明任意瞬间的图状态。共 17 项启动文件、系统及服务摘要前后一致，进程路径按角色对应。<span class="offline-ref">摘要对照<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">原始读取与主机关联说明<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></p>
+<p>内核最初探测设备时打印的 <code>base_baud=1500000</code> 不能当成 Agent 工作速率。双端配置、当前时钟与运行会话支持 921600，未做物理线速测量。新启动周期的 <code>oe=1</code> 已存在于首次特权读取，发生时刻和诱因未知。不能跨重启求差，也不能将本次非静默检查作为零误码或链路稳定的证据。</p>
+<h2 id="s5">5　离线评估两路出站话题</h2>
+<p><strong>先把平均负载与偶发大包分开。</strong> 里程计更影响持续流量，三元组单条更长。两路都不在<span class="offline-ref">现行 ESO 八路配置<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>或<span class="offline-ref">历史订阅图<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>中。本次检索工程 <code>src、config、tools、test、patches</code> 的 <span class="offline-ref">201 个文本文件<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>，未命中两路的完整话题名或类型名。不能排除板外工具、动态订阅、重映射或其他运行模式。调整前须确认这些使用者的最低频率。</p>
+<p><span class="offline-ref">实际编译表<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>和<span class="offline-ref">当前桥接清单<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>与盘点归档相符。出站 36 项，反向入口 38 项。两路都由编译期清单控制，单纯停止上位机订阅无法据此推断串口减载。<span class="offline-ref">生成逻辑<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>将正频率换算为毫秒间隔，<code>rate_limit: 0</code> 会取消限频并可能排空整个队列，不能用来关闭发布。未来只考虑出站桥接，不动 PX4 内部 uORB、反向入口、对时、诊断 IMU 和八路业务。<code>vehicle_local_position_setpoint</code> 是必需参考，须保留。</p>
+<div aria-label="出站话题" class="scroll" role="region" tabindex="0"><table class="c6">
+<thead>
+<tr>
+<th>出站话题</th>
+<th style="text-align:right">现行上限</th>
+<th style="text-align:right">单条有效载荷</th>
+<th style="text-align:right">同一批内增加字节</th>
+<th style="text-align:right">921600 下增加线时</th>
+<th style="text-align:right">名义载荷</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>vehicle_odometry</td>
+<td style="text-align:right">100 Hz</td>
+<td style="text-align:right">114 B</td>
+<td style="text-align:right">124 B</td>
+<td style="text-align:right">1.345 ms</td>
+<td style="text-align:right">11.400 kB/s</td>
+</tr>
+<tr>
+<td>position_setpoint_triplet</td>
+<td style="text-align:right">5 Hz</td>
+<td style="text-align:right">292 B</td>
+<td style="text-align:right">300 B</td>
+<td style="text-align:right">3.255 ms</td>
+<td style="text-align:right">1.460 kB/s</td>
+</tr>
+</tbody>
+</table></div>
+<p>增加字节包括每条 8 B 写入头和 4 字节对齐，不重复计共享帧头尾。若独立成帧，还要再计 11 B，分别为 135 B、311 B。未计额外转义、调度和等待。两项名义合计 12.860 kB/s，约为 52.267 kB/s 的 24.60%。此前 25.15% 还包含其他可精简的附带流量。</p>
+<h3>5.1　平均占用模型</h3>
+<p>使用既有五个 921600 窗口中的 <span class="offline-ref">149 条飞控读数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>和其中三个 B 窗的 <span class="offline-ref">Agent 接收计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>。飞控发送均值 52267.174 B/s，Agent 接收约 63791.280 B/s。按 8N1、单向容量 92160 B/s 折算，占用约 69.218%。本轮没有重新采样。</p>
+<p>八路和对时使用历史写戳跨度，诊断 IMU 来自独立旧记录。两路用源快照与编译上限的较小值。按旧盘点口径扣去载荷与对齐后，每条分摊 13.4635 B。预测字节率为保留载荷、对齐及这份开销之和，分摊值随组帧变化，不能视作协议常数。现状按实测基准，其余按重建模型。重建现状高出 53.888 B/s，所以双删相对实测基准为 12.806 kB/s，和名义 12.860 kB/s 相差 0.054 kB/s。若延续相同残差，候选占用均再低约 0.0585 个百分点。</p>
+<figure><figcaption>921600 下平均线路占用 · 0 至 100%</figcaption><div class="bar h"><span>历史基线 100 / 5</span><div><i style="width:69.2180%"></i></div><em>69.22%</em></div><div class="bar"><span>里程计 20 / 5</span><div><i style="width:58.0383%"></i></div><em>58.04%</em></div><div class="bar"><span>只去里程计</span><div><i style="width:55.2288%"></i></div><em>55.23%</em></div><div class="bar"><span>只去三元组</span><div><i style="width:67.6192%"></i></div><em>67.62%</em></div><div class="bar"><span>两路均去</span><div><i style="width:53.5715%"></i></div><em>53.57%</em></div><small>蓝色由历史接收字节率折算，绿色为模型估计。双数字依次为里程计和三元组频率，单位 Hz。线长不表示 RTT。</small></figure><div aria-label="里程计 / 三元组" class="scroll" role="region" tabindex="0"><table class="c6">
+<thead>
+<tr>
+<th>里程计 / 三元组</th>
+<th style="text-align:right">载荷 kB/s</th>
+<th style="text-align:right">线路 kB/s</th>
+<th style="text-align:right">平均占用</th>
+<th style="text-align:right">减少百分点</th>
+<th>B10 记录器兼容性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 / 5 Hz，原速历史</td>
+<td style="text-align:right">52.267</td>
+<td style="text-align:right">63.791</td>
+<td style="text-align:right">69.22%</td>
+<td style="text-align:right">0</td>
+<td>原清单</td>
+</tr>
+<tr>
+<td><strong>20 / 5 Hz</strong></td>
+<td style="text-align:right"><strong>43.201</strong></td>
+<td style="text-align:right"><strong>53.488</strong></td>
+<td style="text-align:right"><strong>58.04%</strong></td>
+<td style="text-align:right"><strong>11.18</strong></td>
+<td>保留两路，优先评估</td>
+</tr>
+<tr>
+<td>10 / 5 Hz</td>
+<td style="text-align:right">42.061</td>
+<td style="text-align:right">52.193</td>
+<td style="text-align:right">56.63%</td>
+<td style="text-align:right">12.58</td>
+<td>需确认外部低频可接受</td>
+</tr>
+<tr>
+<td>20 / 2 Hz</td>
+<td style="text-align:right">42.325</td>
+<td style="text-align:right">52.572</td>
+<td style="text-align:right">57.04%</td>
+<td style="text-align:right">12.17</td>
+<td>同时变两项，暂不选</td>
+</tr>
+<tr>
+<td>20 / 1 Hz</td>
+<td style="text-align:right">42.033</td>
+<td style="text-align:right">52.266</td>
+<td style="text-align:right">56.71%</td>
+<td style="text-align:right">12.51</td>
+<td>1 秒检查无抖动余量</td>
+</tr>
+<tr>
+<td>只去里程计</td>
+<td style="text-align:right">40.921</td>
+<td style="text-align:right">50.899</td>
+<td style="text-align:right">55.23%</td>
+<td style="text-align:right">13.99</td>
+<td>缺少预期写端</td>
+</tr>
+<tr>
+<td>只去三元组</td>
+<td style="text-align:right">50.861</td>
+<td style="text-align:right">62.318</td>
+<td style="text-align:right">67.62%</td>
+<td style="text-align:right">1.60</td>
+<td>缺少预期写端</td>
+</tr>
+<tr>
+<td>两路均去</td>
+<td style="text-align:right">39.461</td>
+<td style="text-align:right">49.371</td>
+<td style="text-align:right">53.57%</td>
+<td style="text-align:right">15.65</td>
+<td>缺少预期写端</td>
+</tr>
+</tbody>
+</table></div>
+<p><span class="offline-ref">十个情景及两种组帧敏感性<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>还列了 50、25 Hz。20 / 5 Hz 在高合批与逐条独立组帧假定下约 56.10%～62.47%，双删约 51.78%～57.86%。这两个情景端点不构成统计置信区间。至多各来一条的压力假设下，限频仍允许二者同批。</p>
+<h3>5.2　哪些突发可能保留</h3>
+<p>旧 921600 的六份记录共 181 次交换，其中 RTT ≥6 / ≥8 / ≥10 ms 各 15 / 6 / 2 次。按 DDS 写戳重建 <span class="offline-ref">543 组前置消息<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>，15 条慢样本中，前 0.5 ms 已录载荷至少 390 B 的有 3 条，扩至 2 ms 有 8 条。它们只包含已录必需业务。缺录两路的时序不能用另一轮补齐。</p>
+<p>旧 K1 第 28 条 RTT 10.304 ms，前 0.5 ms 的七路均必需，载荷 486 B。整批假设下，486 + 7 × 8 + 6 + 11 = 559 B，线时 6.066 ms。若另有一条诊断 IMU 则为 615 B、6.673 ms。即使双删，七路仍完整存在。线时可与其他环节重叠，不能把 6.066 ms 当作 RTT 下限，更不能用节省线时直接扣减测得 RTT。</p>
+<p>旧 1.5 M 的 B10 在 1.944654 s 中止。驱动记录第 92、93 条之间 <code>oe 7 → 8</code>，保守区间为窗内 1907.228～1933.450 ms。区间内见 3 条里程计、4 条 IMU 回调，未见三元组回调。回调不标记物理线上的字节时刻。只有两次对时，RTT 为 1.443 和 3.212 ms，第二次前 0.5 ms 有一条里程计，均未能提供慢样本归因。该窗仍不通过。<span class="offline-ref">原始计数<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">回调明细<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">两次交换<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></p>
+<p>B10 收到 186 条里程计、9 条三元组、377 条 IMU，对应首尾写戳跨度约 99.96、5.00、202.13 Hz。<strong>仅做条件推算</strong>，固定这批 11 路已交付消息的写戳，以每个原写戳作为窗口右端点，比较 1502 个端点。模拟里程计五取一，穷举 5 种起始相位。下表以同组未转义串行字节数表示各宽度下最重的一组，不表示物理帧边界、实际串口吞吐或新速率测量。</p>
+<div aria-label="保留方式" class="scroll" role="region" tabindex="0"><table class="c4">
+<thead>
+<tr>
+<th>保留方式</th>
+<th style="text-align:right">0.5 ms 峰值 B</th>
+<th style="text-align:right">1 ms 峰值 B</th>
+<th style="text-align:right">2 ms 峰值 B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原交付序列</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">919</td>
+</tr>
+<tr>
+<td>里程计五取一</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">795～919</td>
+</tr>
+<tr>
+<td>去里程计</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">795</td>
+</tr>
+<tr>
+<td>去三元组</td>
+<td style="text-align:right">739</td>
+<td style="text-align:right">795</td>
+<td style="text-align:right">915</td>
+</tr>
+<tr>
+<td>两路均去</td>
+<td style="text-align:right">615</td>
+<td style="text-align:right">671</td>
+<td style="text-align:right">791</td>
+</tr>
+</tbody>
+</table></div>
+<p>最重的 0.5 ms 组中有三元组、分配器状态、局部位置设定值、姿态、局部位置和 IMU，不含里程计，所以单降里程计无法消除这组峰值。实际限频会改变取样、排队和分组，固定旧写戳的推算只能帮助选择变量。<span class="offline-ref">逐组构成<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">全部 57 种宽度及相位组合<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span> · <span class="offline-ref">峰值范围<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span></p>
+<h2 id="s6">6　下一步建议与停止条件</h2>
+<p><strong>优先给里程计单独限频做准备。</strong> 先确认外部里程计消费者能否接受 20 Hz，再考虑单独将出站上限从 100 Hz 调到 20 Hz，周期由 10 ms 变为 50 ms。其名义节省 9.120 kB/s，兼顾完整性和信号可观测性。10 Hz 可以再省约 1.40 个百分点，代价是里程计更新间隔再翻倍。三元组单条长，若平均占用实测下降而尾部无改善，再独立评估三元组。暂不提速或换口。</p>
+<ol>
+<li><strong>先核对消费者和记录器。</strong> <span class="offline-ref">B10 专用版本<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>在约 2 秒后要求每路补充流恰有一个写端，且最后接收距当前严格小于 1 秒。删路会失败，1 Hz 没有抖动余量。<span class="offline-ref">工程原版<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>只有原有 16 个话题，缺少这三路专门观测。不能用两个版本采集前后组来归因。若未来必须删路，要单独验证观测清单和分析器，保留八路、对时、IMU、零写端及全部原保护。</li>
+<li><strong>只有另获授权才能改固件。</strong> 当前 PX4 工作区已有定制项。先核对可恢复的当前固件、参数和维护通道，再以当前已编译表为基准，仅改变 <code>/fmu/out/vehicle_odometry</code> 的正数限频。不得用干净分支覆盖原定制。保持 921600、Agent、流控、ESO、日志、其他频率及硬件不变。未取得固件维护与回滚授权之前仅做离线核验。</li>
+<li><strong>未来对照。</strong> 同一台架、同一记录器，原值和候选分别先做 4 秒完整性检查，通过才做 3 个独立 30 秒静默诊断窗。每次涉及重启均须另行说明设备、顺序和恢复路径。分窗比较错误增量、八路实际频率与源龄、丢样、对时失信、RTT 分位数和峰值、CPU 与 IRQ。每窗 ≤6 ms 为优化目标，零失信是必要条件。短窗通过仍不能替代正式 K1 的 30 秒准入与 3×180 秒稳态。</li>
+<li><strong>硬停止。</strong> 发现供电或隔离异常、解锁、HIL、Offboard、控制写端或输出、Agent 失联、意外重连、窗内新增 oe / fe / pe / brk / bo、确认丢样、输入退化或时间失信，立即停止留证。按届时明确授权恢复原固件和参数并核验。故障 34 继续独立记录。</li>
+<li><strong>保护原样保留。</strong> 协议 2、RTT 严格小于 10 ms、残差和估计阶跃各不超过 5 ms、双样本建信、至少 100 ms 进展、2.5 s 连续性、时间段隔离，以及状态 750 ms、分配器 250 ms、其余六路 200 ms 的年龄上限等全部判据不变。<span class="offline-ref">C2-J 原始保护实现<small title="外部归档 · 02_M9_C1_C2_HIL_Bench/M9-C2/WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz · 见 docs/artifacts.md">〔M9-C2 · 外档 122〕</small></span>仅作离线依据。本轮没有将 C2-J 部署上板，也没有判定新窗口合格。</li>
+</ol>
+<h3>可直接用于下一轮的提示词</h3>
+<blockquote>
+<p>继续 M9-C2-K，先核验 m9-c2-k-uboot-ro-20261225-1623。仅在主机离线准备 921600 下 vehicle_odometry 出站限频 100 → 20 Hz 的单变量对照。核对原定制 PX4 的可恢复基线、外部消费者最低频率、生成间隔、三路补充记录器兼容性、停机和回滚顺序。保留 position_setpoint_triplet 5 Hz、sensor_combined、八路业务、对时、其他桥接频率及反向入口。保持无桨、独立供电、动力及执行器物理断开、上锁、非 HIL、无 Offboard，ESO v1.18 Mode 0 输出关闭、零控制写端、故障 34 独立、C2-J 原判据全部不变。未经另行授权不得接管串口、修改文件或配置、重启、试启、编译刷写、采窗或推进 K1/K3。先报告单变量差异和可恢复性。</p>
+</blockquote>
+<footer><span>鲁班猫 4　/　CUAV V6X　·　未放行 K1 或 K3</span><a href="#top">返回顶部</a></footer></main>
+<aside class="offline-notes"><strong>本页外部资料</strong>　按编号在 U 盘或外部备份中查找下列包。分卷请按序合并，完整清单见仓库 docs/artifacts.md。<ul><li>外档 122　M9-C2 · WSL-m9-c2-k-uboot-ro-20261225-1623.tar.gz</li></ul></aside></body></html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>CUAV V6X · DDS 适配固件构建与静态核查</title>
+<style>body{margin:auto;max-width:940px;padding:4vw;color:#17364a;font:16px/1.7 "Microsoft YaHei",sans-serif}header,b{color:#006751}h1{font-size:clamp(22px,4vw,33px);line-height:1.45;margin:12px 0}h2{font-size:20px;margin:25px 0 8px}p{margin:8px 0}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #dfe7ed;padding:6px;text-align:left}th{background:#eaf4f1}code{overflow-wrap:anywhere;color:#1c4761}aside{background:#fff6e5;border-left:4px solid #bb7029;padding:10px 16px}small{color:#456179}@media print{body{font-size:11pt;padding:0}h2{break-after:avoid}table,aside{break-inside:avoid}}</style>
+<link href="../../../site.css" rel="stylesheet"/></head><body><div class="offline-nav"><strong>ESO · 离线版</strong><a href="../../../index.html">实验首页</a><a href="../../../reports.html">全部报告</a><a href="../../../archive.html">查阅外部归档</a><small>外档编号对应页末包名，见 docs/artifacts.md。</small></div><header>M9 · CUAV FMU v6X　 /　2026-12-16　/　仅限离线验证</header>
+<h1>PX4 v1.18.0 DDS 候选固件</h1>
+<p><b>全量构建、静态检查和八路主机编解码通过。</b> 本次未访问飞控或鲁班猫，未刷写、未更改参数，未启动仿真器或真实 DDS 链路。原有 HIL 飞行记录属于升级前固件。</p>
+<p>本次交付 <code>cuav_fmu-v6x-v1.18.0-c1-dds-hil-20261216.px4</code><br/>SHA-256　<code>a76d93f06bc57a3b648df7aa7301a794bc2c9eec1f694ad163e9eaa823c108a4</code></p>
+<aside>Flash 占用 1,954,848 / 1,966,080 字节，使用 99.43%，剩余 11,232 字节。后续增加模块需重新核算容量。AXI SRAM 静态占用 106,260 / 524,288 字节，运行时堆栈和负载尚未实测。</aside>
+<h2>构建与对照</h2>
+<p>PX4 提交 <code>935addf1d6bec6e955b155494a52e7eb4b750eb3</code>，板号 7001，目标 cuav_fmu-v6x_default。独立克隆，固定子模块，仅应用 CUAV HIL 与 C1 DDS 补丁。关闭 ccache，采用 ARM GCC 10.3.1、MinSizeRel，完成 1,254 个构建步骤。20 条 Make jobserver 警告涉及子任务退回串行执行，未见编译或链接错误。</p>
+<p>原 HIL 镜像 1,952,896 字节。本次比它多 1,952 字节，其中源码路径长度影响 104 字节。独立对照构建用 GCC 映射路径前缀，得到 1,954,744 字节，与 M9-C1-A 候选比较，除三处日期和时间字符串外载荷逐字节相同。同路径口径的 DDS 增量为 1,848 字节。交付包仅收录未映射的全量构建。</p>
+<p>确认 PX4FWv1 包内载荷、BIN 与 ELF 重新提取的二进制一致。ELF 包含 pwm_out_sim、uXRCE-DDS Client 及八路 CDR 写入函数。Client 2.4.0，Micro-CDR 2.0.1。参数 XML、机架 XML 均与 11 月 30 日原 HIL 固件完全相同，全部 1,830 项名称及类型与本次 HIL 后备份吻合。此检查未模拟刷写后的参数迁移。</p>
+<h2>八路 PX4 发布与 ESO 订阅</h2>
+<table><tbody><tr><th>ROS 2 话题</th><th>变化</th><th>上限 Hz</th><th>标量</th><th>字节/样本</th></tr><tr><td><code>/fmu/out/vehicle_local_position_v1</code></td><td>保留</td><td>50</td><td>55</td><td>216</td></tr><tr><td><code>/fmu/out/vehicle_attitude</code></td><td>保留</td><td>50</td><td>11</td><td>49</td></tr><tr><td><code>/fmu/out/vehicle_angular_velocity</code></td><td>新增</td><td>100</td><td>8</td><td>40</td></tr><tr><td><code>/fmu/out/vehicle_status_v4</code></td><td>保留</td><td>5</td><td>41</td><td>83</td></tr><tr><td><code>/fmu/out/control_allocator_status</code></td><td>新增</td><td>50</td><td>28</td><td>61</td></tr><tr><td><code>/fmu/out/vehicle_local_position_setpoint</code></td><td>新增</td><td>50</td><td>15</td><td>64</td></tr><tr><td><code>/fmu/out/vehicle_thrust_setpoint</code></td><td>新增</td><td>100</td><td>5</td><td>28</td></tr><tr><td><code>/fmu/out/vehicle_torque_setpoint</code></td><td>新增</td><td>100</td><td>5</td><td>28</td></tr></tbody></table>
+<p>PX4 发布配置从 31 路增至 36 路，未更改原有订阅。使用本次构建生成的 CDR 写入函数，在主机注入 5,000 微秒时间偏移后用 ROS 2 解码，168 个标量全部一致。260 份消息和 1 份服务定义与已安装 v1.18 工作区逐字节一致。ESO 四包在独立目录编译，C1 只读标志开启，模式 0，控制输出关闭。只读限制适用于 ESO 节点。</p>
+<p>表中为发布频率上限。全部按上限合计 29,515 字节/秒纯载荷，未含协议开销或其他话题。实测频率、时延、丢包及有效字段仍需联调验证。</p>
+<h2>联调前需确认</h2>
+<p>20:09 留存快照中 SYS_HITL=1、SYS_AUTOSTART=1001、UXRCE_DDS_CFG=0、UXRCE_DDS_DOM_ID=0。编入客户端不会替代启用和通信验证。仓库内 eso-pregme.service 模板指定 ROS_DOMAIN_ID=73，仍引用旧工作区。鲁班猫实际部署尚未核实。联调前应统一域并复核 v1.18 消息环境、Agent 兼容性和端口分配。</p>
+<p>如另行授权升级，先用同一原生 jMAVSim 工况复测，保留原机架和 DDS 关闭条件，再单独安排八路只读联调。此次结果未覆盖 C1-B 硬件验收、T14 或 G6。</p>
+<small>证据包内含固件、ELF、BIN、消息源码包、补丁、编译日志、检查结果及 SHA256SUMS.txt。static.json 记录路径对照和参数匹配结果，wire.json 提供逐路定义哈希。</small></body></html>
