@@ -26,3 +26,51 @@ docs/maintenance/**/*.zip
 
 # Machine-local editor settings.
 .vscode/
+
+# 2026-12-28 | 研究工作树。原始运行目录、录包和构建缓存仅在本地保留。
+/output/
+*.bag.*
+*.db3
+*.db3-*
+*.mcap
+*.ulog
+*.tlog
+*.npz
+*.npy
+*.tar
+*.tar.gz
+*.tar.zst
+*.tgz
+*.zip
+*.7z
+*.part[0-9][0-9][0-9]
+*.mp4
+*.mkv
+*.lnk
+*.o
+*.a
+*.so
+*.so.*
+*.elf
+*.bin
+*.px4
+*.pyo
+.venv/
+.cache/
+.mypy_cache/
+.ruff_cache/
+CMakeFiles/
+CMakeCache.txt
+/build-*/
+/install-*/
+/docs/evidence/m9_c1_a_20261216/*.log
+
+# 本机交互索引、逐帧表和迁移记录随原数据打包。保留精简目录和 SHA-256。
+/docs/实验数据索引/**/index.html
+/docs/实验数据索引/*副本*.csv
+/docs/实验数据索引/其余同内容路径保留清单.csv
+/docs/实验数据索引/归档成员.csv
+/docs/实验数据索引/文件指纹.csv
+/docs/实验数据索引/快照引用对照.csv
+/docs/实验数据索引/M0/*/listener.csv
+/docs/实验数据索引/M0/*/timesync.csv
