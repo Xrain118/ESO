@@ -1,0 +1,146 @@
+{
+  "contract": "c80c294f5218a0c64b7535eddaeed3233d4b7f24beb62a23b2b99538221b2041",
+  "tool_verification": "PASS",
+  "hardware_acceptance": "INSUFFICIENT_EVIDENCE",
+  "calibration_status": "INCOMPLETE",
+  "tests": {
+    "total": 86,
+    "passed": 86,
+    "missed_fail": 0,
+    "false_alarm": 0,
+    "insufficient_errors": 0,
+    "hard_fail_cases": 24
+  },
+  "D0": {
+    "status_sent": 5777,
+    "status_received": 5773,
+    "graph_checks": 2412,
+    "graph_hits": 0,
+    "commands": 0,
+    "control_publishers": 0,
+    "last_count": 10201,
+    "subscriber_updates": 10197
+  },
+  "reports": [
+    {
+      "name": "tests/L3",
+      "sha256": "0c0e1c5a84f9bbb452a12665ae298c854bb1fad44441eb417181fd29dd93f5ab",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "M0",
+      "sha256": "f8de6ef418ca76e89282fea240bf3afbac1d4d9f891d2745f4058b4c8a892b36",
+      "figures": 24,
+      "readonly": "INSUFFICIENT_EVIDENCE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "NOT_APPLICABLE"
+    },
+    {
+      "name": "trial1",
+      "sha256": "9ea500f0e5e6ce198e98ebbe9d9cdba6a9ee777cf2ec767486bbe8ae6b019164",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "trial2",
+      "sha256": "b4115f6230fe75ecb2d060e545265d2da4da8af8cc1544c2ed1e84e2150e47c3",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "trial3",
+      "sha256": "c1560a5de40390dcf2b55da442ee5ece729b2bb54309aa4bd4f3db65ab2a64b5",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "trial4",
+      "sha256": "d9472727049b7d1952d141b0bda3d2d8bcc7b98be1ff2b312c787729de115ac6",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "trial5",
+      "sha256": "d2a55449420bf116df287bcefa55c0b0fc20321dc0d72c8229a9e21a89a32ffe",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "trial6",
+      "sha256": "aca9f36d351e32f7b9dff1c70d567fa0d9bc092260bcc802fef3cda25fe137de",
+      "figures": 24,
+      "readonly": "PASS",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "T10",
+      "sha256": "86519ef48aabba43d96c4b8e05fa21b0d4e0558ae252a6549dee4566141ec676",
+      "figures": 24,
+      "readonly": "INSUFFICIENT_EVIDENCE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "G5",
+      "sha256": "415c449ccaf65efd2217e9ba1c2bdf05b08c3cb8ff1ce39cb33bbc47b527af62",
+      "figures": 24,
+      "readonly": "INSUFFICIENT_EVIDENCE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    },
+    {
+      "name": "D2",
+      "sha256": "a0b37d2990fe68718de19073f3e444628b1b8ec41f64d63319a56edb310a5b26",
+      "figures": 24,
+      "readonly": "NOT_APPLICABLE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "NOT_APPLICABLE"
+    },
+    {
+      "name": "D3",
+      "sha256": "b13ec8827aac4e064cec83ae964e1631b6d299e71bc66189c925621952e3e4bc",
+      "figures": 24,
+      "readonly": "NOT_APPLICABLE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "WARNING"
+    },
+    {
+      "name": "voltage",
+      "sha256": "a168016e89ad19b7504852c9a1d46722be2ee783184cc7eb165c03c515df751c",
+      "figures": 24,
+      "readonly": "NOT_APPLICABLE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "WARNING"
+    },
+    {
+      "name": "burst",
+      "sha256": "971a3c98ba41f04b0cec5a55c4fb6b83ec481b5d107d763d6903c32c577558f2",
+      "figures": 24,
+      "readonly": "NOT_APPLICABLE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "WARNING"
+    },
+    {
+      "name": "input100",
+      "sha256": "cb1f921674832820785598dfa0620731ea9be5fb6892a6aac90c3b2e217afe04",
+      "figures": 24,
+      "readonly": "NOT_APPLICABLE",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "performance": "INSUFFICIENT_EVIDENCE"
+    }
+  ]
+}

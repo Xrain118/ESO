@@ -1,0 +1,66 @@
+{
+  "guard_mismatch": [],
+  "trust_losses": null,
+  "retrust_us": [],
+  "source": "historical_sitl",
+  "format": "T10",
+  "clock": "SITL μs，bag ns 仅排序",
+  "issues": [],
+  "nonfinite": 33490,
+  "complete_streams": 8,
+  "legacy_stale": [
+    5996,
+    5996,
+    6013,
+    6013,
+    17600,
+    17600
+  ],
+  "modes": [
+    [
+      24204000,
+      1
+    ]
+  ],
+  "fault_histogram": {
+    "0": 8040,
+    "32": 2,
+    "128": 1
+  },
+  "update_delta": 32162,
+  "last_count": 32203,
+  "visible_distinct": 16079,
+  "shadow_interval_ns": [
+    20000112,
+    20042684,
+    20103726,
+    20349844
+  ],
+  "observable_errors": [],
+  "counter_regressions": 0,
+  "replay_init": {
+    "attitude": 871,
+    "position": 2
+  },
+  "visible_classification": {
+    "历史或重置路径待核": 8480,
+    "同拍回调顺序可解释": 70,
+    "float32 容差内": 6979
+  },
+  "compared": 15529,
+  "unmatched": 550,
+  "pair_differences": 70,
+  "order_possible": 70,
+  "replay_updates": 30174,
+  "proven_integrations": 0,
+  "cpp_python_max_abs": 4.107825191113079e-15,
+  "position_diff": 0,
+  "attitude_diff": 70,
+  "trace_exact": true,
+  "unverified_integrations": 32162,
+  "evidence": "L2",
+  "可见有效积分率": {
+    "position": 0.999502673131916,
+    "attitude": 0.999627004848937
+  }
+}
