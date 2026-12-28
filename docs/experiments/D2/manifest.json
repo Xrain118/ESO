@@ -1,0 +1,16 @@
+{
+  "study.json": "841d80c558b56f53a1e0dccdb4216fc625fea1d2f177fbbe4283ee2de79cfe63",
+  "report.md": "cd0c0027ef382b01fbb1f0bbfc177db1900a6fe646e29caccc2d1305a58d5cb8",
+  "x500_attitude.svg": "13f3383429584773a1227551fd2d5d630fdf8e0f6c985fe717b6a426bc23b5da",
+  "synthetic_attitude.svg": "2a401f94313da728153455f151ccd383e45301f5c938f7f042d5d59da608ab7b",
+  "static_budget.csv": "7dfdbc47eb730b3ddd36db3a0d2d378892b2a1ceffc8484877618cce4048c282",
+  "example_grid.csv": "d0c0fa03a830017c801e59ec8ca42ae3c155d8f27cb709bc0ab157b2a0642178",
+  "ranking_5pct.csv": "98d05f8c98d24a7350d16bed41117f7f2d39bb95d53875202bcbb82e04cd7ed7",
+  "rejected.csv": "45de25d78cfb7a8f2969b89a845fa878a4754daf7d0246024e8fe669bf037957",
+  "synthetic_cg.csv": "fffc2272587447754419823cb8d348b11a61a4529681becfb377a558771eb4a0",
+  "synthetic_position.svg": "17c436461742c8b6cae09e87e7ded1674c43e7abafd5d8d274366d227102e6ed",
+  "sensitivity.so": "24519fe51a30760b2f2c3b52a2c9abc9bcd6033e29786a6df4d305080335f68d",
+  "sweep.csv": "47ff107af527333f728c8e72773df4ac545a9262c70eef6073d052bc16160fab",
+  "x500_position.svg": "41f1e25fd5f26536beafe841df409946a47cff55db66b3bf5b45f2d0d5cff7fe",
+  "synthetic_voltage.csv": "2727e8b7b53179fd7d355064b58f4c029bdd96aca247cef1dcd93db86935b75b"
+}

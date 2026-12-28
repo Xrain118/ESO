@@ -1,0 +1,10 @@
+﻿dataset,channel,case,step,reason
+synthetic,attitude,Jzz,0.2,主惯量三角约束失败
+x500,attitude,Jxx,-0.2,主惯量三角约束失败
+x500,attitude,Jyy,-0.2,主惯量三角约束失败
+x500,attitude,Jzz,0.1,主惯量三角约束失败
+x500,attitude,Jzz,0.2,主惯量三角约束失败
+x500,attitude,Jxz,-0.2,主惯量三角约束失败
+x500,attitude,Jxz,0.2,主惯量三角约束失败
+x500,attitude,Jyz,-0.2,主惯量三角约束失败
+x500,attitude,Jyz,0.2,主惯量三角约束失败
