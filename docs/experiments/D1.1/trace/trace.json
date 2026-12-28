@@ -1,0 +1,42 @@
+{
+  "unmatched": {
+    "vehicle_local_position_sample_absent": 51,
+    "vehicle_angular_velocity_sample_absent": 51,
+    "vehicle_local_position_reset_or_no_pair": 445,
+    "vehicle_angular_velocity_reset_or_no_pair": 3
+  },
+  "archive_sha256": "25620e98c88599e4c8ba98caea72c5ee519b11aefdc8652b87e53f4d8c3cbfb1",
+  "d1_sha256": {
+    "pairs": "889512884ec1ab5424de15ae45f1858e81c2e96311f5e83d64fdb2f9cedee907",
+    "status_delta": "4e510be492c1ab1d2681786726d84308f4ac4929317dcdc89757bfc42a8c37c1"
+  },
+  "history_sha256": "203a74364b0cdcdc6797e10c3ae1580cc1cfa444674ea6d7f4be347a6c074d1e",
+  "compared": 15529,
+  "mismatches": 70,
+  "unmatched_gyro": 54,
+  "unmatched_by_reason": {
+    "no_gyro": 51,
+    "no_replay_pair": 3
+  },
+  "gyro_compared": 7986,
+  "matching_changed_by_swap": 7916,
+  "probe_bag": 33,
+  "same_in_bag": 33,
+  "swap_reproduced": 70,
+  "delta_4000_us": 33,
+  "probe_node": 36,
+  "previous_in_bag": 37,
+  "delta_-4000_us": 36,
+  "delta_-8000_us": 1,
+  "probe_absent": 1,
+  "record_gap_ns_min_median_max": [
+    1883.0,
+    11186.0,
+    455046.0
+  ],
+  "known_norm_median_p95_max": [
+    0.051500933202172514,
+    0.12198160909451707,
+    0.17942214930890518
+  ]
+}

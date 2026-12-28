@@ -1,0 +1,13 @@
+{
+  "kind": "synthetic_test_only",
+  "source": "D1.1 人工半宽，仅适用于 quad.json 的误差传播演示",
+  "errors": {
+    "mass_kg": 0.005,
+    "hover": 0.01,
+    "pos_m": [[0.001,0.001,0.003],[0.001,0.001,0.003],[0.001,0.001,0.003],[0.001,0.001,0.003]],
+    "common_cg_m": [0.002,0.002,0.004],
+    "thrust_N": 0.02,
+    "reaction_Nm": 0.0004,
+    "common_thrust_scale": 0.01
+  }
+}
