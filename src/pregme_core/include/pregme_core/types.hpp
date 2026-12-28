@@ -42,6 +42,7 @@ enum Fault : std::uint32_t {
   FaultTorqueSolve = 1U << 24,
   FaultGroundAdmission = 1U << 26,
   FaultObserverTiming = 1U << 27,
+  FaultPositionEnvelope = 1U << 28,
   FaultSustainedAllocationResidual = 1U << 25,
 };
 

@@ -20,6 +20,7 @@ ShadowObserver::ShadowObserver(const ShadowConfig & config) noexcept
   position_{pregme::VariableGainEso(config.position)},
   attitude_{pregme::VariableGainEso(config.attitude)}
 {
+  if (config.tri_position) {segments_.emplace(*config.tri_position);}
 }
 
 void ShadowObserver::Channel::reset(pregme::EsoStatus reason) noexcept
@@ -34,6 +35,10 @@ void ShadowObserver::Channel::reset(pregme::EsoStatus reason) noexcept
 void ShadowObserver::reset() noexcept
 {
   // 只有完整重置才清除两个采样时钟的高水位。单通道失效后不能重放旧测量。
+  if (segments_) {segments_->reset();}
+  references_.clear();
+  tracking_.reset();
+  consumed_reference_ = 0;
   position_.samples.reset();
   attitude_.samples.reset();
   position_.reset();
@@ -87,6 +92,10 @@ void ShadowObserver::record_thrust(
 void ShadowObserver::record_torque(
   const std::array<float, 3> & torque, std::uint64_t stamp, std::int64_t received) noexcept
 {
+  if (segments_) {
+    record(torque_, position_, torque, stamp, received);
+    return;
+  }
   record(torque_, attitude_, torque, stamp, received);
 }
 
@@ -115,10 +124,90 @@ bool ShadowObserver::accept(
   return true;
 }
 
+namespace
+{
+pregme::Vector3d widen(const std::array<float, 3> & v) noexcept
+{
+  return {v[0], v[1], v[2]};
+}
+
+bool fits_status(const pregme::Vector3d & v) noexcept
+{
+  return std::all_of(v.begin(), v.end(), [](double x) {
+    return std::abs(x) <= std::numeric_limits<float>::max();
+  });
+}
+}  // namespace
+
+void ShadowObserver::record_reference(const pregme::InputState & state, std::int64_t received) noexcept
+{
+  if (!segments_) {return;}
+  const pregme::PositionReference ref{
+    widen(state.reference_position_ned), widen(state.reference_velocity_ned),
+    widen(state.reference_acceleration_ned), state.reference_yaw_ned, state.reference_yawspeed_ned,
+    state.reference_timestamp_us};
+  references_.record(ref, ref.timestamp_us, received);
+}
+
+std::uint32_t ShadowObserver::observe_position(
+  const pregme::InputState & state, std::int64_t received) noexcept
+{
+  using pregme::EsoStatus;
+  using pregme::TriSegmentStatus;
+  const auto s = state.local_position_timestamp_sample_us;
+  if (!segments_) {
+    position_sample(state.velocity_ned, s, received);
+    return pregme::FaultNone;
+  }
+  if (!accept(position_, s, received)) {
+    return position_.estimate.update.valid ? pregme::FaultNone : pregme::FaultObserverTiming;
+  }
+  // 三路分别向过去匹配，绝不以未来值补齐。重复 T 不刷新缓存寿命。
+  const auto aligned = [&](const auto & history) {
+      return history.aligned(s, received, config_.match_tolerance_us, config_.input_timeout_ns);
+    };
+  const auto * ref = aligned(references_);
+  const auto * thrust = aligned(thrust_);
+  const auto * torque = aligned(torque_);
+  if (!ref || !thrust || !torque) {
+    invalidate_position(EsoStatus::NeedsReset);
+    return pregme::FaultObserverTiming;
+  }
+  if (ref->sample <= consumed_reference_) {return pregme::FaultNone;}
+  consumed_reference_ = ref->sample;
+  const auto result = segments_->update({s, ref->value, widen(state.position_ned),
+      widen(state.velocity_ned), widen(thrust->value), widen(torque->value)});
+  if (!result.values) {
+    const bool dt = result.status == TriSegmentStatus::DtOutOfRange;
+    invalidate_position(dt ? EsoStatus::DtOutOfRange : EsoStatus::NeedsReset);
+    if (dt) {return pregme::FaultObserverTiming;}
+    if (result.status == TriSegmentStatus::OutsideEnvelope) {return pregme::FaultPositionEnvelope;}
+    return pregme::FaultControlComputation;
+  }
+  const auto & v = *result.values;
+  const auto & estimate = v.estimate;
+  if (!fits_status(estimate.h) || !fits_status(estimate.innovation) ||
+    !fits_status(estimate.disturbance_hat) || !fits_status(v.tracking.t_ned_n))
+  {
+    invalidate_position(EsoStatus::NonfiniteInput);
+    return pregme::FaultNonFinite;
+  }
+  const bool integrated = result.status == TriSegmentStatus::Integrated;
+  const auto previous = position_.estimate.timestamp_sample_us;
+  position_.estimate = {
+    {integrated ? EsoStatus::Integrated : EsoStatus::Initialized, estimate, true, integrated},
+    s, integrated ? static_cast<double>(s - previous) / 1e6 : 0.0, thrust->sample, 0};
+  position_.last_observation_receipt = received;
+  position_.oldest_input_receipt = std::min({ref->receipt, thrust->receipt, torque->receipt});
+  tracking_ = v;
+  if (integrated) {++update_count_;}
+  return pregme::FaultNone;
+}
+
 void ShadowObserver::position_sample(
   const std::array<float, 3> & velocity, std::uint64_t stamp, std::int64_t received) noexcept
 {
-  if (!accept(position_, stamp, received)) {
+  if (segments_ || !accept(position_, stamp, received)) {
     return;
   }
   const auto * rotation = orientation_.aligned(
@@ -141,6 +230,7 @@ void ShadowObserver::position_sample(
 void ShadowObserver::attitude_sample(
   const std::array<float, 3> & omega, std::uint64_t stamp, std::int64_t received) noexcept
 {
+  if (segments_) {return;}
   if (!accept(attitude_, stamp, received)) {
     return;
   }
@@ -172,11 +262,6 @@ void ShadowObserver::update(
     return;
   }
   // 内核使用 double，状态接口使用 float32。转换前拒绝溢出的估计。
-  const auto fits_status = [](const pregme::Vector3d & v) {
-      return std::all_of(v.begin(), v.end(), [](double x) {
-        return std::abs(x) <= std::numeric_limits<float>::max();
-      });
-    };
   const auto & value = update_result.estimate;
   if (!fits_status(value.h) || !fits_status(value.innovation) || !fits_status(value.disturbance_hat)) {
     invalidate(channel, pregme::EsoStatus::NonfiniteInput);
@@ -195,6 +280,10 @@ void ShadowObserver::update(
 
 void ShadowObserver::invalidate(Channel & channel, pregme::EsoStatus reason) noexcept
 {
+  if (&channel == &position_ && segments_) {
+    segments_->reset();
+    tracking_.reset();
+  }
   if (channel.estimate.update.valid ||
     (reason != pregme::EsoStatus::NeedsReset && channel.estimate.update.status != reason))
   {

@@ -39,6 +39,7 @@ uint32 FAULT_ATTITUDE_ENVELOPE = 8388608
 uint32 FAULT_TORQUE_SOLVE = 16777216
 uint32 FAULT_GROUND_ADMISSION = 67108864
 uint32 FAULT_OBSERVER_TIMING=134217728
+uint32 FAULT_POSITION_ENVELOPE=268435456
 uint32 FAULT_SUSTAINED_ALLOCATION_RESIDUAL = 33554432
 
 uint64 timestamp
@@ -80,6 +81,7 @@ float32[3] native_torque_setpoint_frd
 float32[3] thrust_setpoint_frd
 float32[3] torque_setpoint_frd
 bool offboard_preparing
+# Tri 影子有效时为 ρ−|e|，推力需求为物理力 −T_vec，均按位置 ESO 戳解释。
 float32[3] position_envelope_margin_m
 float32[3] attitude_envelope_margin
 float32[3] thrust_demand_ned_n

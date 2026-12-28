@@ -79,6 +79,17 @@ public:
     }
 #endif
     configure_shadow();
+    // 业务发布主题不可由命令行改写到其他端点。拼错的受管参数也不得静默忽略。
+    for (const auto * topic : {"/eso/pregme/status", "/eso/pregme/safety_event", "/eso/pregme/tri_input"}) {
+      if (get_node_topics_interface()->resolve_topic_name(topic) != topic) {
+        throw std::invalid_argument("diagnostic topic remap rejected");
+      }
+    }
+    for (const auto & item : get_node_parameters_interface()->get_parameter_overrides()) {
+      if (owned_parameter(item.first) && !has_parameter(item.first)) {
+        throw std::invalid_argument("unknown PreGME parameter: " + item.first);
+      }
+    }
     fault_reason_.reserve(384);
     status_message_.reason.reserve(384);
     event_message_.reason.reserve(384);
@@ -193,6 +204,9 @@ private:
     }
     const auto directory = ament_index_cpp::get_package_share_directory("pregme_control") + "/config";
     const auto params = load_shadow_profile(directory, profile, hash);
+    if (params.tri_position && get_node_topics_interface()->resolve_topic_name("/clock") != "/clock") {
+      throw std::invalid_argument("Tri requires the isolated simulation clock");
+    }
     if (params.input_timeout_ns > config_.state_timeout_ms * 1000000LL) {
       throw std::invalid_argument("shadow timeout exceeds state timeout");
     }
@@ -208,6 +222,7 @@ private:
     if (!shadow_) {return;}
     shadow_->reset();
     shadow_collecting_ = false;
+    segment_fault_ = pregme::FaultNone;
     if (requested_mode_.load() == static_cast<std::int64_t>(pregme::Mode::Shadow)) {
       pending_shadow_faults_ |= faults;
     }
@@ -306,12 +321,27 @@ private:
   rcl_interfaces::msg::SetParametersResult on_parameters(
     const std::vector<rclcpp::Parameter> & parameters)
   {
+    auto result = validate_and_apply(parameters);
+    if (!result.successful) {parameter_rejected_ = true;}
+    return result;
+  }
+
+  rcl_interfaces::msg::SetParametersResult validate_and_apply(
+    const std::vector<rclcpp::Parameter> & parameters)
+  {
     rcl_interfaces::msg::SetParametersResult result{};
     result.successful = false;
     auto mode = requested_mode_.load();
     auto enable = enable_control_output_.load();
 
+    bool mode_seen = false, enable_seen = false;
     for (const auto & parameter : parameters) {
+      if ((parameter.get_name() == "mode" && mode_seen) ||
+        (parameter.get_name() == "enable_control_output" && enable_seen))
+      {
+        result.reason = "duplicate runtime parameter";
+        return result;
+      }
       if (owned_parameter(parameter.get_name()) &&
         !is_runtime_mutable_parameter(parameter.get_name()))
       {
@@ -323,6 +353,7 @@ private:
           result.reason = "mode must be an integer";
           return result;
         }
+        mode_seen = true;
         mode = parameter.as_int();
         if (mode < 0 || mode > 3) {
           result.reason = "mode must be in [0, 3]";
@@ -333,6 +364,7 @@ private:
           result.reason = "enable_control_output must be boolean";
           return result;
         }
+        enable_seen = true;
         enable = parameter.as_bool();
       }
     }
@@ -481,7 +513,25 @@ private:
     if (!local_valid_) {
       stop_shadow(pregme::FaultLocalPosition | (local_finite_ ? 0U : pregme::FaultNonFinite));
     } else if (shadow_collecting_) {
-      shadow_->position_sample(state_.velocity_ned, message->timestamp_sample, local_received_ns_);
+      if (shadow_->segmented()) {
+        // 即使状态定时器很慢，也不得跨过其他输入断流的间隙推进分段。
+        const auto inputs = safety_inputs(requested_mode_.load(), local_received_ns_, false);
+        const auto gate = gate_.evaluate(requested_mode_.load(), false, pregme::algorithm_ready(), inputs);
+        if (gate.fault_flags || !simulation_clock_guard_.aligned(
+            local_received_ns_, config_.simulation_clock_timeout_ms * 1000000LL, use_sim_time_))
+        {
+          stop_shadow(gate.fault_flags ? gate.fault_flags : pregme::FaultSimulationContext);
+          return;
+        }
+      }
+      const bool was_valid = shadow_->position().update.valid;
+      const auto fault = shadow_->observe_position(state_, local_received_ns_);
+      if (fault && (was_valid || fault != pregme::FaultObserverTiming ||
+        shadow_->position().update.status == pregme::EsoStatus::DtOutOfRange))
+      {
+        stop_shadow(fault);
+        segment_fault_ = fault;
+      }
     }
   }
 
@@ -617,7 +667,11 @@ private:
       finite3(state_.reference_velocity_ned) && finite3(state_.reference_acceleration_ned) &&
       std::isfinite(state_.reference_yaw_ned) && std::isfinite(state_.reference_yawspeed_ned);
     reference_valid_ = reference_finite_;
-    if (!reference_valid_) {stop_shadow(pregme::FaultReference | pregme::FaultNonFinite);}
+    if (!reference_valid_) {
+      stop_shadow(pregme::FaultReference | pregme::FaultNonFinite);
+    } else if (shadow_collecting_) {
+      shadow_->record_reference(state_, reference_received_ns_);
+    }
   }
 
   void on_native_thrust(const px4_msgs::msg::VehicleThrustSetpoint::SharedPtr message)
@@ -714,6 +768,8 @@ private:
     if (faults & pregme::FaultNotOffboard) {add("not_offboard");}
     if (faults & pregme::FaultFailsafe) {add("failsafe");}
     if (faults & pregme::FaultReentryRequired) {add("reentry_required");}
+    if (faults & pregme::FaultPositionEnvelope) {add("position_envelope");}
+    if (faults & pregme::FaultControlComputation) {add("computation");}
     if (faults & pregme::FaultObserverTiming) {add("observer_timing");}
   }
 
@@ -728,11 +784,15 @@ private:
       if (decision.fault_flags == pregme::FaultNone) {
         shadow_collecting_ = true;
         shadow_->expire(now_ns);
+        if (shadow_->position().update.valid) {segment_fault_ = pregme::FaultNone;}
         if (!shadow_->position().update.valid || !shadow_->attitude().update.valid) {
-          decision.fault_flags |= pregme::FaultObserverTiming;
+          // 重建历史期间保留分段失败原因，避免持续触边被交替报告成无匹配。
+          decision.fault_flags |= segment_fault_ ? segment_fault_ : pregme::FaultObserverTiming;
         }
       } else {
+        const auto reason = segment_fault_;
         stop_shadow();
+        if (decision.fault_flags == reason) {segment_fault_ = reason;}
       }
       decision.inputs_valid = decision.fault_flags == pregme::FaultNone;
     }
@@ -767,24 +827,26 @@ private:
     message.attitude_eso_h_omega_frd_rad_s = as_float(a.update.estimate.h);
     message.attitude_eso_innovation_frd_rad_s = as_float(a.update.estimate.innovation);
     message.attitude_eso_disturbance_hat_frd_rad_s2 = as_float(a.update.estimate.disturbance_hat);
+    // 保留消息布局。物理力与式 (9) 的 T_vec 反号，绝不写入发布设定值。
+    if (shadow_->segmented()) {
+      message.position_envelope_margin_m = {};
+      message.thrust_demand_ned_n = {};
+      if (const auto & v = shadow_->tracking()) {
+        for (std::size_t i = 0; i < 3; ++i) {
+          message.position_envelope_margin_m[i] =
+            static_cast<float>(v->performance.rho[i] - std::abs(v->error_m[i]));
+          message.thrust_demand_ned_n[i] = static_cast<float>(-v->tracking.t_ned_n[i]);
+        }
+      }
+    }
     message.eso_update_count = shadow_->update_count();
     message.eso_fault_count = shadow_->fault_count();
   }
 
-  void tick()
+  pregme::SafetyInputs safety_inputs(
+    std::int64_t requested_mode, std::int64_t now_ns, bool simulation_context_valid) const noexcept
   {
-    const auto requested_mode = requested_mode_.load();
-    if (reentry_clear_requested_ && requested_mode <= static_cast<std::int64_t>(pregme::Mode::Shadow)) {
-      reentry_required_ = false;
-      reentry_clear_requested_ = false;
-    }
-
     const bool shadow_or_active = requested_mode >= static_cast<std::int64_t>(pregme::Mode::Shadow);
-    const auto now_ns = steady_now_ns();
-    const bool simulation_context_valid = simulation_clock_guard_.valid(
-      now_ns, config_.simulation_clock_timeout_ms * 1000000LL,
-      use_sim_time_, config_.allow_placeholder_in_sitl);
-
     pregme::SafetyInputs inputs{};
     inputs.now_ns = now_ns;
     inputs.local_position_received_ns = local_received_ns_;
@@ -817,6 +879,23 @@ private:
     inputs.simulation_context_valid = simulation_context_valid;
     inputs.reentry_required = reentry_required_;
 
+    return inputs;
+  }
+
+  void tick()
+  {
+    const auto requested_mode = requested_mode_.load();
+    if (reentry_clear_requested_ && requested_mode <= static_cast<std::int64_t>(pregme::Mode::Shadow)) {
+      reentry_required_ = false;
+      reentry_clear_requested_ = false;
+    }
+
+    const auto now_ns = steady_now_ns();
+    const bool simulation_context_valid = simulation_clock_guard_.valid(
+      now_ns, config_.simulation_clock_timeout_ms * 1000000LL,
+      use_sim_time_, config_.allow_placeholder_in_sitl);
+
+    auto inputs = safety_inputs(requested_mode, now_ns, simulation_context_valid);
     auto decision = gate_.evaluate(
       requested_mode, enable_control_output_.load(), pregme::algorithm_ready(), inputs);
     constexpr std::uint32_t non_reentry_faults =
@@ -845,6 +924,14 @@ private:
       previous_active_mode_ = decision.active_mode;
     }
 
+    if (parameter_rejected_) {
+      // 参数事务未生效，报告拒绝但不污染正在使用的有效配置。
+      auto rejected = decision;
+      rejected.fault_flags |= pregme::FaultParameterInvalid;
+      describe_faults(rejected.fault_flags, fault_reason_);
+      publish_event(rejected, EventSource::Parameters);
+      parameter_rejected_ = false;
+    }
     pending_timestamp_event_ = false;
     pending_reset_reason_flags_ = pregme::ResetNone;
 
@@ -963,6 +1050,7 @@ private:
   RuntimeConfig config_{};
   std::optional<ShadowObserver> shadow_;
   bool shadow_collecting_{false};
+  std::uint32_t segment_fault_{pregme::FaultNone};
   std::uint32_t pending_shadow_faults_{pregme::FaultNone};
   pregme::SafetyGate gate_{};
   pregme::InputState state_{};
@@ -1015,6 +1103,7 @@ private:
   bool local_reset_initialized_{false};
   bool attitude_reset_initialized_{false};
   bool pending_timestamp_event_{false};
+  bool parameter_rejected_{false};
   bool reentry_required_{false};
   bool reentry_clear_requested_{false};
   std::array<std::uint8_t, 4> local_reset_counters_{};

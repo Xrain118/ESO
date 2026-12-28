@@ -67,12 +67,30 @@ ShadowConfig load_shadow_profile(
         paper["variable_gain"]["w"].as<double>(), paper["variable_gain"]["d"].as<double>(),
         df("minimum_period_s"), df("maximum_period_s")};
     };
-  const ShadowConfig config{
+  ShadowConfig config{
     {df("DF_MASS"), {df("DF_IXX"), xy, xz, xy, df("DF_IYY"), yz, xz, yz, df("DF_IZZ")},
       df("DF_ACC"), df("DF_RATE")},
     eso("position"), eso("attitude"), static_cast<std::uint64_t>(match_ms) * 1000,
     timeout_ms * 1000000LL};
   if (!is_valid(config)) {throw std::invalid_argument("invalid shadow calibration or ESO gains");}
+  if (profile == "tri_vector_ned_v1") {
+    // 不允许同时替换文件和 ROS 摘要来改变 M1 冻结值。
+    if (expected_sha256 != "1631a7e3e4c0f310f57d6f081d108aa4b1414e0eb138ddfc6652281aeea4a1f0") {
+      throw std::invalid_argument("Tri requires the frozen M1 parameter set");
+    }
+    const auto p = paper["position"];
+    const auto envelope = p["performance_envelope"];
+    const auto l = envelope["l_s_inv"].as<double>();
+    const auto mass = paper["nominal_platform"];
+    config.tri_position = pregme::TriPositionConfig{
+      config.position,
+      {envelope["rho_0_m"].as<pregme::Vector3d>(), envelope["rho_inf_m"].as<pregme::Vector3d>(),
+        {l, l, l}},
+      p["preset_error_trajectory"]["c"].as<pregme::Vector3d>(),
+      {p["control"]["lambda_diagonal"].as<pregme::Vector3d>(),
+        p["control"]["k_diagonal"].as<pregme::Vector3d>()},
+      mass["quadcopter_mass_kg"].as<double>() + mass["robotic_arm_mass_kg"].as<double>()};
+  }
   return config;
 }
 

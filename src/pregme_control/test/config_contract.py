@@ -152,6 +152,7 @@ def main():
         "FaultTorqueSolve": "FAULT_TORQUE_SOLVE",
         "FaultSustainedAllocationResidual": "FAULT_SUSTAINED_ALLOCATION_RESIDUAL",
         "FaultGroundAdmission": "FAULT_GROUND_ADMISSION",
+        "FaultPositionEnvelope": "FAULT_POSITION_ENVELOPE",
         "FaultObserverTiming": "FAULT_OBSERVER_TIMING",
         "FaultReentryRequired": "FAULT_REENTRY_REQUIRED",
     }

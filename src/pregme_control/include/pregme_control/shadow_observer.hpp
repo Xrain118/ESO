@@ -3,8 +3,10 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 
-#include "pregme_core/eso.hpp"
+#include "pregme_core/tri_math.hpp"
+#include "pregme_core/types.hpp"
 #include "pregme_core/known_input.hpp"
 #include "pregme_core/sample_history.hpp"
 #include "pregme_core/timestamp_tracker.hpp"
@@ -18,6 +20,7 @@ struct ShadowConfig {
   pregme::EsoConfig attitude{};
   std::uint64_t match_tolerance_us{};
   std::int64_t input_timeout_ns{};
+  std::optional<pregme::TriPositionConfig> tri_position{};
 };
 
 [[nodiscard]] bool is_valid(const ShadowConfig & config) noexcept;
@@ -45,6 +48,11 @@ public:
     const std::array<float, 3> & thrust, std::uint64_t stamp, std::int64_t received) noexcept;
   void record_torque(
     const std::array<float, 3> & torque, std::uint64_t stamp, std::int64_t received) noexcept;
+  void record_reference(const pregme::InputState & state, std::int64_t received) noexcept;
+  // 仅由位置回调调用。Tri 位置段和旧平台的 ESO 互斥。
+  std::uint32_t observe_position(const pregme::InputState & state, std::int64_t received) noexcept;
+  const auto & tracking() const noexcept {return tracking_;}
+  bool segmented() const noexcept {return segments_.has_value();}
   void position_sample(
     const std::array<float, 3> & velocity, std::uint64_t stamp, std::int64_t received) noexcept;
   void attitude_sample(
@@ -87,6 +95,11 @@ private:
     std::int64_t oldest_input_receipt, std::uint64_t actuation_stamp,
     std::uint64_t orientation_stamp = 0) noexcept;
   void invalidate(Channel & channel, pregme::EsoStatus reason) noexcept;
+
+  History<pregme::PositionReference> references_;
+  std::optional<pregme::TriPositionSegments> segments_;
+  std::optional<pregme::TriPositionValues> tracking_;
+  std::uint64_t consumed_reference_{};
 
   ShadowConfig config_;
   bool config_valid_{};
