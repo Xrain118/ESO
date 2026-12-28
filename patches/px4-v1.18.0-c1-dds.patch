@@ -1,0 +1,32 @@
+diff --git a/src/modules/uxrce_dds_client/dds_topics.yaml b/src/modules/uxrce_dds_client/dds_topics.yaml
+index 40ab2b7..63e49de 100644
+--- a/src/modules/uxrce_dds_client/dds_topics.yaml
++++ b/src/modules/uxrce_dds_client/dds_topics.yaml
+@@ -55,8 +55,25 @@ publications:
+   - topic: /fmu/out/transponder_report
+     type: px4_msgs::msg::TransponderReport
+ 
+-  # - topic: /fmu/out/vehicle_angular_velocity
+-  #   type: px4_msgs::msg::VehicleAngularVelocity
++  - topic: /fmu/out/vehicle_angular_velocity
++    type: px4_msgs::msg::VehicleAngularVelocity
++    rate_limit: 100.
++
++  - topic: /fmu/out/control_allocator_status
++    type: px4_msgs::msg::ControlAllocatorStatus
++    rate_limit: 50.
++
++  - topic: /fmu/out/vehicle_local_position_setpoint
++    type: px4_msgs::msg::VehicleLocalPositionSetpoint
++    rate_limit: 50.
++
++  - topic: /fmu/out/vehicle_thrust_setpoint
++    type: px4_msgs::msg::VehicleThrustSetpoint
++    rate_limit: 100.
++
++  - topic: /fmu/out/vehicle_torque_setpoint
++    type: px4_msgs::msg::VehicleTorqueSetpoint
++    rate_limit: 100.
+ 
+   - topic: /fmu/out/vehicle_land_detected
+     type: px4_msgs::msg::VehicleLandDetected

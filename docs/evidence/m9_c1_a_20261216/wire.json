@@ -1,0 +1,61 @@
+{
+  "scope": "generated CDR writers on host to ROS 2, no hardware",
+  "firmware_sha256": "6a3e10a3ab5576486e228fdb398dc10b672bc3010d5158f8a49a81ccd4e6e3fc",
+  "git": "935addf1d6bec6e955b155494a52e7eb4b750eb3",
+  "board_id": 7001,
+  "flash_used": 1954744,
+  "flash_free": 11336,
+  "total_scalars": 168,
+  "payload_bytes_per_s_at_limits": 29515.0,
+  "inputs": {
+    "vehicle_local_position_v1": {
+      "scalars": 55,
+      "payload_bytes": 216,
+      "max_hz": 50.0,
+      "schema_sha256": "4a24c882529ffaa71d834f0ef75e9cbacbe179db72b9227a13bca35205ccdd53"
+    },
+    "vehicle_attitude": {
+      "scalars": 11,
+      "payload_bytes": 49,
+      "max_hz": 50.0,
+      "schema_sha256": "d23f153b574daad31f21f767bc6e2781bcd486bb9e56c605b8b6fd10814b1c74"
+    },
+    "vehicle_angular_velocity": {
+      "scalars": 8,
+      "payload_bytes": 40,
+      "max_hz": 100.0,
+      "schema_sha256": "4d713992ec958004629e5c8cbb5e83df2824c6df06e4cb4b06b3e0e3127bb3bf"
+    },
+    "vehicle_status_v4": {
+      "scalars": 41,
+      "payload_bytes": 83,
+      "max_hz": 5.0,
+      "schema_sha256": "35984922aa55b55caae393a907ecd1e42a31a2fb94c0cb09a0846d97d69d3e79"
+    },
+    "control_allocator_status": {
+      "scalars": 28,
+      "payload_bytes": 61,
+      "max_hz": 50.0,
+      "schema_sha256": "1baa481732e819a702952317dc7bb0b5f69380298e4aee9169626cafe82274a4"
+    },
+    "vehicle_local_position_setpoint": {
+      "scalars": 15,
+      "payload_bytes": 64,
+      "max_hz": 50.0,
+      "schema_sha256": "b27bb0f8769901c5b6f2c97d1de68658f0728a64aa105c51237c5cd9d84c447d"
+    },
+    "vehicle_thrust_setpoint": {
+      "scalars": 5,
+      "payload_bytes": 28,
+      "max_hz": 100.0,
+      "schema_sha256": "ad5c599e1ea5a90ea60054ff2c5034d716533e5f5ff00b6dbc741f9f2c9a1eee"
+    },
+    "vehicle_torque_setpoint": {
+      "scalars": 5,
+      "payload_bytes": 28,
+      "max_hz": 100.0,
+      "schema_sha256": "78ea10ffdc7bf8932b186785a80fb1db0a1966c0f90656e9a64027084e2b74ca"
+    }
+  },
+  "result": "PASS"
+}

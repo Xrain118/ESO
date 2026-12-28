@@ -110,7 +110,15 @@ def main():
             clk = Clock()
             clk.clock.sec = sim_us // 1_000_000
             clk.clock.nanosec = (sim_us % 1_000_000) * 1000
-            clock_pub.publish(clk)
+            # /clock and VehicleStatus travel through independent ROS callbacks.
+            # Wait for the node's own ROS timestamp before sending this frame.
+            deadline = time.monotonic() + 1.0
+            while not statuses or statuses[-1].timestamp != sim_us:
+                assert time.monotonic() < deadline, f"No clock echo for {sim_us}"
+                clock_pub.publish(clk)
+                until = time.monotonic() + 0.05
+                while time.monotonic() < until and (not statuses or statuses[-1].timestamp != sim_us):
+                    rclpy.spin_once(node, timeout_sec=0.002)
 
             land = VehicleLandDetected(timestamp=sim_us, landed=landed, freefall=False)
             land_pub.publish(land)

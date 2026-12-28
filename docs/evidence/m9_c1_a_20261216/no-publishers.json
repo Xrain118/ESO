@@ -1,0 +1,173 @@
+{
+  "result": "FAIL",
+  "scope": "C1 read-only development window",
+  "duration_s": 2.004,
+  "passed_inputs": 0,
+  "inputs": {
+    "vehicle_local_position_v1": {
+      "type": "px4_msgs/msg/VehicleLocalPosition",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    },
+    "vehicle_attitude": {
+      "type": "px4_msgs/msg/VehicleAttitude",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    },
+    "vehicle_angular_velocity": {
+      "type": "px4_msgs/msg/VehicleAngularVelocity",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    },
+    "vehicle_status_v4": {
+      "type": "px4_msgs/msg/VehicleStatus",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 750.0,
+      "jitter_ms": null
+    },
+    "control_allocator_status": {
+      "type": "px4_msgs/msg/ControlAllocatorStatus",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 250.0,
+      "jitter_ms": null
+    },
+    "vehicle_local_position_setpoint": {
+      "type": "px4_msgs/msg/VehicleLocalPositionSetpoint",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    },
+    "vehicle_thrust_setpoint": {
+      "type": "px4_msgs/msg/VehicleThrustSetpoint",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    },
+    "vehicle_torque_setpoint": {
+      "type": "px4_msgs/msg/VehicleTorqueSetpoint",
+      "publishers": 0,
+      "eso_subscribers": 0,
+      "samples": 0,
+      "matched_stamps": 0,
+      "invalid": 0,
+      "max_echo_gap_ms": 2004.377,
+      "non_monotonic": 0,
+      "reasons": [
+        "NO_PUBLISHER",
+        "ESO_SUBSCRIPTION_COUNT",
+        "NO_SAMPLES",
+        "INSUFFICIENT_ESO_ECHO"
+      ],
+      "hz": null,
+      "max_gap_ms": 2004.377,
+      "limit_ms": 200.0,
+      "jitter_ms": null
+    }
+  },
+  "status_samples": 0,
+  "unhealthy_statuses": 0,
+  "status_ok": false,
+  "eso_control_publishers": [],
+  "observed_commands_all_sources": {}
+}

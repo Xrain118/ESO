@@ -10,7 +10,8 @@
 - `src/pregme_control`：ROS 2 节点与 PX4 接口。
 - `src/eso_interfaces`：消息定义。
 - `src/eso_bringup`：启动入口和 systemd 服务模板。
-- `config/onboard_default.yaml`：机载默认配置。
+- `config/onboard_default.yaml` 用于旧版消息基线。
+- `config/px4_v118_readonly.yaml` 用于 PX4 v1.18.0 C1，只接受模式 0 且控制输出关闭。使用单独构建的 v1.18 消息环境，启动文件会核对八路消息哈希并选择对应配置。不要混用下面示例中的旧版环境或原始服务模板。
 
 ## 编译与启动
 
@@ -35,6 +36,10 @@ ros2 launch eso_bringup onboard.launch.py config:=/absolute/path/to/calibrated.y
 默认保持 `mode: 0`、`enable_control_output: false`，启动不会自动开启控制输出。工程精简与编译通过不代表已完成目标硬件适配或 HIL／无桨验收；现有飞控消息桥接、标定和控制准入要求仍适用。
 
 `src/eso_bringup/deploy/eso-pregme.service` 是服务模板，其中用户、工作区绝对路径和 `ROS_DOMAIN_ID` 需要按机载电脑配置后再安装。Micro XRCE-DDS Agent、PX4 固件及其消息桥接须单独部署，未打包进本工程。
+
+## 鲁班猫 v1.18 串口调试约定
+
+[独立通信服务](src/eso_bringup/deploy/eso-xrce-agent.service)使用 `cat`、`/dev/ttyS0`、921600 和域 95。部署前核对 Agent 2.4.3 路径及摘要，保留现有 `eso-onboard.service` 和 v1.18 覆盖配置。桌面单步调试前先 `sudo systemctl stop eso-xrce-agent.service`，确认 `sudo fuser -v /dev/ttyS0` 和 `pgrep -ax MicroXRCEAgent` 均无持有者。跨重启调试可用 `disable --now`。恢复开机通信或未来外场准备时，退出所有前台实例，再 `sudo systemctl enable --now eso-xrce-agent.service`。核对实际 MainPID、串口唯一持有者、对时、每路发布者和回显，检查异常残留。服务运行不代表输入可信或飞行获准。当前保持 Mode 0、输出关闭。
 
 ## 更新规则
 

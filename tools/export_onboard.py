@@ -14,7 +14,8 @@ def git(*args, cwd=ROOT):
 
 def allowed(path):
     parts = PurePosixPath(path).parts
-    if path in ("README.md", ".gitignore", "config/onboard_default.yaml"):
+    if path in ("README.md", ".gitignore", "config/onboard_default.yaml",
+                "config/px4_v118_readonly.yaml"):
         return True
     if len(parts) < 3 or parts[0] != "src" or parts[1] not in PACKAGES:
         return False
@@ -55,8 +56,9 @@ def payload(revision):
     text = files[name].decode()
     if text.count(old) != 1:
         raise ValueError("Review bringup config export")
+    configs = " ".join("../../" + path for path in sorted(files) if path.startswith("config/"))
     files[name] = text.replace(old,
-        "install(FILES ../../config/onboard_default.yaml DESTINATION share/${PROJECT_NAME}/config)").encode()
+        f"install(FILES {configs} DESTINATION share/${{PROJECT_NAME}}/config)").encode()
     files["README.md"] = git("show", commit + ":tools/onboard/README.md.in").replace(
         b"@SOURCE_COMMIT@", commit.encode())
     files[".gitignore"] = git("show", commit + ":tools/onboard/gitignore")

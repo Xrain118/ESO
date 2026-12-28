@@ -19,6 +19,7 @@
 !/src/eso_bringup/deploy/
 /config/*
 !/config/onboard_default.yaml
+!/config/px4_v118_readonly.yaml
 __pycache__/
 *.pyc
 *.bag

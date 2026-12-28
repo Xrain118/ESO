@@ -1,0 +1,12 @@
+diff --git a/boards/cuav/fmu-v6x/default.px4board b/boards/cuav/fmu-v6x/default.px4board
+index 686f4b1..85102e9 100644
+--- a/boards/cuav/fmu-v6x/default.px4board
++++ b/boards/cuav/fmu-v6x/default.px4board
+@@ -70,6 +70,7 @@ CONFIG_MODULES_NAVIGATOR=y
+ CONFIG_MODE_NAVIGATOR_VTOL_TAKEOFF=y
+ CONFIG_MODULES_RC_UPDATE=y
+ CONFIG_MODULES_SENSORS=y
++CONFIG_MODULES_SIMULATION_PWM_OUT_SIM=y
+ CONFIG_MODULES_UXRCE_DDS_CLIENT=y
+ CONFIG_MODULES_VTOL_ATT_CONTROL=y
+ CONFIG_SYSTEMCMDS_ACTUATOR_TEST=y
