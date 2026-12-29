@@ -1,83 +1,59 @@
 # ESO 机载部署工程
 
-本分支提供四个 ROS 2 包和两份配置。PX4 v1.18.0 C1 版本只允许模式 0，禁止控制输出、仿真时钟和 SITL 占位参数。它订阅飞控数据并发布 ESO 诊断状态。真实飞控链路和闭环控制需要单独验证。
+此分支只包含机载电脑编译、安装和启动需要的内容。完整源码研发、文档、测试、日志摘要、实验结果及离线分析工具见 [研发分支](https://github.com/Xrain118/ESO/tree/codex/simple-quadcopter)。大型录包的本机位置、校验值和恢复方法见研发分支的 `docs/artifacts.md`；目前没有共享下载地址。
 
-| 消息环境 | 启动配置 | 适用范围 |
-|---|---|---|
-| PX4 v1.18.0 C1 | [px4_v118_readonly.yaml](config/px4_v118_readonly.yaml) | 新版只读验证 |
-| px4_msgs v1.16.2 | [onboard_default.yaml](config/onboard_default.yaml) | 保留旧版功能，单独构建和运行 |
+本版本导出自研发提交 [`54c5feb57b4eac8a6cd30ebdf029369d510fef39`](https://github.com/Xrain118/ESO/commit/54c5feb57b4eac8a6cd30ebdf029369d510fef39)。部署分支保持独立历史，禁止直接合并整个研发分支。
 
-编译时按八份消息定义的 SHA-256 选择接口，启动时再次校验 `px4_inputs.sha256`。v1.18 使用 `vehicle_local_position_v1` 和 `vehicle_status_v4`，同名的 `control_allocator_status` 也有字段变化。稳定状态下飞控状态消息约每 500 ms 更新一次，C1 对该路采用 750 ms 超时。
+## 内容
 
-## 准备 v1.18 消息
+- `src/pregme_core`：C++17 控制数学核心与安全门控。
+- `src/pregme_control`：ROS 2 节点与 PX4 接口。
+- `src/eso_interfaces`：消息定义。
+- `src/eso_bringup`：启动入口和 systemd 服务模板。
+- `config/onboard_default.yaml` 用于旧版消息基线。
+- `config/px4_v118_readonly.yaml` 用于 PX4 v1.18.0 C1，只接受模式 0 且控制输出关闭。使用单独构建的 v1.18 消息环境，C2-J 启动时校验八路业务消息和 `TimesyncStatus` 共九项摘要。旧版单独构建，校验八项。
 
-环境为 Ubuntu 22.04、ROS 2 Humble、C++17、Eigen3、colcon 和 Git。以下命令仅用于新工作区。保留旧目录，在没有加载其他 ROS 工作区的 Bash 终端中执行。已有匹配的 v1.18 消息工作区时可直接进入下一节。
+## 从新目录验证 v1.18 构建
 
-使用 [PX4 固件源树](https://github.com/PX4/PX4-Autopilot/tree/935addf1d6bec6e955b155494a52e7eb4b750eb3) 中的消息和服务定义。[px4_msgs 模板](https://github.com/PX4/px4_msgs/tree/392e831c1f659429ca83902e66820d7094591410) 只提供构建文件与许可证。将下方前两个路径替换为含对应提交的本地仓库路径。
-
-```bash
-set -eo pipefail
-P=$HOME/PX4-Autopilot
-M=$HOME/px4_msgs
-PX=935addf1d6bec6e955b155494a52e7eb4b750eb3
-TM=392e831c1f659429ca83902e66820d7094591410
-W=$HOME/px4_ros2_ws_v118
-mkdir "$W"
-target="$W/src/px4_msgs"
-mkdir -p "$target"/{msg,srv}
-git -C "$M" archive "$TM" CMakeLists.txt package.xml LICENSE | tar -xf - -C "$target"
-for kind in msg srv; do
-  git -C "$P" ls-tree -r --name-only "$PX" -- "$kind" |
-    grep -E "^$kind/(versioned/)?[^/]+[.]$kind$" |
-    while read -r path; do
-      dest="$target/$kind/${path##*/}"
-      test ! -e "$dest"
-      git -C "$P" show "$PX:$path" > "$dest"
-    done
-done
-cd "$W"
-(cd "$target" && sha256sum msg/*.msg srv/*.srv | LC_ALL=C sort -k2) > interfaces.sha256
-echo '3e746951f8deff93c61d10250d3fd8a32c19b7a48512caa73e9eb5424e494dc2  interfaces.sha256' | sha256sum -c -
-source /opt/ros/humble/setup.bash
-MAKEFLAGS=-j5 colcon build --base-paths src --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-(cd install/px4_msgs/share/px4_msgs && sha256sum -c "$W/interfaces.sha256" --quiet)
-```
-
-## 编译四包并在本机验证
-
-使用干净终端，仅依次加载 Humble、v1.18 消息和本工作区。域 94 与本机回环用于隔离测试。若旧服务正在运行，让它留在原域。
+使用 Ubuntu 22.04、ROS 2 Humble、C++17、Eigen3、colcon 和已构建的 v1.18 消息工作区。保留现有安装，在干净终端中验证。以下命令只检查启动参数，不启动节点。
 
 ```bash
 set -eo pipefail
-export ROS_DOMAIN_ID=94 ROS_LOCALHOST_ONLY=1 PYTHONNOUSERSITE=1
 source /opt/ros/humble/setup.bash
 source ~/px4_ros2_ws_v118/install/local_setup.bash
-git clone --single-branch --branch codex/onboard https://github.com/Xrain118/ESO.git ~/ESO-onboard-v118
-cd ~/ESO-onboard-v118
+git clone --single-branch --branch codex/onboard https://github.com/Xrain118/ESO.git ~/ESO-onboard-check
+cd ~/ESO-onboard-check
 MAKEFLAGS=-j3 colcon build --base-paths src --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-grep -F 'PX4 v1.18 C1 read-only: ON' log/latest_build/pregme_control/stdout.log
 source install/local_setup.bash
 ros2 launch eso_bringup onboard.launch.py --show-args | grep px4_v118_readonly.yaml
-ros2 launch eso_bringup onboard.launch.py
 ```
 
-在另一个干净终端中设置相同的环境并检查节点。
+## 鲁班猫 4 的 M0 服务配置
+
+[封板记录](https://github.com/Xrain118/ESO/blob/54c5feb57b4eac8a6cd30ebdf029369d510fef39/docs/m9_c2_k_m0_seal.md)对应 Mode 0、控制输出关闭。仓库保留以下文件供比对。构建只把它们放入包的共享目录，不修改系统服务、启动分区或现有二进制。
+
+- [Agent 单元](src/eso_bringup/deploy/eso-xrce-agent.service)使用 `/dev/ttyS0`、1500000 bit/s、域 95。保留唯一的串口持有者。
+- [ESO 主单元](src/eso_bringup/deploy/eso-onboard.service)必须搭配 [v1.18 覆盖文件](src/eso_bringup/deploy/eso-onboard.service.d/v118.conf)。生效工作区为 `/home/cat/ESO-onboard-v118`，仅使用本机 Fast DDS。请勿单独启用主单元或旧版 `eso-pregme.service`。
+- [UART0 DMA 覆盖源码](src/eso_bringup/deploy/rk3588-lubancat-uart0-dma-names-overlay.dts)对应封板设备树覆盖文件。系统镜像、飞控固件、Agent 和 PX4 消息工作区独立管理。
+
+## M9-E0 手动录包
+
+封板机为鲁班猫 4、cat、Ubuntu 22.04、Humble、域 95、本机 Fast DDS、UART0 DMA **1500000**。保留现有 Agent 和 ESO 的开机启动及验证二进制。上面的构建示例不用于本次升级。仅在授权无桨、动力和执行器物理断开的维护窗核对配置、权限、软件摘要和剩余空间后独立安装。以下命令从本工程根目录执行。
 
 ```bash
-export ROS_DOMAIN_ID=94 ROS_LOCALHOST_ONLY=1 PYTHONNOUSERSITE=1
-source /opt/ros/humble/setup.bash
-source ~/px4_ros2_ws_v118/install/local_setup.bash
-source ~/ESO-onboard-v118/install/local_setup.bash
-ros2 node list --no-daemon --spin-time 3
-ros2 node info /pregme_control
-ros2 topic echo /eso/pregme/status --once
+python3 tools/flight_ops/install.py --dry-run
+sudo /usr/bin/python3 -I tools/flight_ops/install.py --apply
+cd /opt/eso-flight/current
+python3 tools/flight_ops/install.py --board-check
+./flight_start.sh
+./flight_status.sh
+# 保持供电，结束记录时才执行以下命令
+./flight_stop.sh
+./flight_check.sh
 ```
 
-应有唯一的 `/pregme_control`，没有该节点创建的 `/fmu/in/*` 发布端。未接飞控时应持续看到状态，`input_valid` 和 `output_enabled` 均为 false。若发现异常，先比对进程和探针的域、回环设置、RMW 与启动前后的网卡地址。
+静态系统服务由人工启动，停录会等待关包并复核最新会话。掉线后可以重登继续查询，故障或断电后须人工复核再开新会话。数据默认位于 `/home/cat/flight_data`，禁止覆盖原件。停录后使用 `python3 tools/flight_ops/export.py 会话目录 新的导出目录`，在主机上加 `--verify 导出目录` 校验传输。无桨验收、故障保全、回退及分析流程详见[研发版操作手册](https://github.com/Xrain118/ESO/blob/54c5feb57b4eac8a6cd30ebdf029369d510fef39/docs/m9_e0/operations.md)。
 
-## 部署边界
+## 更新规则
 
-- 在启动终端按 Ctrl+C 退出本机验证。旧版工作区、构建缓存和服务独立保留。
-- [旧服务模板](src/eso_bringup/deploy/eso-pregme.service) 中的用户、域和路径用于早期环境，不能直接用于这套 v1.18 部署。
-- Micro XRCE-DDS Agent、PX4 固件、消息工作区、研发测试和日志均独立存放。连接真实数据链前需要确认独立的串口、DDS 域和工作区，并避免新旧节点同域。
-- 板载源码基于 [研发基线 a74384f](https://github.com/Xrain118/ESO/commit/a74384fab908635cebf168765cf49620a139f316) 及 M9-C1 适配。导出来源为本地源码快照 `43f0e4fc88f2a92eae4e0004376fc8b688edb49a`。更新时使用研发工程的 `tools/export_onboard.py` 导出机载文件，保持独立提交历史。
+控制代码在研发分支修改并验证，再使用其中的 `tools/export_onboard.py` 导出。导出工具只同步机载白名单，并记录来源提交；不会自动提交或推送。保留清单 `tools/flight_ops/files.txt` 中列明的录包生产文件和四个入口。不要向此分支加入其他工具、`docs/`、测试、仿真配置、日志、录包或构建产物。`.gitignore` 默认忽略白名单以外的根目录内容；不要使用 `git add -f` 绕过。

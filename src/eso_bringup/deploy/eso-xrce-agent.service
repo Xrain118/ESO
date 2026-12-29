@@ -1,0 +1,44 @@
+# LubanCat 4 | PX4 v1.18 | TELEM2 | communication only
+# Stop before foreground debugging. Do not infer input validity from "active".
+[Unit]
+Description=ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 1500000, domain 95)
+After=network.target
+BindsTo=dev-ttyS0.device
+After=dev-ttyS0.device
+RequiresMountsFor=/home/cat/opt/micro-xrce-dds-agent-2.4.3
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=exec
+User=cat
+Group=cat
+SupplementaryGroups=dialout
+WorkingDirectory=/home/cat/opt/micro-xrce-dds-agent-2.4.3
+Environment=ROS_DOMAIN_ID=95 ROS_LOCALHOST_ONLY=1
+UMask=0077
+NoNewPrivileges=yes
+RuntimeDirectory=eso-xrce-agent
+RuntimeDirectoryMode=0700
+# Only the read-only occupancy test needs to see file descriptors of other users.
+ExecCondition=+/bin/sh -ec 'if /usr/bin/fuser -s /dev/ttyS0 || /usr/bin/pgrep -x MicroXRCEAgent >/dev/null; then echo "ttyS0 or Agent busy. Leaving existing owner untouched." >&2; exit 1; fi'
+ExecStartPre=/usr/bin/test -c /dev/ttyS0
+ExecStartPre=/usr/bin/test -r /dev/ttyS0
+ExecStartPre=/usr/bin/test -w /dev/ttyS0
+ExecStartPre=/bin/sh -ec 'echo "505efb0c50dc42373405fd62fde387fd96d9de0c12b7db2ebf576f63db9ff9d2  bin/MicroXRCEAgent" | /usr/bin/sha256sum --check --quiet -'
+ExecStart=/usr/bin/flock --nonblock --no-fork /run/eso-xrce-agent/owner.lock /home/cat/opt/micro-xrce-dds-agent-2.4.3/bin/MicroXRCEAgent serial --dev /dev/ttyS0 -b 1500000 -v 3
+# Confirm that the main process opened the correct port without opening it ourselves.
+ExecStartPost=:/bin/sh -ec 'for n in 1 2 3 4 5 6 7 8 9 10; do for fd in /proc/$MAINPID/fd/*; do if [ "$fd" -ef /dev/ttyS0 ]; then exit 0; fi; done; sleep 0.2; done; echo "Agent did not acquire ttyS0" >&2; exit 1'
+Restart=on-failure
+RestartSec=2
+TimeoutStartSec=10
+TimeoutStopSec=5
+KillSignal=SIGINT
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=eso-xrce-agent
+LogRateLimitIntervalSec=30s
+LogRateLimitBurst=30
+
+[Install]
+WantedBy=multi-user.target

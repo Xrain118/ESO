@@ -1,0 +1,7 @@
+/dts-v1/;
+/plugin/;
+
+/* LubanCat-4 V1 UART0. Preserve the existing DMAC0 6 (TX), 7 (RX) tuple order. */
+&uart0 {
+    dma-names = "tx", "rx";
+};
