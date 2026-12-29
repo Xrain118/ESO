@@ -1,0 +1,12 @@
+{
+  "source": "用户实测，飞控箭头正对机头，沿箭头看 IMU 在机架几何中心左侧 3 cm",
+  "reference": "机架几何中心（四个电机中心连成的两条对角线的交点）",
+  "frame": "FRD",
+  "imu_offset_m": {
+    "x": null,
+    "y": -0.030,
+    "z": null
+  },
+  "estimated": false,
+  "error_si": null
+}

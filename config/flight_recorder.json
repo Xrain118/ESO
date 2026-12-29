@@ -1,0 +1,11 @@
+{
+  "root": "/home/cat/flight_data",
+  "aircraft_id": "cuav-v6x-01",
+  "source": "board",
+  "mode": 0,
+  "enable_control_output": false,
+  "min_free_bytes": 2147483648,
+  "queue_size": 4096,
+  "split_bytes": 268435456,
+  "depth": 64
+}

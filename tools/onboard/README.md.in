@@ -37,10 +37,28 @@ ros2 launch eso_bringup onboard.launch.py config:=/absolute/path/to/calibrated.y
 
 `src/eso_bringup/deploy/eso-pregme.service` 是服务模板，其中用户、工作区绝对路径和 `ROS_DOMAIN_ID` 需要按机载电脑配置后再安装。Micro XRCE-DDS Agent、PX4 固件及其消息桥接须单独部署，未打包进本工程。
 
-## 鲁班猫 v1.18 串口调试约定
+## M9-E0 手动录包
 
-[独立通信服务](src/eso_bringup/deploy/eso-xrce-agent.service)使用 `cat`、`/dev/ttyS0`、921600 和域 95。部署前核对 Agent 2.4.3 路径及摘要，保留现有 `eso-onboard.service` 和 v1.18 覆盖配置。桌面单步调试前先 `sudo systemctl stop eso-xrce-agent.service`，确认 `sudo fuser -v /dev/ttyS0` 和 `pgrep -ax MicroXRCEAgent` 均无持有者。跨重启调试可用 `disable --now`。恢复开机通信或未来外场准备时，退出所有前台实例，再 `sudo systemctl enable --now eso-xrce-agent.service`。核对实际 MainPID、串口唯一持有者、对时、每路发布者和回显，检查异常残留。服务运行不代表输入可信或飞行获准。当前保持 Mode 0、输出关闭。
+封板机为鲁班猫 4、cat、Ubuntu 22.04、Humble、域 95、本机 Fast DDS、UART0 DMA **1500000**。保留现有 Agent 和 ESO 的开机启动及验证二进制。上面的构建示例不用于本次升级。仅在授权无桨、动力和执行器物理断开的维护窗核对配置、权限、软件摘要和剩余空间后独立安装。以下命令从本工程根目录执行。
+
+```bash
+python3 tools/flight_ops/install.py --dry-run
+sudo /usr/bin/python3 -I tools/flight_ops/install.py --apply
+cd /opt/eso-flight/current
+python3 tools/flight_ops/install.py --board-check
+./flight_start.sh
+./flight_status.sh
+# 保持供电，结束记录时才执行以下命令
+./flight_stop.sh
+./flight_check.sh
+```
+
+静态系统服务由人工启动，停录会等待关包并复核最新会话。掉线后可以重登继续查询，故障或断电后须人工复核再开新会话。数据默认位于 `/home/cat/flight_data`，禁止覆盖原件。停录后使用 `python3 tools/flight_ops/export.py 会话目录 新的导出目录`，在主机上加 `--verify 导出目录` 校验传输。无桨验收、故障保全、回退及分析流程详见[研发版操作手册](https://github.com/Xrain118/ESO/blob/@SOURCE_COMMIT@/docs/m9_e0/operations.md)。
+
+## 鲁班猫 v1.18 串口调试约定（历史）
+
+[独立通信服务](src/eso_bringup/deploy/eso-xrce-agent.service)记录 C2-I 时的 `cat`、`/dev/ttyS0`、921600 和域 95，禁止用此旧模板替换封板服务。部署前核对 Agent 2.4.3 路径及摘要，保留现有 `eso-onboard.service` 和 v1.18 覆盖配置。桌面单步调试前先 `sudo systemctl stop eso-xrce-agent.service`，确认 `sudo fuser -v /dev/ttyS0` 和 `pgrep -ax MicroXRCEAgent` 均无持有者。跨重启调试可用 `disable --now`。恢复开机通信或未来外场准备时，退出所有前台实例，再 `sudo systemctl enable --now eso-xrce-agent.service`。核对实际 MainPID、串口唯一持有者、对时、每路发布者和回显，检查异常残留。服务运行不代表输入可信或飞行获准。当前保持 Mode 0、输出关闭。
 
 ## 更新规则
 
-控制代码在研发分支修改并验证，再使用其中的 `tools/export_onboard.py` 导出。导出工具只同步机载白名单，并记录来源提交；不会自动提交或推送。不要向此分支加入 `docs/`、`tools/`、测试、仿真配置、日志、录包或构建产物。`.gitignore` 默认忽略白名单以外的根目录内容；不要使用 `git add -f` 绕过。
+控制代码在研发分支修改并验证，再使用其中的 `tools/export_onboard.py` 导出。导出工具只同步机载白名单，并记录来源提交；不会自动提交或推送。保留清单 `tools/flight_ops/files.txt` 中列明的录包生产文件和四个入口。不要向此分支加入其他工具、`docs/`、测试、仿真配置、日志、录包或构建产物。`.gitignore` 默认忽略白名单以外的根目录内容；不要使用 `git add -f` 绕过。

@@ -1,0 +1,21 @@
+{
+  "session_id": null,
+  "aircraft_id": null,
+  "实验起止时间与时区": null,
+  "记录机相对现场时间偏差_s": null,
+  "整机起飞质量_kg": null,
+  "电池型号编号与状态": null,
+  "电机型号与通道映射": null,
+  "桨叶规格与旋向": null,
+  "载荷与构型": null,
+  "天气": null,
+  "风速_m_s": null,
+  "风向": null,
+  "飞手": null,
+  "记录与复核人员": null,
+  "PX4固件及飞控身份": null,
+  "PX4参数文件名与SHA256": null,
+  "ULog文件名与SHA256": null,
+  "重要时刻与架次人工标注": [],
+  "异常及处置说明": null
+}

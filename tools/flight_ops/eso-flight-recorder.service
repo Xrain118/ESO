@@ -1,0 +1,31 @@
+# M9-E0. Static service, manual start/stop. No [Install] or Agent/ESO dependency.
+[Unit]
+Description=ESO Mode 0 read-only flight recorder
+RequiresMountsFor=/opt/eso-flight/current /home/cat
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=cat
+Group=cat
+WorkingDirectory=/opt/eso-flight/current
+Environment=ROS_DOMAIN_ID=95 ROS_LOCALHOST_ONLY=1 RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+Environment=PYTHONNOUSERSITE=1 PYTHONDONTWRITEBYTECODE=1 LANG=C.UTF-8
+ExecStartPre=/bin/bash tools/flight_ops/run.sh preflight
+ExecStart=/bin/bash tools/flight_ops/run.sh record
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+UMask=0077
+NoNewPrivileges=yes
+DevicePolicy=closed
+ProtectSystem=full
+Nice=5
+CPUWeight=50
+IOWeight=50
+Restart=no
+KillSignal=SIGTERM
+TimeoutStartSec=60
+TimeoutStopSec=600

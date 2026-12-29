@@ -5,6 +5,7 @@ from pathlib import Path, PurePosixPath
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+FLIGHT = frozenset((ROOT / "tools/flight_ops/files.txt").read_text().splitlines())
 PACKAGES = {"eso_bringup", "eso_interfaces", "pregme_control", "pregme_core"}
 
 
@@ -14,6 +15,8 @@ def git(*args, cwd=ROOT):
 
 def allowed(path):
     parts = PurePosixPath(path).parts
+    if path in FLIGHT:
+        return True
     if path in ("README.md", ".gitignore", "config/onboard_default.yaml",
                 "config/px4_v118_readonly.yaml"):
         return True
@@ -42,6 +45,11 @@ def payload(revision):
         if kind != b"blob" or mode not in (b"100644", b"100755"):
             raise ValueError(f"Unexpected source mode: {name}")
         files[name] = git("cat-file", "blob", oid.decode())
+    # A pre-E0 commit has only the legacy read-only config. Never export a partial kit.
+    if (FLIGHT - {"config/px4_v118_readonly.yaml"}) & files.keys():
+        missing = FLIGHT - files.keys()
+        if missing or set(files["tools/flight_ops/files.txt"].decode().splitlines()) != FLIGHT:
+            raise ValueError(f"Review flight recorder export policy: {sorted(missing)}")
     for package in ("pregme_core", "pregme_control"):
         name = f"src/{package}/CMakeLists.txt"
         text = files[name].decode()
@@ -95,6 +103,8 @@ def export(destination, revision, update=False):
         path = destination / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data)
+        if name in FLIGHT and name.endswith(".sh"):
+            path.chmod(0o755)
     for name in old_paths - files.keys():
         (destination / name).unlink()
     print(f"Exported {len(files)} files ({sum(map(len, files.values()))} bytes) from {commit} to {destination}")
