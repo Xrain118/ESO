@@ -1,0 +1,16 @@
+[Unit]
+Description=ESO Onboard ROS2 Launch Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cat
+WorkingDirectory=/home/cat/ESO-onboard
+Environment="ROS_DOMAIN_ID=0"
+ExecStart=/bin/bash -c 'source /opt/ros/humble/setup.bash && source /home/cat/ESO-onboard/install/setup.bash && exec ros2 launch eso_bringup onboard.launch.py'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -4,7 +4,7 @@
 
 ## 一次性安装
 
-1. 对照 [C2-K / M0 封板](../m9_c2_k_m0_seal.md)。账号 `cat`，Ubuntu 22.04、Humble、Micro XRCE-DDS Agent 2.4.3、TELEM2 ↔ UART0_M2、1500000 bit/s、DMA，ROS 域 95、仅本机、Fast DDS。仓库 Agent 模板的 **921600** 属于历史版本。保留板上启用的 `eso-xrce-agent.service`、`eso-onboard.service` 及 v118 覆盖、C2-J 二进制、固件 13D198E5 和时间门限。禁止用仓库旧模板或新编译的控制程序替换它们。
+1. 对照 [C2-K / M0 封板](../m9_c2_k_m0_seal.md)。账号 `cat`，Ubuntu 22.04、Humble、Micro XRCE-DDS Agent 2.4.3、TELEM2 ↔ UART0_M2、1500000 bit/s、DMA，ROS 域 95、仅本机、Fast DDS。[Agent 单元](../../src/eso_bringup/deploy/eso-xrce-agent.service)已同步封板版本，**921600** 仅用于历史记录。保留板上启用的 `eso-xrce-agent.service`、`eso-onboard.service` 及 v118 覆盖、C2-J 二进制、固件 13D198E5 和时间门限。禁止用仓库旧模板或新编译的控制程序替换它们。
 2. 核对封板机的 `/opt/ros/humble/setup.bash`、`/home/cat/px4_ros2_ws_v118/install/local_setup.bash`、`/home/cat/ESO-onboard-v118/install/local_setup.bash`。所需包包括 rclpy、rosidl_runtime_py、rosbag2_py（SequentialWriter 支持 close）、rosbag2_storage_default_plugins、rmw_fastrtps_cpp、ament_index_python、Python 3.10、系统 NumPy、PyYAML、px4_msgs 和 eso_interfaces。另需 Ubuntu 的 bash、systemd、util-linux、sudo。缺包时先在维护窗补齐匹配的 Humble 版本，重新验收。无需板端安装主机绘图库、pyulog 或测试工具。
 3. 在新目录放入审阅后的生产文件，保留可执行位。清单见 [files.txt](../../tools/flight_ops/files.txt)。正式机载分支从**包含 M9-E0 的已审核提交**经 [白名单流程](../branch_workflow.md) 导出，未提交修改不会进入 HEAD 导出。不得把本次候选目录覆盖到现有工作区。使用 Git 交付会记录提交、分支及修改状态，纯文件交付的 Git 信息可能为空，务必另存来源并核对 `revision.json` 中的逐文件摘要。
 4. 在安装源核对 [配置](../../config/flight_recorder.json)。默认 `root=/home/cat/flight_data`，`aircraft_id=cuav-v6x-01`，保留 2 GiB，分卷约 256 MiB，队列 4096。机号按实物修改。目录须为 cat 可写、稳定挂载的本地介质。另换挂载点时，先确认挂载、调整模板 `RequiresMountsFor` 并重新验证，防止误写根分区。禁止改动 Mode 0、输出关闭、域和消息基线。

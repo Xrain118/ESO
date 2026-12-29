@@ -15,6 +15,12 @@ def git(*args, cwd=ROOT):
 
 def allowed(path):
     parts = PurePosixPath(path).parts
+    if path in (
+        "src/eso_bringup/.gitattributes",
+        "src/eso_bringup/deploy/eso-onboard.service.d/v118.conf",
+        "src/eso_bringup/deploy/rk3588-lubancat-uart0-dma-names-overlay.dts",
+    ):
+        return True
     if path in FLIGHT:
         return True
     if path in ("README.md", ".gitignore", "config/onboard_default.yaml",

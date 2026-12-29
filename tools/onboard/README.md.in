@@ -11,31 +11,30 @@
 - `src/eso_interfaces`：消息定义。
 - `src/eso_bringup`：启动入口和 systemd 服务模板。
 - `config/onboard_default.yaml` 用于旧版消息基线。
-- `config/px4_v118_readonly.yaml` 用于 PX4 v1.18.0 C1，只接受模式 0 且控制输出关闭。使用单独构建的 v1.18 消息环境，启动文件会核对八路消息哈希并选择对应配置。不要混用下面示例中的旧版环境或原始服务模板。
+- `config/px4_v118_readonly.yaml` 用于 PX4 v1.18.0 C1，只接受模式 0 且控制输出关闭。使用单独构建的 v1.18 消息环境，C2-J 启动时校验八路业务消息和 `TimesyncStatus` 共九项摘要。旧版单独构建，校验八项。
 
-## 编译与启动
+## 从新目录验证 v1.18 构建
 
-环境前提：Ubuntu 22.04、ROS 2 Humble、C++17 编译器、Eigen3、colcon，以及与飞控固件消息版本匹配且已构建的 `px4_msgs` 工作区。以下示例假定后者位于 `~/px4_ros2_ws`。
+使用 Ubuntu 22.04、ROS 2 Humble、C++17、Eigen3、colcon 和已构建的 v1.18 消息工作区。保留现有安装，在干净终端中验证。以下命令只检查启动参数，不启动节点。
 
 ```bash
-git clone --single-branch --depth 1 --branch codex/onboard https://github.com/Xrain118/ESO.git ~/ESO
-cd ~/ESO
+set -eo pipefail
 source /opt/ros/humble/setup.bash
-source ~/px4_ros2_ws/install/setup.bash
-colcon build --base-paths src --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
-source install/setup.bash
-ros2 launch eso_bringup onboard.launch.py
+source ~/px4_ros2_ws_v118/install/local_setup.bash
+git clone --single-branch --branch codex/onboard https://github.com/Xrain118/ESO.git ~/ESO-onboard-check
+cd ~/ESO-onboard-check
+MAKEFLAGS=-j3 colcon build --base-paths src --parallel-workers 2 --cmake-args -DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release
+source install/local_setup.bash
+ros2 launch eso_bringup onboard.launch.py --show-args | grep px4_v118_readonly.yaml
 ```
 
-部署分支不包含测试数据与仿真配置，默认关闭测试构建；测试在研发分支运行。通过以下方式选择经过硬件标定的独立参数文件：
+## 鲁班猫 4 的 M0 服务配置
 
-```bash
-ros2 launch eso_bringup onboard.launch.py config:=/absolute/path/to/calibrated.yaml
-```
+[封板记录](https://github.com/Xrain118/ESO/blob/@SOURCE_COMMIT@/docs/m9_c2_k_m0_seal.md)对应 Mode 0、控制输出关闭。仓库保留以下文件供比对。构建只把它们放入包的共享目录，不修改系统服务、启动分区或现有二进制。
 
-默认保持 `mode: 0`、`enable_control_output: false`，启动不会自动开启控制输出。工程精简与编译通过不代表已完成目标硬件适配或 HIL／无桨验收；现有飞控消息桥接、标定和控制准入要求仍适用。
-
-`src/eso_bringup/deploy/eso-pregme.service` 是服务模板，其中用户、工作区绝对路径和 `ROS_DOMAIN_ID` 需要按机载电脑配置后再安装。Micro XRCE-DDS Agent、PX4 固件及其消息桥接须单独部署，未打包进本工程。
+- [Agent 单元](src/eso_bringup/deploy/eso-xrce-agent.service)使用 `/dev/ttyS0`、1500000 bit/s、域 95。保留唯一的串口持有者。
+- [ESO 主单元](src/eso_bringup/deploy/eso-onboard.service)必须搭配 [v1.18 覆盖文件](src/eso_bringup/deploy/eso-onboard.service.d/v118.conf)。生效工作区为 `/home/cat/ESO-onboard-v118`，仅使用本机 Fast DDS。请勿单独启用主单元或旧版 `eso-pregme.service`。
+- [UART0 DMA 覆盖源码](src/eso_bringup/deploy/rk3588-lubancat-uart0-dma-names-overlay.dts)对应封板设备树覆盖文件。系统镜像、飞控固件、Agent 和 PX4 消息工作区独立管理。
 
 ## M9-E0 手动录包
 
@@ -54,10 +53,6 @@ python3 tools/flight_ops/install.py --board-check
 ```
 
 静态系统服务由人工启动，停录会等待关包并复核最新会话。掉线后可以重登继续查询，故障或断电后须人工复核再开新会话。数据默认位于 `/home/cat/flight_data`，禁止覆盖原件。停录后使用 `python3 tools/flight_ops/export.py 会话目录 新的导出目录`，在主机上加 `--verify 导出目录` 校验传输。无桨验收、故障保全、回退及分析流程详见[研发版操作手册](https://github.com/Xrain118/ESO/blob/@SOURCE_COMMIT@/docs/m9_e0/operations.md)。
-
-## 鲁班猫 v1.18 串口调试约定（历史）
-
-[独立通信服务](src/eso_bringup/deploy/eso-xrce-agent.service)记录 C2-I 时的 `cat`、`/dev/ttyS0`、921600 和域 95，禁止用此旧模板替换封板服务。部署前核对 Agent 2.4.3 路径及摘要，保留现有 `eso-onboard.service` 和 v1.18 覆盖配置。桌面单步调试前先 `sudo systemctl stop eso-xrce-agent.service`，确认 `sudo fuser -v /dev/ttyS0` 和 `pgrep -ax MicroXRCEAgent` 均无持有者。跨重启调试可用 `disable --now`。恢复开机通信或未来外场准备时，退出所有前台实例，再 `sudo systemctl enable --now eso-xrce-agent.service`。核对实际 MainPID、串口唯一持有者、对时、每路发布者和回显，检查异常残留。服务运行不代表输入可信或飞行获准。当前保持 Mode 0、输出关闭。
 
 ## 更新规则
 

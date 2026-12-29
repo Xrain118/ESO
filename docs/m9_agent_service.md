@@ -1,6 +1,8 @@
 # 鲁班猫 4 · Micro XRCE-DDS Agent 服务
 
-适用台架为 CUAV V6X、PX4 v1.18、TELEM2 ↔ 鲁班猫 UART0_M2。服务名 `eso-xrce-agent.service`，与 `eso-onboard.service` 分开管理。[版本化单元](../src/eso_bringup/deploy/eso-xrce-agent.service)安装到 `/etc/systemd/system/`。本阶段保持无桨、飞控上锁、动力和执行器物理断开，ESO v1.18 只读 Mode 0、输出关闭。
+适用台架为 CUAV V6X、PX4 v1.18、TELEM2 ↔ 鲁班猫 UART0_M2。服务名 `eso-xrce-agent.service`，与 `eso-onboard.service` 分开管理。[C2-I 时的单元](https://github.com/Xrain118/ESO/blob/63f62d23b5878d932a7cd56c26a90b959852dae6/src/eso_bringup/deploy/eso-xrce-agent.service)安装到 `/etc/systemd/system/`。本阶段保持无桨、飞控上锁、动力和执行器物理断开，ESO v1.18 只读 Mode 0、输出关闭。
+
+> 下文保留 C2-I 的 921600 bit/s 调试记录。现用的 [M0 单元](../src/eso_bringup/deploy/eso-xrce-agent.service)为 1500000 bit/s，使用 UART0 DMA。当前配置见 [M0 封板记录](m9_c2_k_m0_seal.md)，请勿在封板机上执行下文的旧版命令。
 
 ## 操作约定
 

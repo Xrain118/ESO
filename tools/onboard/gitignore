@@ -16,6 +16,7 @@
 !/src/*/src/
 !/src/eso_interfaces/msg/
 !/src/eso_bringup/launch/
+!/src/eso_bringup/.gitattributes
 !/src/eso_bringup/deploy/
 /config/*
 !/config/onboard_default.yaml

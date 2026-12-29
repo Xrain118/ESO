@@ -22,7 +22,7 @@ Gazebo、URDF/Xacro、PX4 SITL、仿真场景和仿真验收位于外部仓库 `
 
 ## 当前实现状态
 
-[M9-E0 · Mode 0 手动飞行录包与离线分析](docs/m9_e0/README.md)提供独立的 systemd 录包服务、四个脚本和[离线中文示例报告](output/m9-e0/example/report/index.html)。本轮只在主机验证，未部署。封板机继续使用 1500000 bit/s、UART0 DMA 和 C2-J。勿用下方历史构建与服务模板替换板端版本。
+[M9-E0 · Mode 0 手动飞行录包与离线分析](docs/m9_e0/README.md)提供独立的 systemd 录包服务、四个脚本和[离线中文示例报告](output/m9-e0/example/report/index.html)。2026-12-29 的[安装记录](docs/m9_e0/README.md#板端安装记录)确认已在鲁班猫安装，两次无桨短录均为 `INCOMPLETE`。封板机继续使用 1500000 bit/s、UART0 DMA 和 C2-J。勿用下方历史构建与服务模板替换板端版本。
 
 2026-12-27，[M9-C2-K / M0 离机只读封板](docs/m9_c2_k_m0_seal.md)已通过，M9-C2 / M0 正式收口。实机保留方案 A（13D198E5）、双端 1.5 Mbit/s、UART0 DMA 和 C2-J，Mode 0 输出关闭，桌面故障 34 保留。下文 12 月 24 至 25 日的 C2-I 和 K1 结论为当时记录。
 

@@ -1,0 +1,3 @@
+# Preserve the exact systemd files verified by the M0 installation checks.
+deploy/*.service text eol=lf
+deploy/eso-onboard.service.d/v118.conf -text whitespace=cr-at-eol

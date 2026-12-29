@@ -1,7 +1,7 @@
 # LubanCat 4 | PX4 v1.18 | TELEM2 | communication only
 # Stop before foreground debugging. Do not infer input validity from "active".
 [Unit]
-Description=ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 921600, domain 95)
+Description=ESO Micro XRCE-DDS Agent 2.4.3 (ttyS0, 1500000, domain 95)
 After=network.target
 BindsTo=dev-ttyS0.device
 After=dev-ttyS0.device
@@ -26,7 +26,7 @@ ExecStartPre=/usr/bin/test -c /dev/ttyS0
 ExecStartPre=/usr/bin/test -r /dev/ttyS0
 ExecStartPre=/usr/bin/test -w /dev/ttyS0
 ExecStartPre=/bin/sh -ec 'echo "505efb0c50dc42373405fd62fde387fd96d9de0c12b7db2ebf576f63db9ff9d2  bin/MicroXRCEAgent" | /usr/bin/sha256sum --check --quiet -'
-ExecStart=/usr/bin/flock --nonblock --no-fork /run/eso-xrce-agent/owner.lock /home/cat/opt/micro-xrce-dds-agent-2.4.3/bin/MicroXRCEAgent serial --dev /dev/ttyS0 -b 921600 -v 3
+ExecStart=/usr/bin/flock --nonblock --no-fork /run/eso-xrce-agent/owner.lock /home/cat/opt/micro-xrce-dds-agent-2.4.3/bin/MicroXRCEAgent serial --dev /dev/ttyS0 -b 1500000 -v 3
 # Confirm that the main process opened the correct port without opening it ourselves.
 ExecStartPost=:/bin/sh -ec 'for n in 1 2 3 4 5 6 7 8 9 10; do for fd in /proc/$MAINPID/fd/*; do if [ "$fd" -ef /dev/ttyS0 ]; then exit 0; fi; done; sleep 0.2; done; echo "Agent did not acquire ttyS0" >&2; exit 1'
 Restart=on-failure
