@@ -12,14 +12,21 @@ def generate_launch_description():
     inputs = Path(get_package_share_directory("pregme_control")) / "px4_inputs.sha256"
     schemas = Path(get_package_share_directory("px4_msgs")) / "msg"
     lines = inputs.read_text().splitlines()
-    if len(lines) != 8:
-        raise RuntimeError("Incomplete PX4 input manifest")
+    from px4_msgs.msg import VehicleStatus
+    version = VehicleStatus.MESSAGE_VERSION
+    expected = ["VehicleLocalPosition", "VehicleAttitude", "VehicleAngularVelocity",
+                "VehicleStatus", "ControlAllocatorStatus", "VehicleLocalPositionSetpoint",
+                "VehicleThrustSetpoint", "VehicleTorqueSetpoint"]
+    if version == 4:
+        expected.append("TimesyncStatus")
+    if version not in (1, 4) or [line.split()[1:] for line in lines] != [
+            [name + ".msg"] for name in expected]:
+        raise RuntimeError("Incomplete or incompatible PX4 input manifest")
     for line in lines:
         digest, filename = line.split()
         if sha256((schemas / filename).read_bytes()).hexdigest() != digest:
             raise RuntimeError(f"px4_msgs overlay differs from the ESO build: {filename}")
-    from px4_msgs.msg import VehicleStatus
-    profile = {1: "onboard_default.yaml", 4: "px4_v118_readonly.yaml"}[VehicleStatus.MESSAGE_VERSION]
+    profile = {1: "onboard_default.yaml", 4: "px4_v118_readonly.yaml"}[version]
     default_config = str(
         Path(get_package_share_directory("eso_bringup"))
         / "config"
